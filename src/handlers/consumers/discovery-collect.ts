@@ -5,7 +5,7 @@ import { JiraError, type JiraTransport } from '../../adapters/jira/http';
 import { PIPELINE_MAX_ISSUES, searchResolved } from '../../adapters/jira/search';
 import { acquireLease, releaseLease } from '../../adapters/kvs/lease';
 import { ensureMigrated } from '../../adapters/sql/migrate';
-import type { RunRow } from '../../adapters/sql/runs';
+import type { ResolvedRange, RunRow } from '../../adapters/sql/runs';
 import { buildDraft } from '../../domain/discovery/draft';
 import { buildCase, type Case } from '../../domain/history';
 import { parseIssueId, parseIssueTypeId, parseProjectId, type ProcedureId, type RunId } from '../../domain/ids';
@@ -58,6 +58,13 @@ export async function collectCases(run: Pick<RunRow, 'projectId' | 'issueTypeId'
   });
 }
 
+/** Earliest and latest resolution time of the cases (the review header's date range), or null. */
+export function resolvedRange(cases: readonly Case[]): ResolvedRange | null {
+  if (cases.length === 0) return null;
+  const times = cases.map((c) => c.resolvedAt);
+  return { from: Math.min(...times), to: Math.max(...times) };
+}
+
 /** The `run_result` for a log: the draft plus mining aggregates, or the refusal with its counts. */
 export function resultFor(cases: readonly Case[], run: Pick<RunRow, 'id' | 'procedureId'>): RunResultV2 {
   const ids = { runId: run.id as RunId, procedureId: run.procedureId as ProcedureId };
@@ -97,6 +104,8 @@ export async function collectRun(runId: string, deps: PipelineDeps): Promise<Col
     const result = resultFor(cases, run);
     const mineMs = now() - mineStarted;
     await store.writeResult(runId, JSON.stringify(result), now());
+    const range = resolvedRange(cases);
+    if (range !== null) await store.writeRange(runId, range, now());
     if (result.kind !== 'draft') {
       const code = result.kind === 'not-enough-signal' ? ERROR.notEnoughSignal : ERROR.noDominantPath;
       await failRun(store, run, flow, code, result.kind);
