@@ -214,7 +214,7 @@
   "how": "Connect the Claude in Chrome extension; log in to https://<FORGE_DEV_SITE> as the account that provisioned it",
   "lands_in": "owner's browser",
   "required": true,
-  "status": "pending"
+  "status": "done"
  },
  {
   "id": "P-09",
@@ -336,7 +336,7 @@
   "how": "Default for the account that provisioned the site; otherwise admin.atlassian.com → Directory → Groups → add yourself to site-admins / jira-admins",
   "lands_in": "dev site",
   "required": true,
-  "status": "pending"
+  "status": "done"
  },
  {
   "id": "P-14",
@@ -357,7 +357,7 @@
   "how": "Comes with forge site provision; confirm Rovo Chat opens in Jira",
   "lands_in": "dev site",
   "required": true,
-  "status": "pending"
+  "status": "done"
  },
  {
   "id": "P-15",
@@ -479,10 +479,10 @@
    "M4-03"
   ],
   "who": "owner",
-  "how": "developer.atlassian.com/console → your app → usage / billing (M0-04 records the exact path)",
+  "how": "Checked 2026-12-12: developer.atlassian.com/console shows no billing/payment option before any app exists. M0-04 makes the first Forge LLM call and records where usage/billing appears; if a payment method is then required, M0-04 goes BLOCKED with the exact console path.",
   "lands_in": "Atlassian developer billing",
   "required": true,
-  "status": "pending"
+  "status": "done"
  },
  {
   "id": "P-23",
@@ -549,7 +549,7 @@
   "how": "codegeist2026.devpost.com → Join hackathon; community.developer.atlassian.com → Sign up",
   "lands_in": "external",
   "required": true,
-  "status": "pending"
+  "status": "done"
  },
  {
   "id": "P-27",
