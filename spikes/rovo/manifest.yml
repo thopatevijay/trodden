@@ -58,6 +58,12 @@ resources:
   - key: agent-prompt
     path: prompts
 app:
+  rovo:
+    tag: trodden
+    description: Follows your team's approved Jira procedure. Read-only.
+    keywords:
+      - procedure
+      - jira
   runtime:
     name: nodejs24.x
   id: ari:cloud:ecosystem::app/2d39e9c6-f19b-43af-b76f-833b3497479a
