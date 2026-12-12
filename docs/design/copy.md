@@ -1,0 +1,636 @@
+# Copy catalogue
+
+Every user-visible string in the design specs, as `key → English`. M1-03 and M3-09 move these into
+`static/ui/src/i18n/en.json` (this ticket does not touch that file). The building ticket may adjust
+wording only through a spec change, so the specs and the catalogue stay in step.
+
+## Rules
+
+- **Key scheme:** `<screen>.<area>.<element>` (`home.empty.title`, `draft.run.failedTitle`). Shared
+  strings: `common.*` (app-wide), `status.*` (status labels, `tokens.md` §4), `evidence.*`, `path.*`,
+  `exceptions.*`, `outliers.*`, `labelSource.*`, `version.*`, `diff.*`, `run.*`, `accept.*`,
+  `error.*` (components). Screens: `home.*`, `draft.*`, `sop.*`, `approve.*`, `drift.*`,
+  `history.*`, `issuePanel.*`, `admin.*`.
+- **ICU MessageFormat.** Every count uses a plural form, for example
+  `{count, plural, one {# case} other {# cases}}`; numbers use `{n, number}`; dates and times use
+  `{date, date, medium}` and `{date, time, short}`, formatted in the viewer's time zone (ADR-0018).
+- **Jira text is a parameter, never markup.** `{workType}`, `{status}`, `{step}`, `{team}`,
+  `{field}`, `{sentence}`, `{item}` and `{key}` come from Jira or the user and are inserted as plain
+  text (ADR-0012). `{operator}` is one of `>`, `≥`, `<`, `≤`, `=`, rendered from the fixed grammar
+  (ADR-0022).
+- **Roles, not names.** `{role}` and `{approver}` resolve to `common.roleOwner` ("the procedure
+  owner") or `common.roleAdmin` ("a project admin"), or to `common.you`. A person's name is passed
+  only when "Show names" is on (ADR-0026).
+- **What is not here:** example data in the wireframes (work-type names such as "Refund over policy
+  limit", status names, team names, case keys, amounts) is Jira data shown at read time, not
+  catalogue text.
+- **Never in any string:** percentages of cases or of compliance; durations; credit to the AI or the
+  LLM for finding anything (the LLM "suggests wording" or "suggests a match"); person names by
+  default.
+
+The tables below are grouped by key prefix and list the spec that defines each group. Every key
+referenced in a spec appears here.
+
+## `status.*`
+
+Defined in: `tokens.md`
+
+| Key | English |
+|---|---|
+| `status.approved` | Approved v{version} |
+| `status.draft` | Draft |
+| `status.driftOpen` | Drift: {count, plural, one {# open alert} other {# open alerts}} |
+| `status.workflowChanged` | Workflow changed since v{version} |
+| `status.notEnoughSignal` | Not enough signal |
+| `status.notConnected` | Not connected |
+| `status.running` | Finding the procedure |
+| `status.runFailed` | Run failed |
+| `status.noApproved` | No approved procedure |
+| `status.alertResolved` | Resolved |
+| `status.exception` | Exception |
+| `status.connected` | Connected |
+| `status.killSwitchOn` | Paused by admin |
+
+## `labelSource.*`
+
+Defined in: `components.md`, `tokens.md`
+
+| Key | English |
+|---|---|
+| `labelSource.llm` | Suggested by LLM |
+| `labelSource.deterministic` | Jira name |
+| `labelSource.deterministic.tip` | This is the status or field name from Jira. No wording was suggested. |
+| `labelSource.llm.tip` | The LLM suggested this wording. The step, its order and its count come from the event log. |
+| `labelSource.owner` | Edited by owner |
+| `labelSource.owner.tip` | The procedure owner wrote this wording. |
+| `labelSource.comments` | Suggested by LLM from comments |
+| `labelSource.comments.tip` | Suggested from comments on these cases. Comments can be wrong, so it is not included unless you accept it. |
+| `labelSource.sop` | From your SOP |
+| `labelSource.sop.tip` | Matched to a sentence in the SOP you pasted. Confirm each match. |
+
+## `common.*`
+
+Defined in: `README.md`, `components.md`, `tokens.md`
+
+| Key | English |
+|---|---|
+| `common.sampleData` | Sample data |
+| `common.product` | Trodden |
+| `common.retry` | Try again |
+| `common.reload` | Reload |
+| `common.cancel` | Cancel |
+| `common.close` | Close |
+| `common.showMore` | Show more |
+| `common.showLess` | Show less |
+| `common.learnMore` | How this works |
+| `common.notFound.title` | Not found |
+| `common.notFound.body` | This page doesn't exist, or you don't have access to the project. |
+| `common.loading.slow` | Still loading. Jira is responding slowly. |
+| `common.sampleData.note` | Fictional refund cases created on this site. Durations are hidden because sample timestamps are from setup time. |
+| `common.killSwitch.banner` | An admin has paused Trodden's LLM use and agent responses. Procedures stay readable here. |
+| `common.settingUp` | Setting up… |
+| `common.settingUp.body` | Trodden is preparing its storage on this site. This usually takes a few seconds. |
+| `common.roleOwner` | the procedure owner |
+| `common.roleAdmin` | a project admin |
+| `common.you` | you |
+| `common.ownerTeam` | {role} ({team}) |
+| `common.at` | {date, date, medium} at {date, time, short} |
+| `common.newTab` | (opens in a new tab) |
+
+## `evidence.*`
+
+Defined in: `components.md`
+
+| Key | English |
+|---|---|
+| `evidence.badge` | {n, number} of {total, number} |
+| `evidence.badgeLong` | {n, number} of {total, plural, one {# case} other {# cases}} |
+| `evidence.badgeAria` | {n, number} of {total, plural, one {# case} other {# cases}}. Show evidence |
+| `evidence.title` | {n, number} of {total, plural, one {# case} other {# cases}} took this step |
+| `evidence.titleBranch` | {n, number} of {total, plural, one {# case} other {# cases}} matched this condition and took this path |
+| `evidence.source` | Counted from the event log of {total, plural, one {# resolved case} other {# resolved cases}}. Wording does not change counts. |
+| `evidence.showAll` | Show all {count, plural, one {# case} other {# cases}} |
+| `evidence.inaccessible` | {count, plural, one {# case is} other {# cases are}} deleted or not visible to you. {count, plural, one {It is} other {They are}} still counted from when the procedure was found. |
+| `evidence.summariesFailed` | Couldn't load case summaries. Case keys are still listed. |
+| `evidence.zero` | No case took this step. |
+
+## `path.*`
+
+Defined in: `components.md`
+
+| Key | English |
+|---|---|
+| `path.listAria` | Procedure steps |
+| `path.team` | {team} team |
+| `path.teamUnknown` | Team not recorded |
+| `path.jiraName` | Jira status: {status} |
+| `path.jiraField` | Jira field: {field} |
+| `path.excluded` | Excluded from this version |
+| `path.action.editWording` | Edit wording |
+| `path.action.exclude` | Exclude from this version |
+| `path.action.include` | Include in this version |
+| `path.actionsAria` | Actions for step {number}: {label} |
+| `path.wordingLimit` | Up to 80 characters |
+| `path.branch.title` | Path splits |
+| `path.branch.when` | When {field} {operator} {value, number} |
+| `path.branch.whenCurrency` | When {field} {operator} {value, number} {currency} |
+| `path.branch.whenValue` | When {field} is {value} |
+| `path.branch.otherwise` | Otherwise |
+| `path.branch.ruleSource` | Rule from the {field} field, found in the event log |
+| `path.branch.ownerDecides` | Owner decides |
+| `path.branch.ownerDecidesBody` | No single field explains this split, so the procedure leaves it to the owner. Agents are told the owner decides. |
+| `path.branch.thin` | Based on one case |
+
+## `exceptions.*`
+
+Defined in: `components.md`
+
+| Key | English |
+|---|---|
+| `exceptions.title` | Exceptions |
+| `exceptions.rework` | Sent back to {status} and redone |
+| `exceptions.empty` | No exceptions in these cases. |
+| `exceptions.commentsOff` | Suggestions from comments are off. |
+
+## `outliers.*`
+
+Defined in: `components.md`
+
+| Key | English |
+|---|---|
+| `outliers.title` | Outliers |
+| `outliers.body` | Seen in too few cases to be a step. Not included. Check them in case they matter. |
+| `outliers.item` | {from} then {to} |
+| `outliers.toggleShow` | Show {count, plural, one {# outlier} other {# outliers}} |
+| `outliers.toggleHide` | Hide outliers |
+| `outliers.empty` | No outliers. Every case followed a counted path. |
+
+## `version.*`
+
+Defined in: `components.md`
+
+| Key | English |
+|---|---|
+| `version.current` | v{version}, current |
+| `version.superseded` | v{version} |
+| `version.draftOf` | Draft v{version} |
+| `version.aria` | Version {version} |
+
+## `diff.*`
+
+Defined in: `components.md`
+
+| Key | English |
+|---|---|
+| `diff.added` | Added |
+| `diff.removed` | Removed |
+| `diff.changed` | Changed |
+| `diff.renamed` | Renamed in Jira |
+| `diff.renamedBody` | Same step. The status was renamed in Jira. |
+| `diff.before` | Before |
+| `diff.after` | After |
+| `diff.col.change` | Change |
+| `diff.col.step` | Step |
+| `diff.col.before` | v{from} |
+| `diff.col.after` | v{to} |
+
+## `run.*`
+
+Defined in: `components.md`
+
+| Key | English |
+|---|---|
+| `run.stage.queued` | Waiting to start |
+| `run.stage.collecting` | Reading resolved work: {done, number} of {total, number} |
+| `run.stage.mining` | Finding the steps and branches |
+| `run.stage.labelling` | Suggesting wording |
+| `run.stage.labellingSkipped` | Wording skipped. Showing Jira names. |
+| `run.stage.done` | Done |
+| `run.trackerAria` | Progress of finding the procedure |
+
+## `error.*`
+
+Defined in: `components.md`
+
+| Key | English |
+|---|---|
+| `error.runId` | Run {runId} |
+
+## `accept.*`
+
+Defined in: `components.md`
+
+| Key | English |
+|---|---|
+| `accept.accept` | Accept |
+| `accept.dismiss` | Dismiss |
+| `accept.accepted` | Accepted |
+| `accept.dismissed` | Dismissed |
+| `accept.undo` | Undo |
+| `accept.acceptAria` | Accept: {item} |
+| `accept.dismissAria` | Dismiss: {item} |
+| `accept.saveFailed` | Couldn't save your choice. |
+| `accept.pendingCountShort` | {count, number} pending |
+| `accept.pendingCount` | {count, plural, one {# suggestion} other {# suggestions}} not yet accepted or dismissed |
+
+## `home.*`
+
+Defined in: `screens/home.md`
+
+| Key | English |
+|---|---|
+| `home.title` | Procedures |
+| `home.lead` | Trodden finds the procedure your team actually follows in resolved work, with the cases behind every step. Owners approve it; agents follow the approved version. |
+| `home.col.workType` | Work type |
+| `home.col.status` | Status |
+| `home.col.owner` | Owner |
+| `home.col.drift` | Drift |
+| `home.col.action` | Next step |
+| `home.group.procedures` | Procedures |
+| `home.group.noProcedure` | Other work types |
+| `home.row.fromCases` | From {count, plural, one {# resolved case} other {# resolved cases}} |
+| `home.row.find` | Find the procedure |
+| `home.row.findAria` | Find the procedure for {workType} |
+| `home.row.review` | Review draft |
+| `home.row.open` | Open |
+| `home.row.viewProgress` | View progress |
+| `home.row.noDrift` | No open alerts |
+| `home.owner.you` | You |
+| `home.owner.team` | {team} |
+| `home.owner.assigned` | Owner assigned |
+| `home.owner.none` | No owner yet |
+| `home.how.title` | How it works |
+| `home.how.toggle` | How it works |
+| `home.how.1` | Find the procedure. Trodden reads resolved work and shows each step with the cases that took it. |
+| `home.how.2` | Approve it. The owner checks the evidence, edits wording and approves a version. |
+| `home.how.3` | Agents follow it, and Trodden checks new work against it and flags drift. |
+| `home.empty.title` | No procedures yet |
+| `home.empty.body` | Create a procedure for a work type and assign its owner. The owner can then find the procedure from resolved work. |
+| `home.empty.bodyNoAdmin` | A project admin can create one and assign an owner. |
+| `home.empty.create` | Create a procedure |
+| `home.signal.items` | {count, plural, one {# resolved item} other {# resolved items}}, needs 30 |
+| `home.signal.activities` | {count, plural, one {# distinct status} other {# distinct statuses}}, needs 3 |
+| `home.signal.allTitle` | Not enough history yet |
+| `home.signal.allBody` | Trodden needs at least 30 resolved items with at least 3 distinct statuses for a work type. An admin can load the sample to try it. |
+| `home.setupSlow.title` | Setup is taking longer than usual |
+| `home.error.title` | Couldn't load procedures |
+| `home.error.body` | Jira didn't respond in time. Your procedures are safe. |
+| `home.partial.title` | Drift status couldn't load. Everything else is up to date. |
+| `home.partial.drift` | Unknown |
+| `home.live.drafted` | Draft ready for {workType} |
+
+## `draft.*`
+
+Defined in: `screens/draft-review.md`
+
+| Key | English |
+|---|---|
+| `draft.breadcrumb.home` | Procedures |
+| `draft.back` | Procedures |
+| `draft.meta.found` | Found from {count, plural, one {# resolved case} other {# resolved cases}} |
+| `draft.meta.honesty` | Steps, branches and counts come from the event log. The LLM only suggests wording, and you confirm it. |
+| `draft.tab.procedure` | Procedure |
+| `draft.tab.sop` | Compare with SOP |
+| `draft.tab.sopCount` | Compare with SOP ({count, number}) |
+| `draft.approve` | Approve v{version} |
+| `draft.skip.path` | Skip to steps |
+| `draft.skip.sop` | Skip to SOP comparison |
+| `draft.skip.approve` | Skip to approve |
+| `draft.run.note` | You can leave this page. The draft will be here when it's ready. |
+| `draft.run.doneLive` | Draft ready: {count, plural, one {# step} other {# steps}} |
+| `draft.run.failedTitle` | Couldn't find the procedure |
+| `draft.run.reason.jira` | Jira limited how fast Trodden could read work items, and retries ran out. Try again in a few minutes. |
+| `draft.run.reason.signal` | Not enough history: Trodden needs at least 30 resolved items with at least 3 distinct statuses. |
+| `draft.run.reason.timeout` | Reading the history took too long. Try again; the run continues from where it stopped. |
+| `draft.run.reason.unknown` | Something went wrong while reading the history. Try again. If it fails again, share the run number with your admin. |
+| `draft.run.retry` | Try again |
+| `draft.run.previous` | Showing the previous version |
+| `draft.llm.title` | Showing Jira names |
+| `draft.llm.reason.unavailable` | Wording suggestions are unavailable right now. |
+| `draft.llm.reason.cap` | Today's limit for wording suggestions on this site is reached. It resets tomorrow. |
+| `draft.llm.reason.paused` | An admin has paused wording suggestions. |
+| `draft.llm.counts` | Steps, branches and counts are not affected. You can edit any wording yourself. |
+| `draft.empty.title` | No draft yet |
+| `draft.empty.body` | Find the procedure to see the steps your team takes, with the cases behind each one. |
+| `draft.empty.bodyReadOnly` | The procedure owner or a project admin can find the procedure. |
+| `draft.signal.title` | Not enough signal |
+| `draft.error.title` | Couldn't load the draft |
+| `draft.error.body` | Jira didn't respond in time. Nothing was lost. |
+| `draft.readOnly` | Only the procedure owner or a project admin can edit or approve. |
+| `draft.approved.meta` | Approved by {approver} from {count, plural, one {# case} other {# cases}} |
+| `draft.approved.findAgain` | Find the procedure again |
+
+## `sop.*`
+
+Defined in: `screens/draft-review.md`
+
+| Key | English |
+|---|---|
+| `sop.title` | Compare with your SOP |
+| `sop.empty.title` | See where your SOP and practice disagree |
+| `sop.empty.body` | Paste the written procedure. Trodden matches each sentence to a step or condition, and counts the cases. |
+| `sop.paste.label` | SOP text |
+| `sop.paste.limit` | Up to {max, number} characters. Plain text only. |
+| `sop.paste.remaining` | {count, plural, one {# character} other {# characters}} left |
+| `sop.paste.collapsed` | SOP pasted ({count, plural, one {# sentence} other {# sentences}}) |
+| `sop.paste.replace` | Replace SOP |
+| `sop.compare` | Compare |
+| `sop.comparing` | Matching sentences to steps |
+| `sop.gap.practised.title` | Practised, not written |
+| `sop.gap.practised.body` | Your team does this, but the SOP doesn't mention it. |
+| `sop.gap.practised.count` | {count, plural, one {# step} other {# steps}} |
+| `sop.gap.written.title` | Written, never practised |
+| `sop.gap.written.body` | The SOP says this, but no matching case did it. |
+| `sop.gap.written.count` | {count, plural, one {# sentence} other {# sentences}} |
+| `sop.gap.unmatched.title` | Couldn't match |
+| `sop.gap.unmatched.body` | These sentences didn't match any step or condition, so they aren't counted. |
+| `sop.gap.unmatched.count` | {count, plural, one {# sentence} other {# sentences}} |
+| `sop.gap.none` | None |
+| `sop.match.label` | Matched to: {step} |
+| `sop.match.condition` | Matched to: when {field} {operator} {value} |
+| `sop.match.confirm` | Confirm match |
+| `sop.match.reject` | Not a match |
+| `sop.match.confirmAria` | Confirm match: {sentence} |
+| `sop.match.rejectAria` | Not a match: {sentence} |
+| `sop.written.add` | Add to procedure |
+| `sop.written.leave` | Leave out |
+| `sop.written.addedNote` | Added from your SOP. No case did this yet. |
+| `sop.replace.confirmTitle` | Replace the SOP? |
+| `sop.replace.confirmBody` | Your confirmed matches for the current SOP will be cleared and the new text compared from scratch. |
+| `sop.replace.confirmAction` | Replace SOP |
+| `sop.error.llmTitle` | Couldn't compare right now |
+| `sop.error.llmBody` | Matching sentences needs wording suggestions, which are unavailable right now. Your SOP text is saved. |
+
+## `approve.*`
+
+Defined in: `screens/approve.md`
+
+| Key | English |
+|---|---|
+| `approve.title` | Approve v{version}? |
+| `approve.section.what` | What you're approving |
+| `approve.what.summary` | {steps, plural, one {# step} other {# steps}}, {splits, plural, one {# split} other {# splits}}, {exceptions, plural, one {# exception} other {# exceptions}} |
+| `approve.section.evidence` | Evidence |
+| `approve.evidence.body` | Found from {count, plural, one {# resolved case} other {# resolved cases}}. Steps and counts come from the event log. |
+| `approve.section.wording` | Wording |
+| `approve.wording.body` | {llm, number} suggested by LLM, {owner, number} edited by you, {jira, number} Jira {jira, plural, one {name} other {names}} |
+| `approve.section.leftOut` | Left out |
+| `approve.leftOut.pending` | {count, plural, one {# suggestion you didn't accept} other {# suggestions you didn't accept}} |
+| `approve.leftOut.excluded` | {count, plural, one {# step you excluded} other {# steps you excluded}} |
+| `approve.leftOut.none` | Nothing |
+| `approve.section.approver` | Approved by |
+| `approve.approver.owner` | You, as the procedure owner. Recorded with the time. |
+| `approve.approver.admin` | You, as a project admin. Recorded with the time. |
+| `approve.section.next` | After you approve |
+| `approve.next.agents` | Rovo agents, MCP clients and skill.md get v{version}. |
+| `approve.next.watch` | New resolved work is checked against v{version}. |
+| `approve.next.immutable` | Approved versions can't be edited. Changes become a new version. |
+| `approve.section.changes` | Changes from v{previous} |
+| `approve.changes.more` | See all changes |
+| `approve.confirm` | Approve v{version} |
+| `approve.loading` | Preparing summary |
+| `approve.submitting` | Approving |
+| `approve.empty.title` | Nothing to approve |
+| `approve.empty.body` | Every step is excluded. Include at least one step to approve a version. |
+| `approve.conflict.title` | This draft is out of date |
+| `approve.conflict.body` | v{current} was approved while you were reviewing. Nothing was approved from this draft. Reload to see the latest version. |
+| `approve.forbidden.title` | You can't approve this procedure |
+| `approve.forbidden.body` | Only the procedure owner or a project admin can approve. Nothing was approved. |
+| `approve.error.title` | Couldn't approve |
+| `approve.error.body` | Jira didn't respond. Nothing was approved. Try again. |
+| `approve.success.title` | v{version} approved |
+| `approve.success.body` | Agents now get v{version} for {workType}. |
+| `approve.success.history` | View history |
+| `approve.success.twgPending` | Teamwork Graph: publishing. |
+| `approve.success.twgNotConnected` | Teamwork Graph: not connected. |
+
+## `drift.*`
+
+Defined in: `screens/drift.md`
+
+| Key | English |
+|---|---|
+| `drift.breadcrumb` | Drift |
+| `drift.back` | Alerts |
+| `drift.list.open` | Open ({count, number}) |
+| `drift.list.resolved` | Resolved ({count, number}) |
+| `drift.list.select` | Alert |
+| `drift.title.skipped` | {step} skipped |
+| `drift.title.added` | {status} added |
+| `drift.title.order` | {step} done out of order |
+| `drift.summary.skipped` | {k, number} of the last {n, plural, one {# case} other {# cases}} resolved after v{version} was approved skipped {step}. |
+| `drift.summary.added` | {k, number} of the last {n, plural, one {# case} other {# cases}} resolved after v{version} was approved went through {status}, which v{version} doesn't include. |
+| `drift.summary.order` | {k, number} of the last {n, plural, one {# case} other {# cases}} resolved after v{version} was approved did {step} out of order. |
+| `drift.threshold` | An alert is raised when the same change appears in {k, number} of the last {n, plural, one {# case} other {# cases}}. |
+| `drift.where` | Where it happened |
+| `drift.step.skipped` | Skipped in {k, number} of {n, number} |
+| `drift.cases.deviated` | Cases that changed ({count, number}) |
+| `drift.cases.followed` | Cases that followed v{version} ({count, number}) |
+| `drift.decide.title` | What does this mean? |
+| `drift.action.reconfirm` | Reconfirm v{version} |
+| `drift.action.reconfirmHelp` | The procedure is right. The team should still do this. |
+| `drift.action.revise` | Revise to v{next} |
+| `drift.action.reviseHelp` | Practice has changed for good. Update the procedure. |
+| `drift.action.exception` | Mark as exception |
+| `drift.action.exceptionHelp` | These cases were special. Keep v{version} and close the alert. |
+| `drift.confirm.reconfirm.title` | Reconfirm v{version}? |
+| `drift.confirm.reconfirm.body` | v{version} stays the approved procedure. This alert closes, and new work is still checked against v{version}. |
+| `drift.confirm.revise.title` | Revise to v{next}? |
+| `drift.confirm.revise.body` | A draft v{next} opens with this change proposed. Agents keep getting v{version} until you approve v{next}. |
+| `drift.confirm.exception.title` | Mark as exception? |
+| `drift.confirm.exception.body` | v{version} stays the approved procedure. These {count, plural, one {# case} other {# cases}} won't count toward this alert again. |
+| `drift.exception.noteLabel` | Note (optional) |
+| `drift.exception.noteHelp` | Why these cases were exceptions. Up to 280 characters. |
+| `drift.flag.reconfirmed` | v{version} reconfirmed |
+| `drift.flag.exception` | Marked as exception |
+| `drift.flag.reviseDraft` | Draft v{next} created |
+| `drift.resolved.reconfirmed` | Reconfirmed by {role} on {date, date, medium} |
+| `drift.resolved.revised` | Revised to v{next} by {role} on {date, date, medium} |
+| `drift.resolved.exception` | Marked as exception by {role} on {date, date, medium} |
+| `drift.resolved.history` | View version history |
+| `drift.workflow.title` | Workflow changed since v{version} |
+| `drift.workflow.body` | This is not drift. The Jira workflow for this work type changed, so some cases can't be compared with v{version}. Find the procedure again to include the change. |
+| `drift.workflow.newStatus` | New status: {status} |
+| `drift.workflow.missingStatus` | No longer in the workflow: {status} |
+| `drift.workflow.cases` | Cases not compared ({count, number}) |
+| `drift.readOnly` | Only the procedure owner or a project admin can decide. |
+| `drift.empty.title` | No drift |
+| `drift.empty.body` | {checked, plural, one {# case} other {# cases}} checked since v{version} was approved. {followed, number} followed it, and no change reached the alert threshold. |
+| `drift.empty.noneChecked` | No work has been resolved since v{version} was approved. |
+| `drift.decide.error` | Couldn't save your decision. The alert is still open. Try again. |
+| `drift.decide.conflict` | Someone already decided on this alert. Reload to see the outcome. |
+| `drift.error.title` | Couldn't load drift alerts |
+| `drift.error.body` | Jira didn't respond in time. Try again. |
+
+## `history.*`
+
+Defined in: `screens/history.md`
+
+| Key | English |
+|---|---|
+| `history.title` | History |
+| `history.breadcrumb` | History |
+| `history.versions` | Versions |
+| `history.version.select` | Version |
+| `history.version.approver` | Approved by {role} |
+| `history.version.fromCases` | From {count, plural, one {# case} other {# cases}} |
+| `history.detail.approved` | Approved by {role} on {date, date, medium} at {date, time, short} |
+| `history.detail.fromCases` | From {count, plural, one {# resolved case} other {# resolved cases}} |
+| `history.twg.label` | Teamwork Graph: |
+| `history.twg.published` | Published |
+| `history.twg.pending` | Publishing |
+| `history.twg.notPublished` | Not published: {reason} |
+| `history.twg.reason.permissions` | this project's permissions can't be mirrored safely |
+| `history.twg.error` | Couldn't load the Teamwork Graph status. |
+| `history.twg.retry` | Retry publishing |
+| `history.diff.title` | Changes from v{from} |
+| `history.diff.compare` | Compare |
+| `history.diff.with` | with v{to} |
+| `history.diff.none` | No changes to steps or conditions. |
+| `history.onlyV1` | Only one version so far. Changes appear here when there's a v2. |
+| `history.reads.title` | Agent reads (last 90 days) |
+| `history.reads.col.surface` | Read by |
+| `history.reads.col.version` | Version |
+| `history.reads.col.time` | Time |
+| `history.reads.col.item` | Work item |
+| `history.reads.col.reader` | On behalf of |
+| `history.reads.surface.rovo` | Rovo agent |
+| `history.reads.surface.mcp` | MCP client |
+| `history.reads.surface.skill` | skill.md |
+| `history.reads.anyUser` | a user |
+| `history.reads.noItem` | Not tied to a work item |
+| `history.reads.empty` | No agent has read this procedure in the last 90 days. |
+| `history.reads.retention` | Agent reads are kept for 90 days. |
+| `history.reads.error` | Couldn't load agent reads. |
+| `history.empty.title` | No approved versions yet |
+| `history.empty.body` | Versions appear here once the draft is approved. |
+| `history.empty.action` | Review draft |
+| `history.error.title` | Couldn't load version history |
+| `history.error.body` | Jira didn't respond in time. Approved versions are never lost. Try again. |
+
+## `issuePanel.*`
+
+Defined in: `screens/issue-panel.md`
+
+| Key | English |
+|---|---|
+| `issuePanel.title` | Trodden procedure |
+| `issuePanel.now` | Now: step {current, number} of {total, number} |
+| `issuePanel.next` | Next |
+| `issuePanel.next.because` | Because {field} is {value} ({operator} {threshold}) |
+| `issuePanel.next.otherwise` | If not: {step} |
+| `issuePanel.next.last` | This is the last step. |
+| `issuePanel.agents` | Agents |
+| `issuePanel.reads.item` | {surface} read v{version} at {time, time, short} |
+| `issuePanel.reads.itemDate` | {surface} read v{version} on {time, date, medium} at {time, time, short} |
+| `issuePanel.reads.onBehalf` | for {name} |
+| `issuePanel.reads.none` | No agent has read the procedure for this item. |
+| `issuePanel.reads.more` | All agent reads |
+| `issuePanel.reads.error` | Couldn't load agent reads. |
+| `issuePanel.viewProcedure` | View procedure |
+| `issuePanel.empty.body` | No version is approved for this work type yet, so agents are told there's no approved procedure. |
+| `issuePanel.empty.action` | Review draft |
+| `issuePanel.unknown.body` | This item is in {status}, which v{version} doesn't include. The workflow may have changed since v{version}. |
+| `issuePanel.unknown.action` | Open procedure |
+| `issuePanel.notStarted` | Not started yet |
+| `issuePanel.resolved.followed` | Resolved. Followed v{version}. |
+| `issuePanel.resolved.deviated` | Resolved. Differed from v{version}: {step} skipped. |
+| `issuePanel.resolved.notChecked` | Resolved before v{version} was approved, so it isn't checked. |
+| `issuePanel.error.title` | Couldn't load the procedure |
+| `issuePanel.error.body` | Jira didn't respond in time. |
+| `issuePanel.paused` | Agent responses are paused by an admin. |
+
+## `admin.*`
+
+Defined in: `screens/admin.md`
+
+| Key | English |
+|---|---|
+| `admin.title` | Trodden settings |
+| `admin.sample.title` | Sample workspace |
+| `admin.sample.empty.title` | Try Trodden on sample data |
+| `admin.sample.empty.body` | Creates a project with about 50 resolved refund cases from a fictional process, with teams instead of people. It uses real Jira data on this site, and you can remove it later. |
+| `admin.sample.load` | Load sample |
+| `admin.sample.seeding` | Creating sample cases: {done, number} of {total, number} |
+| `admin.sample.seedingNote` | You can leave this page. Creating continues. |
+| `admin.sample.failed.title` | Creating the sample stopped |
+| `admin.sample.failed.reason` | Stopped at {done, number} of {total, number}: {reason} |
+| `admin.sample.failed.reasonJira` | Jira limited how fast Trodden could create work items. |
+| `admin.sample.failed.reasonPermission` | Jira rejected a request. Check that you are a site admin. |
+| `admin.sample.resume` | Resume |
+| `admin.sample.previous.title` | Sample found from a previous install |
+| `admin.sample.previous.body` | Project {key} was created by an earlier install of Trodden. Use it again, or delete it. |
+| `admin.sample.adopt` | Use this sample |
+| `admin.sample.deletePrevious` | Delete it |
+| `admin.sample.deleteConfirm.title` | Delete project {key}? |
+| `admin.sample.deleteConfirm.body` | This deletes the sample project and its work items from Jira. Procedures for it are removed too. |
+| `admin.sample.deleteConfirm.action` | Delete {key} |
+| `admin.sample.ready` | {workType} ({key}): {count, plural, one {# case} other {# cases}} created. Fictional data. |
+| `admin.sample.open` | Open sample project |
+| `admin.sample.simulate` | Simulate new work |
+| `admin.sample.simulateHelp` | Resolves {count, plural, one {# new sample case} other {# new sample cases}}, some skipping a step, and checks them against the approved version. |
+| `admin.sample.simulateNeedsApproval` | Approve v1 of the sample procedure first. New work is only checked against an approved version. |
+| `admin.sample.simulating` | Resolving new sample cases: {done, number} of {total, number} |
+| `admin.sample.simulated` | {count, plural, one {# sample case} other {# sample cases}} resolved and queued for checking. |
+| `admin.sample.simulatedLink` | View drift |
+| `admin.sample.remove` | Remove sample |
+| `admin.sample.removeConfirm.title` | Remove the sample? |
+| `admin.sample.removeConfirm.body` | This deletes project {key}, its fields' sample values and its procedure. Other projects are not touched. |
+| `admin.sample.removeConfirm.action` | Remove sample |
+| `admin.sample.removing` | Removing sample: {done, number} of {total, number} |
+| `admin.owners.title` | Procedures and owners |
+| `admin.owners.col.project` | Project |
+| `admin.owners.col.workType` | Work type |
+| `admin.owners.col.owner` | Owner |
+| `admin.owners.assign` | Assign owner |
+| `admin.owners.change` | Change owner |
+| `admin.owners.empty` | No procedures yet. Create one for a work type and assign its owner. |
+| `admin.owner.dialogTitle` | Assign an owner |
+| `admin.owner.project` | Project |
+| `admin.owner.workType` | Work type |
+| `admin.owner.person` | Owner |
+| `admin.owner.personHelp` | The owner finds, reviews and approves this procedure. |
+| `admin.owner.team` | Owner team (optional) |
+| `admin.owner.teamHelp` | Shown instead of the owner's name, for example "Finance operations". |
+| `admin.owner.save` | Save owner |
+| `admin.owner.saved` | Owner saved |
+| `admin.settings.title` | Settings |
+| `admin.kill.label` | Pause LLM and agents |
+| `admin.kill.help` | Stops wording suggestions and agent responses on this site. Procedures stay readable in Jira. |
+| `admin.kill.onBody` | Agents are told procedures are paused. Discovery still runs with Jira names. |
+| `admin.kill.confirm.title` | Pause LLM and agents? |
+| `admin.kill.confirm.body` | Rovo agents and MCP clients stop getting procedures until you turn this off. |
+| `admin.kill.confirm.action` | Pause |
+| `admin.names.label` | Show people's names |
+| `admin.names.help` | Off by default. When off, Trodden shows roles and teams, such as "the procedure owner". |
+| `admin.drift.label` | Drift alerts |
+| `admin.drift.field` | Raise drift after {k} of the last {n} cases |
+| `admin.drift.k` | Cases that changed |
+| `admin.drift.n` | Recent cases |
+| `admin.drift.help` | Default: 3 of the last 10. |
+| `admin.drift.error.range` | Recent cases must be a whole number from 3 to 50. |
+| `admin.drift.error.kOverN` | Cases that changed must be from 1 to {n, number}. |
+| `admin.settings.save` | Save |
+| `admin.settings.saved` | Settings saved |
+| `admin.health.title` | Health |
+| `admin.health.runs` | Recent runs |
+| `admin.health.runs.item` | {workType}: {count, plural, one {# case} other {# cases}} |
+| `admin.health.runs.empty` | No runs yet. |
+| `admin.health.failures` | {count, plural, one {# failure} other {# failures}} in the last 7 days |
+| `admin.health.spend` | Today's LLM use |
+| `admin.health.spendValue` | {used, number} of {cap, number} tokens |
+| `admin.health.spendCost` | about {cost, number, ::currency/USD} |
+| `admin.health.spendCapped` | Today's limit is reached. Wording falls back to Jira names until tomorrow. |
+| `admin.health.pending` | Pending publications |
+| `admin.health.pendingValue` | {count, plural, =0 {None} one {# version waiting} other {# versions waiting}} |
+| `admin.health.retry` | Retry |
+| `admin.health.error` | Couldn't load health. |
+| `admin.twg.title` | Teamwork Graph |
+| `admin.twg.notConnected.body` | Approved procedures aren't published to Teamwork Graph yet. Rovo agents, MCP clients and skill.md work without it. |
+| `admin.twg.connected.body` | Approved procedures are published, visible only to people who can browse the project. |
+| `admin.twg.howTo` | How to connect |
+| `admin.twg.step1` | In Atlassian Administration, open Connected apps and find Trodden. |
+| `admin.twg.step2` | Create the Teamwork Graph connection for this site. |
+| `admin.twg.step3` | Come back here and press Retry under Pending publications. |
+| `admin.error.title` | Couldn't load settings |
+| `admin.error.body` | Jira didn't respond in time. Try again. |
