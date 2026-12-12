@@ -1,3 +1,16 @@
 {
-  "app.placeholder": "Trodden is installed. Procedures will appear here."
+  "app.placeholder": "Trodden is installed. Procedures will appear here.",
+  "procedure.settings.title": "Procedure settings",
+  "procedure.settings.names.label": "Show people's names",
+  "procedure.settings.names.help": "Off by default. When off, Trodden shows roles and teams, such as \"the procedure owner\".",
+  "procedure.settings.names.readOnly": "Only the procedure owner or a project admin can change this.",
+  "procedure.settings.names.loading": "Loading settings…",
+  "procedure.settings.names.loadError": "Couldn't load this setting.",
+  "procedure.settings.names.saveError": "Couldn't save. The setting is unchanged.",
+  "procedure.settings.names.saved": "Saved",
+  "common.retry": "Try again",
+  "procedure.settings.names.currentOff": "Currently off.",
+  "procedure.settings.names.currentOn": "Currently on: people's names are shown on this procedure.",
+  "procedure.settings.names.saving": "Saving…",
+  "procedure.settings.names.saveErrorBody": "Try the switch again."
 }
