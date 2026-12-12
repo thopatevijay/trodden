@@ -9,6 +9,16 @@ modules:
   function:
     - key: resolver
       handler: handlers/index.handler
+    - key: lifecycle
+      handler: handlers/lifecycle.handler
+  # Migrations on install and upgrade (ADR-0023). Forge sends upgraded:app for major versions only;
+  # ensureMigrated covers every other path lazily.
+  trigger:
+    - key: trodden-lifecycle
+      function: lifecycle
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
   jira:projectPage:
     - key: trodden-project-page
       title: Trodden
