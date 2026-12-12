@@ -1,0 +1,100 @@
+{
+ "body": {
+  "assigneeType": "PROJECT_LEAD",
+  "avatarUrls": {},
+  "components": [],
+  "description": "Trodden M0-03 spike",
+  "entityId": "5ff945bd-6372-4e00-92f0-9aa45a278d71",
+  "expand": "description,lead,issueTypes,url,projectKeys,permissions,insight",
+  "id": "10215",
+  "isLiveTemplate": false,
+  "isPrivate": true,
+  "issueTypes": [
+   {
+    "avatarId": 10318,
+    "description": "A small, distinct piece of work.",
+    "hierarchyLevel": 0,
+    "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+    "id": "10002",
+    "name": "Task",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
+    "subtask": false
+   },
+   {
+    "avatarId": 10316,
+    "description": "A small piece of work that's part of a larger task.",
+    "hierarchyLevel": -1,
+    "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10316?size=medium",
+    "id": "10003",
+    "name": "Sub-task",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10003",
+    "subtask": true
+   }
+  ],
+  "key": "TRODJRX",
+  "lead": {
+   "accountId": "acc-03",
+   "active": true,
+   "avatarUrls": {},
+   "displayName": "User acc-03",
+   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-03"
+  },
+  "name": "TRODJRX spike",
+  "projectTypeKey": "business",
+  "properties": {},
+  "roles": {
+   "Administrators": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10215/role/10002",
+   "Collaborator": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10215/role/10201",
+   "Customer Service Team": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10215/role/10200",
+   "Member": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10215/role/10019",
+   "Service Desk Customers": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10215/role/10004",
+   "Service Desk Team": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10215/role/10005",
+   "atlassian-addons-project-access": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10215/role/10003",
+   "atlassian-member-role": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10215/role/10186",
+   "jira-guest-member": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10215/role/10151"
+  },
+  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10215",
+  "simplified": false,
+  "style": "classic",
+  "uuid": "5ff945bd-6372-4e00-92f0-9aa45a278d71",
+  "versions": []
+ },
+ "headers": {
+  "atl-paas-sp-origin-region": "us-east-1",
+  "atl-request-id": "8c0ae6a7-1e8d-4887-b9f8-0fa5b9f32dad",
+  "atl-traceid": "c64c5882cfd449178cbd52c48a963f76",
+  "cache-control": "no-cache, no-store, no-transform",
+  "connection": "keep-alive",
+  "content-encoding": "br",
+  "content-type": "application/json;charset=UTF-8",
+  "date": "Sat, 12 Dec 2026 14:52:04 GMT",
+  "forge-proxy-upstream-latency": "168",
+  "ratelimit": "\"jira-burst-based\";r=349;t=1",
+  "ratelimit-policy": "\"jira-burst-based\";q=100;w=1",
+  "server": "envoy",
+  "server-timing": "cdn-upstream-layer;desc=\"EDGE\",cdn-upstream-dns;dur=0,cdn-upstream-connect;dur=0,cdn-upstream-fbl;dur=148,atl-edge;dur=147,atl-edge-internal;dur=3,atl-edge-upstream;dur=144,atl-edge-pop;desc=\"aws-us-east-1\",cdn-cache-miss,cdn-pop;desc=\"IAD55-P2\",cdn-rid;desc=\"rFgB4bP2OG7mlJS8dJ_uOtOc_aJKTF8g-ijbnbwUWGEsxBJ70DIbsw==\",cdn-downstream-fbl;dur=152",
+  "strict-transport-security": "max-age=63072000; preload",
+  "timing-allow-origin": "*",
+  "transfer-encoding": "chunked",
+  "vary": "Accept-Encoding",
+  "via": "1.1 1531d925e2f1f9058974d2e519bbc57e.cloudfront.net (CloudFront)",
+  "x-aaccountid": "acc-03",
+  "x-amz-cf-id": "rFgB4bP2OG7mlJS8dJ_uOtOc_aJKTF8g-ijbnbwUWGEsxBJ70DIbsw==",
+  "x-amz-cf-pop": "IAD55-P2",
+  "x-arequestid": "5bb3c7af0632dc67c9faf93a56e0d191",
+  "x-cache": "Miss from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-envoy-upstream-service-time": "172",
+  "x-frame-options": "SameOrigin",
+  "x-ratelimit-limit": "350",
+  "x-ratelimit-remaining": "349",
+  "x-trace-id": "c64c5882cfd449178cbd52c48a963f76",
+  "x-xss-protection": "1; mode=block"
+ },
+ "recorded": "2026-12-12",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/project/TRODJRX"
+ },
+ "status": 200
+}

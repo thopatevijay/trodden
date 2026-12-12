@@ -1,0 +1,45 @@
+{
+ "body": {
+  "errorMessages": [
+   "Issue does not exist or you do not have permission to see it."
+  ],
+  "errors": {}
+ },
+ "headers": {
+  "atl-paas-sp-origin-region": "us-east-1",
+  "atl-request-id": "150e9d5f-20b2-48e0-8d93-a5c768466dc3",
+  "atl-traceid": "c64c5882cfd449178cbd52c48a963f76",
+  "cache-control": "no-cache, no-store, no-transform",
+  "connection": "keep-alive",
+  "content-encoding": "br",
+  "content-type": "application/json;charset=UTF-8",
+  "date": "Sat, 12 Dec 2026 14:52:04 GMT",
+  "forge-proxy-upstream-latency": "136",
+  "ratelimit": "\"jira-burst-based\";r=399;t=1",
+  "ratelimit-policy": "\"jira-burst-based\";q=150;w=1",
+  "server": "envoy",
+  "server-timing": "atl-edge;dur=119,atl-edge-internal;dur=13,atl-edge-upstream;dur=106,atl-edge-pop;desc=\"aws-us-east-1\"",
+  "strict-transport-security": "max-age=63072000; preload",
+  "timing-allow-origin": "*",
+  "transfer-encoding": "chunked",
+  "via": "1.1 3203c4b5504fa019a752072f0419ef6a.cloudfront.net (CloudFront)",
+  "x-aaccountid": "acc-03",
+  "x-amz-cf-id": "FbJBq1IfbuHft1ZQhHN_b-ykGZ_lxY8T9SpZxOmSBIdIo8xcqGC8PA==",
+  "x-amz-cf-pop": "IAD12-P3",
+  "x-arequestid": "6a246747bafd667903dd6132c0e61c87",
+  "x-cache": "Error from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-envoy-upstream-service-time": "143",
+  "x-frame-options": "SameOrigin",
+  "x-ratelimit-limit": "400",
+  "x-ratelimit-remaining": "399",
+  "x-trace-id": "c64c5882cfd449178cbd52c48a963f76",
+  "x-xss-protection": "1; mode=block"
+ },
+ "recorded": "2026-12-12",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/issue/TRODJRX-1"
+ },
+ "status": 404
+}

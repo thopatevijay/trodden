@@ -1,0 +1,274 @@
+{
+ "body": {
+  "isLast": true,
+  "maxResults": 100,
+  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/TRODJR-2/changelog?maxResults=100&startAt=0",
+  "startAt": 0,
+  "total": 9,
+  "values": [
+   {
+    "author": {
+     "accountId": "acc-02",
+     "accountType": "app",
+     "active": true,
+     "avatarUrls": {},
+     "displayName": "User acc-02",
+     "emailAddress": "REDACTED-EMAIL",
+     "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+    },
+    "created": "2026-12-12T09:43:08.126-0500",
+    "id": "243788",
+    "items": [
+     {
+      "field": "TRODJR Team",
+      "fieldId": "customfield_10888",
+      "fieldtype": "custom",
+      "from": "10644",
+      "fromString": "Triage",
+      "to": "10645",
+      "toString": "Engineering"
+     }
+    ]
+   },
+   {
+    "author": {
+     "accountId": "acc-02",
+     "accountType": "app",
+     "active": true,
+     "avatarUrls": {},
+     "displayName": "User acc-02",
+     "emailAddress": "REDACTED-EMAIL",
+     "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+    },
+    "created": "2026-12-12T09:43:08.564-0500",
+    "id": "243789",
+    "items": [
+     {
+      "field": "status",
+      "fieldId": "status",
+      "fieldtype": "jira",
+      "from": "10032",
+      "fromString": "Backlog",
+      "to": "10033",
+      "toString": "Selected for Development"
+     }
+    ]
+   },
+   {
+    "author": {
+     "accountId": "acc-02",
+     "accountType": "app",
+     "active": true,
+     "avatarUrls": {},
+     "displayName": "User acc-02",
+     "emailAddress": "REDACTED-EMAIL",
+     "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+    },
+    "created": "2026-12-12T09:43:09.135-0500",
+    "id": "243790",
+    "items": [
+     {
+      "field": "TRODJR Team",
+      "fieldId": "customfield_10888",
+      "fieldtype": "custom",
+      "from": "10645",
+      "fromString": "Engineering",
+      "to": "10646",
+      "toString": "QA"
+     }
+    ]
+   },
+   {
+    "author": {
+     "accountId": "acc-02",
+     "accountType": "app",
+     "active": true,
+     "avatarUrls": {},
+     "displayName": "User acc-02",
+     "emailAddress": "REDACTED-EMAIL",
+     "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+    },
+    "created": "2026-12-12T09:43:09.538-0500",
+    "id": "243791",
+    "items": [
+     {
+      "field": "status",
+      "fieldId": "status",
+      "fieldtype": "jira",
+      "from": "10033",
+      "fromString": "Selected for Development",
+      "to": "3",
+      "toString": "In Progress"
+     }
+    ]
+   },
+   {
+    "author": {
+     "accountId": "acc-02",
+     "accountType": "app",
+     "active": true,
+     "avatarUrls": {},
+     "displayName": "User acc-02",
+     "emailAddress": "REDACTED-EMAIL",
+     "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+    },
+    "created": "2026-12-12T09:43:10.154-0500",
+    "id": "243792",
+    "items": [
+     {
+      "field": "TRODJR Team",
+      "fieldId": "customfield_10888",
+      "fieldtype": "custom",
+      "from": "10646",
+      "fromString": "QA",
+      "to": "10645",
+      "toString": "Engineering"
+     }
+    ]
+   },
+   {
+    "author": {
+     "accountId": "acc-02",
+     "accountType": "app",
+     "active": true,
+     "avatarUrls": {},
+     "displayName": "User acc-02",
+     "emailAddress": "REDACTED-EMAIL",
+     "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+    },
+    "created": "2026-12-12T09:43:10.553-0500",
+    "id": "243793",
+    "items": [
+     {
+      "field": "status",
+      "fieldId": "status",
+      "fieldtype": "jira",
+      "from": "3",
+      "fromString": "In Progress",
+      "to": "10033",
+      "toString": "Selected for Development"
+     }
+    ]
+   },
+   {
+    "author": {
+     "accountId": "acc-02",
+     "accountType": "app",
+     "active": true,
+     "avatarUrls": {},
+     "displayName": "User acc-02",
+     "emailAddress": "REDACTED-EMAIL",
+     "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+    },
+    "created": "2026-12-12T09:43:10.966-0500",
+    "id": "243794",
+    "items": [
+     {
+      "field": "TRODJR Team",
+      "fieldId": "customfield_10888",
+      "fieldtype": "custom",
+      "from": "10645",
+      "fromString": "Engineering",
+      "to": "10646",
+      "toString": "QA"
+     }
+    ]
+   },
+   {
+    "author": {
+     "accountId": "acc-02",
+     "accountType": "app",
+     "active": true,
+     "avatarUrls": {},
+     "displayName": "User acc-02",
+     "emailAddress": "REDACTED-EMAIL",
+     "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+    },
+    "created": "2026-12-12T09:43:11.293-0500",
+    "id": "243795",
+    "items": [
+     {
+      "field": "status",
+      "fieldId": "status",
+      "fieldtype": "jira",
+      "from": "10033",
+      "fromString": "Selected for Development",
+      "to": "3",
+      "toString": "In Progress"
+     }
+    ]
+   },
+   {
+    "author": {
+     "accountId": "acc-02",
+     "accountType": "app",
+     "active": true,
+     "avatarUrls": {},
+     "displayName": "User acc-02",
+     "emailAddress": "REDACTED-EMAIL",
+     "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+    },
+    "created": "2026-12-12T09:43:11.957-0500",
+    "id": "243796",
+    "items": [
+     {
+      "field": "resolution",
+      "fieldId": "resolution",
+      "fieldtype": "jira",
+      "from": null,
+      "fromString": null,
+      "to": "10000",
+      "toString": "Done"
+     },
+     {
+      "field": "status",
+      "fieldId": "status",
+      "fieldtype": "jira",
+      "from": "3",
+      "fromString": "In Progress",
+      "to": "10002",
+      "toString": "Done"
+     }
+    ]
+   }
+  ]
+ },
+ "headers": {
+  "atl-paas-sp-origin-region": "us-east-1",
+  "atl-request-id": "a1961a42-5767-4603-aee3-bf0f7fdd2117",
+  "atl-traceid": "45694d3cd2bf443f8fc6923c27fe6549",
+  "cache-control": "no-cache, no-store, no-transform",
+  "connection": "keep-alive",
+  "content-encoding": "br",
+  "content-type": "application/json;charset=UTF-8",
+  "date": "Sat, 12 Dec 2026 14:57:15 GMT",
+  "forge-proxy-upstream-latency": "121",
+  "ratelimit": "\"jira-burst-based\";r=198;t=1",
+  "ratelimit-policy": "\"jira-burst-based\";q=200;w=1",
+  "server": "envoy",
+  "server-timing": "cdn-upstream-layer;desc=\"EDGE\",cdn-upstream-dns;dur=0,cdn-upstream-connect;dur=0,cdn-upstream-fbl;dur=101,atl-edge;dur=100,atl-edge-internal;dur=4,atl-edge-upstream;dur=96,atl-edge-pop;desc=\"aws-us-east-1\",cdn-cache-miss,cdn-pop;desc=\"IAD12-P2\",cdn-rid;desc=\"qQuy-_Hnl0MdS0dTthF2W43EkjNGl-2TcXHgUSM-3z6Nt-XynigQUg==\",cdn-downstream-fbl;dur=104",
+  "strict-transport-security": "max-age=63072000; preload",
+  "timing-allow-origin": "*",
+  "transfer-encoding": "chunked",
+  "vary": "Accept-Encoding",
+  "via": "1.1 5d4199dbed922d7847172f5631f32dbc.cloudfront.net (CloudFront)",
+  "x-aaccountid": "acc-01",
+  "x-amz-cf-id": "qQuy-_Hnl0MdS0dTthF2W43EkjNGl-2TcXHgUSM-3z6Nt-XynigQUg==",
+  "x-amz-cf-pop": "IAD12-P2",
+  "x-arequestid": "04f201f8ec7c75bd87ec4f7abcfb5bea",
+  "x-cache": "Miss from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-envoy-upstream-service-time": "129",
+  "x-frame-options": "SameOrigin",
+  "x-ratelimit-limit": "200",
+  "x-ratelimit-remaining": "198",
+  "x-trace-id": "45694d3cd2bf443f8fc6923c27fe6549",
+  "x-xss-protection": "1; mode=block"
+ },
+ "recorded": "2026-12-12",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/issue/TRODJR-2/changelog"
+ },
+ "status": 200
+}
