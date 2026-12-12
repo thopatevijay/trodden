@@ -1,0 +1,72 @@
+import { canBrowse, isProjectAdmin, isSiteAdmin, type PermissionOptions } from '../adapters/permissions';
+import type { ProjectId } from '../domain/ids';
+import { contextIds, type ContextIds, type ResolverRequest } from './context';
+
+/**
+ * Server-side guards (ADR-0011). Every resolver is wrapped by one. No access returns exactly the
+ * same response as a missing object (STRIDE "information disclosure"): it never says the object
+ * exists, and never names an owner or any account.
+ */
+
+export type NotFound = { readonly ok: false; readonly error: 'not_found' };
+export const NOT_FOUND: NotFound = Object.freeze({ ok: false, error: 'not_found' });
+
+/** The response for a missing object; byte-identical to the forbidden one. */
+export function notFound(): NotFound {
+  return NOT_FOUND;
+}
+
+/** A permission set, so tests can replace the adapter. */
+export interface Permissions {
+  canBrowse(projectIds: readonly ProjectId[]): Promise<Set<ProjectId>>;
+  isProjectAdmin(projectId: ProjectId): Promise<boolean>;
+  isSiteAdmin(): Promise<boolean>;
+}
+
+export function userPermissions(options: PermissionOptions = {}): Permissions {
+  return {
+    canBrowse: (ids) => canBrowse(ids, options),
+    isProjectAdmin: (id) => isProjectAdmin(id, options),
+    isSiteAdmin: () => isSiteAdmin(options),
+  };
+}
+
+/** The user may browse the context project. */
+export async function requireBrowse(ctx: ContextIds, perms: Permissions = userPermissions()): Promise<boolean> {
+  if (ctx.accountId === null || ctx.projectId === undefined) return false;
+  return (await perms.canBrowse([ctx.projectId])).has(ctx.projectId);
+}
+
+/** The user may browse and administer the context project. */
+export async function requireProjectAdmin(ctx: ContextIds, perms: Permissions = userPermissions()): Promise<boolean> {
+  if (!(await requireBrowse(ctx, perms)) || ctx.projectId === undefined) return false;
+  return perms.isProjectAdmin(ctx.projectId);
+}
+
+/** The user is a Jira administrator. */
+export async function requireSiteAdmin(ctx: ContextIds, perms: Permissions = userPermissions()): Promise<boolean> {
+  if (ctx.accountId === null) return false;
+  return perms.isSiteAdmin();
+}
+
+export type Policy = 'browse' | 'project_admin' | 'site_admin';
+const REQUIRE: Readonly<Record<Policy, (ctx: ContextIds, perms: Permissions) => Promise<boolean>>> = {
+  browse: requireBrowse,
+  project_admin: requireProjectAdmin,
+  site_admin: requireSiteAdmin,
+};
+
+/** Marks a guarded resolver; the resolver-map test asserts every resolver carries it. */
+export const GUARD = Symbol('trodden.guard');
+
+export type GuardedResolver<R> = ((req: ResolverRequest) => Promise<R | NotFound>) & { readonly [GUARD]: Policy };
+
+/** Wraps a resolver: it runs only when `policy` holds for the context IDs, else `NOT_FOUND`. */
+export function guarded<R>(policy: Policy, handler: (req: ResolverRequest, ctx: ContextIds) => Promise<R> | R, perms?: () => Permissions): GuardedResolver<R> {
+  const run = async (req: ResolverRequest): Promise<R | NotFound> => {
+    const ctx = contextIds(req);
+    const allowed = await REQUIRE[policy](ctx, perms === undefined ? userPermissions() : perms());
+    return allowed ? handler(req, ctx) : NOT_FOUND;
+  };
+  return Object.assign(run, { [GUARD]: policy });
+}
