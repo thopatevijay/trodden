@@ -1,6 +1,7 @@
 import { guarded, type GuardedResolver } from '../guard';
 import { settingsResolvers } from './settings';
-import { forgeDeps, getRun, listWorkTypes, startDiscovery, type PageDeps } from './projectPage';
+import { start, status } from './discovery';
+import { forgeDeps, getRun, listWorkTypes, type PageDeps } from './projectPage';
 
 /** Built on first use, so a module import does nothing with Forge. */
 let deps: PageDeps | null = null;
@@ -17,6 +18,9 @@ export const RESOLVERS: Readonly<Record<string, GuardedResolver<unknown>>> = {
   ...settingsResolvers(),
   // Project page (M1-03): list work types and their latest run; start finding a procedure; poll a run.
   listWorkTypes: guarded('browse', (_req, ctx) => listWorkTypes(ctx, live())),
-  startDiscovery: guarded('discovery_starter', (req, ctx) => startDiscovery(req, ctx, live())),
+  // The draft read for the skeleton page (M2-07 replaces it with the review screen).
   getRun: guarded('browse', (req, ctx) => getRun(req, ctx, live())),
+  // Discovery pipeline (M2-03): start a run (one active run per procedure) and poll its status.
+  'discovery.start': guarded('discovery_starter', (req, ctx) => start(req, ctx, live())),
+  'discovery.status': guarded('browse', (req, ctx) => status(req, ctx, live())),
 };

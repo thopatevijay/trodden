@@ -18,9 +18,15 @@ export interface DraftView {
 }
 export type GetRun = NotFound | { state: RunState; casesN: number | null; errorCode: string | null; draft: DraftView | null };
 
+export type RunStatus = NotFound | { state: RunState; step: string | null; casesN: number | null; errorCode: string | null };
+
 export interface Api {
   listWorkTypes(): Promise<ListWorkTypes>;
+  /** `discovery.start` (M2-03). */
   startDiscovery(issueTypeId: string): Promise<StartDiscovery>;
+  /** `discovery.status`: polled every 2 s while a run is active. */
+  status(runId: string): Promise<RunStatus>;
+  /** The draft read, once the run is `drafted`. */
   getRun(runId: string): Promise<GetRun>;
 }
 

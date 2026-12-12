@@ -2,9 +2,13 @@ import { describe, expect, it, vi } from 'vitest';
 import { replay, TRODJR, TRODJR_PROJECT } from '../../adapters/jira/replay';
 import { memoryRunStore } from '../../adapters/sql/runs.fake';
 import type { AccountId, ProjectId } from '../../domain/ids';
-import { collectRun, type CollectPayload } from '../consumers/collect';
+import { memoryLeaseStore } from '../../adapters/sql/pipeline.fakes';
+import { collectRun } from '../consumers/discovery-collect';
+import { labelRun } from '../consumers/discovery-label';
+import type { DiscoveryEvent } from '../consumers/pipeline';
+import { start as startDiscovery } from './discovery';
 import { NOT_FOUND } from '../guard';
-import { getRun, listWorkTypes, startDiscovery, type PageDeps } from './projectPage';
+import { getRun, listWorkTypes, type PageDeps } from './projectPage';
 
 vi.mock('@forge/api', () => ({ default: {}, assumeTrustedRoute: (p: string) => p }));
 vi.mock('@forge/sql', () => ({ sql: {}, migrationRunner: {} }));
@@ -13,7 +17,7 @@ vi.mock('@forge/events', () => ({ Queue: class {} }));
 const ctx = { accountId: 'acc-01' as AccountId, projectId: TRODJR_PROJECT as ProjectId };
 
 function deps(overrides: Partial<PageDeps> = {}) {
-  const sent: CollectPayload[] = [];
+  const sent: DiscoveryEvent[] = [];
   const store = memoryRunStore();
   let t = 1_000;
   const d: PageDeps = {
@@ -32,7 +36,7 @@ function deps(overrides: Partial<PageDeps> = {}) {
   return { d, sent, store };
 }
 
-describe('startDiscovery', () => {
+describe('discovery.start', () => {
   it('uses the context project, never a projectId in the payload, and queues only { runId }', async () => {
     const { d, sent, store } = deps();
     const res = await startDiscovery({ payload: { issueTypeId: '10002', projectId: '99999' } }, ctx, d);
@@ -91,7 +95,9 @@ describe('getRun when drafted', () => {
   it('returns the draft with "n of N" counts and status names resolved now', async () => {
     const { d } = deps();
     const started = (await startDiscovery({ payload: { issueTypeId: '10002' } }, ctx, d)) as { runId: string };
-    await collectRun(started.runId, { store: d.store, jira: replay(...TRODJR), log: () => undefined });
+    const pipeline = { store: d.store, jira: replay(...TRODJR, (r) => (r.path === '/rest/api/3/field' ? 'P8-fields.json' : null)), lease: { store: memoryLeaseStore() }, enqueue: () => Promise.resolve(), log: () => undefined };
+    expect(await collectRun(started.runId, pipeline)).toBe('collected');
+    expect(await labelRun(started.runId, pipeline)).toBe('drafted');
     const res = await getRun({ payload: { runId: started.runId } }, ctx, d);
     if (res === NOT_FOUND || !('draft' in res) || res.draft === null) throw new Error('expected a draft');
     expect(res.state).toBe('drafted');

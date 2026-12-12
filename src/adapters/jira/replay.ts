@@ -9,11 +9,13 @@ import type { JiraRequest, JiraTransport } from './http';
 export interface Recorded {
   readonly status: number;
   readonly body: unknown;
+  /** Response headers as recorded (lower-case names). */
+  readonly headers?: Readonly<Record<string, string>>;
 }
 
 export function fixture(name: string): Recorded {
-  const raw = JSON.parse(readFileSync(join('fixtures/jira', name), 'utf8')) as { status?: number; body?: unknown; response?: Recorded };
-  return raw.response ?? { status: raw.status ?? 0, body: raw.body };
+  const raw = JSON.parse(readFileSync(join('fixtures/jira', name), 'utf8')) as { status?: number; body?: unknown; headers?: Record<string, string>; response?: Recorded };
+  return raw.response ?? { status: raw.status ?? 0, body: raw.body, ...(raw.headers === undefined ? {} : { headers: raw.headers }) };
 }
 
 export type Route = (req: JiraRequest) => string | Recorded | null;
@@ -27,7 +29,8 @@ export function replay(...routes: Route[]): JiraTransport & { calls: JiraRequest
       const hit = route(req);
       if (hit === null) continue;
       const rec = typeof hit === 'string' ? fixture(hit) : hit;
-      return Promise.resolve({ status: rec.status, json: () => Promise.resolve(rec.body) });
+      const headers = Object.fromEntries(Object.entries(rec.headers ?? {}).map(([k, v]) => [k.toLowerCase(), v]));
+      return Promise.resolve({ status: rec.status, headers: { get: (n: string) => headers[n.toLowerCase()] ?? null }, json: () => Promise.resolve(rec.body) });
     }
     return Promise.reject(new Error(`no fixture for ${req.method} ${req.path}`));
   };

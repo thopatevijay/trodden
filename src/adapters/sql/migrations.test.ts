@@ -149,6 +149,12 @@ const EXPECTED: Readonly<Record<string, { columns: string[]; primaryKey: string;
     unique: [['idem_key']],
     indexes: [['kind', 'created_at']],
   },
+  run_step: {
+    columns: ['id', 'run_id', 'step', 'attempts', 'started_at', 'finished_at', 'jira_calls', 'cases_n', 'outcome'],
+    primaryKey: 'id',
+    unique: [],
+    indexes: [['run_id']],
+  },
 };
 
 const RESERVED = ['procedure', 'check', 'order', 'key', 'index', 'group'];

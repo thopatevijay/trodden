@@ -177,15 +177,20 @@ function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
 }
 
 function failureReason(code: string | null): string {
-  if (code === 'rate_limited' || code === 'jira_error') return t('draft.run.reason.jira');
-  if (code === 'no_resolved_items') return t('draft.run.reason.signal');
+  if (code === 'JIRA_RATE_LIMITED' || code === 'JIRA_ERROR' || code === 'rate_limited' || code === 'jira_error') return t('draft.run.reason.jira');
+  if (code === 'JIRA_TIMEOUT') return t('draft.run.reason.timeout');
+  if (code === 'NOT_ENOUGH_SIGNAL' || code === 'NO_DOMINANT_PATH' || code === 'no_resolved_items') return t('draft.run.reason.signal');
   return t('draft.run.reason.unknown');
 }
 
 function RunView({ api, runId, workType, issueTypeId, canStart, onBack, onRestart }: { api: Api; runId: string; workType: string; issueTypeId: string; canStart: boolean; onBack: () => void; onRestart: (runId: string) => void }) {
   const [run, setRun] = useState<GetRun | 'loading' | 'failed'>('loading');
   const load = useCallback(() => {
-    api.getRun(runId).then(setRun, () => setRun('failed'));
+    // Poll the light status; read the draft once, when the run is drafted (M2-03).
+    api
+      .status(runId)
+      .then((st) => (isNotFound(st) || st.state !== 'drafted' ? (isNotFound(st) ? st : { ...st, draft: null }) : api.getRun(runId)))
+      .then(setRun, () => setRun('failed'));
   }, [api, runId]);
   useEffect(load, [load]);
   const active = run !== 'loading' && run !== 'failed' && !isNotFound(run) && run.state !== 'drafted' && run.state !== 'failed';
@@ -195,13 +200,14 @@ function RunView({ api, runId, workType, issueTypeId, canStart, onBack, onRestar
     return () => clearTimeout(timer);
   }, [active, run, load]);
   if (run !== 'loading' && run !== 'failed' && isNotFound(run)) return <NotFoundPage />;
+  const restart = (): void => {
+    api.startDiscovery(issueTypeId).then((res) => (!isNotFound(res) && res.state === 'started' ? onRestart(res.runId) : load()), load);
+  };
   let body;
   if (run === 'loading') body = <div aria-busy="true"><div className="skeleton" /><div className="skeleton" /></div>;
   else if (run === 'failed') body = <Message tone="danger" title={t('draft.error.title')} body={t('draft.error.body')} action={{ label: t('common.retry'), onClick: load }} />;
   else if (run.state === 'failed') {
-    const retry = (): void => {
-      api.startDiscovery(issueTypeId).then((res) => (!isNotFound(res) && res.state === 'started' ? onRestart(res.runId) : load()), load);
-    };
+    const retry = restart;
     const back = { label: t('draft.back'), onClick: onBack };
     body = canStart ? (
       <Message tone="danger" title={t('draft.run.failedTitle')} body={failureReason(run.errorCode)} meta={t('error.runId', { runId })} action={{ label: t('draft.run.retry'), onClick: retry }} secondary={back} />
@@ -209,7 +215,18 @@ function RunView({ api, runId, workType, issueTypeId, canStart, onBack, onRestar
       <Message tone="danger" title={t('draft.run.failedTitle')} body={failureReason(run.errorCode)} meta={t('error.runId', { runId })} secondary={back} />
     );
   }
-  else if (run.state === 'drafted' && run.draft !== null) body = <DraftList draft={run.draft} />;
+  else if (run.state === 'drafted' && run.draft !== null) {
+    body = (
+      <>
+        <DraftList draft={run.draft} />
+        {canStart && (
+          <p className="actions">
+            <button type="button" className="button" onClick={restart}>{t('draft.approved.findAgain')}</button>
+          </p>
+        )}
+      </>
+    );
+  }
   else if (run.state === 'drafted') body = <Message tone="danger" title={t('draft.error.title')} body={t('draft.error.body')} action={{ label: t('common.retry'), onClick: load }} />;
   else body = (<><RunProgress state={run.state} /><p className="muted">{t('draft.run.note')}</p></>);
   const done = run !== 'loading' && run !== 'failed' && !isNotFound(run) && run.state === 'drafted' && run.draft !== null;

@@ -168,6 +168,24 @@ export const MIGRATIONS: readonly Migration[] = [
       ')',
     ]),
   },
+  {
+    // Discovery steps keyed by (run_id, step) (ADR-0006): attempts (429 requeues), timings, Jira calls, cases.
+    id: 'v009_run_step',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS run_step (',
+      'id VARCHAR(96) NOT NULL PRIMARY KEY,',
+      'run_id VARCHAR(64) NOT NULL,',
+      'step VARCHAR(16) NOT NULL,',
+      'attempts INT NOT NULL DEFAULT 0,',
+      'started_at BIGINT NOT NULL,',
+      'finished_at BIGINT NULL,',
+      'jira_calls INT NULL,',
+      'cases_n INT NULL,',
+      'outcome VARCHAR(32) NULL,',
+      'INDEX idx_run_step_run (run_id)',
+      ')',
+    ]),
+  },
 ];
 
 /** The subset of `MigrationRunner` this module uses; lets tests pass a fake. */

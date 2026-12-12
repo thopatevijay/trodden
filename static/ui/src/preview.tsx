@@ -61,13 +61,14 @@ const lists: Record<string, () => Promise<ListWorkTypes>> = {
 };
 const runs: Record<string, () => Promise<GetRun>> = {
   running: () => Promise.resolve({ state: 'collecting', casesN: null, errorCode: null, draft: null }),
-  failed: () => Promise.resolve({ state: 'failed', casesN: null, errorCode: 'no_resolved_items', draft: null }),
+  failed: () => Promise.resolve({ state: 'failed', casesN: null, errorCode: 'NOT_ENOUGH_SIGNAL', draft: null }),
   drafted: () => Promise.resolve(draft),
 };
 const api: Api = {
   listWorkTypes: lists[state] ?? lists.list ?? never,
   startDiscovery: () => Promise.resolve({ state: 'started', runId: 'run-1', existing: false }),
   getRun: runs[state] ?? (() => Promise.resolve(draft)),
+  status: (runId) => (runs[state] ?? (() => Promise.resolve(draft)))().then((r) => ('ok' in r ? r : { state: r.state, step: null, casesN: r.casesN, errorCode: r.errorCode, runId })),
 };
 
 const container = document.getElementById('root');

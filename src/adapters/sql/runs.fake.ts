@@ -3,13 +3,20 @@
  * run_result PK run_id, work_procedure UNIQUE (project_id, issue_type_id)). Counts every write.
  */
 import type { RunState } from '../../domain/run';
-import type { RunRow, RunStore, TransitionExtra } from './runs';
+import { stepId, type RunRow, type RunStore, type StepFinish, type TransitionExtra } from './runs';
 
-export function memoryRunStore(): RunStore & { writes: string[]; runs: Map<string, RunRow & { startedBy: string }>; results: Map<string, string>; active: Map<string, string> } {
+export function memoryRunStore(): RunStore & {
+  writes: string[];
+  runs: Map<string, RunRow & { startedBy: string }>;
+  results: Map<string, string>;
+  active: Map<string, string>;
+  steps: Map<string, { attempts: number; startedAt: number } & Partial<StepFinish>>;
+} {
   const procedures = new Map<string, { id: string; projectId: string; issueTypeId: string }>();
   const runs = new Map<string, RunRow & { startedBy: string }>();
   const results = new Map<string, string>();
   const active = new Map<string, string>();
+  const steps = new Map<string, { attempts: number; startedAt: number } & Partial<StepFinish>>();
   const writes: string[] = [];
   const log = (w: string) => writes.splice(writes.length, 0, w);
   let seq = 0;
@@ -18,6 +25,7 @@ export function memoryRunStore(): RunStore & { writes: string[]; runs: Map<strin
     runs,
     results,
     active,
+    steps,
     ensureProcedure(projectId, issueTypeId) {
       const k = `${projectId}/${issueTypeId}`;
       if (!procedures.has(k)) {
@@ -30,7 +38,7 @@ export function memoryRunStore(): RunStore & { writes: string[]; runs: Map<strin
     insertRun(run) {
       const p = [...procedures.values()].find((x) => x.id === run.procedureId);
       if (p === undefined) throw new Error('no procedure');
-      runs.set(run.id, { id: run.id, procedureId: run.procedureId, projectId: p.projectId, issueTypeId: p.issueTypeId, state: 'queued', casesN: null, errorCode: null, createdAt: run.at, updatedAt: run.at, startedBy: run.startedBy });
+      runs.set(run.id, { id: run.id, procedureId: run.procedureId, projectId: p.projectId, issueTypeId: p.issueTypeId, state: 'queued', step: null, casesN: null, errorCode: null, createdAt: run.at, updatedAt: run.at, startedBy: run.startedBy });
       log('run');
       return Promise.resolve();
     },
@@ -54,7 +62,7 @@ export function memoryRunStore(): RunStore & { writes: string[]; runs: Map<strin
     transition(runId, from: RunState, to: RunState, at, extra: TransitionExtra = {}) {
       const r = runs.get(runId);
       if (r === undefined || r.state !== from) return Promise.resolve(false);
-      runs.set(runId, { ...r, state: to, updatedAt: at, casesN: extra.casesN ?? r.casesN, errorCode: extra.errorCode ?? r.errorCode });
+      runs.set(runId, { ...r, state: to, updatedAt: at, step: extra.step ?? r.step, casesN: extra.casesN ?? r.casesN, errorCode: extra.errorCode ?? r.errorCode });
       log(`run:${to}`);
       return Promise.resolve(true);
     },
@@ -65,6 +73,19 @@ export function memoryRunStore(): RunStore & { writes: string[]; runs: Map<strin
       return Promise.resolve(true);
     },
     getResult: (runId) => Promise.resolve(results.get(runId) ?? null),
+    startStep(runId, step, at) {
+      const prev = steps.get(stepId(runId, step));
+      const attempts = (prev?.attempts ?? 0) + 1;
+      steps.set(stepId(runId, step), { attempts, startedAt: at });
+      log(`run_step:${step}`);
+      return Promise.resolve(attempts);
+    },
+    finishStep(runId, step, f) {
+      const prev = steps.get(stepId(runId, step));
+      steps.set(stepId(runId, step), { attempts: prev?.attempts ?? 1, startedAt: prev?.startedAt ?? f.at, ...f });
+      log(`run_step:${step}:finish`);
+      return Promise.resolve();
+    },
     latestRuns(projectId) {
       const seen = new Set<string>();
       return Promise.resolve(

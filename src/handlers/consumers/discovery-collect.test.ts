@@ -1,0 +1,160 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { forgeTransport } from '../../adapters/jira/http';
+import { fixture, replay, TRODJR, TRODJR_PROJECT, TRODJR_TASK, type Recorded } from '../../adapters/jira/replay';
+import { LEASE_KEY } from '../../adapters/kvs/lease';
+import { memoryLeaseStore, recordingQueue } from '../../adapters/sql/pipeline.fakes';
+import { memoryRunStore } from '../../adapters/sql/runs.fake';
+import { buildDraft } from '../../domain/discovery/draft';
+import type { ProcedureId, RunId } from '../../domain/ids';
+import { collectCases, collectRun } from './discovery-collect';
+import { COLLECT_QUEUE, LABEL_QUEUE, type RunResultV2 } from './pipeline';
+
+/** `@forge/api` stubbed to answer `requestJira` from M0-03's recordings, by path. */
+const recordings = vi.hoisted(() => {
+  function answer(path: string): unknown {
+    throw new Error(`no recording for ${path}`);
+  }
+  return { answer };
+});
+vi.mock('@forge/api', () => ({
+  default: {
+    asApp: () => ({ requestJira: (path: string) => Promise.resolve(recordings.answer(path)) }),
+    asUser: () => ({ requestJira: (path: string) => Promise.resolve(recordings.answer(path)) }),
+  },
+  assumeTrustedRoute: (p: string) => p,
+}));
+vi.mock('@forge/kvs', () => ({ kvs: {} }));
+vi.mock('@forge/events', () => ({ Queue: class {} }));
+vi.mock('@forge/sql', () => ({ sql: {}, migrationRunner: {} }));
+
+const FIELDS = (r: { path: string }) => (r.path === '/rest/api/3/field' ? 'P8-fields.json' : null);
+const asResponse = (rec: Recorded) => ({ status: rec.status, headers: { get: (n: string) => rec.headers?.[n.toLowerCase()] ?? null }, json: () => Promise.resolve(rec.body) });
+
+beforeEach(() => {
+  recordings.answer = (path) => {
+    if (path === '/rest/api/3/field') return asResponse(fixture('P8-fields.json'));
+    if (path === '/rest/api/3/search/jql') return asResponse(fixture('P1-search-max100.json'));
+    if (path === '/rest/api/3/changelog/bulkfetch') return asResponse(fixture('P2-bulkfetch-status-default.json'));
+    throw new Error(`no recording for ${path}`);
+  };
+});
+
+async function queuedRun() {
+  const store = memoryRunStore();
+  const procedureId = await store.ensureProcedure(TRODJR_PROJECT, TRODJR_TASK, 'acc-01', 1);
+  await store.insertRun({ id: 'run-1', procedureId, startedBy: 'acc-01', at: 1 });
+  await store.claimActive(procedureId, 'run-1', 1);
+  return { store, procedureId };
+}
+
+function setup(jira = forgeTransport('app')) {
+  const queue = recordingQueue();
+  const lease = { store: memoryLeaseStore(), now: () => 1_000 };
+  return { queue, lease, deps: (store: ReturnType<typeof memoryRunStore>) => ({ store, jira, lease, enqueue: queue.enqueue, now: () => 1_000, random: () => 0, log: () => undefined }) };
+}
+
+describe('discovery-collect on recorded fixtures', () => {
+  it('writes a run_result whose draft is deep-equal to buildDraft() on the same log', async () => {
+    const { store, procedureId } = await queuedRun();
+    const { deps } = setup();
+    expect(await collectRun('run-1', deps(store))).toBe('collected');
+    const result = JSON.parse((await store.getResult('run-1')) ?? '{}') as RunResultV2;
+    const log = await collectCases({ projectId: TRODJR_PROJECT, issueTypeId: TRODJR_TASK }, replay(...TRODJR, FIELDS));
+    expect(result.kind).toBe('draft');
+    if (result.kind !== 'draft') return;
+    expect(result.draft).toEqual(buildDraft(log, { runId: 'run-1' as RunId, procedureId: procedureId as ProcedureId }));
+    expect(result.cases).toBe(60);
+    expect(await store.getRun('run-1')).toMatchObject({ state: 'mining', step: 'collected', casesN: 60 });
+    expect(store.steps.get('run-1:collect')).toMatchObject({ attempts: 1, outcome: 'collected', jiraCalls: 3, casesN: 60 });
+  });
+
+  it('writes no raw events: the run_result has no per-event array', async () => {
+    const { store } = await queuedRun();
+    await collectRun('run-1', setup().deps(store));
+    const json = (await store.getResult('run-1')) ?? '';
+    const keys = new Set<string>();
+    JSON.parse(json, (k: string, v: unknown) => (keys.add(k), v));
+    expect(keys.has('events')).toBe(false);
+    expect(keys.has('changes')).toBe(false);
+    expect(json).not.toMatch(/"at":\d/);
+  });
+
+  it('delivering the collect event twice writes one run_result and pushes one label event', async () => {
+    const { store } = await queuedRun();
+    const { queue, deps } = setup();
+    expect(await collectRun('run-1', deps(store))).toBe('collected');
+    expect(await collectRun('run-1', deps(store))).toBe('noop');
+    expect(store.writes.filter((w) => w === 'run_result')).toHaveLength(1);
+    expect(queue.pushed).toEqual([{ queue: LABEL_QUEUE, body: { runId: 'run-1' } }]);
+    for (const p of queue.pushed) expect(Object.keys(p.body)).toEqual(['runId']);
+  });
+});
+
+describe('429 handling (recorded rate-limit header shape; no 429 body was recorded)', () => {
+  const p9 = fixture('P9-burst-120.json');
+  const rateLimited: Recorded = { status: 429, body: {}, headers: { ...(p9.headers ?? {}), 'x-ratelimit-remaining': '0', 'retry-after': '42' } };
+
+  it('requeues with a delay ≥ Retry-After, and the fifth 429 fails the run with JIRA_RATE_LIMITED and no run_active', async () => {
+    const { store } = await queuedRun();
+    const { queue, deps } = setup(replay(() => rateLimited));
+    for (let i = 1; i <= 4; i++) {
+      expect(await collectRun('run-1', deps(store))).toBe('requeued');
+      const last = queue.pushed[queue.pushed.length - 1];
+      expect(last?.queue).toBe(COLLECT_QUEUE);
+      expect(last?.delayInSeconds).toBeGreaterThanOrEqual(42);
+      expect(Object.keys(last?.body ?? {})).toEqual(['runId']);
+    }
+    expect(await store.getRun('run-1')).toMatchObject({ state: 'collecting', errorCode: null });
+    expect(await collectRun('run-1', deps(store))).toBe('failed');
+    expect(await store.getRun('run-1')).toMatchObject({ state: 'failed', errorCode: 'JIRA_RATE_LIMITED' });
+    expect(store.active.size).toBe(0);
+    expect(store.steps.get('run-1:collect')?.attempts).toBe(5);
+    expect(queue.pushed).toHaveLength(4);
+  });
+
+  it('a 5xx that outlasts the retries fails the run with JIRA_ERROR and releases the lock and lease', async () => {
+    const { store } = await queuedRun();
+    const { lease, deps } = setup(replay(() => ({ status: 503, body: {} })));
+    const d = { ...deps(store), jira: replay(() => ({ status: 503, body: {} })) };
+    vi.useFakeTimers();
+    const pending = collectRun('run-1', d);
+    await vi.runAllTimersAsync();
+    expect(await pending).toBe('failed');
+    vi.useRealTimers();
+    expect(await store.getRun('run-1')).toMatchObject({ state: 'failed', errorCode: 'JIRA_ERROR' });
+    expect(store.active.size).toBe(0);
+    expect(lease.store.data.has(LEASE_KEY)).toBe(false);
+  });
+});
+
+describe('lease', () => {
+  it('a held lease makes a second run requeue, not fail', async () => {
+    const { store } = await queuedRun();
+    const { queue, lease, deps } = setup();
+    lease.store.data.set(LEASE_KEY, { owner: 'other-run', expiresAt: 10_000_000 });
+    expect(await collectRun('run-1', deps(store))).toBe('requeued');
+    expect(await store.getRun('run-1')).toMatchObject({ state: 'queued', errorCode: null });
+    expect(queue.pushed).toEqual([{ queue: COLLECT_QUEUE, body: { runId: 'run-1' }, delayInSeconds: 30 }]);
+    expect(lease.store.data.get(LEASE_KEY)?.owner).toBe('other-run');
+  });
+
+  it('an expired lease is taken over and the run proceeds; the lease is released after', async () => {
+    const { store } = await queuedRun();
+    const { lease, deps } = setup();
+    lease.store.data.set(LEASE_KEY, { owner: 'dead-run', expiresAt: 500 });
+    expect(await collectRun('run-1', deps(store))).toBe('collected');
+    expect(lease.store.data.has(LEASE_KEY)).toBe(false);
+  });
+});
+
+describe('refusals', () => {
+  it('a work type with no resolved items ends NOT_ENOUGH_SIGNAL with its counts kept, and no run_active', async () => {
+    const { store } = await queuedRun();
+    recordings.answer = (path) =>
+      path === '/rest/api/3/field' ? asResponse(fixture('P8-fields.json')) : asResponse({ status: 200, body: { issues: [], isLast: true } });
+    expect(await collectRun('run-1', setup().deps(store))).toBe('refused');
+    expect(await store.getRun('run-1')).toMatchObject({ state: 'failed', errorCode: 'NOT_ENOUGH_SIGNAL' });
+    expect(JSON.parse((await store.getResult('run-1')) ?? '{}')).toMatchObject({ version: 2, kind: 'not-enough-signal', cases: 0, refusal: { cases: 0, needCases: 30 } });
+    expect(store.active.size).toBe(0);
+  });
+});

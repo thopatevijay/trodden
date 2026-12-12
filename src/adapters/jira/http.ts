@@ -24,8 +24,26 @@ export interface JiraRequest {
   readonly body?: unknown;
 }
 
+/** A Jira response as Trodden reads it: status, headers (rate limits) and the JSON body. */
+export interface JiraResponse {
+  readonly status: number;
+  readonly headers?: { get(name: string): string | null };
+  json(): Promise<unknown>;
+}
+
 /** One HTTP call. Tests replace it with a replay of `fixtures/jira/`. */
-export type JiraTransport = (req: JiraRequest) => Promise<{ readonly status: number; json(): Promise<unknown> }>;
+export type JiraTransport = (req: JiraRequest) => Promise<JiraResponse>;
+
+/** Jira answered 429: retry no sooner than `retryAfterSec` (ADR-0005). Thrown by the client (client.ts). */
+export class RateLimited extends Error {
+  constructor(
+    readonly retryAfterSec: number,
+    readonly path: string,
+  ) {
+    super(`Jira rate limited: retry after ${retryAfterSec}s (${path.split('?')[0] ?? path})`);
+    this.name = 'RateLimited';
+  }
+}
 
 export const DEFAULT_JIRA_TIMEOUT_MS = 10_000;
 
@@ -55,7 +73,10 @@ export async function jiraJson(transport: JiraTransport, req: JiraRequest, timeo
     timer = setTimeout(() => reject(new JiraError('timeout', null, req.path)), timeoutMs);
   });
   try {
-    const res = await Promise.race([transport(req).catch(() => Promise.reject(new JiraError('jira_error', null, req.path))), timeout]);
+    const call = transport(req).catch((err: unknown) =>
+      Promise.reject(err instanceof RateLimited || err instanceof JiraError ? err : new JiraError('jira_error', null, req.path)),
+    );
+    const res = await Promise.race([call, timeout]);
     if (res.status < 200 || res.status >= 300) throw new JiraError(codeFor(res.status), res.status, req.path);
     return await Promise.race([res.json().catch(() => Promise.reject(new JiraError('bad_response', res.status, req.path))), timeout]);
   } finally {
