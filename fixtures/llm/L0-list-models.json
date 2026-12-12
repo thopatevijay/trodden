@@ -1,0 +1,111 @@
+{
+ "ms": 54,
+ "probe": "L0",
+ "recorded": "2026-12-12T15:17:07.211Z",
+ "request": "list",
+ "response": {
+  "models": [
+   {
+    "class": "haiku",
+    "model": "claude-haiku-4-5-20251001",
+    "pricing": {
+     "inputCreditsPerMillionTokens": 10,
+     "outputCreditsPerMillionTokens": 10
+    },
+    "status": "active"
+   },
+   {
+    "class": "sonnet",
+    "model": "claude-sonnet-4-5-20250929",
+    "pricing": {
+     "inputCreditsPerMillionTokens": 30,
+     "outputCreditsPerMillionTokens": 30
+    },
+    "status": "deprecated"
+   },
+   {
+    "class": "sonnet",
+    "model": "claude-sonnet-4-6",
+    "pricing": {
+     "inputCreditsPerMillionTokens": 30,
+     "outputCreditsPerMillionTokens": 30
+    },
+    "status": "active"
+   },
+   {
+    "class": "opus",
+    "model": "claude-opus-4-6",
+    "pricing": {
+     "inputCreditsPerMillionTokens": 50,
+     "outputCreditsPerMillionTokens": 50
+    },
+    "status": "active"
+   },
+   {
+    "class": "opus",
+    "model": "claude-opus-4-7",
+    "pricing": {
+     "inputCreditsPerMillionTokens": 50,
+     "outputCreditsPerMillionTokens": 50
+    },
+    "status": "active"
+   },
+   {
+    "class": "sonnet",
+    "model": "claude-sonnet-5",
+    "pricing": {
+     "inputCreditsPerMillionTokens": 20,
+     "outputCreditsPerMillionTokens": 20
+    },
+    "status": "active"
+   },
+   {
+    "class": "opus",
+    "model": "claude-opus-4-8",
+    "pricing": {
+     "inputCreditsPerMillionTokens": 50,
+     "outputCreditsPerMillionTokens": 50
+    },
+    "status": "active"
+   },
+   {
+    "class": "opus",
+    "model": "claude-opus-5",
+    "pricing": {
+     "inputCreditsPerMillionTokens": 50,
+     "outputCreditsPerMillionTokens": 50
+    },
+    "status": "active"
+   },
+   {
+    "class": "opus",
+    "model": "claude-opus-5-5",
+    "pricing": {
+     "inputCreditsPerMillionTokens": 40,
+     "outputCreditsPerMillionTokens": 40
+    },
+    "status": "active"
+   },
+   {
+    "class": "sonnet",
+    "model": "claude-sonnet-5-5",
+    "pricing": {
+     "inputCreditsPerMillionTokens": 20,
+     "outputCreditsPerMillionTokens": 20
+    },
+    "status": "active"
+   },
+   {
+    "class": "haiku",
+    "model": "claude-haiku-5-5",
+    "pricing": {
+     "inputCreditsPerMillionTokens": 5,
+     "outputCreditsPerMillionTokens": 5
+    },
+    "status": "active"
+   }
+  ]
+ },
+ "usage_usd": 0.0,
+ "where": "consumer"
+}
