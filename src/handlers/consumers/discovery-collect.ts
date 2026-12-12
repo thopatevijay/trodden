@@ -13,6 +13,7 @@ import { mine } from '../../domain/mining';
 import {
   COLLECT_QUEUE,
   ERROR,
+  errorDetail,
   failRun,
   forgePipelineDeps,
   jsonLog,
@@ -92,7 +93,9 @@ export async function collectRun(runId: string, deps: PipelineDeps): Promise<Col
   try {
     if (flow.state === 'queued') await flow.advance('start');
     const cases = await collectCases(run, jira);
+    const mineStarted = now();
     const result = resultFor(cases, run);
+    const mineMs = now() - mineStarted;
     await store.writeResult(runId, JSON.stringify(result), now());
     if (result.kind !== 'draft') {
       const code = result.kind === 'not-enough-signal' ? ERROR.notEnoughSignal : ERROR.noDominantPath;
@@ -101,7 +104,7 @@ export async function collectRun(runId: string, deps: PipelineDeps): Promise<Col
       log({ event: 'collect', runId, outcome: result.kind, cases: cases.length, jiraCalls: jira.calls(), ms: now() - started });
       return 'refused';
     }
-    if (!(await flow.advance('collected', { step: STEP.collected, casesN: cases.length, collectMs: now() - started }))) return 'noop';
+    if (!(await flow.advance('collected', { step: STEP.collected, casesN: cases.length, collectMs: mineStarted - started, mineMs }))) return 'noop';
     await store.finishStep(runId, 'collect', { at: now(), outcome: 'collected', jiraCalls: jira.calls(), casesN: cases.length });
     await deps.enqueue(LABEL_QUEUE, { runId });
     log({ event: 'collect', runId, outcome: 'collected', cases: cases.length, steps: result.draft.steps.length, jiraCalls: jira.calls(), ms: now() - started });
@@ -115,7 +118,7 @@ export async function collectRun(runId: string, deps: PipelineDeps): Promise<Col
       return 'requeued';
     }
     const code = err instanceof RateLimited ? ERROR.rateLimited : codeOf(err);
-    await failRun(store, run, flow, code, err instanceof Error ? err.message : code);
+    await failRun(store, run, flow, code, errorDetail(err, code));
     await store.finishStep(runId, 'collect', { at: now(), outcome: code, jiraCalls: jira.calls() });
     log({ event: 'collect', runId, outcome: 'failed', code, attempt, jiraCalls: jira.calls(), ms: now() - started });
     return 'failed';

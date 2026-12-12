@@ -11,7 +11,7 @@ const ready: HealthReady = {
   state: 'ready',
   runs: [
     { runId: 'r1', projectId: '10214', workType: { id: '10002', name: 'Task' }, state: 'drafted', createdAt: Date.UTC(2026, 11, 12, 16, 0), collectMs: 820, mineMs: 3, labelMs: 1240, casesN: 60, tokens: 1500, errorCode: null },
-    { runId: 'r2', projectId: '10215', workType: { id: '10005', name: null }, state: 'failed', createdAt: Date.UTC(2026, 11, 12, 15, 0), collectMs: null, mineMs: null, labelMs: null, casesN: null, tokens: 0, errorCode: 'rate_limited' },
+    { runId: 'r2', projectId: '10215', workType: { id: '10005', name: null }, state: 'failed', createdAt: Date.UTC(2026, 11, 12, 15, 0), collectMs: null, mineMs: null, labelMs: null, casesN: null, tokens: 0, errorCode: 'JIRA_RATE_LIMITED' },
   ],
   failures: { since: 0, total: 3, byCode: [{ code: 'rate_limited', count: 2 }, { code: 'weird_code', count: 1 }] },
   spend: { day: '2026-12-12', tokensIn: 51_400, tokensOut: 205, calls: 1, costUsd: 0.0262 },

@@ -1,5 +1,5 @@
 import { ensureMigrated } from '../../adapters/sql/migrate';
-import { failRun, forgePipelineDeps, jsonLog, runIdOf, STEP, stepper, ERROR, type PipelineDeps, type RunResultV2 } from './pipeline';
+import { errorDetail, failRun, forgePipelineDeps, jsonLog, runIdOf, STEP, stepper, ERROR, type PipelineDeps, type RunResultV2 } from './pipeline';
 
 /**
  * The `discovery-label` consumer (ADR-0005): reads only the stored aggregates and moves the run
@@ -35,7 +35,7 @@ export async function labelRun(runId: string, deps: PipelineDeps, labelDraft: La
     log({ event: 'label', runId, outcome: 'drafted', labelSource: source, ms: now() - started });
     return 'drafted';
   } catch (err: unknown) {
-    await failRun(store, run, flow, ERROR.internal, err instanceof Error ? err.message : 'label failed');
+    await failRun(store, run, flow, ERROR.internal, errorDetail(err, ERROR.internal));
     await store.finishStep(runId, 'label', { at: now(), outcome: ERROR.internal });
     log({ event: 'label', runId, outcome: 'failed', code: ERROR.internal, ms: now() - started });
     return 'failed';

@@ -8,12 +8,20 @@ import { t, type MessageKey } from '../i18n/t';
 const SLOW_MS = 2_000;
 const SETUP_POLL_MS = 2_000;
 
+/** Run error codes: the pipeline's (M2-03) and the walking skeleton's (M1-03, older runs). */
 const CODES: Readonly<Record<string, MessageKey>> = {
+  JIRA_RATE_LIMITED: 'admin.health.code.rate_limited',
   rate_limited: 'admin.health.code.rate_limited',
+  JIRA_ERROR: 'admin.health.code.jira_error',
   jira_error: 'admin.health.code.jira_error',
+  JIRA_TIMEOUT: 'admin.health.code.timeout',
+  NOT_ENOUGH_SIGNAL: 'admin.health.code.not_enough_signal',
   no_resolved_items: 'admin.health.code.no_resolved_items',
+  NO_DOMINANT_PATH: 'admin.health.code.no_dominant_path',
+  INVALID_DRAFT: 'admin.health.code.invalid_draft',
   invalid_draft: 'admin.health.code.invalid_draft',
   bad_run: 'admin.health.code.bad_run',
+  INTERNAL: 'admin.health.code.internal',
   internal: 'admin.health.code.internal',
 };
 const reason = (code: string): string => {

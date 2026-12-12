@@ -79,10 +79,10 @@ const healthReady: HealthReady = {
   runs: [
     { runId: 'r4', projectId: '10214', workType: { id: '10022', name: 'Refund over policy limit' }, state: 'drafted', createdAt: at(16, 30), collectMs: 1_310, mineMs: 5, labelMs: 1_240, casesN: 50, tokens: 51_605, errorCode: null },
     { runId: 'r3', projectId: '10214', workType: { id: '10002', name: 'Task' }, state: 'drafted', createdAt: at(16, 4), collectMs: 820, mineMs: 3, labelMs: null, casesN: 60, tokens: 0, errorCode: null },
-    { runId: 'r2', projectId: '10214', workType: { id: '10005', name: 'Bug' }, state: 'failed', createdAt: at(15, 40), collectMs: null, mineMs: null, labelMs: null, casesN: null, tokens: 0, errorCode: 'no_resolved_items' },
-    { runId: 'r1', projectId: '10215', workType: { id: '10002', name: null }, state: 'failed', createdAt: at(14, 2), collectMs: null, mineMs: null, labelMs: null, casesN: null, tokens: 0, errorCode: 'rate_limited' },
+    { runId: 'r2', projectId: '10214', workType: { id: '10005', name: 'Bug' }, state: 'failed', createdAt: at(15, 40), collectMs: null, mineMs: null, labelMs: null, casesN: null, tokens: 0, errorCode: 'NOT_ENOUGH_SIGNAL' },
+    { runId: 'r1', projectId: '10215', workType: { id: '10002', name: null }, state: 'failed', createdAt: at(14, 2), collectMs: null, mineMs: null, labelMs: null, casesN: null, tokens: 0, errorCode: 'JIRA_RATE_LIMITED' },
   ],
-  failures: { since: at(14, 0) - 86_400_000, total: 2, byCode: [{ code: 'no_resolved_items', count: 1 }, { code: 'rate_limited', count: 1 }] },
+  failures: { since: at(14, 0) - 86_400_000, total: 2, byCode: [{ code: 'NOT_ENOUGH_SIGNAL', count: 1 }, { code: 'JIRA_RATE_LIMITED', count: 1 }] },
   spend: { day: '2026-12-12', tokensIn: 51_400, tokensOut: 205, calls: 1, costUsd: 0.0262 },
   pending: 1,
   consoleUrl: 'https://developer.atlassian.com/console/myapps/',

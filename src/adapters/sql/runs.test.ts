@@ -6,7 +6,7 @@ import { sqliteDb, type SqliteDb } from './sqlite.testkit';
 function seeded(): SqliteDb {
   const t = sqliteDb();
   // The testkit's tables carry only the privacy columns; add the v002 run metrics and v005 twg_status.
-  const cols = ['collect_ms INTEGER NULL', 'mine_ms INTEGER NULL', 'label_ms INTEGER NULL', 'cases_n INTEGER NULL', 'llm_calls INTEGER NOT NULL DEFAULT 0', 'tokens_in INTEGER NOT NULL DEFAULT 0', 'tokens_out INTEGER NOT NULL DEFAULT 0', 'error_code TEXT NULL', 'error_detail TEXT NULL'];
+  const cols = ['step TEXT NULL', 'collect_ms INTEGER NULL', 'mine_ms INTEGER NULL', 'label_ms INTEGER NULL', 'cases_n INTEGER NULL', 'llm_calls INTEGER NOT NULL DEFAULT 0', 'tokens_in INTEGER NOT NULL DEFAULT 0', 'tokens_out INTEGER NOT NULL DEFAULT 0', 'error_code TEXT NULL', 'error_detail TEXT NULL'];
   for (const c of cols) t.db.exec(`ALTER TABLE run ADD COLUMN ${c}`);
   t.db.exec("ALTER TABLE version ADD COLUMN twg_status TEXT NOT NULL DEFAULT 'pending'");
   t.db.exec("INSERT INTO work_procedure (id, project_id, issue_type_id, created_by, created_at) VALUES ('proc-1', '10214', '10002', 'acc-1', 1)");

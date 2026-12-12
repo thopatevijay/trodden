@@ -1,5 +1,6 @@
 import { Queue } from '@forge/events';
-import { forgeTransport, type JiraTransport } from '../../adapters/jira/http';
+import { forgeTransport, JiraError, type JiraTransport } from '../../adapters/jira/http';
+import { log as writeLog, type LogLevel } from '../../adapters/log';
 import type { LeaseOptions } from '../../adapters/kvs/lease';
 import { sqlRunStore, type RunRow, type RunStore, type TransitionExtra } from '../../adapters/sql/runs';
 import type { Draft } from '../../domain/draft';
@@ -64,10 +65,23 @@ export interface PipelineDeps {
   readonly log?: (line: Record<string, unknown>) => void;
 }
 
-/** Consumer logs: one JSON line per event, always with the runId (M1-04 replaces this with its logger). */
+const WARN_OUTCOMES: ReadonlySet<unknown> = new Set(['rate_limited', 'lease_held']);
+
+/**
+ * Consumer logs: one allow-listed JSON line per event through `src/adapters/log` (M1-04), always with
+ * the runId. `outcome: 'failed'` logs at error level, a requeue at warn.
+ */
 export const jsonLog = (line: Record<string, unknown>): void => {
-  console.log(JSON.stringify(line));
+  const { event, ...fields } = line;
+  const level: LogLevel = fields['outcome'] === 'failed' ? 'error' : WARN_OUTCOMES.has(fields['outcome']) ? 'warn' : 'info';
+  writeLog(level, typeof event === 'string' ? event : 'pipeline', fields);
 };
+
+/** `run.error_detail`: the code, HTTP status and ID-only request path; never user or exception text. */
+export function errorDetail(err: unknown, code: string): string {
+  const detail = err instanceof JiraError ? `${err.code} ${err.status ?? '-'} ${err.path.split('?')[0] ?? ''}` : code;
+  return detail.slice(0, 500);
+}
 
 export function forgePipelineDeps(): PipelineDeps {
   return {
