@@ -24,11 +24,17 @@ Research and the locked idea dossier live in `docs/research/RESEARCH.md` (privat
 
 **Open questions for the organisers** (ticket M0-01):
 - [ ] How will judges test rovo:mcp, given the Jira + Confluence install bug (forum thread 46161)?
+  - Not asked (owner decision on #3). Fallback: the guide has the judge turn on Expose tools, then connect a client; BL-01 7655247149 (M2-11, M4-01).
 - [ ] Does a Teamwork Graph app shared by installation link need an allowlist on judges' sites?
+  - Not asked (owner decision on #3). Fallback: Teamwork Graph stays secondary, best effort with a "Not connected" state; BL-01 7655247381 (M0-06, M3-06).
 - [ ] May an installed app create a sample project on judges' sites?
+  - Not asked (owner decision on #3). Fallback: resumable seeding with Adopt for an existing project and manual steps in the guide; BL-01 7655247624 (M2-04).
 - [ ] `app.rovo` metadata is required from 5 Jan 2027 but today's CLI rejects it. Is the version deployed before 22 Dec the one judged?
+  - Not asked (owner decision on #3). M0-05 found CLI 16.1.0 accepts `app.rovo` and the repo validator rejects it (BL-01 7654904392). Fallback: freeze before 22 Dec plus the `release/app-rovo` branch; BL-01 7655247849 (M4-06).
 - [ ] Does Teamwork Graph's "financial data" prohibition cover a *procedure* about refunds?
+  - Not asked (owner decision on #3). Fallback: publish steps, teams and counts without amount thresholds, or skip publishing the sample; BL-01 7655248047 (M3-06).
 - [ ] How are prizes paid outside the US?
+  - Not asked (owner decision on #3). Fallback: the owner follows Devpost's winner verification if a prize is won; BL-01 7655248233 (M4-04).
 
 ## 2. Product
 
