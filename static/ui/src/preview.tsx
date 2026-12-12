@@ -97,6 +97,7 @@ function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versio
     baseN: v2 || approved ? 1 : 0,
     current: v2 || approved ? 1 : null,
     currentRunId: approved ? 'run-1' : v2 ? 'run-0' : null,
+    currentApproval: approved || v2 ? { approver: { kind: 'role', role: 'owner' } as const, fromCases: 50 } : null,
     retired: false,
     owner: role === 'owner' ? ({ kind: 'you' } as const) : ({ kind: 'role', role: 'owner' } as const),
     viewer: { canApprove: role !== 'user', canAssign: role === 'admin', role },

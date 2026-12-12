@@ -119,7 +119,7 @@ describe('procedure.retire, getCurrent and procedure.get', () => {
   it('retire → no current version; approve v2 → current 2 and not retired', async () => {
     const { deps, as, procedureId } = await setup();
     await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
-    expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)).toMatchObject({ baseN: 1, current: 1, currentRunId: 'run-trodjr', retired: false });
+    expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)).toMatchObject({ baseN: 1, current: 1, currentRunId: 'run-trodjr', currentApproval: { approver: { kind: 'you' }, fromCases: 60 }, retired: false });
     expect(await retire({ payload: { procedureId } }, as(OTHER), deps)).toBe(NOT_FOUND);
     expect(await retire({ payload: { procedureId } }, as(OWNER), deps)).toEqual({ ok: true });
     expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)).toMatchObject({ baseN: 1, current: null, retired: true });

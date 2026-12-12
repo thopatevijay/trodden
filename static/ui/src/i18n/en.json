@@ -301,5 +301,6 @@
   "draft.approved.readOnly": "This draft is approved as v{version}. Approved versions can't be edited; find the procedure again to start a new version.",
   "approve.changes.more": "See all changes",
   "history.empty.action": "Review draft",
-  "history.breadcrumb": "History"
+  "history.breadcrumb": "History",
+  "draft.approved.meta": "Approved by {approver} from {count, plural, one {# case} other {# cases}}"
 }

@@ -12,6 +12,7 @@ export interface ProcedureView {
   baseN: number;
   current: number | null;
   currentRunId: string | null;
+  currentApproval: { approver: ActorDisplay; fromCases: number } | null;
   retired: boolean;
   owner: ActorDisplay | null;
   viewer: { canApprove: boolean; canAssign: boolean; role: 'owner' | 'admin' | 'user' };

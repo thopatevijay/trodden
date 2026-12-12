@@ -8,6 +8,7 @@ import { StepList } from './StepList';
 import { useRun, type RunView } from './useRun';
 import { ApproveBar, ApprovedNotice, useProcedure, useReview } from './approval';
 import { ApproveDialog } from './ApproveDialog';
+import { actorText } from './dialog';
 import { OwnerPicker } from './OwnerPicker';
 import type { Review } from './review';
 import { VersionHistory } from './VersionHistory';
@@ -171,7 +172,7 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
   const { review, edits, count } = useReview(canEdit);
   const h1 = useRef<HTMLHeadingElement>(null);
   if (mode === 'history' && proc !== null) {
-    return <VersionHistory api={api} procedureId={proc.procedureId} workType={workType} retired={proc.retired} canReview={canApprove} locale={locale} onBack={() => setMode('draft')} />;
+    return <VersionHistory api={api} procedureId={proc.procedureId} workType={workType} onHome={onBack} retired={proc.retired} canReview={canApprove} locale={locale} onBack={() => setMode('draft')} />;
   }
   let body;
   if (view.kind === 'loading') body = <Loading />;
@@ -194,7 +195,12 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
       <Header workType={workType} view={view} approved={approved} proc={proc} api={api} onHistory={() => setMode('history')} reloadProc={reloadProc} h1={h1} />
       {draft !== null && <Meta view={draft} />}
       {approved !== null && <ApprovedNotice n={approved} onHistory={() => setMode('history')} />}
-      {approvedHere !== null && draft !== null && <p className="message message-information">{t('draft.approved.readOnly', { version: approvedHere })}</p>}
+      {approvedHere !== null && draft !== null && (
+        <>
+          <p className="approved-meta">{t('draft.approved.meta', { approver: approved !== null ? t('common.you') : proc?.currentApproval === null || proc === null ? t('common.roleOwner') : actorText(proc.currentApproval.approver), count: approved !== null ? draft.N : (proc?.currentApproval?.fromCases ?? draft.N) })}</p>
+          <p className="message message-information">{t('draft.approved.readOnly', { version: approvedHere })}</p>
+        </>
+      )}
       <p className="visually-hidden" aria-live="polite">{draft !== null ? t('draft.run.doneLive', { count: draft.stepCount }) : ''}</p>
       {body}
       {canEdit && draft !== null && proc !== null && <ApproveBar next={proc.baseN + 1} changes={count} onApprove={() => setDialog(true)} />}

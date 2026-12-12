@@ -341,3 +341,10 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .step-actions { position: relative; z-index: 450; }
 .dialog-footer { border-top: var(--ds-border-width, 1px) solid var(--ds-border, #091E4224); }
 @media (max-width: 767px) { .approve-step-branch .count { padding-left: calc(2rem + var(--ds-space-300, 24px)); } }
+/* Review round 3 (M2-08): breadcrumbs on one baseline; at 375 a single back link. */
+.breadcrumbs ol { align-items: center; }
+.breadcrumbs li { display: inline-flex; align-items: center; }
+.breadcrumbs .link-button { line-height: inherit; }
+.back-compact { display: none; }
+@media (max-width: 767px) { .breadcrumbs { display: none; } .back-compact { display: block; } }
+.approved-meta { color: var(--ds-text-subtle, #44546F); margin: 0 0 var(--ds-space-150, 12px); }

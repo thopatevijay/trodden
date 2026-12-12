@@ -101,6 +101,8 @@ export interface ProcedureView {
   readonly current: number | null;
   /** The run the current version was approved from: that run's page is the approved, read-only view. */
   readonly currentRunId: string | null;
+  /** Who approved the current version (a role, or a name with "Show names"), and from how many cases. */
+  readonly currentApproval: { readonly approver: ActorDisplay; readonly fromCases: number } | null;
   readonly retired: boolean;
   readonly owner: ActorDisplay | null;
   readonly viewer: { readonly canApprove: boolean; readonly canAssign: boolean; readonly role: 'owner' | 'admin' | 'user' };
@@ -112,8 +114,9 @@ export async function getProcedure(req: ResolverRequest, ctx: ContextIds, deps: 
   const p = found.procedure;
   const [roles, baseN, current] = await Promise.all([rolesOf(p, ctx, deps), maxVersion(p.id, deps.client), getCurrent(p.id, deps.client)]);
   const owner = p.ownerAccountId === null ? null : await actorOf(p.ownerAccountId, 'owner', p, ctx, deps);
+  const currentApproval = current === null ? null : { approver: await actorOf(current.approvedBy, current.approvedBy === p.ownerAccountId ? 'owner' : 'admin', p, ctx, deps), fromCases: current.fromCases };
   const role = roles.isOwner ? 'owner' : roles.isAdmin ? 'admin' : 'user';
-  return { procedureId: p.id, baseN, current: current?.n ?? null, currentRunId: current?.runId ?? null, retired: baseN > 0 && current === null, owner, viewer: { canApprove: roles.isOwner || roles.isAdmin, canAssign: roles.isAdmin, role } };
+  return { procedureId: p.id, baseN, current: current?.n ?? null, currentRunId: current?.runId ?? null, currentApproval, retired: baseN > 0 && current === null, owner, viewer: { canApprove: roles.isOwner || roles.isAdmin, canAssign: roles.isAdmin, role } };
 }
 
 // ---------------------------------------------------------------------------------------------------

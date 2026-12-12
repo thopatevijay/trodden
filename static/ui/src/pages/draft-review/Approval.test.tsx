@@ -21,7 +21,7 @@ const REFUND = refund as DraftGet;
 const NF = { ok: false, error: 'not_found' } as const;
 
 function proc(role: 'owner' | 'admin' | 'user', baseN = 0): ProcedureView {
-  return { procedureId: 'proc-1', baseN, current: baseN === 0 ? null : baseN, currentRunId: null, retired: false, owner: role === 'owner' ? { kind: 'you' } : { kind: 'role', role: 'owner' }, viewer: { canApprove: role !== 'user', canAssign: role === 'admin', role } };
+  return { procedureId: 'proc-1', baseN, current: baseN === 0 ? null : baseN, currentRunId: null, currentApproval: baseN === 0 ? null : { approver: { kind: 'role', role: 'admin' }, fromCases: 50 }, retired: false, owner: role === 'owner' ? { kind: 'you' } : { kind: 'role', role: 'owner' }, viewer: { canApprove: role !== 'user', canAssign: role === 'admin', role } };
 }
 
 const PREVIEW: ApprovePreview = { ok: true, next: 1, baseN: 0, N: 50, counts: { steps: 4, splits: 1, exceptions: 1, rejected: 0 }, wording: { llm: 3, owner: 1, jira: 0 }, changes: [], steps: [{ key: 'status:10001', label: 'Case opened', number: 1, n: 50, N: 50 }] };
@@ -101,11 +101,13 @@ describe('review edits and approve', () => {
     expect(screen.queryByRole('region', { name: en['draft.approveBarAria'] })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Actions for step/ })).toBeNull();
     expect(screen.getByText(/This draft is approved as v1/)).toBeTruthy();
+    expect(screen.getByText('Approved by you from 50 cases')).toBeTruthy();
   });
 
   it('opening the run a current version was approved from is read-only', async () => {
     renderReview(fakeApi({ procedure: () => Promise.resolve({ ...proc('owner', 1), currentRunId: 'run-1' }) }).api);
     expect(await screen.findByText(/This draft is approved as v1/)).toBeTruthy();
+    expect(screen.getByText('Approved by a project admin from 50 cases')).toBeTruthy();
     expect(screen.queryByRole('region', { name: en['draft.approveBarAria'] })).toBeNull();
   });
 
@@ -220,7 +222,7 @@ describe('history from the draft page', () => {
     renderReview(fakeApi({ procedure: () => Promise.resolve(proc('owner', 2)) }).api);
     fireEvent.click(await screen.findByRole('button', { name: en['history.open'] }));
     expect(await screen.findByRole('heading', { name: en['history.title'] })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Refund over policy limit' }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Refund over policy limit' })[0] as HTMLElement);
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Refund over policy limit' })).toBeTruthy());
     expect(screen.getByText('Approved v2')).toBeTruthy();
   });
