@@ -5,15 +5,18 @@
 import type { RunState } from '../../domain/run';
 import { stepId, type RunRow, type RunStore, type StepFinish, type TransitionExtra } from './runs';
 
+/** The row plus the columns the fake records for assertions (`run.collect_ms`, `mine_ms`, `label_ms`, `error_detail`). */
+type FakeRun = RunRow & { startedBy: string; collectMs?: number; mineMs?: number; labelMs?: number; errorDetail?: string };
+
 export function memoryRunStore(): RunStore & {
   writes: string[];
-  runs: Map<string, RunRow & { startedBy: string }>;
+  runs: Map<string, FakeRun>;
   results: Map<string, string>;
   active: Map<string, string>;
   steps: Map<string, { attempts: number; startedAt: number } & Partial<StepFinish>>;
 } {
   const procedures = new Map<string, { id: string; projectId: string; issueTypeId: string }>();
-  const runs = new Map<string, RunRow & { startedBy: string }>();
+  const runs = new Map<string, FakeRun>();
   const results = new Map<string, string>();
   const active = new Map<string, string>();
   const steps = new Map<string, { attempts: number; startedAt: number } & Partial<StepFinish>>();
@@ -62,7 +65,18 @@ export function memoryRunStore(): RunStore & {
     transition(runId, from: RunState, to: RunState, at, extra: TransitionExtra = {}) {
       const r = runs.get(runId);
       if (r === undefined || r.state !== from) return Promise.resolve(false);
-      runs.set(runId, { ...r, state: to, updatedAt: at, step: extra.step ?? r.step, casesN: extra.casesN ?? r.casesN, errorCode: extra.errorCode ?? r.errorCode });
+      runs.set(runId, {
+        ...r,
+        state: to,
+        updatedAt: at,
+        step: extra.step ?? r.step,
+        casesN: extra.casesN ?? r.casesN,
+        errorCode: extra.errorCode ?? r.errorCode,
+        ...(extra.collectMs === undefined ? {} : { collectMs: extra.collectMs }),
+        ...(extra.mineMs === undefined ? {} : { mineMs: extra.mineMs }),
+        ...(extra.labelMs === undefined ? {} : { labelMs: extra.labelMs }),
+        ...(extra.errorDetail === undefined ? {} : { errorDetail: extra.errorDetail }),
+      });
       log(`run:${to}`);
       return Promise.resolve(true);
     },

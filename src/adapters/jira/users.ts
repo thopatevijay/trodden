@@ -1,4 +1,5 @@
 import api, { route } from '@forge/api';
+import { consoleSink, logLine } from '../log';
 
 /**
  * Jira user objects at the boundary (ADR-0026). Every user object Jira returns (authors, assignees,
@@ -72,7 +73,7 @@ async function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
  * Fails soft: on any error the affected IDs have no name, and the caller shows roles instead.
  */
 export async function lookupNames(accountIds: readonly string[], options: NameLookupOptions = {}): Promise<Map<string, string>> {
-  const { transport = asUserTransport, timeoutMs = DEFAULT_NAMES_TIMEOUT_MS, log = console.warn } = options;
+  const { transport = asUserTransport, timeoutMs = DEFAULT_NAMES_TIMEOUT_MS, log = consoleSink } = options;
   const names = new Map<string, string>();
   const ids = [...new Set(accountIds.filter((id) => id !== '' && id !== 'erased'))];
   for (const batch of chunks(ids, NAMES_PER_CALL)) {
@@ -86,7 +87,7 @@ export async function lookupNames(accountIds: readonly string[], options: NameLo
         if (id !== undefined && typeof name === 'string' && name.trim() !== '') names.set(id, name);
       }
     } catch (err: unknown) {
-      log(JSON.stringify({ event: 'user_names_failed', code: err instanceof Error ? err.message : 'UNKNOWN', count: batch.length }));
+      log(logLine('warn', 'user_names_failed', { code: err instanceof Error ? err.message : 'UNKNOWN', count: batch.length }));
     }
   }
   return names;
