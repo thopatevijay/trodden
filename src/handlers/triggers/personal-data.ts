@@ -48,7 +48,7 @@ export interface PersonalDataResult {
 }
 
 function errorCode(err: unknown): string {
-  if (typeof err === 'object' && err !== null && 'status' in err) return `HTTP_${String((err as { status: unknown }).status)}`;
+  if (typeof err === 'object' && err !== null && 'status' in err) return `HTTP_${String((err).status)}`;
   return err instanceof Error ? err.message.slice(0, 64) : 'UNKNOWN';
 }
 

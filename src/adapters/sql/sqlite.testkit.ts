@@ -29,12 +29,12 @@ export function sqliteDb(): SqliteDb {
   const driver: SqlDriver = {
     prepare: (q: string) => ({
       bindParams: (...params: SqlValue[]) => ({
-        execute: async () => {
+        execute: () => {
           statements.push({ sql: q, params });
           const stmt = db.prepare(q.replace(/^INSERT IGNORE/i, 'INSERT OR IGNORE')); // MySQL → SQLite dialect
           const args = params.map((p) => (typeof p === 'boolean' ? Number(p) : p));
-          if (/^\s*select/i.test(q)) return { rows: stmt.all(...args) };
-          return { rows: { affectedRows: Number(stmt.run(...args).changes) } };
+          if (/^\s*select/i.test(q)) return Promise.resolve({ rows: stmt.all(...args) });
+          return Promise.resolve({ rows: { affectedRows: Number(stmt.run(...args).changes) } });
         },
       }),
     }),

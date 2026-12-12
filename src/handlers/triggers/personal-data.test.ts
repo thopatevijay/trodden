@@ -20,7 +20,7 @@ function reporter(statuses: ('actionRequired' | 'noAction' | 'rateLimited')[], s
     const r = doc.responses[statuses[Math.min(i++, statuses.length - 1)]!];
     return Promise.resolve({ status: r.status, json: () => Promise.resolve('body' in r ? r.body : {}) });
   }) as unknown as Parameters<typeof createReportPersonalData>[0];
-  return createReportPersonalData(fake) as Reporter;
+  return createReportPersonalData(fake);
 }
 
 function memoryStore(): KeyValueStore & { data: Map<string, unknown> } {

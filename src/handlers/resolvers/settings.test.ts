@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { sqliteDb } from '../../adapters/sql/sqlite.testkit';
 import type { KeyValueStore } from '../../adapters/kvs/store';
-import type { ProjectId } from '../../domain/ids';
 import { NOT_FOUND, type Permissions } from '../guard';
 import type { ResolverRequest } from '../context';
 import { settingsResolvers } from './settings';
@@ -25,7 +24,7 @@ function setup() {
   });
   const make = (who: string, opts: { browse?: boolean; admins?: string[] } = {}) =>
     settingsResolvers({ perms: () => perms(opts.browse ?? true, opts.admins ?? [ADMIN], who), store, client: { driver: t.driver } });
-  const req = (who: string, payload: unknown, projectId = '10214'): ResolverRequest => ({ payload, context: { accountId: who, extension: { project: { id: projectId as ProjectId } } } });
+  const req = (who: string, payload: unknown, projectId = '10214'): ResolverRequest => ({ payload, context: { accountId: who, extension: { project: { id: projectId } } } });
   return { data, make, req };
 }
 

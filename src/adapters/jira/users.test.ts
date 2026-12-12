@@ -9,7 +9,7 @@ const PII_KEYS = ['emailAddress', 'displayName', 'avatarUrls', 'timeZone', 'self
 function users(v: unknown, out: Record<string, unknown>[] = []): Record<string, unknown>[] {
   if (Array.isArray(v)) v.forEach((x) => users(x, out));
   else if (typeof v === 'object' && v !== null) {
-    if ('accountId' in v) out.push(v as Record<string, unknown>);
+    if ('accountId' in v) out.push(v);
     Object.values(v).forEach((x) => users(x, out));
   }
   return out;
@@ -17,7 +17,10 @@ function users(v: unknown, out: Record<string, unknown>[] = []): Record<string, 
 
 function keysDeep(v: unknown, out = new Set<string>()): Set<string> {
   if (Array.isArray(v)) v.forEach((x) => keysDeep(x, out));
-  else if (typeof v === 'object' && v !== null) for (const [k, x] of Object.entries(v)) (out.add(k), keysDeep(x, out));
+  else if (typeof v === 'object' && v !== null) for (const [k, x] of Object.entries(v)) {
+      out.add(k);
+      keysDeep(x, out);
+    }
   return out;
 }
 
