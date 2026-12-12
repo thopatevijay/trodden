@@ -1,0 +1,62 @@
+{
+  "callCount": 2,
+  "calls": [
+    {
+      "body": {
+        "errorMessages": [
+          "No project could be found with key 'TRODSPKA'."
+        ],
+        "errors": {}
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "349"
+      },
+      "method": "GET",
+      "ms": 134,
+      "path": "/rest/api/3/project/TRODSPKA",
+      "probe": true,
+      "status": 404
+    },
+    {
+      "body": {
+        "id": 10211,
+        "key": "TRODSPKA",
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10211"
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "location": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10211",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 2257,
+      "path": "/rest/api/3/project",
+      "probe": false,
+      "request": {
+        "description": "Trodden M0-02 throwaway spike project",
+        "key": "TRODSPKA",
+        "leadAccountId": "REDACTED-ACCOUNT-ID",
+        "name": "TSPK Refunds spike TRODSPKA",
+        "projectTemplateKey": "com.atlassian.jira-core-project-templates:jira-core-simplified-task-tracking",
+        "projectTypeKey": "business"
+      },
+      "status": 201
+    }
+  ],
+  "mode": "asApp",
+  "ok": true,
+  "run": "run3",
+  "statuses": [
+    404,
+    201
+  ],
+  "step": "S1",
+  "update": {
+    "projectId": "10211",
+    "projectKey": "TRODSPKA"
+  },
+  "wallMs": 2391
+}

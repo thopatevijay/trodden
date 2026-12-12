@@ -1,0 +1,38 @@
+{
+  "callCount": 1,
+  "calls": [
+    {
+      "body": {
+        "errorMessages": [
+          "A workflow scheme with the name 'TSPK Refund scheme app' already exists."
+        ],
+        "errors": {}
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "198"
+      },
+      "method": "POST",
+      "ms": 122,
+      "path": "/rest/api/3/workflowscheme",
+      "probe": false,
+      "request": {
+        "description": "Trodden M0-02 spike",
+        "issueTypeMappings": {},
+        "name": "TSPK Refund scheme app"
+      },
+      "status": 400
+    }
+  ],
+  "error": "POST /rest/api/3/workflowscheme -> 400",
+  "mode": "asApp",
+  "ok": false,
+  "run": "rerun",
+  "statuses": [
+    400
+  ],
+  "step": "A3",
+  "update": {},
+  "wallMs": 122
+}

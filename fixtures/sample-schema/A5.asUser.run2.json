@@ -1,0 +1,1080 @@
+{
+  "callCount": 17,
+  "calls": [
+    {
+      "body": {
+        "id": "66404",
+        "key": "TRODSPK-1",
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66404"
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 915,
+      "path": "/rest/api/3/issue",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10848": 1250,
+          "customfield_10849": {
+            "id": "10525"
+          },
+          "customfield_10850": {
+            "id": "10526"
+          },
+          "issuetype": {
+            "id": "10207"
+          },
+          "project": {
+            "id": "10204"
+          },
+          "summary": "TSPK plan A case"
+        }
+      },
+      "status": 201
+    },
+    {
+      "body": {
+        "expand": "transitions",
+        "transitions": [
+          {
+            "hasScreen": false,
+            "id": "11",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Triage",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10315",
+              "name": "TSPK Triage",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10315",
+              "statusCategory": {
+                "colorName": "blue-gray",
+                "id": 2,
+                "key": "new",
+                "name": "To Do",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/2"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "21",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Finance approval",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10316",
+              "name": "TSPK Finance approval",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10316",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "31",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Legal check",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10317",
+              "name": "TSPK Legal check",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10317",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "41",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Refund issued",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10318",
+              "name": "TSPK Refund issued",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10318",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "51",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Customer notified",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10319",
+              "name": "TSPK Customer notified",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10319",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "61",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Closed",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10320",
+              "name": "TSPK Closed",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10320",
+              "statusCategory": {
+                "colorName": "green",
+                "id": 3,
+                "key": "done",
+                "name": "Done",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+              }
+            }
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "349"
+      },
+      "method": "GET",
+      "ms": 278,
+      "path": "/rest/api/3/issue/TRODSPK-1/transitions",
+      "probe": false,
+      "status": 200
+    },
+    {
+      "body": {
+        "errorMessages": [],
+        "errors": {
+          "customfield_10850": "Field 'customfield_10850' cannot be set. It is not on the appropriate screen, or unknown."
+        }
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 164,
+      "path": "/rest/api/3/issue/TRODSPK-1/transitions",
+      "probe": true,
+      "request": {
+        "fields": {
+          "customfield_10850": {
+            "id": "10527"
+          }
+        },
+        "transition": {
+          "id": "21"
+        }
+      },
+      "status": 400
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "198"
+      },
+      "method": "POST",
+      "ms": 444,
+      "path": "/rest/api/3/issue/TRODSPK-1/transitions",
+      "probe": false,
+      "request": {
+        "transition": {
+          "id": "21"
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "299"
+      },
+      "method": "PUT",
+      "ms": 500,
+      "path": "/rest/api/3/issue/TRODSPK-1",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10850": {
+            "id": "10527"
+          }
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": {
+        "expand": "transitions",
+        "transitions": [
+          {
+            "hasScreen": false,
+            "id": "11",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Triage",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10315",
+              "name": "TSPK Triage",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10315",
+              "statusCategory": {
+                "colorName": "blue-gray",
+                "id": 2,
+                "key": "new",
+                "name": "To Do",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/2"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "21",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Finance approval",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10316",
+              "name": "TSPK Finance approval",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10316",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "31",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Legal check",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10317",
+              "name": "TSPK Legal check",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10317",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "41",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Refund issued",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10318",
+              "name": "TSPK Refund issued",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10318",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "51",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Customer notified",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10319",
+              "name": "TSPK Customer notified",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10319",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "61",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Closed",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10320",
+              "name": "TSPK Closed",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10320",
+              "statusCategory": {
+                "colorName": "green",
+                "id": 3,
+                "key": "done",
+                "name": "Done",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+              }
+            }
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "349"
+      },
+      "method": "GET",
+      "ms": 165,
+      "path": "/rest/api/3/issue/TRODSPK-1/transitions",
+      "probe": false,
+      "status": 200
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 462,
+      "path": "/rest/api/3/issue/TRODSPK-1/transitions",
+      "probe": false,
+      "request": {
+        "transition": {
+          "id": "31"
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "299"
+      },
+      "method": "PUT",
+      "ms": 521,
+      "path": "/rest/api/3/issue/TRODSPK-1",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10850": {
+            "id": "10528"
+          }
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": {
+        "expand": "transitions",
+        "transitions": [
+          {
+            "hasScreen": false,
+            "id": "11",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Triage",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10315",
+              "name": "TSPK Triage",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10315",
+              "statusCategory": {
+                "colorName": "blue-gray",
+                "id": 2,
+                "key": "new",
+                "name": "To Do",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/2"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "21",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Finance approval",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10316",
+              "name": "TSPK Finance approval",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10316",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "31",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Legal check",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10317",
+              "name": "TSPK Legal check",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10317",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "41",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Refund issued",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10318",
+              "name": "TSPK Refund issued",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10318",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "51",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Customer notified",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10319",
+              "name": "TSPK Customer notified",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10319",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "61",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Closed",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10320",
+              "name": "TSPK Closed",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10320",
+              "statusCategory": {
+                "colorName": "green",
+                "id": 3,
+                "key": "done",
+                "name": "Done",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+              }
+            }
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "349"
+      },
+      "method": "GET",
+      "ms": 198,
+      "path": "/rest/api/3/issue/TRODSPK-1/transitions",
+      "probe": false,
+      "status": 200
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 554,
+      "path": "/rest/api/3/issue/TRODSPK-1/transitions",
+      "probe": false,
+      "request": {
+        "transition": {
+          "id": "41"
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "299"
+      },
+      "method": "PUT",
+      "ms": 558,
+      "path": "/rest/api/3/issue/TRODSPK-1",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10850": {
+            "id": "10529"
+          }
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": {
+        "expand": "transitions",
+        "transitions": [
+          {
+            "hasScreen": false,
+            "id": "11",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Triage",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10315",
+              "name": "TSPK Triage",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10315",
+              "statusCategory": {
+                "colorName": "blue-gray",
+                "id": 2,
+                "key": "new",
+                "name": "To Do",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/2"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "21",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Finance approval",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10316",
+              "name": "TSPK Finance approval",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10316",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "31",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Legal check",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10317",
+              "name": "TSPK Legal check",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10317",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "41",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Refund issued",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10318",
+              "name": "TSPK Refund issued",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10318",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "51",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Customer notified",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10319",
+              "name": "TSPK Customer notified",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10319",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "61",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Closed",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10320",
+              "name": "TSPK Closed",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10320",
+              "statusCategory": {
+                "colorName": "green",
+                "id": 3,
+                "key": "done",
+                "name": "Done",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+              }
+            }
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "349"
+      },
+      "method": "GET",
+      "ms": 168,
+      "path": "/rest/api/3/issue/TRODSPK-1/transitions",
+      "probe": false,
+      "status": 200
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 418,
+      "path": "/rest/api/3/issue/TRODSPK-1/transitions",
+      "probe": false,
+      "request": {
+        "transition": {
+          "id": "51"
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "299"
+      },
+      "method": "PUT",
+      "ms": 538,
+      "path": "/rest/api/3/issue/TRODSPK-1",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10850": {
+            "id": "10526"
+          }
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": {
+        "expand": "transitions",
+        "transitions": [
+          {
+            "hasScreen": false,
+            "id": "11",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Triage",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10315",
+              "name": "TSPK Triage",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10315",
+              "statusCategory": {
+                "colorName": "blue-gray",
+                "id": 2,
+                "key": "new",
+                "name": "To Do",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/2"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "21",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Finance approval",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10316",
+              "name": "TSPK Finance approval",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10316",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "31",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Legal check",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10317",
+              "name": "TSPK Legal check",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10317",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "41",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Refund issued",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10318",
+              "name": "TSPK Refund issued",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10318",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "51",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Customer notified",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10319",
+              "name": "TSPK Customer notified",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10319",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": false,
+            "id": "61",
+            "isAvailable": true,
+            "isConditional": false,
+            "isGlobal": true,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Closed",
+            "to": {
+              "description": "",
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+              "id": "10320",
+              "name": "TSPK Closed",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10320",
+              "statusCategory": {
+                "colorName": "green",
+                "id": 3,
+                "key": "done",
+                "name": "Done",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+              }
+            }
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "349"
+      },
+      "method": "GET",
+      "ms": 183,
+      "path": "/rest/api/3/issue/TRODSPK-1/transitions",
+      "probe": false,
+      "status": 200
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 410,
+      "path": "/rest/api/3/issue/TRODSPK-1/transitions",
+      "probe": false,
+      "request": {
+        "transition": {
+          "id": "61"
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "299"
+      },
+      "method": "PUT",
+      "ms": 315,
+      "path": "/rest/api/3/issue/TRODSPK-1",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10850": {
+            "id": "10526"
+          }
+        }
+      },
+      "status": 204
+    }
+  ],
+  "mode": "asUser",
+  "ok": true,
+  "run": "run2",
+  "statuses": [
+    201,
+    200,
+    400,
+    204,
+    204,
+    200,
+    204,
+    204,
+    200,
+    204,
+    204,
+    200,
+    204,
+    204,
+    200,
+    204,
+    204
+  ],
+  "step": "A5",
+  "update": {
+    "a5Issue": "TRODSPK-1"
+  },
+  "wallMs": 6791
+}

@@ -1,0 +1,446 @@
+{
+  "callCount": 1,
+  "calls": [
+    {
+      "body": {
+        "issueChangeLogs": [
+          {
+            "changeHistories": [
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084675093,
+                "id": "243585",
+                "items": [
+                  {
+                    "field": "status",
+                    "fieldId": "status",
+                    "fieldtype": "jira",
+                    "from": "10319",
+                    "fromString": "TSPK Customer notified",
+                    "to": "10320",
+                    "toString": "TSPK Closed"
+                  }
+                ]
+              },
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084674558,
+                "id": "243584",
+                "items": [
+                  {
+                    "field": "TSPK Team app",
+                    "fieldId": "customfield_10853",
+                    "fieldtype": "custom",
+                    "from": "10535",
+                    "fromString": "Payments",
+                    "to": "10532",
+                    "toString": "Support"
+                  }
+                ]
+              },
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084673991,
+                "id": "243583",
+                "items": [
+                  {
+                    "field": "status",
+                    "fieldId": "status",
+                    "fieldtype": "jira",
+                    "from": "10318",
+                    "fromString": "TSPK Refund issued",
+                    "to": "10319",
+                    "toString": "TSPK Customer notified"
+                  }
+                ]
+              },
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084673466,
+                "id": "243582",
+                "items": [
+                  {
+                    "field": "TSPK Team app",
+                    "fieldId": "customfield_10853",
+                    "fieldtype": "custom",
+                    "from": "10534",
+                    "fromString": "Legal",
+                    "to": "10535",
+                    "toString": "Payments"
+                  }
+                ]
+              },
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084672875,
+                "id": "243581",
+                "items": [
+                  {
+                    "field": "status",
+                    "fieldId": "status",
+                    "fieldtype": "jira",
+                    "from": "10317",
+                    "fromString": "TSPK Legal check",
+                    "to": "10318",
+                    "toString": "TSPK Refund issued"
+                  }
+                ]
+              },
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084672303,
+                "id": "243580",
+                "items": [
+                  {
+                    "field": "TSPK Team app",
+                    "fieldId": "customfield_10853",
+                    "fieldtype": "custom",
+                    "from": "10533",
+                    "fromString": "Finance",
+                    "to": "10534",
+                    "toString": "Legal"
+                  }
+                ]
+              },
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084671530,
+                "id": "243579",
+                "items": [
+                  {
+                    "field": "status",
+                    "fieldId": "status",
+                    "fieldtype": "jira",
+                    "from": "10316",
+                    "fromString": "TSPK Finance approval",
+                    "to": "10317",
+                    "toString": "TSPK Legal check"
+                  }
+                ]
+              },
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084670989,
+                "id": "243578",
+                "items": [
+                  {
+                    "field": "TSPK Team app",
+                    "fieldId": "customfield_10853",
+                    "fieldtype": "custom",
+                    "from": "10532",
+                    "fromString": "Support",
+                    "to": "10533",
+                    "toString": "Finance"
+                  }
+                ]
+              },
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084670504,
+                "id": "243577",
+                "items": [
+                  {
+                    "field": "status",
+                    "fieldId": "status",
+                    "fieldtype": "jira",
+                    "from": "10315",
+                    "fromString": "TSPK Triage",
+                    "to": "10316",
+                    "toString": "TSPK Finance approval"
+                  }
+                ]
+              }
+            ],
+            "issueId": "66405"
+          },
+          {
+            "changeHistories": [
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084687126,
+                "id": "243599",
+                "items": [
+                  {
+                    "field": "TSPK Stage app",
+                    "fieldId": "customfield_10855",
+                    "fieldtype": "custom",
+                    "from": "10546",
+                    "fromString": "Customer notified",
+                    "to": "10547",
+                    "toString": "Closed"
+                  }
+                ]
+              },
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084686713,
+                "id": "243598",
+                "items": [
+                  {
+                    "field": "TSPK Team app",
+                    "fieldId": "customfield_10853",
+                    "fieldtype": "custom",
+                    "from": "10535",
+                    "fromString": "Payments",
+                    "to": "10532",
+                    "toString": "Support"
+                  },
+                  {
+                    "field": "TSPK Stage app",
+                    "fieldId": "customfield_10855",
+                    "fieldtype": "custom",
+                    "from": "10545",
+                    "fromString": "Refund issued",
+                    "to": "10546",
+                    "toString": "Customer notified"
+                  }
+                ]
+              },
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084686211,
+                "id": "243597",
+                "items": [
+                  {
+                    "field": "TSPK Stage app",
+                    "fieldId": "customfield_10855",
+                    "fieldtype": "custom",
+                    "from": "10544",
+                    "fromString": "Legal check",
+                    "to": "10545",
+                    "toString": "Refund issued"
+                  },
+                  {
+                    "field": "TSPK Team app",
+                    "fieldId": "customfield_10853",
+                    "fieldtype": "custom",
+                    "from": "10534",
+                    "fromString": "Legal",
+                    "to": "10535",
+                    "toString": "Payments"
+                  }
+                ]
+              },
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084685661,
+                "id": "243596",
+                "items": [
+                  {
+                    "field": "TSPK Stage app",
+                    "fieldId": "customfield_10855",
+                    "fieldtype": "custom",
+                    "from": "10543",
+                    "fromString": "Finance approval",
+                    "to": "10544",
+                    "toString": "Legal check"
+                  },
+                  {
+                    "field": "TSPK Team app",
+                    "fieldId": "customfield_10853",
+                    "fieldtype": "custom",
+                    "from": "10533",
+                    "fromString": "Finance",
+                    "to": "10534",
+                    "toString": "Legal"
+                  }
+                ]
+              },
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084685115,
+                "id": "243595",
+                "items": [
+                  {
+                    "field": "TSPK Team app",
+                    "fieldId": "customfield_10853",
+                    "fieldtype": "custom",
+                    "from": "10532",
+                    "fromString": "Support",
+                    "to": "10533",
+                    "toString": "Finance"
+                  },
+                  {
+                    "field": "TSPK Stage app",
+                    "fieldId": "customfield_10855",
+                    "fieldtype": "custom",
+                    "from": "10542",
+                    "fromString": "Triage",
+                    "to": "10543",
+                    "toString": "Finance approval"
+                  }
+                ]
+              },
+              {
+                "author": {
+                  "accountId": "REDACTED-ACCOUNT-ID",
+                  "accountType": "app",
+                  "active": true,
+                  "avatarUrls": {},
+                  "displayName": "REDACTED-NAME",
+                  "emailAddress": "REDACTED-EMAIL",
+                  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=712020%3Ac37048ac-3a18-4bc5-959d-5642aae6389e"
+                },
+                "created": 1797084684558,
+                "id": "243594",
+                "items": [
+                  {
+                    "field": "TSPK Stage app",
+                    "fieldId": "customfield_10855",
+                    "fieldtype": "custom",
+                    "to": "10542",
+                    "toString": "Triage"
+                  }
+                ]
+              }
+            ],
+            "issueId": "66407"
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "198"
+      },
+      "method": "POST",
+      "ms": 150,
+      "path": "/rest/api/3/changelog/bulkfetch",
+      "probe": false,
+      "request": {
+        "fieldIds": [
+          "status",
+          "customfield_10853",
+          "customfield_10855"
+        ],
+        "issueIdsOrKeys": [
+          "TRODSPKA-1",
+          "TRODSPKA-2"
+        ],
+        "maxResults": 100
+      },
+      "status": 200
+    }
+  ],
+  "mode": "asApp",
+  "ok": true,
+  "run": "run2",
+  "statuses": [
+    200
+  ],
+  "step": "R1",
+  "update": {},
+  "wallMs": 150
+}

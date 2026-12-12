@@ -1,0 +1,30 @@
+{
+  "callCount": 1,
+  "calls": [
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "298"
+      },
+      "method": "PUT",
+      "ms": 427,
+      "path": "/rest/api/3/workflowscheme/project",
+      "probe": false,
+      "request": {
+        "projectId": "10202",
+        "workflowSchemeId": "10204"
+      },
+      "status": 204
+    }
+  ],
+  "mode": "asUser",
+  "ok": true,
+  "run": "run1",
+  "statuses": [
+    204
+  ],
+  "step": "A4",
+  "update": {},
+  "wallMs": 428
+}

@@ -1,0 +1,2695 @@
+{
+  "callCount": 44,
+  "mode": "asUser",
+  "ok": true,
+  "parts": {
+    "T1a": {
+      "callCount": 5,
+      "calls": [
+        {
+          "body": {
+            "errorMessages": [
+              "You do not have permission to delete issues in this project."
+            ],
+            "errors": {}
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "399"
+          },
+          "method": "DELETE",
+          "ms": 240,
+          "path": "/rest/api/3/issue/TRODSPK-1",
+          "probe": true,
+          "status": 403
+        },
+        {
+          "body": {
+            "errorMessages": [
+              "You do not have permission to delete issues in this project."
+            ],
+            "errors": {}
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "398"
+          },
+          "method": "DELETE",
+          "ms": 150,
+          "path": "/rest/api/3/issue/TRODSPK-2",
+          "probe": true,
+          "status": 403
+        },
+        {
+          "body": {
+            "isLast": true,
+            "maxResults": 50,
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/search?maxResults=50&query=TSPK&startAt=0",
+            "startAt": 0,
+            "total": 2,
+            "values": [
+              {
+                "avatarUrls": {},
+                "entityId": "3b01a520-96fb-408f-bd7a-d42f6fa07f91",
+                "expand": "description,lead,issueTypes,url,projectKeys,permissions,insight",
+                "id": "10212",
+                "isPrivate": false,
+                "key": "TRODSPK",
+                "name": "TSPK Refunds spike TRODSPK",
+                "projectTypeKey": "business",
+                "properties": {},
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10212",
+                "simplified": false,
+                "style": "classic",
+                "uuid": "3b01a520-96fb-408f-bd7a-d42f6fa07f91"
+              },
+              {
+                "avatarUrls": {},
+                "entityId": "0dba2c8b-4362-43a1-879c-b3a63a7cbdb7",
+                "expand": "description,lead,issueTypes,url,projectKeys,permissions,insight",
+                "id": "10213",
+                "isPrivate": false,
+                "key": "TRODSPKA",
+                "name": "TSPK Refunds spike TRODSPKA",
+                "projectTypeKey": "business",
+                "properties": {},
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10213",
+                "simplified": false,
+                "style": "classic",
+                "uuid": "0dba2c8b-4362-43a1-879c-b3a63a7cbdb7"
+              }
+            ]
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "349"
+          },
+          "method": "GET",
+          "ms": 120,
+          "path": "/rest/api/3/project/search?query=TSPK&maxResults=50",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "399"
+          },
+          "method": "DELETE",
+          "ms": 1717,
+          "path": "/rest/api/3/project/10212?enableUndo=false",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "399"
+          },
+          "method": "DELETE",
+          "ms": 2018,
+          "path": "/rest/api/3/project/10213?enableUndo=false",
+          "probe": true,
+          "status": 204
+        }
+      ],
+      "mode": "asUser",
+      "ok": true,
+      "run": "run4",
+      "statuses": [
+        403,
+        403,
+        200,
+        204,
+        204
+      ],
+      "step": "T1a",
+      "update": {},
+      "wallMs": 4344
+    },
+    "T1b": {
+      "callCount": 13,
+      "calls": [
+        {
+          "body": {
+            "isLast": true,
+            "maxResults": 50,
+            "startAt": 0,
+            "total": 32,
+            "values": [
+              {
+                "defaultWorkflow": "classic default workflow",
+                "description": "classic",
+                "id": 10000,
+                "issueTypeMappings": {},
+                "name": "classic",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10000"
+              },
+              {
+                "defaultWorkflow": "Software Simplified Workflow for Project TEST",
+                "description": "Generated by JIRA Software version 1001.0.0-SNAPSHOT. This workflow scheme is managed internally by Jira Software. Do not manually modify this workflow scheme.",
+                "id": 10001,
+                "issueTypeMappings": {},
+                "name": "TEST: Software Simplified Workflow Scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10001"
+              },
+              {
+                "defaultWorkflow": "Software Simplified Workflow for Project TEST",
+                "description": "Generated by JIRA Software version 1001.0.0-SNAPSHOT. This workflow scheme is managed internally by Jira Software. Do not manually modify this workflow scheme. (This copy was automatically generated from a draft, when workflow scheme 'TEST: Software Simplified Workflow Scheme' was made inactive.)",
+                "id": 10002,
+                "issueTypeMappings": {},
+                "name": "Copy of TEST: Software Simplified Workflow Scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10002"
+              },
+              {
+                "defaultWorkflow": "TEST: Project Management Workflow",
+                "description": "",
+                "id": 10003,
+                "issueTypeMappings": {},
+                "name": "TEST: Project Management Workflow Scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10003"
+              },
+              {
+                "defaultWorkflow": "jira",
+                "description": "This Jira Service Management IT Support Workflow Scheme was generated for Project ITS",
+                "id": 10004,
+                "issueTypeMappings": {
+                  "10002": "ITS: Jira Service Management default workflow",
+                  "10003": "ITS: Jira Service Management default workflow",
+                  "10006": "ITS: Incident Management workflow for Jira Service Management",
+                  "10007": "ITS: Service Request Fulfilment workflow for Jira Service Management",
+                  "10008": "ITS: Service Request Fulfilment with Approvals workflow for Jira Service Management",
+                  "10009": "ITS: Change Management workflow for Jira Service Management",
+                  "10010": "ITS: Problem Management workflow for Jira Service Management",
+                  "10024": "ITS: Multilevel Approvals"
+                },
+                "name": "Jira Service Management IT Support Workflow Scheme generated for Project ITS",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10004"
+              },
+              {
+                "defaultWorkflow": "ITO: Change Management workflow for Jira Service Management",
+                "description": "This Jira Service Management IT Support Workflow Scheme was generated for Project ITO",
+                "id": 10005,
+                "issueTypeMappings": {
+                  "10002": "ITO: Jira Service Management default workflow",
+                  "10003": "ITO: Jira Service Management default workflow",
+                  "10006": "ITO: Incident Management workflow for Jira Service Management",
+                  "10007": "ITO: Service Request Fulfilment workflow for Jira Service Management",
+                  "10008": "ITO: Service Request Fulfilment with Approvals workflow for Jira Service Management",
+                  "10010": "ITO: Problem Management workflow for Jira Service Management",
+                  "10024": "ITO: Multilevel Approvals",
+                  "10029": "ITO: Problem Management workflow for Jira Service Management"
+                },
+                "name": "Jira Service Management IT Support Workflow Scheme generated for Project ITO",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10005"
+              },
+              {
+                "defaultWorkflow": "jira",
+                "description": "This Jira Service Management IT Support Workflow Scheme was generated for Project VS",
+                "id": 10006,
+                "issueTypeMappings": {
+                  "10004": "VS: Jira Service Management default workflow",
+                  "10005": "VS: Jira Service Management default workflow",
+                  "10011": "VS: Service Request Fulfilment workflow for Jira Service Management"
+                },
+                "name": "Jira Service Management IT Support Workflow Scheme generated for Project VS",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10006"
+              },
+              {
+                "defaultWorkflow": "HR: Jira Service Management default workflow",
+                "description": "This Jira Service Management IT Support Workflow Scheme was generated for Project HR",
+                "id": 10007,
+                "issueTypeMappings": {
+                  "10008": "HR: Service Request Fulfilment with Approvals workflow for Jira Service Management",
+                  "10012": "HR: Simple ESM workflow for Jira Service Management",
+                  "10013": "HR: Simple ESM workflow for Jira Service Management",
+                  "10014": "HR: Onboarding",
+                  "10015": "HR: Offboarding",
+                  "10016": "HR: Simple ESM workflow for Jira Service Management"
+                },
+                "name": "Jira Service Management IT Support Workflow Scheme generated for Project HR",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10007"
+              },
+              {
+                "defaultWorkflow": "FAC: Default ESM workflow for Jira Service Management",
+                "description": "This Jira Service Management IT Support Workflow Scheme was generated for Project FAC",
+                "id": 10008,
+                "issueTypeMappings": {
+                  "10002": "FAC: Jira Service Management default workflow",
+                  "10003": "FAC: Jira Service Management default workflow",
+                  "10007": "FAC: Service Request Fulfilment workflow for Jira Service Management",
+                  "10008": "FAC: Service Request Fulfilment with Approvals workflow for Jira Service Management",
+                  "10016": "FAC: Simple ESM workflow for Jira Service Management",
+                  "10018": "FAC: Simple ESM workflow for Jira Service Management",
+                  "10020": "FAC: Simple ESM workflow for Jira Service Management",
+                  "10024": "FAC: Simple Inventory Example"
+                },
+                "name": "Jira Service Management IT Support Workflow Scheme generated for Project FAC",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10008"
+              },
+              {
+                "defaultWorkflow": "PROC: Procurement Workflow v2",
+                "description": "",
+                "id": 10009,
+                "issueTypeMappings": {
+                  "10021": "PROC: Procurement Workflow v2"
+                },
+                "name": "PROC: Procurement Workflow Scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10009"
+              },
+              {
+                "defaultWorkflow": "Software Simplified Workflow for Project PLAT",
+                "description": "Generated by JIRA Software version 1001.0.0-SNAPSHOT. This workflow scheme is managed internally by Jira Software. Do not manually modify this workflow scheme.",
+                "id": 10010,
+                "issueTypeMappings": {},
+                "name": "PLAT: Software Simplified Workflow Scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10010"
+              },
+              {
+                "defaultWorkflow": "LGL: Document Approval Workflow v2",
+                "description": "",
+                "id": 10011,
+                "issueTypeMappings": {},
+                "name": "LGL: Document Approval Workflow Scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10011"
+              },
+              {
+                "defaultWorkflow": "Software Simplified Workflow for Project MOBL",
+                "description": "Generated by JIRA Software version 1001.0.0-SNAPSHOT. This workflow scheme is managed internally by Jira Software. Do not manually modify this workflow scheme.",
+                "id": 10012,
+                "issueTypeMappings": {},
+                "name": "MOBL: Software Simplified Workflow Scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10012"
+              },
+              {
+                "defaultWorkflow": "MC: Content Management Workflow v2",
+                "description": "",
+                "id": 10013,
+                "issueTypeMappings": {},
+                "name": "MC: Content Management Workflow Scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10013"
+              },
+              {
+                "defaultWorkflow": "jira",
+                "description": "This Jira Service Management IT Support Workflow Scheme was generated for Project MS",
+                "id": 10014,
+                "issueTypeMappings": {
+                  "10002": "MS: Jira Service Management default workflow",
+                  "10003": "MS: Jira Service Management default workflow",
+                  "10016": "MS: Simple ESM workflow for Jira Service Management",
+                  "10027": "MS: Default ESM workflow for Jira Service Management",
+                  "10028": "MS: Simple ESM workflow for Jira Service Management"
+                },
+                "name": "Jira Service Management IT Support Workflow Scheme generated for Project MS",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10014"
+              },
+              {
+                "defaultWorkflow": "jira",
+                "description": "This Jira Service Management IT Support Workflow Scheme was generated for Project CS",
+                "id": 10015,
+                "issueTypeMappings": {
+                  "10004": "CS: Jira Service Management default workflow",
+                  "10005": "CS: Jira Service Management default workflow",
+                  "10006": "CS: Incident Management workflow for Jira Service Management",
+                  "10011": "CS: Service Request Fulfilment workflow for Jira Service Management"
+                },
+                "name": "Jira Service Management IT Support Workflow Scheme generated for Project CS",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10015"
+              },
+              {
+                "defaultWorkflow": "jira",
+                "description": "This Jira Service Management IT Support Workflow Scheme was generated for Project INV",
+                "id": 10016,
+                "issueTypeMappings": {
+                  "10002": "INV: Jira Service Management default workflow",
+                  "10003": "INV: Jira Service Management default workflow",
+                  "10007": "INV: Service Request Fulfilment workflow for Jira Service Management",
+                  "10008": "INV: Service Request Fulfilment with Approvals workflow for Jira Service Management",
+                  "10009": "INV: Change Management workflow for Jira Service Management",
+                  "10016": "INV: Simple ESM workflow for Jira Service Management",
+                  "10027": "INV: Default ESM workflow for Jira Service Management",
+                  "10028": "INV: Simple ESM workflow for Jira Service Management"
+                },
+                "name": "Jira Service Management IT Support Workflow Scheme generated for Project INV",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10016"
+              },
+              {
+                "defaultWorkflow": "Software Simplified Workflow for Project MP",
+                "description": "Generated by JIRA Software version 1001.0.0-SNAPSHOT. This workflow scheme is managed internally by Jira Software. Do not manually modify this workflow scheme.",
+                "id": 10017,
+                "issueTypeMappings": {},
+                "name": "MP: Software Simplified Workflow Scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10017"
+              },
+              {
+                "defaultWorkflow": "DESIGN: Web design process task workflow",
+                "description": "",
+                "id": 10018,
+                "issueTypeMappings": {
+                  "10002": "DESIGN: Web design process task workflow",
+                  "10003": "DESIGN: Web design process sub-task workflow"
+                },
+                "name": "DESIGN: Web design process workflow scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10018"
+              },
+              {
+                "defaultWorkflow": "Software Simplified Workflow for Project MP (1)",
+                "description": "Generated by JIRA Software version 1001.0.0-SNAPSHOT. This workflow scheme is managed internally by Jira Software. Do not manually modify this workflow scheme.",
+                "id": 10019,
+                "issueTypeMappings": {},
+                "name": "MP: Software Simplified Workflow Scheme (1)",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10019"
+              },
+              {
+                "defaultWorkflow": "jira",
+                "description": "This Jira Service Management IT Support Workflow Scheme was generated for Project ENGS",
+                "id": 10020,
+                "issueTypeMappings": {
+                  "10002": "ENGS: Jira Service Management default workflow",
+                  "10003": "ENGS: Jira Service Management default workflow",
+                  "10005": "ENGS: Bug Intake",
+                  "10006": "ENGS: Incident Management workflow for Jira Service Management",
+                  "10007": "ENGS: Service Request Fulfilment workflow for Jira Service Management",
+                  "10008": "ENGS: Service Request Fulfilment with Approvals workflow for Jira Service Management",
+                  "10009": "ENGS: Change Management workflow for Jira Service Management",
+                  "10010": "ENGS: Problem Management workflow for Jira Service Management",
+                  "10029": "ENGS: Post-Incident Review workflow for Jira Service Management"
+                },
+                "name": "Jira Service Management IT Support Workflow Scheme generated for Project ENGS",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10020"
+              },
+              {
+                "defaultWorkflow": "jira",
+                "description": "This Jira Service Management IT Support Workflow Scheme was generated for Project LGSD",
+                "id": 10021,
+                "issueTypeMappings": {
+                  "10002": "LGSD: Jira Service Management default workflow",
+                  "10003": "LGSD: Jira Service Management default workflow",
+                  "10016": "LGSD: Simple ESM workflow for Jira Service Management",
+                  "10030": "LGSD: Contract review workflow for Jira Service Management",
+                  "10031": "LGSD: Simple ESM workflow for Jira Service Management"
+                },
+                "name": "Jira Service Management IT Support Workflow Scheme generated for Project LGSD",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10021"
+              },
+              {
+                "defaultWorkflow": "jira",
+                "description": "This Jira Service Management IT Support Workflow Scheme was generated for Project SECOPS",
+                "id": 10023,
+                "issueTypeMappings": {
+                  "10002": "SECOPS: Jira Service Management default workflow",
+                  "10003": "SECOPS: Jira Service Management default workflow",
+                  "10006": "SECOPS: Incident Management workflow for Jira Service Management",
+                  "10007": "SECOPS: Service Request Fulfilment workflow for Jira Service Management",
+                  "10008": "SECOPS Service Request Fulfilment with Approvals workflow for Jira Service Management",
+                  "10009": "SECOPS: Change Management workflow for Jira Service Management",
+                  "10016": "SECOPS: Service Request Fulfilment workflow for Jira Service Management",
+                  "10028": "SECOPS: Service Request Fulfilment workflow for Jira Service Management",
+                  "10029": "SECOPS: Post-Incident Review workflow for Jira Service Management",
+                  "10037": "SECOPS: NIST Workflow"
+                },
+                "name": "Jira Service Management IT Support Workflow Scheme generated for Project SECOPS",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10023"
+              },
+              {
+                "defaultWorkflow": "jira",
+                "description": "This Jira Service Management IT Support Workflow Scheme was generated for Project OMI1121",
+                "id": 10026,
+                "issueTypeMappings": {
+                  "10002": "OMI1121: Jira Service Management default workflow",
+                  "10003": "OMI1121: Jira Service Management default workflow",
+                  "10006": "OMI1121: Incident Management workflow for Jira Service Management",
+                  "10007": "OMI1121: Service Request Fulfilment workflow for Jira Service Management",
+                  "10008": "OMI1121: Service Request Fulfilment with Approvals workflow for Jira Service Management",
+                  "10009": "OMI1121: Change Management workflow for Jira Service Management",
+                  "10010": "OMI1121: Problem Management workflow for Jira Service Management",
+                  "10029": "OMI1121: Post-Incident Review workflow for Jira Service Management"
+                },
+                "name": "Jira Service Management IT Support Workflow Scheme generated for Project OMI1121",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10026"
+              },
+              {
+                "defaultWorkflow": "SALES: Blank project default workflow",
+                "description": "",
+                "id": 10027,
+                "issueTypeMappings": {
+                  "10002": "SALES: Blank project default workflow",
+                  "10003": "SALES: Blank project default workflow"
+                },
+                "name": "SALES: Blank project workflow scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10027"
+              },
+              {
+                "defaultWorkflow": "Software Simplified Workflow for Project MSD",
+                "description": "Generated by JIRA Software version 1001.0.0-SNAPSHOT. This workflow scheme is managed internally by Jira. Do not manually modify this workflow scheme.",
+                "id": 10060,
+                "issueTypeMappings": {},
+                "name": "MSD: Software Simplified Workflow Scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10060"
+              },
+              {
+                "defaultWorkflow": "jira",
+                "description": "This Jira Service Management IT Support Workflow Scheme was generated for Space {{project.key}}",
+                "id": 10200,
+                "issueTypeMappings": {
+                  "10002": "HAM: Jira Service Management default workflow",
+                  "10003": "HAM: Jira Service Management default workflow",
+                  "10006": "HAM: Incident Management workflow for Jira Service Management",
+                  "10007": "HAM: Service Request Fulfilment workflow for Jira Service Management",
+                  "10008": "HAM: Service Request Fulfilment with Approvals workflow for Jira Service Management",
+                  "10200": "HAM: Hardware Management workflow for Jira Service Management"
+                },
+                "name": "Jira Service Management IT Support Workflow Scheme generated for Space HAM",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10200"
+              },
+              {
+                "defaultWorkflow": "jira",
+                "description": "This Customer Service Management Workflow Scheme was generated for Project TALLY",
+                "id": 10201,
+                "issueTypeMappings": {
+                  "10201": "TALLY: Default workflow for Customer Service Management",
+                  "10202": "TALLY: Default workflow for Customer Service Management",
+                  "10203": "TALLY: Default workflow for Customer Service Management",
+                  "10204": "CSM Default Conversation Workflow"
+                },
+                "name": "Customer Service Management Workflow Scheme generated for Project TALLY",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10201"
+              },
+              {
+                "defaultWorkflow": "TRODSPK: Task Management Workflow",
+                "id": 10220,
+                "issueTypeMappings": {},
+                "name": "TRODSPK: Task Management Workflow Scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10220"
+              },
+              {
+                "defaultWorkflow": "TRODSPKA: Task Management Workflow",
+                "id": 10221,
+                "issueTypeMappings": {},
+                "name": "TRODSPKA: Task Management Workflow Scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10221"
+              },
+              {
+                "defaultWorkflow": "TSPK Refund workflow",
+                "description": "Trodden M0-02 spike",
+                "id": 10222,
+                "issueTypeMappings": {
+                  "10213": "TSPK Refund workflow"
+                },
+                "name": "TSPK Refund scheme",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10222"
+              },
+              {
+                "defaultWorkflow": "TSPK Refund workflow app",
+                "description": "Trodden M0-02 spike",
+                "id": 10223,
+                "issueTypeMappings": {
+                  "10214": "TSPK Refund workflow app"
+                },
+                "name": "TSPK Refund scheme app",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10223"
+              }
+            ]
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "349"
+          },
+          "method": "GET",
+          "ms": 108,
+          "path": "/rest/api/3/workflowscheme?maxResults=50",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "399"
+          },
+          "method": "DELETE",
+          "ms": 218,
+          "path": "/rest/api/3/workflowscheme/10220",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "398"
+          },
+          "method": "DELETE",
+          "ms": 256,
+          "path": "/rest/api/3/workflowscheme/10221",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "397"
+          },
+          "method": "DELETE",
+          "ms": 222,
+          "path": "/rest/api/3/workflowscheme/10222",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "396"
+          },
+          "method": "DELETE",
+          "ms": 227,
+          "path": "/rest/api/3/workflowscheme/10223",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": {
+            "isLast": true,
+            "maxResults": 50,
+            "self": "https://jira-wfl-prd-use-01.us-east-1.sp.prod.atl-paas.net/rest/api/3/workflows/search?maxResults=50&queryString=TSPK",
+            "startAt": 0,
+            "statuses": [
+              {
+                "description": "",
+                "id": "10351",
+                "name": "TSPK Triage",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "TODO",
+                "statusReference": "10351"
+              },
+              {
+                "description": "",
+                "id": "10352",
+                "name": "TSPK Finance approval",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS",
+                "statusReference": "10352"
+              },
+              {
+                "description": "",
+                "id": "10353",
+                "name": "TSPK Legal check",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS",
+                "statusReference": "10353"
+              },
+              {
+                "description": "",
+                "id": "10354",
+                "name": "TSPK Refund issued",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS",
+                "statusReference": "10354"
+              },
+              {
+                "description": "",
+                "id": "10355",
+                "name": "TSPK Customer notified",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS",
+                "statusReference": "10355"
+              },
+              {
+                "description": "",
+                "id": "10356",
+                "name": "TSPK Closed",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "DONE",
+                "statusReference": "10356"
+              },
+              {
+                "description": "",
+                "id": "10357",
+                "name": "TSPK Triage app",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "TODO",
+                "statusReference": "10357"
+              },
+              {
+                "description": "",
+                "id": "10358",
+                "name": "TSPK Finance approval app",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS",
+                "statusReference": "10358"
+              },
+              {
+                "description": "",
+                "id": "10359",
+                "name": "TSPK Legal check app",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS",
+                "statusReference": "10359"
+              },
+              {
+                "description": "",
+                "id": "10360",
+                "name": "TSPK Refund issued app",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS",
+                "statusReference": "10360"
+              },
+              {
+                "description": "",
+                "id": "10361",
+                "name": "TSPK Customer notified app",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS",
+                "statusReference": "10361"
+              },
+              {
+                "description": "",
+                "id": "10362",
+                "name": "TSPK Closed app",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "DONE",
+                "statusReference": "10362"
+              }
+            ],
+            "total": 2,
+            "values": [
+              {
+                "created": "2026-12-12 14:21:49.459012",
+                "description": "Trodden M0-02 spike",
+                "id": "0f7f1544-c0b3-472d-9750-d7dbac922b53",
+                "isEditable": true,
+                "name": "TSPK Refund workflow",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "startPointLayout": {},
+                "statuses": [
+                  {
+                    "deprecated": false,
+                    "layout": {},
+                    "properties": {},
+                    "statusReference": "10351"
+                  },
+                  {
+                    "deprecated": false,
+                    "layout": {},
+                    "properties": {},
+                    "statusReference": "10352"
+                  },
+                  {
+                    "deprecated": false,
+                    "layout": {},
+                    "properties": {},
+                    "statusReference": "10353"
+                  },
+                  {
+                    "deprecated": false,
+                    "layout": {},
+                    "properties": {},
+                    "statusReference": "10354"
+                  },
+                  {
+                    "deprecated": false,
+                    "layout": {},
+                    "properties": {},
+                    "statusReference": "10355"
+                  },
+                  {
+                    "deprecated": false,
+                    "layout": {},
+                    "properties": {},
+                    "statusReference": "10356"
+                  }
+                ],
+                "transitions": [],
+                "updated": "2026-12-12 14:21:49.459012",
+                "version": {
+                  "id": "821950ed-7c17-47d3-952d-b71104ae38d8",
+                  "versionNumber": 0
+                }
+              },
+              {
+                "created": "2026-12-12 14:21:50.523733",
+                "description": "Trodden M0-02 spike",
+                "id": "cfbf3870-1424-4025-b81e-6c3df2be18f7",
+                "isEditable": true,
+                "name": "TSPK Refund workflow app",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "startPointLayout": {},
+                "statuses": [
+                  {
+                    "deprecated": false,
+                    "layout": {},
+                    "properties": {},
+                    "statusReference": "10357"
+                  },
+                  {
+                    "deprecated": false,
+                    "layout": {},
+                    "properties": {},
+                    "statusReference": "10358"
+                  },
+                  {
+                    "deprecated": false,
+                    "layout": {},
+                    "properties": {},
+                    "statusReference": "10359"
+                  },
+                  {
+                    "deprecated": false,
+                    "layout": {},
+                    "properties": {},
+                    "statusReference": "10360"
+                  },
+                  {
+                    "deprecated": false,
+                    "layout": {},
+                    "properties": {},
+                    "statusReference": "10361"
+                  },
+                  {
+                    "deprecated": false,
+                    "layout": {},
+                    "properties": {},
+                    "statusReference": "10362"
+                  }
+                ],
+                "transitions": [],
+                "updated": "2026-12-12 14:21:50.523733",
+                "version": {
+                  "id": "2940bd6b-4053-41ae-bf6e-11bda70f60f7",
+                  "versionNumber": 0
+                }
+              }
+            ]
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "349"
+          },
+          "method": "GET",
+          "ms": 322,
+          "path": "/rest/api/3/workflows/search?queryString=TSPK&maxResults=50",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "399"
+          },
+          "method": "DELETE",
+          "ms": 226,
+          "path": "/rest/api/3/workflow/0f7f1544-c0b3-472d-9750-d7dbac922b53",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "398"
+          },
+          "method": "DELETE",
+          "ms": 212,
+          "path": "/rest/api/3/workflow/cfbf3870-1424-4025-b81e-6c3df2be18f7",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": {
+            "isLast": true,
+            "maxResults": 50,
+            "self": "https://jira-wfl-prd-use-01.us-east-1.sp.prod.atl-paas.net/rest/api/3/workflows/search?maxResults=50&queryString=TRODSPK",
+            "startAt": 0,
+            "statuses": [
+              {
+                "description": "",
+                "id": "10000",
+                "name": "To Do",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "TODO",
+                "statusReference": "10000"
+              },
+              {
+                "description": "",
+                "id": "10002",
+                "name": "Done",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "DONE",
+                "statusReference": "10002"
+              }
+            ],
+            "total": 2,
+            "values": [
+              {
+                "created": "2026-12-12 14:21:35.096354",
+                "description": "Task Management workflow",
+                "id": "67b3e8bc-cd4e-4fef-b05a-e63cd0337868",
+                "isEditable": true,
+                "name": "TRODSPKA: Task Management Workflow",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "startPointLayout": {
+                  "x": 1512,
+                  "y": 0
+                },
+                "statuses": [
+                  {
+                    "deprecated": false,
+                    "layout": {
+                      "x": 1512,
+                      "y": 80
+                    },
+                    "properties": {
+                      "jira.step.order": "1"
+                    },
+                    "statusReference": "10000"
+                  },
+                  {
+                    "deprecated": false,
+                    "layout": {
+                      "x": 1518,
+                      "y": 354
+                    },
+                    "properties": {
+                      "jira.step.order": "2"
+                    },
+                    "statusReference": "10002"
+                  }
+                ],
+                "transitions": [],
+                "updated": "2026-12-12 14:21:35.096354",
+                "version": {
+                  "id": "ebf923f0-df18-4470-b03c-175afb5b157e",
+                  "versionNumber": 0
+                }
+              },
+              {
+                "created": "2026-12-12 14:21:32.786155",
+                "description": "Task Management workflow",
+                "id": "b337826d-c3c4-4eac-a486-294fb29f0a8e",
+                "isEditable": true,
+                "name": "TRODSPK: Task Management Workflow",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "startPointLayout": {
+                  "x": 1512,
+                  "y": 0
+                },
+                "statuses": [
+                  {
+                    "deprecated": false,
+                    "layout": {
+                      "x": 1512,
+                      "y": 80
+                    },
+                    "properties": {
+                      "jira.step.order": "1"
+                    },
+                    "statusReference": "10000"
+                  },
+                  {
+                    "deprecated": false,
+                    "layout": {
+                      "x": 1518,
+                      "y": 354
+                    },
+                    "properties": {
+                      "jira.step.order": "2"
+                    },
+                    "statusReference": "10002"
+                  }
+                ],
+                "transitions": [],
+                "updated": "2026-12-12 14:21:32.786155",
+                "version": {
+                  "id": "dac1e577-7d72-46e9-9f15-47ad60d3c0ca",
+                  "versionNumber": 0
+                }
+              }
+            ]
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "348"
+          },
+          "method": "GET",
+          "ms": 213,
+          "path": "/rest/api/3/workflows/search?queryString=TRODSPK&maxResults=50",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "397"
+          },
+          "method": "DELETE",
+          "ms": 178,
+          "path": "/rest/api/3/workflow/67b3e8bc-cd4e-4fef-b05a-e63cd0337868",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "396"
+          },
+          "method": "DELETE",
+          "ms": 225,
+          "path": "/rest/api/3/workflow/b337826d-c3c4-4eac-a486-294fb29f0a8e",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": {
+            "isLast": true,
+            "maxResults": 200,
+            "self": "https://jira-wfl-prd-use-01.us-east-1.sp.prod.atl-paas.net/rest/api/3/statuses/search?searchString=TSPK&maxResults=200",
+            "startAt": 0,
+            "total": 12,
+            "values": [
+              {
+                "description": "",
+                "id": "10356",
+                "name": "TSPK Closed",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "DONE"
+              },
+              {
+                "description": "",
+                "id": "10362",
+                "name": "TSPK Closed app",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "DONE"
+              },
+              {
+                "description": "",
+                "id": "10355",
+                "name": "TSPK Customer notified",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS"
+              },
+              {
+                "description": "",
+                "id": "10361",
+                "name": "TSPK Customer notified app",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS"
+              },
+              {
+                "description": "",
+                "id": "10352",
+                "name": "TSPK Finance approval",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS"
+              },
+              {
+                "description": "",
+                "id": "10358",
+                "name": "TSPK Finance approval app",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS"
+              },
+              {
+                "description": "",
+                "id": "10353",
+                "name": "TSPK Legal check",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS"
+              },
+              {
+                "description": "",
+                "id": "10359",
+                "name": "TSPK Legal check app",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS"
+              },
+              {
+                "description": "",
+                "id": "10354",
+                "name": "TSPK Refund issued",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS"
+              },
+              {
+                "description": "",
+                "id": "10360",
+                "name": "TSPK Refund issued app",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "IN_PROGRESS"
+              },
+              {
+                "description": "",
+                "id": "10351",
+                "name": "TSPK Triage",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "TODO"
+              },
+              {
+                "description": "",
+                "id": "10357",
+                "name": "TSPK Triage app",
+                "scope": {
+                  "type": "GLOBAL"
+                },
+                "statusCategory": "TODO"
+              }
+            ]
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "349"
+          },
+          "method": "GET",
+          "ms": 224,
+          "path": "/rest/api/3/statuses/search?searchString=TSPK&maxResults=200",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "399"
+          },
+          "method": "DELETE",
+          "ms": 2154,
+          "path": "/rest/api/3/statuses?id=10356&id=10362&id=10355&id=10361&id=10352&id=10358&id=10353&id=10359&id=10354&id=10360&id=10351&id=10357",
+          "probe": true,
+          "status": 204
+        }
+      ],
+      "mode": "asUser",
+      "ok": true,
+      "run": "run4",
+      "statuses": [
+        200,
+        204,
+        204,
+        204,
+        204,
+        200,
+        204,
+        204,
+        200,
+        204,
+        204,
+        200,
+        204
+      ],
+      "step": "T1b",
+      "update": {},
+      "wallMs": 4785
+    },
+    "T1c": {
+      "callCount": 14,
+      "calls": [
+        {
+          "body": {
+            "isLast": true,
+            "maxResults": 50,
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetypescreenscheme?maxResults=50&orderBy=id&queryString=TRODSPK&startAt=0",
+            "startAt": 0,
+            "total": 2,
+            "values": [
+              {
+                "description": "",
+                "id": "10212",
+                "name": "TRODSPK: Task Management Issue Type Screen Scheme"
+              },
+              {
+                "description": "",
+                "id": "10213",
+                "name": "TRODSPKA: Task Management Issue Type Screen Scheme"
+              }
+            ]
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "349"
+          },
+          "method": "GET",
+          "ms": 117,
+          "path": "/rest/api/3/issuetypescreenscheme?queryString=TRODSPK&maxResults=50",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "399"
+          },
+          "method": "DELETE",
+          "ms": 169,
+          "path": "/rest/api/3/issuetypescreenscheme/10212",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "398"
+          },
+          "method": "DELETE",
+          "ms": 171,
+          "path": "/rest/api/3/issuetypescreenscheme/10213",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": {
+            "isLast": true,
+            "maxResults": 50,
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/screenscheme?queryString=TRODSPK&startAt=0&maxResults=50",
+            "startAt": 0,
+            "total": 2,
+            "values": [
+              {
+                "description": "",
+                "id": 10316,
+                "name": "TRODSPK: Task Management Default Screen Scheme",
+                "screens": {
+                  "default": 10441
+                }
+              },
+              {
+                "description": "",
+                "id": 10317,
+                "name": "TRODSPKA: Task Management Default Screen Scheme",
+                "screens": {
+                  "default": 10442
+                }
+              }
+            ]
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "349"
+          },
+          "method": "GET",
+          "ms": 158,
+          "path": "/rest/api/3/screenscheme?queryString=TRODSPK&maxResults=50",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "399"
+          },
+          "method": "DELETE",
+          "ms": 184,
+          "path": "/rest/api/3/screenscheme/10316",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "398"
+          },
+          "method": "DELETE",
+          "ms": 242,
+          "path": "/rest/api/3/screenscheme/10317",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": {
+            "isLast": true,
+            "maxResults": 100,
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/screens?queryString=TRODSPK&startAt=0&maxResults=100",
+            "startAt": 0,
+            "total": 2,
+            "values": [
+              {
+                "description": "",
+                "id": 10441,
+                "name": "TRODSPK: Task Management Default Issue Screen"
+              },
+              {
+                "description": "",
+                "id": 10442,
+                "name": "TRODSPKA: Task Management Default Issue Screen"
+              }
+            ]
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "349"
+          },
+          "method": "GET",
+          "ms": 92,
+          "path": "/rest/api/3/screens?queryString=TRODSPK&maxResults=100",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "399"
+          },
+          "method": "DELETE",
+          "ms": 156,
+          "path": "/rest/api/3/screens/10441",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "398"
+          },
+          "method": "DELETE",
+          "ms": 114,
+          "path": "/rest/api/3/screens/10442",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": {
+            "isLast": true,
+            "maxResults": 50,
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetypescheme?maxResults=50&orderBy=id&queryString=TRODSPK&startAt=0",
+            "startAt": 0,
+            "total": 2,
+            "values": [
+              {
+                "defaultIssueTypeId": "10002",
+                "description": "",
+                "id": "11102",
+                "name": "TRODSPK: Task Management Issue Type Scheme"
+              },
+              {
+                "defaultIssueTypeId": "10002",
+                "description": "",
+                "id": "11104",
+                "name": "TRODSPKA: Task Management Issue Type Scheme"
+              }
+            ]
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "349"
+          },
+          "method": "GET",
+          "ms": 130,
+          "path": "/rest/api/3/issuetypescheme?queryString=TRODSPK&maxResults=50",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "399"
+          },
+          "method": "DELETE",
+          "ms": 227,
+          "path": "/rest/api/3/issuetypescheme/11102",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "398"
+          },
+          "method": "DELETE",
+          "ms": 203,
+          "path": "/rest/api/3/issuetypescheme/11104",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": {
+            "isLast": true,
+            "maxResults": 50,
+            "startAt": 0,
+            "total": 14,
+            "values": [
+              {
+                "description": "This Jira Service Management Field Configuration Scheme was generated for Project ITS",
+                "id": "10000",
+                "name": "Jira Service Management Field Configuration Scheme for Project ITS"
+              },
+              {
+                "description": "This Jira Service Management Field Configuration Scheme was generated for Project ITO",
+                "id": "10001",
+                "name": "Jira Service Management Field Configuration Scheme for Project ITO"
+              },
+              {
+                "description": "This Jira Service Management Field Configuration Scheme was generated for Project VS",
+                "id": "10002",
+                "name": "Jira Service Management Field Configuration Scheme for Project VS"
+              },
+              {
+                "description": "This Jira Service Management Field Configuration Scheme was generated for Project HR",
+                "id": "10003",
+                "name": "Jira Service Management Field Configuration Scheme for Project HR"
+              },
+              {
+                "description": "This Jira Service Management Field Configuration Scheme was generated for Project FAC",
+                "id": "10004",
+                "name": "Jira Service Management Field Configuration Scheme for Project FAC"
+              },
+              {
+                "description": "This Jira Service Management Field Configuration Scheme was generated for Project MS",
+                "id": "10005",
+                "name": "Jira Service Management Field Configuration Scheme for Project MS"
+              },
+              {
+                "description": "This Jira Service Management Field Configuration Scheme was generated for Project CS",
+                "id": "10006",
+                "name": "Jira Service Management Field Configuration Scheme for Project CS"
+              },
+              {
+                "description": "This Jira Service Management Field Configuration Scheme was generated for Project INV",
+                "id": "10007",
+                "name": "Jira Service Management Field Configuration Scheme for Project INV"
+              },
+              {
+                "description": "This Jira Service Management Field Configuration Scheme was generated for Project ENGS",
+                "id": "10008",
+                "name": "Jira Service Management Field Configuration Scheme for Project ENGS"
+              },
+              {
+                "description": "This Jira Service Management Field Configuration Scheme was generated for Project LGSD",
+                "id": "10009",
+                "name": "Jira Service Management Field Configuration Scheme for Project LGSD"
+              },
+              {
+                "description": "This Jira Service Management Field Configuration Scheme was generated for Project SECOPS",
+                "id": "10011",
+                "name": "Jira Service Management Field Configuration Scheme for Project SECOPS"
+              },
+              {
+                "description": "This Jira Service Management Field Configuration Scheme was generated for Project OMI1121",
+                "id": "10014",
+                "name": "Jira Service Management Field Configuration Scheme for Project OMI1121"
+              },
+              {
+                "description": "This Jira Service Management Field Configuration Scheme was generated for Space HAM",
+                "id": "10100",
+                "name": "Jira Service Management Field Configuration Scheme for Space HAM"
+              },
+              {
+                "description": "Customer Service Management Field Configuration Scheme for Space TALLY",
+                "id": "10101",
+                "name": "This Customer Service Management Field Configuration Scheme was generated for Space TALLY"
+              }
+            ]
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "349"
+          },
+          "method": "GET",
+          "ms": 106,
+          "path": "/rest/api/3/fieldconfigurationscheme?maxResults=50",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": {
+            "isLast": true,
+            "maxResults": 50,
+            "startAt": 0,
+            "total": 0,
+            "values": []
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "349"
+          },
+          "method": "GET",
+          "ms": 88,
+          "path": "/rest/api/3/fieldconfiguration?query=TRODSPK&maxResults=50",
+          "probe": true,
+          "status": 200
+        }
+      ],
+      "mode": "asUser",
+      "ok": true,
+      "run": "run4",
+      "statuses": [
+        200,
+        204,
+        204,
+        200,
+        204,
+        204,
+        200,
+        204,
+        204,
+        200,
+        204,
+        204,
+        200,
+        200
+      ],
+      "step": "T1c",
+      "update": {},
+      "wallMs": 2157
+    },
+    "T1d": {
+      "callCount": 12,
+      "calls": [
+        {
+          "body": {
+            "isLast": true,
+            "maxResults": 50,
+            "startAt": 0,
+            "total": 8,
+            "values": [
+              {
+                "areOptionsSupported": true,
+                "description": "Trodden M0-02 spike",
+                "id": "customfield_10881",
+                "isOptionsCountOverLimit": false,
+                "name": "TSPK Account type",
+                "schema": {
+                  "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+                  "customId": 10881,
+                  "type": "option"
+                },
+                "translatedDescription": "Trodden M0-02 spike",
+                "translatedName": "TSPK Account type",
+                "typeDisplayName": "Select List (single choice)"
+              },
+              {
+                "areOptionsSupported": true,
+                "description": "Trodden M0-02 spike",
+                "id": "customfield_10884",
+                "isOptionsCountOverLimit": false,
+                "name": "TSPK Account type app",
+                "schema": {
+                  "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+                  "customId": 10884,
+                  "type": "option"
+                },
+                "translatedDescription": "Trodden M0-02 spike",
+                "translatedName": "TSPK Account type app",
+                "typeDisplayName": "Select List (single choice)"
+              },
+              {
+                "areOptionsSupported": false,
+                "description": "Trodden M0-02 spike",
+                "id": "customfield_10880",
+                "isOptionsCountOverLimit": false,
+                "name": "TSPK Amount",
+                "schema": {
+                  "custom": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+                  "customId": 10880,
+                  "type": "number"
+                },
+                "translatedDescription": "Trodden M0-02 spike",
+                "translatedName": "TSPK Amount",
+                "typeDisplayName": "Number Field"
+              },
+              {
+                "areOptionsSupported": false,
+                "description": "Trodden M0-02 spike",
+                "id": "customfield_10883",
+                "isOptionsCountOverLimit": false,
+                "name": "TSPK Amount app",
+                "schema": {
+                  "custom": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+                  "customId": 10883,
+                  "type": "number"
+                },
+                "translatedDescription": "Trodden M0-02 spike",
+                "translatedName": "TSPK Amount app",
+                "typeDisplayName": "Number Field"
+              },
+              {
+                "areOptionsSupported": true,
+                "description": "Trodden M0-02 spike",
+                "id": "customfield_10886",
+                "isOptionsCountOverLimit": false,
+                "name": "TSPK Stage",
+                "schema": {
+                  "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+                  "customId": 10886,
+                  "type": "option"
+                },
+                "translatedDescription": "Trodden M0-02 spike",
+                "translatedName": "TSPK Stage",
+                "typeDisplayName": "Select List (single choice)"
+              },
+              {
+                "areOptionsSupported": true,
+                "description": "Trodden M0-02 spike",
+                "id": "customfield_10887",
+                "isOptionsCountOverLimit": false,
+                "name": "TSPK Stage app",
+                "schema": {
+                  "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+                  "customId": 10887,
+                  "type": "option"
+                },
+                "translatedDescription": "Trodden M0-02 spike",
+                "translatedName": "TSPK Stage app",
+                "typeDisplayName": "Select List (single choice)"
+              },
+              {
+                "areOptionsSupported": true,
+                "description": "Trodden M0-02 spike",
+                "id": "customfield_10882",
+                "isOptionsCountOverLimit": false,
+                "name": "TSPK Team",
+                "schema": {
+                  "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+                  "customId": 10882,
+                  "type": "option"
+                },
+                "translatedDescription": "Trodden M0-02 spike",
+                "translatedName": "TSPK Team",
+                "typeDisplayName": "Select List (single choice)"
+              },
+              {
+                "areOptionsSupported": true,
+                "description": "Trodden M0-02 spike",
+                "id": "customfield_10885",
+                "isOptionsCountOverLimit": false,
+                "name": "TSPK Team app",
+                "schema": {
+                  "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+                  "customId": 10885,
+                  "type": "option"
+                },
+                "translatedDescription": "Trodden M0-02 spike",
+                "translatedName": "TSPK Team app",
+                "typeDisplayName": "Select List (single choice)"
+              }
+            ]
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "349"
+          },
+          "method": "GET",
+          "ms": 155,
+          "path": "/rest/api/3/field/search?type=custom&query=TSPK&maxResults=100",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": {
+            "description": "Delete the custom field with ID 'customfield_10881'.",
+            "elapsedRuntime": 25,
+            "id": "10226",
+            "lastUpdate": 1797085376641,
+            "message": "Deleting of the custom field.",
+            "progress": 0,
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/task/10226",
+            "started": 1797085376616,
+            "status": "RUNNING",
+            "submitted": 1797085376504,
+            "submittedBy": 10841
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "349"
+          },
+          "method": "DELETE",
+          "ms": 281,
+          "path": "/rest/api/3/field/customfield_10881",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": {
+            "description": "Delete the custom field with ID 'customfield_10884'.",
+            "elapsedRuntime": 27,
+            "id": "10227",
+            "lastUpdate": 1797085376911,
+            "message": "Deleting of the custom field.",
+            "progress": 0,
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/task/10227",
+            "started": 1797085376884,
+            "status": "RUNNING",
+            "submitted": 1797085376793,
+            "submittedBy": 10841
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "348"
+          },
+          "method": "DELETE",
+          "ms": 276,
+          "path": "/rest/api/3/field/customfield_10884",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": {
+            "description": "Delete the custom field with ID 'customfield_10880'.",
+            "elapsedRuntime": 24,
+            "id": "10228",
+            "lastUpdate": 1797085377190,
+            "message": "Deleting of the custom field.",
+            "progress": 0,
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/task/10228",
+            "started": 1797085377166,
+            "status": "RUNNING",
+            "submitted": 1797085377101,
+            "submittedBy": 10841
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "347"
+          },
+          "method": "DELETE",
+          "ms": 297,
+          "path": "/rest/api/3/field/customfield_10880",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": {
+            "description": "Delete the custom field with ID 'customfield_10883'.",
+            "elapsedRuntime": 24,
+            "id": "10229",
+            "lastUpdate": 1797085377564,
+            "message": "Deleting of the custom field.",
+            "progress": 0,
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/task/10229",
+            "started": 1797085377540,
+            "status": "RUNNING",
+            "submitted": 1797085377439,
+            "submittedBy": 10841
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "346"
+          },
+          "method": "DELETE",
+          "ms": 351,
+          "path": "/rest/api/3/field/customfield_10883",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": {
+            "description": "Delete the custom field with ID 'customfield_10886'.",
+            "elapsedRuntime": 24,
+            "id": "10230",
+            "lastUpdate": 1797085377820,
+            "message": "Deleting of the custom field.",
+            "progress": 0,
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/task/10230",
+            "started": 1797085377796,
+            "status": "RUNNING",
+            "submitted": 1797085377709,
+            "submittedBy": 10841
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "349"
+          },
+          "method": "DELETE",
+          "ms": 258,
+          "path": "/rest/api/3/field/customfield_10886",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": {
+            "description": "Delete the custom field with ID 'customfield_10887'.",
+            "elapsedRuntime": 26,
+            "id": "10231",
+            "lastUpdate": 1797085378065,
+            "message": "Deleting of the custom field.",
+            "progress": 0,
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/task/10231",
+            "started": 1797085378039,
+            "status": "RUNNING",
+            "submitted": 1797085377957,
+            "submittedBy": 10841
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "348"
+          },
+          "method": "DELETE",
+          "ms": 236,
+          "path": "/rest/api/3/field/customfield_10887",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": {
+            "description": "Delete the custom field with ID 'customfield_10882'.",
+            "elapsedRuntime": 0,
+            "id": "10232",
+            "lastUpdate": 1797085378258,
+            "progress": 0,
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/task/10232",
+            "status": "ENQUEUED",
+            "submitted": 1797085378258,
+            "submittedBy": 10841
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "347"
+          },
+          "method": "DELETE",
+          "ms": 312,
+          "path": "/rest/api/3/field/customfield_10882",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": {
+            "description": "Delete the custom field with ID 'customfield_10885'.",
+            "elapsedRuntime": 0,
+            "id": "10233",
+            "lastUpdate": 1797085378525,
+            "progress": 0,
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/task/10233",
+            "status": "ENQUEUED",
+            "submitted": 1797085378525,
+            "submittedBy": 10841
+          },
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "346"
+          },
+          "method": "DELETE",
+          "ms": 249,
+          "path": "/rest/api/3/field/customfield_10885",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": [
+            {
+              "avatarId": 10316,
+              "description": "A small piece of work that's part of a larger task.",
+              "hierarchyLevel": -1,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10316?size=medium",
+              "id": "10039",
+              "name": "Sub-task",
+              "scope": {
+                "project": {
+                  "id": "10022"
+                },
+                "type": "PROJECT"
+              },
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10039",
+              "subtask": true,
+              "untranslatedName": "Sub-task"
+            },
+            {
+              "avatarId": 10316,
+              "description": "A small piece of work that's part of a larger task.",
+              "hierarchyLevel": -1,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10316?size=medium",
+              "id": "10033",
+              "name": "Sub-task",
+              "scope": {
+                "project": {
+                  "id": "10020"
+                },
+                "type": "PROJECT"
+              },
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10033",
+              "subtask": true,
+              "untranslatedName": "Sub-task"
+            },
+            {
+              "avatarId": 10316,
+              "description": "A small piece of work that's part of a larger task.",
+              "hierarchyLevel": -1,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10316?size=medium",
+              "id": "10003",
+              "name": "Sub-task",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10003",
+              "subtask": true,
+              "untranslatedName": "Sub-task"
+            },
+            {
+              "avatarId": 10313,
+              "description": "A digital or physical item to be tracked.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10313?size=medium",
+              "id": "10026",
+              "name": "Marketing Asset",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10026",
+              "subtask": false,
+              "untranslatedName": "Marketing Asset"
+            },
+            {
+              "avatarId": 10323,
+              "description": "A document requiring approval.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10323?size=medium",
+              "id": "10041",
+              "name": "Document",
+              "scope": {
+                "project": {
+                  "id": "10022"
+                },
+                "type": "PROJECT"
+              },
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10041",
+              "subtask": false,
+              "untranslatedName": "Document"
+            },
+            {
+              "avatarId": 10311,
+              "description": "A request to setup a new hire with all necessary access and equipment.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10311?size=medium",
+              "id": "10023",
+              "name": "Employee setup",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10023",
+              "subtask": false,
+              "untranslatedName": "Employee setup"
+            },
+            {
+              "avatarId": 10318,
+              "description": "Multi-level approvals for new or upgraded access. ",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+              "id": "10024",
+              "name": "Access",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10024",
+              "subtask": false,
+              "untranslatedName": "Access"
+            },
+            {
+              "avatarId": 10926,
+              "description": "Discovery idea",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/POLARIS_ISSUETYPE/avatar/10926?size=medium",
+              "id": "10109",
+              "name": "Idea",
+              "scope": {
+                "project": {
+                  "id": "10124"
+                },
+                "type": "PROJECT"
+              },
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10109",
+              "subtask": false,
+              "untranslatedName": "Idea"
+            },
+            {
+              "avatarId": 10915,
+              "description": "",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/POLARIS_ISSUETYPE/avatar/10915?size=medium",
+              "id": "10176",
+              "name": "Edition",
+              "scope": {
+                "project": {
+                  "id": "10091"
+                },
+                "type": "PROJECT"
+              },
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10176",
+              "subtask": false,
+              "untranslatedName": "Edition"
+            },
+            {
+              "avatarId": 10922,
+              "description": "",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/POLARIS_ISSUETYPE/avatar/10922?size=medium",
+              "id": "10175",
+              "name": "Bet",
+              "scope": {
+                "project": {
+                  "id": "10091"
+                },
+                "type": "PROJECT"
+              },
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10175",
+              "subtask": false,
+              "untranslatedName": "Bet"
+            },
+            {
+              "avatarId": 10576,
+              "description": "Track hardware asset requests through approval, fulfilment and delivery",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/SD_REQTYPE/avatar/10576?size=medium",
+              "id": "10200",
+              "name": "Hardware Management",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10200",
+              "subtask": false,
+              "untranslatedName": "Hardware Management"
+            },
+            {
+              "avatarId": 10681,
+              "description": "A customer support question.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/SD_REQTYPE/avatar/10681?size=medium",
+              "id": "10201",
+              "name": "Question",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10201",
+              "subtask": false,
+              "untranslatedName": "Question"
+            },
+            {
+              "avatarId": 10677,
+              "description": "A problem or error.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/SD_REQTYPE/avatar/10677?size=medium",
+              "id": "10202",
+              "name": "Problem",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10202",
+              "subtask": false,
+              "untranslatedName": "Problem"
+            },
+            {
+              "avatarId": 10679,
+              "description": "A suggestion for the product which has yet to be implemented.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/SD_REQTYPE/avatar/10679?size=medium",
+              "id": "10203",
+              "name": "Suggestion",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10203",
+              "subtask": false,
+              "untranslatedName": "Suggestion"
+            },
+            {
+              "avatarId": 11000,
+              "description": "A Conversation between a customer and a support agent. Do not edit or delete.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/CSM_ISSUE_TYPE/avatar/11000?size=medium",
+              "id": "10204",
+              "name": "Conversation",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10204",
+              "subtask": false,
+              "untranslatedName": "Conversation"
+            },
+            {
+              "avatarId": 10300,
+              "description": "Trodden M0-02 spike",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10300?size=medium",
+              "id": "10213",
+              "name": "TSPK Refund over policy limit",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10213",
+              "subtask": false,
+              "untranslatedName": "TSPK Refund over policy limit"
+            },
+            {
+              "avatarId": 10567,
+              "description": "A document requiring approval.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10567?size=medium",
+              "id": "10025",
+              "name": "Document",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10025",
+              "subtask": false,
+              "untranslatedName": "Document"
+            },
+            {
+              "avatarId": 10310,
+              "description": "An improvement or enhancement to an existing feature or task.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+              "id": "10001",
+              "name": "Improvement",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10001",
+              "subtask": false,
+              "untranslatedName": "Improvement"
+            },
+            {
+              "avatarId": 10318,
+              "description": "A small, distinct piece of work.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+              "id": "10002",
+              "name": "Task",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
+              "subtask": false,
+              "untranslatedName": "Task"
+            },
+            {
+              "avatarId": 10311,
+              "description": "A new feature of the product, which has yet to be developed.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10311?size=medium",
+              "id": "10004",
+              "name": "New Feature",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10004",
+              "subtask": false,
+              "untranslatedName": "New Feature"
+            },
+            {
+              "avatarId": 10303,
+              "description": "A problem or error.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+              "id": "10005",
+              "name": "Bug",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10005",
+              "subtask": false,
+              "untranslatedName": "Bug"
+            },
+            {
+              "avatarId": 10551,
+              "description": "For system outages or incidents. Created by Jira Service Management.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10551?size=medium",
+              "id": "10006",
+              "name": "[System] Incident",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10006",
+              "subtask": false,
+              "untranslatedName": "[System] Incident"
+            },
+            {
+              "avatarId": 10552,
+              "description": "A request that follows ITSM workflows.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10552?size=medium",
+              "id": "10007",
+              "name": "[System] Service request",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10007",
+              "subtask": false,
+              "untranslatedName": "[System] Service request"
+            },
+            {
+              "avatarId": 10553,
+              "description": "A request that follows ITSM workflows.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10553?size=medium",
+              "id": "10008",
+              "name": "[System] Service request with approvals",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10008",
+              "subtask": false,
+              "untranslatedName": "[System] Service request with approvals"
+            },
+            {
+              "avatarId": 10554,
+              "description": "Created by Jira Service Management.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10554?size=medium",
+              "id": "10009",
+              "name": "[System] Change",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10009",
+              "subtask": false,
+              "untranslatedName": "[System] Change"
+            },
+            {
+              "avatarId": 10555,
+              "description": "Track underlying causes of incidents. Created by Jira Service Management.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10555?size=medium",
+              "id": "10010",
+              "name": "[System] Problem",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10010",
+              "subtask": false,
+              "untranslatedName": "[System] Problem"
+            },
+            {
+              "avatarId": 10556,
+              "description": "For customer support issues. Created by Jira Service Desk.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10556?size=medium",
+              "id": "10011",
+              "name": "Support",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10011",
+              "subtask": false,
+              "untranslatedName": "Support"
+            },
+            {
+              "avatarId": 10557,
+              "description": "Send a request to make changes to your information.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10557?size=medium",
+              "id": "10012",
+              "name": "Change request",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10012",
+              "subtask": false,
+              "untranslatedName": "Change request"
+            },
+            {
+              "avatarId": 10558,
+              "description": "Send us a question or make a general request.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10558?size=medium",
+              "id": "10013",
+              "name": "Questions for HR",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10013",
+              "subtask": false,
+              "untranslatedName": "Questions for HR"
+            },
+            {
+              "avatarId": 10559,
+              "description": "Submit an onboarding request for a new hire.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10559?size=medium",
+              "id": "10014",
+              "name": "Employee onboarding",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10014",
+              "subtask": false,
+              "untranslatedName": "Employee onboarding"
+            },
+            {
+              "avatarId": 10560,
+              "description": "Submit an offboarding request for an employee leaving the company.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10560?size=medium",
+              "id": "10015",
+              "name": "Employee offboarding",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10015",
+              "subtask": false,
+              "untranslatedName": "Employee offboarding"
+            },
+            {
+              "avatarId": 10561,
+              "description": "Request received from your email support channel.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10561?size=medium",
+              "id": "10016",
+              "name": "Emailed request",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10016",
+              "subtask": false,
+              "untranslatedName": "Emailed request"
+            },
+            {
+              "avatarId": 10562,
+              "description": "Log a maintenance concern that needs our attention.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10562?size=medium",
+              "id": "10017",
+              "name": "Report a maintenance issue",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10017",
+              "subtask": false,
+              "untranslatedName": "Report a maintenance issue"
+            },
+            {
+              "avatarId": 10563,
+              "description": "Need help with your upcoming office or desk move? Log your request here.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10563?size=medium",
+              "id": "10018",
+              "name": "Request a move",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10018",
+              "subtask": false,
+              "untranslatedName": "Request a move"
+            },
+            {
+              "avatarId": 10564,
+              "description": "Send a request to help you plan your upcoming event.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10564?size=medium",
+              "id": "10019",
+              "name": "Request an event",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10019",
+              "subtask": false,
+              "untranslatedName": "Request an event"
+            },
+            {
+              "avatarId": 10565,
+              "description": "Send us a question or make a general request.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10565?size=medium",
+              "id": "10020",
+              "name": "Questions for facilities",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10020",
+              "subtask": false,
+              "untranslatedName": "Questions for facilities"
+            },
+            {
+              "avatarId": 10566,
+              "description": "A procurement request.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10566?size=medium",
+              "id": "10021",
+              "name": "Order",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10021",
+              "subtask": false,
+              "untranslatedName": "Order"
+            },
+            {
+              "avatarId": 10315,
+              "description": "Created by Jira Agile - do not edit or delete. Issue type for a user story.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10315?size=medium",
+              "id": "10022",
+              "name": "Story",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10022",
+              "subtask": false,
+              "untranslatedName": "Story"
+            },
+            {
+              "avatarId": 10569,
+              "description": "Submit a request or report a problem.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10569?size=medium",
+              "id": "10027",
+              "name": "Submit a request or incident",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10027",
+              "subtask": false,
+              "untranslatedName": "Submit a request or incident"
+            },
+            {
+              "avatarId": 10570,
+              "description": "Have a question? Submit it here.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10570?size=medium",
+              "id": "10028",
+              "name": "Ask a question",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10028",
+              "subtask": false,
+              "untranslatedName": "Ask a question"
+            },
+            {
+              "avatarId": 10631,
+              "description": "Document and share incident learning.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10631?size=medium",
+              "id": "10029",
+              "name": "[System] Post-incident review",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10029",
+              "subtask": false,
+              "untranslatedName": "[System] Post-incident review"
+            },
+            {
+              "avatarId": 10648,
+              "description": "Submit your contract for review.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10648?size=medium",
+              "id": "10030",
+              "name": "Request a contract review",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10030",
+              "subtask": false,
+              "untranslatedName": "Request a contract review"
+            },
+            {
+              "avatarId": 10649,
+              "description": "Got a legal question? Submit it here.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10649?size=medium",
+              "id": "10031",
+              "name": "Questions for legal",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10031",
+              "subtask": false,
+              "untranslatedName": "Questions for legal"
+            },
+            {
+              "avatarId": 10665,
+              "description": "For general requests",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10665?size=medium",
+              "id": "10036",
+              "name": "General request",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10036",
+              "subtask": false,
+              "untranslatedName": "General request"
+            },
+            {
+              "avatarId": 10300,
+              "description": "Security Incident - NIST Framework",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10300?size=medium",
+              "id": "10037",
+              "name": "Security Incident",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10037",
+              "subtask": false,
+              "untranslatedName": "Security Incident"
+            },
+            {
+              "avatarId": 10318,
+              "description": "A small, distinct piece of work.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+              "id": "10032",
+              "name": "Task",
+              "scope": {
+                "project": {
+                  "id": "10020"
+                },
+                "type": "PROJECT"
+              },
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10032",
+              "subtask": false,
+              "untranslatedName": "Task"
+            },
+            {
+              "avatarId": 10306,
+              "description": "A document requiring approval.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10306?size=medium",
+              "id": "10034",
+              "name": "Document",
+              "scope": {
+                "project": {
+                  "id": "10020"
+                },
+                "type": "PROJECT"
+              },
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10034",
+              "subtask": false,
+              "untranslatedName": "Document"
+            },
+            {
+              "avatarId": 10318,
+              "description": "A small, distinct piece of work.",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+              "id": "10038",
+              "name": "Task",
+              "scope": {
+                "project": {
+                  "id": "10022"
+                },
+                "type": "PROJECT"
+              },
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10038",
+              "subtask": false,
+              "untranslatedName": "Task"
+            },
+            {
+              "avatarId": 10300,
+              "description": "Trodden M0-02 spike",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10300?size=medium",
+              "id": "10214",
+              "name": "TSPK Refund over policy limit app",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10214",
+              "subtask": false,
+              "untranslatedName": "TSPK Refund over policy limit app"
+            },
+            {
+              "avatarId": 10932,
+              "description": "",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/POLARIS_ISSUETYPE/avatar/10932?size=medium",
+              "id": "10177",
+              "name": "Solutions",
+              "scope": {
+                "project": {
+                  "id": "10091"
+                },
+                "type": "PROJECT"
+              },
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10177",
+              "subtask": false,
+              "untranslatedName": "Solutions"
+            },
+            {
+              "avatarId": 10926,
+              "description": "Discovery idea",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/POLARIS_ISSUETYPE/avatar/10926?size=medium",
+              "id": "10042",
+              "name": "Idea",
+              "scope": {
+                "project": {
+                  "id": "10023"
+                },
+                "type": "PROJECT"
+              },
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10042",
+              "subtask": false,
+              "untranslatedName": "Idea"
+            },
+            {
+              "avatarId": 10926,
+              "description": "Discovery idea",
+              "hierarchyLevel": 0,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/POLARIS_ISSUETYPE/avatar/10926?size=medium",
+              "id": "10076",
+              "name": "Idea",
+              "scope": {
+                "project": {
+                  "id": "10091"
+                },
+                "type": "PROJECT"
+              },
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10076",
+              "subtask": false,
+              "untranslatedName": "Idea"
+            },
+            {
+              "avatarId": 10303,
+              "description": "",
+              "hierarchyLevel": 1,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+              "id": "10048",
+              "name": "Risk",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10048",
+              "subtask": false,
+              "untranslatedName": "Risk"
+            },
+            {
+              "description": "A collection of related bugs, stories, and tasks.",
+              "hierarchyLevel": 1,
+              "iconUrl": "https://example.atlassian.net/images/icons/issuetypes/epic.svg",
+              "id": "10000",
+              "name": "Epic",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10000",
+              "subtask": false,
+              "untranslatedName": "Epic"
+            },
+            {
+              "avatarId": 10307,
+              "description": "A collection of related bugs, stories, and tasks.",
+              "hierarchyLevel": 1,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10307?size=medium",
+              "id": "10040",
+              "name": "Epic",
+              "scope": {
+                "project": {
+                  "id": "10022"
+                },
+                "type": "PROJECT"
+              },
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10040",
+              "subtask": false,
+              "untranslatedName": "Epic"
+            },
+            {
+              "avatarId": 10307,
+              "description": "Epics track large pieces of work.",
+              "hierarchyLevel": 1,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10307?size=medium",
+              "id": "10035",
+              "name": "Deliverable",
+              "scope": {
+                "project": {
+                  "id": "10020"
+                },
+                "type": "PROJECT"
+              },
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10035",
+              "subtask": false,
+              "untranslatedName": "Deliverable"
+            },
+            {
+              "avatarId": 10799,
+              "description": "",
+              "hierarchyLevel": 1,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10799?size=medium",
+              "id": "10047",
+              "name": "Deliverable",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10047",
+              "subtask": false,
+              "untranslatedName": "Deliverable"
+            },
+            {
+              "avatarId": 10311,
+              "description": "",
+              "hierarchyLevel": 2,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10311?size=medium",
+              "id": "10045",
+              "name": "Feature",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10045",
+              "subtask": false,
+              "untranslatedName": "Feature"
+            },
+            {
+              "avatarId": 10800,
+              "description": "Campaigns are coordinated and strategic series of tasks designed to achieve a measurable goal.",
+              "hierarchyLevel": 2,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10800?size=medium",
+              "id": "10044",
+              "name": "Campaign",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10044",
+              "subtask": false,
+              "untranslatedName": "Campaign"
+            },
+            {
+              "avatarId": 10794,
+              "description": "",
+              "hierarchyLevel": 2,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10794?size=medium",
+              "id": "10046",
+              "name": "Project",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10046",
+              "subtask": false,
+              "untranslatedName": "Project"
+            },
+            {
+              "avatarId": 10310,
+              "description": "An initiative",
+              "hierarchyLevel": 3,
+              "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+              "id": "10043",
+              "name": "Initiative",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10043",
+              "subtask": false,
+              "untranslatedName": "Initiative"
+            }
+          ],
+          "headers": {
+            "content-type": "application/json;charset=UTF-8",
+            "x-ratelimit-limit": "350",
+            "x-ratelimit-remaining": "349"
+          },
+          "method": "GET",
+          "ms": 154,
+          "path": "/rest/api/3/issuetype",
+          "probe": true,
+          "status": 200
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "399"
+          },
+          "method": "DELETE",
+          "ms": 373,
+          "path": "/rest/api/3/issuetype/10213",
+          "probe": true,
+          "status": 204
+        },
+        {
+          "body": null,
+          "headers": {
+            "x-ratelimit-limit": "400",
+            "x-ratelimit-remaining": "398"
+          },
+          "method": "DELETE",
+          "ms": 438,
+          "path": "/rest/api/3/issuetype/10214",
+          "probe": true,
+          "status": 204
+        }
+      ],
+      "mode": "asUser",
+      "ok": true,
+      "run": "run4",
+      "statuses": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        200,
+        204,
+        204
+      ],
+      "step": "T1d",
+      "update": {},
+      "wallMs": 3381
+    }
+  },
+  "run": "run4",
+  "step": "T1",
+  "wallMs": 14667
+}

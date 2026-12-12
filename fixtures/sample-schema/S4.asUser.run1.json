@@ -1,0 +1,94 @@
+{
+  "callCount": 3,
+  "calls": [
+    {
+      "body": {
+        "avatarId": 10300,
+        "description": "Trodden M0-02 spike",
+        "hierarchyLevel": 0,
+        "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10300?size=medium",
+        "id": "10205",
+        "name": "TSPK Refund over policy limit",
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10205",
+        "subtask": false,
+        "untranslatedName": "TSPK Refund over policy limit"
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "198"
+      },
+      "method": "POST",
+      "ms": 273,
+      "path": "/rest/api/3/issuetype",
+      "probe": false,
+      "request": {
+        "description": "Trodden M0-02 spike",
+        "name": "TSPK Refund over policy limit",
+        "type": "standard"
+      },
+      "status": 201
+    },
+    {
+      "body": {
+        "isLast": true,
+        "maxResults": 50,
+        "startAt": 0,
+        "total": 1,
+        "values": [
+          {
+            "issueTypeScheme": {
+              "defaultIssueTypeId": "10002",
+              "description": "",
+              "id": "11042",
+              "name": "TRODSPK: Task Management Issue Type Scheme"
+            },
+            "projectIds": [
+              "10202"
+            ]
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "348"
+      },
+      "method": "GET",
+      "ms": 130,
+      "path": "/rest/api/3/issuetypescheme/project?projectId=10202",
+      "probe": false,
+      "status": 200
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "298"
+      },
+      "method": "PUT",
+      "ms": 381,
+      "path": "/rest/api/3/issuetypescheme/11042/issuetype",
+      "probe": false,
+      "request": {
+        "issueTypeIds": [
+          "10205"
+        ]
+      },
+      "status": 204
+    }
+  ],
+  "mode": "asUser",
+  "ok": true,
+  "run": "run1",
+  "statuses": [
+    201,
+    200,
+    204
+  ],
+  "step": "S4",
+  "update": {
+    "issueTypeId": "10205"
+  },
+  "wallMs": 785
+}

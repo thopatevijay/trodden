@@ -1,0 +1,38 @@
+{
+  "callCount": 1,
+  "calls": [
+    {
+      "body": {
+        "errorMessages": [],
+        "errors": {
+          "name": "An issue type with this name already exists."
+        }
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 139,
+      "path": "/rest/api/3/issuetype",
+      "probe": false,
+      "request": {
+        "description": "Trodden M0-02 spike",
+        "name": "TSPK Refund over policy limit",
+        "type": "standard"
+      },
+      "status": 409
+    }
+  ],
+  "error": "POST /rest/api/3/issuetype -> 409",
+  "mode": "asUser",
+  "ok": false,
+  "run": "rerun",
+  "statuses": [
+    409
+  ],
+  "step": "S4",
+  "update": {},
+  "wallMs": 139
+}
