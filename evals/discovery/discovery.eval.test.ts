@@ -2,9 +2,15 @@
  * Discovery eval (ADR-0014): every procedure × noise configuration × size × seed through the real
  * `buildDraft()`. Writes `results.json` and `docs/evidence/discovery-eval.md`, then gates.
  * `npm run eval:baseline` (TRODDEN_EVAL_WRITE_BASELINE=1) rewrites the baseline; nothing else does.
+ *
+ * Writes: tracked evidence (`docs/evidence/discovery-eval.md`, `evals/discovery/results.json`) is
+ * written only by `npm run eval:write` (TRODDEN_EVAL_WRITE=1) or `npm run eval:baseline`. A plain
+ * `npm run eval` (CI, landing-checks) gates and writes its fresh report to the OS temp directory, so it
+ * leaves the working tree clean.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import type { ProcedureId, RunId } from '../../src/domain/ids';
@@ -48,6 +54,13 @@ function configs(): [string, Noise][] {
   return [...Object.entries(LEVELS).map(([l, p]): [string, Noise] => [l, all(p)]), ...NOISE_KINDS.map((k): [string, Noise] => [k, { [k]: SINGLE_KIND_RATE }])];
 }
 
+/** Where a plain run writes its report: outside the repository, so the tree stays clean. */
+function untrackedOutputs(): { results: string; report: string } {
+  const dir = join(tmpdir(), 'trodden-eval');
+  mkdirSync(dir, { recursive: true });
+  return { results: join(dir, 'results.json'), report: join(dir, 'discovery-eval.md') };
+}
+
 function commit(): string {
   try {
     const sha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
@@ -80,8 +93,11 @@ describe('discovery eval', () => {
     const baseline = !writeBaseline && existsSync(baselinePath) ? (JSON.parse(readFileSync(baselinePath, 'utf8')) as Baseline) : null;
     const failures = violations(rows, baseline);
     const sha = commit();
-    writeFileSync(join(DIR, 'results.json'), `${JSON.stringify({ commit: sha, seeds: SEEDS, sizes: SIZES, rows }, null, 1)}\n`);
-    writeFileSync('docs/evidence/discovery-eval.md', markdown(rows, { sha, procedures: procedures.map((p) => p.name), failures }));
+    const writeTracked = writeBaseline || process.env.TRODDEN_EVAL_WRITE === '1';
+    const out = writeTracked ? { results: join(DIR, 'results.json'), report: 'docs/evidence/discovery-eval.md' } : untrackedOutputs();
+    writeFileSync(out.results, `${JSON.stringify({ commit: sha, seeds: SEEDS, sizes: SIZES, rows }, null, 1)}\n`);
+    writeFileSync(out.report, markdown(rows, { sha, procedures: procedures.map((p) => p.name), failures }));
+    if (!writeTracked) console.log(`discovery eval report: ${out.report} (run \`npm run eval:write\` to update the tracked evidence)`);
     if (writeBaseline) writeFileSync(baselinePath, `${JSON.stringify(toBaseline(rows), null, 1)}\n`);
     expect(failures).toEqual([]);
   });

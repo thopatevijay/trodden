@@ -17,6 +17,7 @@
     "build:ui": "npm run build -w static/ui",
     "secrets": "gitleaks detect --no-banner --redact",
     "eval": "vitest run --config vitest.eval.config.ts",
+    "eval:write": "TRODDEN_EVAL_WRITE=1 vitest run --config vitest.eval.config.ts",
     "eval:baseline": "TRODDEN_EVAL_WRITE_BASELINE=1 vitest run --config vitest.eval.config.ts"
   },
   "dependencies": {
