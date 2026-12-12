@@ -11,7 +11,7 @@ measured on GitHub-hosted `ubuntu-latest`. Wall time is the run's `createdAt` �
 | Local landing checks, `--fast` | ≤ 2 min | 8.2 s real | yes | M0-07 |
 | Local landing checks, full | ≤ 2 min | 9.9 s cold, 7.8 s warm (`/usr/bin/time -p`) | yes | M0-07 |
 | PR CI, cold cache | ≤ 5 min | 40 s wall, 35 s job (run 48977910547; setup-node: no cache, then "Cache saved") | yes | M0-07 |
-| PR CI, warm cache | ≤ 5 min | WARM_PENDING | | M0-07 |
+| PR CI, warm cache | ≤ 5 min | 33 s wall, 31 s job (run 48978032930; setup-node log: "Cache hit for: node-cache-Linux-x64-npm-71da6626…", "Cache restored successfully") | yes | M0-07 |
 | Deploy + reinstall | ≤ 3 min | — | — | M0-08 adds its row |
 | Sample reset | ≤ 2 min | — | — | M2-04 adds its row |
 
