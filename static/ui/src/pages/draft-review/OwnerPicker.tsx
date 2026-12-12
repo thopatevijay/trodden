@@ -1,0 +1,124 @@
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { isNotFound, type Api } from '../../api';
+import { t } from '../../i18n/t';
+import { actorText } from './dialog';
+import type { ActorDisplay, UserOption } from './procedureTypes';
+
+/**
+ * The procedure owner in the header, and for project admins a person picker (M2-08). The picker is
+ * an accessible combobox on token styles (no Atlaskit emotion under the Forge CSP, BL 7655543339):
+ * typing searches the project's people (`procedure.searchUsers`), arrows move, Enter picks, Esc
+ * closes. Names appear only in the picker, because it assigns a person (docs/design/README.md).
+ */
+export const SEARCH_DEBOUNCE_MS = 300;
+
+type Search = { kind: 'idle' } | { kind: 'searching' } | { kind: 'error' } | { kind: 'ok'; users: UserOption[] };
+
+function useUserSearch(api: Api, query: string, open: boolean): Search {
+  const [search, setSearch] = useState<Search>({ kind: 'idle' });
+  useEffect(() => {
+    if (!open) return undefined;
+    let live = true;
+    setSearch({ kind: 'searching' });
+    const timer = setTimeout(() => {
+      api.searchUsers(query).then(
+        (r) => live && setSearch(isNotFound(r) ? { kind: 'error' } : { kind: 'ok', users: r.users }),
+        () => live && setSearch({ kind: 'error' }),
+      );
+    }, SEARCH_DEBOUNCE_MS);
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [api, query, open]);
+  return search;
+}
+
+function Combobox({ api, onPick, onClose }: { api: Api; onPick: (u: UserOption) => void; onClose: () => void }) {
+  const [query, setQuery] = useState('');
+  const [active, setActive] = useState(0);
+  const search = useUserSearch(api, query, true);
+  const listId = useId();
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(() => input.current?.focus(), []);
+  const users = search.kind === 'ok' ? search.users : [];
+  const onKey = (e: KeyboardEvent<HTMLInputElement>): void => {
+    if (e.key === 'Escape') onClose();
+    else if (e.key === 'ArrowDown') setActive((i) => Math.min(i + 1, users.length - 1));
+    else if (e.key === 'ArrowUp') setActive((i) => Math.max(i - 1, 0));
+    else if (e.key === 'Enter' && users[active] !== undefined) onPick(users[active]);
+    else return;
+    e.preventDefault();
+  };
+  return (
+    <div className="owner-combobox">
+      <label className="field-label" htmlFor={`${listId}-input`}>{t('owner.searchLabel')}</label>
+      <input
+        id={`${listId}-input`}
+        ref={input}
+        className="text-input"
+        role="combobox"
+        aria-expanded={users.length > 0}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={users[active] === undefined ? undefined : `${listId}-${String(active)}`}
+        aria-describedby={`${listId}-help`}
+        value={query}
+        maxLength={64}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setActive(0);
+        }}
+        onKeyDown={onKey}
+      />
+      <p id={`${listId}-help`} className="muted">{t('admin.owner.personHelp')}</p>
+      <p className="visually-hidden" role="status">{search.kind === 'searching' ? t('owner.searching') : ''}</p>
+      {search.kind === 'error' && <p className="field-error">{t('owner.searchError')}</p>}
+      {search.kind === 'ok' && users.length === 0 && <p className="muted">{t('owner.searchEmpty')}</p>}
+      <ul id={listId} role="listbox" aria-label={t('admin.owner.person')} className="owner-options">
+        {users.map((u, i) => (
+          <li key={u.accountId} id={`${listId}-${String(i)}`} role="option" aria-selected={i === active} className={i === active ? 'owner-option owner-option-active' : 'owner-option'} onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(u)}>
+            <span dir="auto">{u.displayName}</span>
+          </li>
+        ))}
+      </ul>
+      <button type="button" className="button" onClick={onClose}>{t('common.cancel')}</button>
+    </div>
+  );
+}
+
+export function OwnerPicker({ api, procedureId, owner, canAssign, onSaved }: { api: Api; procedureId: string; owner: ActorDisplay | null; canAssign: boolean; onSaved: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const trigger = useRef<HTMLButtonElement>(null);
+  const close = (): void => {
+    setOpen(false);
+    trigger.current?.focus();
+  };
+  const pick = (u: UserOption): void => {
+    setStatus('saving');
+    api.assignOwner(procedureId, u.accountId).then(
+      (r) => {
+        if ('ok' in r && r.ok) {
+          setStatus('saved');
+          close();
+          onSaved();
+        } else setStatus('error');
+      },
+      () => setStatus('error'),
+    );
+  };
+  return (
+    <div className="owner">
+      <p className="owner-label">{owner === null ? t('owner.none') : t('owner.label', { owner: actorText(owner) })}</p>
+      {canAssign && !open && (
+        <button ref={trigger} type="button" className="button" onClick={() => setOpen(true)}>
+          {owner === null ? t('admin.owners.assign') : t('admin.owners.change')}
+        </button>
+      )}
+      {canAssign && open && <Combobox api={api} onPick={pick} onClose={close} />}
+      <p className="visually-hidden" role="status">{status === 'saved' ? t('admin.owner.saved') : ''}</p>
+      {status === 'error' && <p className="field-error" role="alert">{t('owner.saveError')}</p>}
+    </div>
+  );
+}

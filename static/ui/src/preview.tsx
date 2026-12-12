@@ -7,6 +7,8 @@
  * Draft review (`state=draft-…`): draft-refund, draft-partial, draft-trodjr, draft-sample, draft-fallback,
  * draft-readonly, draft-running, draft-mining, draft-failed, draft-signal, draft-empty, draft-nopath,
  * draft-loading, draft-error, draft-evidence-error.
+ * Approval (M2-08): draft-admin, draft-v2, draft-approve-{stale,forbidden,error,empty}, draft-history-{one,empty,error,loading}
+ * (open the dialog or the history from the page).
  */
 import '@atlaskit/css-reset';
 import 'virtual:trodden-tokens.css';
@@ -83,6 +85,51 @@ function evidence(n: number, N: number, page: number): Evidence {
   return { n, N, page, pages, total: n, items, hidden: unlisted > 0 ? 1 : 0, deleted: unlisted > 1 ? 1 : 0, counter };
 }
 
+/** Preview answers for the M2-08 procedure resolvers, chosen by `state` (draft-approve-*, draft-history-*, …). */
+function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versions' | 'searchUsers' | 'assignOwner'> {
+  const v2 = state === 'draft-v2' || state.startsWith('draft-history');
+  const role = state === 'draft-admin' ? 'admin' : state === 'draft-readonly' ? 'user' : 'owner';
+  const proc = {
+    procedureId: 'proc-1',
+    baseN: v2 ? 1 : 0,
+    current: v2 ? 1 : null,
+    retired: false,
+    owner: role === 'owner' ? ({ kind: 'you' } as const) : ({ kind: 'role', role: 'owner' } as const),
+    viewer: { canApprove: role !== 'user', canAssign: role === 'admin', role },
+  } as const;
+  const r = REFUND.result?.kind === 'draft' ? REFUND.result : null;
+  const steps = (r?.steps ?? []).map((x) => ({ key: x.key, label: x.llm ?? x.name, n: x.n, N: x.N }));
+  const change = { kind: 'reworded' as const, key: 'status:10002', step: 'Triage', before: { position: 2, label: 'Triage of case', team: null, n: 50, N: 50, rule: null }, after: { position: 2, label: 'Check refund policy', team: null, n: 50, N: 50, rule: null } };
+  const added = { kind: 'added' as const, key: 'status:10003', step: 'Finance approval', before: null, after: { position: 4, label: 'Finance approval step', team: null, n: 9, N: 50, rule: 'Amount > 500' } };
+  const at = Date.UTC(2026, 11, 12, 15, 4);
+  const history = {
+    versions: [
+      { n: 2, approvedAt: at, fromCases: 56, approver: { kind: 'role', role: 'owner' } as const, current: true },
+      { n: 1, approvedAt: at - 86_400_000, fromCases: 50, approver: { kind: 'role', role: 'admin' } as const, current: false },
+    ],
+    diff: { from: 1, to: 2, rows: [added, change] },
+  };
+  const versions = state === 'draft-history-empty' ? { versions: [], diff: null } : state === 'draft-history-one' ? { versions: [{ ...history.versions[1]!, n: 1, current: true }], diff: null } : history;
+  return {
+    procedure: () => Promise.resolve(proc),
+    preview: () =>
+      state === 'draft-approve-empty'
+        ? Promise.resolve({ ok: false, error: 'bad_request', reason: 'nothing_to_approve' })
+        : Promise.resolve({ ok: true, next: proc.baseN + 1, baseN: proc.baseN, N: 50, counts: { steps: steps.length, splits: 1, exceptions: 1, rejected: 0 }, wording: { llm: 3, owner: 1, jira: 0 }, changes: v2 ? [change] : [], steps }),
+    approve: () =>
+      state === 'draft-approve-stale'
+        ? Promise.resolve({ ok: false, error: 'STALE_DRAFT', current: proc.baseN + 1 })
+        : state === 'draft-approve-forbidden'
+          ? Promise.resolve({ ok: false, error: 'not_found' })
+          : state === 'draft-approve-error'
+            ? Promise.reject(new Error('preview'))
+            : Promise.resolve({ ok: true, n: proc.baseN + 1 }),
+    versions: () => (state === 'draft-history-loading' ? never() : state === 'draft-history-error' ? Promise.reject(new Error('preview')) : Promise.resolve(versions)),
+    searchUsers: (q) => Promise.resolve({ ok: true, users: ['Finance ops lead', 'Support lead', 'Payments analyst'].filter((n) => n.toLowerCase().includes(q.toLowerCase())).map((n, i) => ({ accountId: `acc-${String(i + 10)}`, displayName: n })) }),
+    assignOwner: () => Promise.resolve({ ok: true }),
+  };
+}
+
 function draftApi(): Api {
   const d = drafts[state];
   const st = statuses[state];
@@ -101,6 +148,7 @@ function draftApi(): Api {
       return Promise.resolve(evidence(n, N, page));
     },
     openIssue: () => undefined,
+    ...procedureApi(),
   };
 }
 
@@ -111,6 +159,7 @@ const homeApi: Api = {
   draft: () => Promise.resolve(REFUND),
   evidence: (_r, _t, page) => Promise.resolve(evidence(9, 9, page)),
   openIssue: () => undefined,
+  ...procedureApi(),
 };
 
 // Admin page (?page=admin&state=ready|empty|loading|error|settingUp|notFound): the health panel (M1-04).

@@ -688,3 +688,35 @@ Keys the M2-07 build needed beyond the M0-09 catalogue. Same rules: ICU plurals,
 | `path.branch.when` (changed) | When {condition}. The condition is built from `cond.*` with locale-formatted values, so one key covers numeric, currency and categorical rules. |
 | `draft.meta.labelLlmSome` | Wording by Claude Haiku for {n, number} of {total, plural, one {# step} other {# steps}}. The rest show Jira names. |
 | `path.branch.otherCases` | Other cases |
+
+## Approval and versioning additions (M2-08)
+
+| Key | English |
+|---|---|
+| `approve.success.body` | Agents now get v{version} for this work type. |
+| `diff.reworded` | Reworded |
+| `diff.rule` | Condition changed |
+| `diff.support` | Count changed |
+| `diff.team` | Team changed |
+| `diff.reordered` | Moved |
+| `diff.side` | {label} · {n, number} of {total, number} |
+| `diff.ownerDecides` | Owner decides |
+| `path.wordingAria` | Wording for step {number} |
+| `path.wordingSave` | Save wording |
+| `path.wordingError` | Use one line of up to 80 characters. |
+| `owner.label` | Owner: {owner} |
+| `owner.none` | No owner yet |
+| `owner.erased` | a removed account |
+| `owner.searchLabel` | Search people |
+| `owner.searchEmpty` | No people match. |
+| `owner.searchError` | Couldn't search people. |
+| `owner.searching` | Searching… |
+| `owner.saveError` | Couldn't save the owner. Try again. |
+| `history.open` | History |
+| `history.back` | Back to the draft |
+| `history.loading` | Loading versions |
+| `history.current` | Current |
+| `history.retired` | Retired. Agents get no approved procedure until a new version is approved. |
+| `draft.approveBarAria` | Approve |
+| `draft.edits` | {count, plural, one {# change} other {# changes}} since the draft |
+| `history.detail.approved` (changed) | Approved by {role} on {date} at {time}. Date and time are formatted with Intl in the viewer's time zone. |

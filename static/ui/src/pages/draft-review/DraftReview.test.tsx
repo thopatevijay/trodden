@@ -46,6 +46,13 @@ function fakeApi(draft: DraftGet | 'reject', status?: RunStatus) {
     openIssue: (key) => {
       calls.opened.push(key);
     },
+    // M2-08 resolvers: these M2-07 tests run without a procedure (as before approval existed).
+    procedure: () => Promise.resolve({ ok: false, error: 'not_found' }),
+    preview: () => Promise.resolve({ ok: false, error: 'not_found' }),
+    approve: () => Promise.resolve({ ok: false, error: 'not_found' }),
+    versions: () => Promise.resolve({ ok: false, error: 'not_found' }),
+    searchUsers: () => Promise.resolve({ ok: false, error: 'not_found' }),
+    assignOwner: () => Promise.resolve({ ok: false, error: 'not_found' }),
   };
   return { api, calls };
 }

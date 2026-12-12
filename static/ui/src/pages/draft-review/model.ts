@@ -47,6 +47,8 @@ export interface BranchVM {
   /** "Amount > 500 → Finance approval · 9 of 9", or "In Progress · 30 of 60". */
   readonly summary: string;
   readonly body: string | null;
+  /** The branch step's key (for review edits). */
+  readonly stepKey: string;
   readonly stepName: string;
   readonly stepLlm: string | null;
   readonly counter: string | null;
@@ -111,7 +113,7 @@ export function ruleText(conditions: readonly ConditionRow[], locale: string): s
 function branchVM(b: BranchRow, steps: readonly StepRow[], locale: string): BranchVM {
   const llm = steps.find((s) => s.key === b.step)?.llm ?? null;
   const otherwise = { heading: t(b.kind === 'rule' ? 'path.branch.otherwise' : 'path.branch.otherCases'), badge: badge(b.otherwise.n, b.otherwise.N, { ruleId: b.otherwise.id }, 'evidence.title') };
-  const base = { id: b.id, stepName: b.stepName, stepLlm: llm, otherwise };
+  const base = { id: b.id, stepKey: b.step, stepName: b.stepName, stepLlm: llm, otherwise };
   if (b.kind === 'owner-decides') {
     return {
       ...base,
