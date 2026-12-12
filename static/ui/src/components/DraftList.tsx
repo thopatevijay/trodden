@@ -22,10 +22,10 @@ export function DraftList({ draft }: { draft: DraftView }) {
       </ol>
       <h2 className="section-title">{t('skeleton.edges.title')}</h2>
       <ul className="edges">
-        {draft.edges.map((e) => (
+        {[...draft.edges].sort((a, b) => b.cases - a.cases || (a.from < b.from ? -1 : a.from > b.from ? 1 : a.to < b.to ? -1 : 1)).map((e) => (
           <li key={`${e.from}>${e.to}`} className="edge">
             <span>{t('skeleton.edges.row', { from: e.from, to: e.to })}</span>
-            <span>{t('skeleton.edges.cases', { count: e.cases })}</span>
+            <span className="count">{t('skeleton.edges.cases', { count: e.cases })}</span>
           </li>
         ))}
       </ul>

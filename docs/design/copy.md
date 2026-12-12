@@ -645,3 +645,6 @@ Defined in: `screens/admin.md`
 | `skeleton.edges.row` | {from} then {to} |
 | `skeleton.edges.cases` | {count, plural, one {# case} other {# cases}} |
 | `skeleton.noAction` | A project admin can find the procedure. |
+| `skeleton.empty.body` | Choose a work type below and find its procedure. Trodden reads its resolved work and shows each step with the cases behind it. |
+
+In M1-03 the empty state for a project or Jira admin uses `skeleton.empty.body` with no `home.empty.create` action, because owner assignment arrives with `admin.md` (M2-08); each row offers `home.row.find` directly.

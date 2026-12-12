@@ -68,3 +68,20 @@ body { margin: 0; background: var(--ds-surface, #FFFFFF); color: var(--ds-text, 
 .edges { list-style: none; margin: 0; padding: 0; }
 .edge { display: flex; justify-content: space-between; gap: var(--ds-space-200, 16px); padding: var(--ds-space-100, 8px) 0; color: var(--ds-text-subtle, #44546F); overflow-wrap: anywhere; }
 .back { margin-bottom: var(--ds-space-200, 16px); }
+
+/* Review round 1 (M1-03). */
+.row > span { justify-self: start; text-align: left; }
+.row > span:last-child { justify-self: stretch; }
+@media (min-width: 768px) { .row > span:last-child { justify-self: end; } }
+.row-header > span:last-child { text-align: right; }
+.section-title { margin-top: var(--ds-space-300, 24px); }
+.evidence, .count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.back .link-button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--ds-space-050, 4px); margin-left: calc(-1 * var(--ds-space-050, 4px)); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--ds-space-100, 8px); }
+.message .muted { color: var(--ds-text-subtle, #44546F); }
+.row-header > span { text-align: left; }
+.row-header > span:last-child { text-align: right; }
+/* One action column width for header and every row, so the status column lines up. */
+@media (min-width: 768px) {
+  .row, .row-header { grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) 13rem; }
+}

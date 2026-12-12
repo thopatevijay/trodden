@@ -10,7 +10,7 @@ export const POLL_MS = 2_000;
 const SLOW_MS = 2_000;
 const SETUP_GIVE_UP_MS = 60_000;
 
-type View = { kind: 'home' } | { kind: 'run'; runId: string; workType: string };
+type View = { kind: 'home' } | { kind: 'run'; runId: string; workType: string; issueTypeId: string; canStart: boolean };
 
 function Header() {
   return (
@@ -21,14 +21,21 @@ function Header() {
   );
 }
 
-function Message({ tone, title, body, action }: { tone: 'neutral' | 'danger' | 'information'; title: string; body?: string; action?: { label: string; onClick: () => void } }) {
+interface Action {
+  readonly label: string;
+  readonly onClick: () => void;
+}
+
+function Message({ tone, title, body, meta, action, secondary }: { tone: 'neutral' | 'danger' | 'information'; title: string; body?: string; meta?: string; action?: Action; secondary?: Action }) {
   return (
     <div className={`message message-${tone}`}>
       <h2>{title}</h2>
       {body !== undefined && <p>{body}</p>}
-      {action !== undefined && (
-        <p>
-          <button type="button" className="button" onClick={action.onClick}>{action.label}</button>
+      {meta !== undefined && <p className="muted">{meta}</p>}
+      {(action !== undefined || secondary !== undefined) && (
+        <p className="actions">
+          {action !== undefined && <button type="button" className="button button-primary" onClick={action.onClick}>{action.label}</button>}
+          {secondary !== undefined && <button type="button" className="button" onClick={secondary.onClick}>{secondary.label}</button>}
         </p>
       )}
     </div>
@@ -45,7 +52,7 @@ function NotFoundPage() {
 
 function rowAction(row: WorkTypeRow, canStart: boolean, open: (row: WorkTypeRow) => void, find: (row: WorkTypeRow) => void, primary: boolean) {
   const state = row.run?.state ?? null;
-  if (state === 'drafted') return <button type="button" className="button" onClick={() => open(row)}>{t('home.row.review')}</button>;
+  if (state === 'drafted') return <button type="button" className={primary ? 'button button-primary' : 'button'} onClick={() => open(row)}>{t('home.row.review')}</button>;
   if (state !== null && state !== 'failed') return <button type="button" className="button" onClick={() => open(row)}>{t('home.row.viewProgress')}</button>;
   if (!canStart) return <span className="row-meta">{t('skeleton.noAction')}</span>;
   return (
@@ -72,7 +79,7 @@ function WorkTypeList({ rows, canStart, open, find }: { rows: WorkTypeRow[]; can
             <li key={row.id} className="row">
               <span className="row-name">{row.name}</span>
               <span><StatusBadge run={row.run?.state ?? null} /></span>
-              <span>{rowAction(row, canStart, open, find, firstPrimary && i === 0)}</span>
+              <span>{rowAction(row, canStart, open, find, firstPrimary && i === list.findIndex((r) => r.run === null || r.run.state === 'drafted'))}</span>
             </li>
           ))}
         </ul>
@@ -80,9 +87,9 @@ function WorkTypeList({ rows, canStart, open, find }: { rows: WorkTypeRow[]; can
     );
   return (
     <>
-      {withRun.length === 0 && <Message tone="neutral" title={t('home.empty.title')} body={canStart ? t('home.empty.body') : t('home.empty.bodyNoAdmin')} />}
-      {group(t('home.group.procedures'), withRun, false)}
-      {group(t('home.group.noProcedure'), without, withRun.length === 0)}
+      {withRun.length === 0 && <Message tone="neutral" title={t('home.empty.title')} body={canStart ? t('skeleton.empty.body') : t('home.empty.bodyNoAdmin')} />}
+      {group(t('home.group.procedures'), withRun, withRun.some((r) => r.run?.state === 'drafted'))}
+      {group(t('home.group.noProcedure'), without, !withRun.some((r) => r.run?.state === 'drafted') && canStart)}
     </>
   );
 }
@@ -115,16 +122,17 @@ function useWorkTypes(api: Api) {
 
 function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
   const { data, slow, retry, setupTooLong } = useWorkTypes(api);
+  const canStart = data !== 'loading' && data !== 'failed' && !isNotFound(data) && data.state === 'ready' && data.canStart;
   const [startError, setStartError] = useState(false);
   if (data !== 'loading' && data !== 'failed' && isNotFound(data)) return <NotFoundPage />;
   const find = (row: WorkTypeRow) => {
     setStartError(false);
     api.startDiscovery(row.id).then(
-      (res) => (!isNotFound(res) && res.state === 'started' ? onOpen({ kind: 'run', runId: res.runId, workType: row.name }) : setStartError(true)),
+      (res) => (!isNotFound(res) && res.state === 'started' ? onOpen({ kind: 'run', runId: res.runId, workType: row.name, issueTypeId: row.id, canStart }) : setStartError(true)),
       () => setStartError(true),
     );
   };
-  const open = (row: WorkTypeRow) => row.run !== null && onOpen({ kind: 'run', runId: row.run.runId, workType: row.name });
+  const open = (row: WorkTypeRow) => row.run !== null && onOpen({ kind: 'run', runId: row.run.runId, workType: row.name, issueTypeId: row.id, canStart });
   let body;
   if (data === 'loading') {
     body = (
@@ -174,7 +182,7 @@ function failureReason(code: string | null): string {
   return t('draft.run.reason.unknown');
 }
 
-function RunView({ api, runId, workType, onBack }: { api: Api; runId: string; workType: string; onBack: () => void }) {
+function RunView({ api, runId, workType, issueTypeId, canStart, onBack, onRestart }: { api: Api; runId: string; workType: string; issueTypeId: string; canStart: boolean; onBack: () => void; onRestart: (runId: string) => void }) {
   const [run, setRun] = useState<GetRun | 'loading' | 'failed'>('loading');
   const load = useCallback(() => {
     api.getRun(runId).then(setRun, () => setRun('failed'));
@@ -190,7 +198,17 @@ function RunView({ api, runId, workType, onBack }: { api: Api; runId: string; wo
   let body;
   if (run === 'loading') body = <div aria-busy="true"><div className="skeleton" /><div className="skeleton" /></div>;
   else if (run === 'failed') body = <Message tone="danger" title={t('draft.error.title')} body={t('draft.error.body')} action={{ label: t('common.retry'), onClick: load }} />;
-  else if (run.state === 'failed') body = <Message tone="danger" title={t('draft.run.failedTitle')} body={failureReason(run.errorCode)} />;
+  else if (run.state === 'failed') {
+    const retry = (): void => {
+      api.startDiscovery(issueTypeId).then((res) => (!isNotFound(res) && res.state === 'started' ? onRestart(res.runId) : load()), load);
+    };
+    const back = { label: t('draft.back'), onClick: onBack };
+    body = canStart ? (
+      <Message tone="danger" title={t('draft.run.failedTitle')} body={failureReason(run.errorCode)} meta={t('error.runId', { runId })} action={{ label: t('draft.run.retry'), onClick: retry }} secondary={back} />
+    ) : (
+      <Message tone="danger" title={t('draft.run.failedTitle')} body={failureReason(run.errorCode)} meta={t('error.runId', { runId })} secondary={back} />
+    );
+  }
   else if (run.state === 'drafted' && run.draft !== null) body = <DraftList draft={run.draft} />;
   else if (run.state === 'drafted') body = <Message tone="danger" title={t('draft.error.title')} body={t('draft.error.body')} action={{ label: t('common.retry'), onClick: load }} />;
   else body = (<><RunProgress state={run.state} /><p className="muted">{t('draft.run.note')}</p></>);
@@ -208,6 +226,19 @@ function RunView({ api, runId, workType, onBack }: { api: Api; runId: string; wo
 /** The project page (docs/design/screens/home.md), with the skeleton draft view. */
 export function ProjectPage({ api }: { api: Api }) {
   const [view, setView] = useState<View>({ kind: 'home' });
-  if (view.kind === 'run') return <RunView api={api} runId={view.runId} workType={view.workType} onBack={() => setView({ kind: 'home' })} />;
+  if (view.kind === 'run') {
+    return (
+      <RunView
+        key={view.runId}
+        api={api}
+        runId={view.runId}
+        workType={view.workType}
+        issueTypeId={view.issueTypeId}
+        canStart={view.canStart}
+        onBack={() => setView({ kind: 'home' })}
+        onRestart={(runId) => setView({ ...view, runId })}
+      />
+    );
+  }
   return <Home api={api} onOpen={setView} />;
 }
