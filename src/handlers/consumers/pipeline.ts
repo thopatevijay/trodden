@@ -1,0 +1,109 @@
+import { Queue } from '@forge/events';
+import { forgeTransport, type JiraTransport } from '../../adapters/jira/http';
+import type { LeaseOptions } from '../../adapters/kvs/lease';
+import { sqlRunStore, type RunRow, type RunStore, type TransitionExtra } from '../../adapters/sql/runs';
+import type { Draft } from '../../domain/draft';
+import type { BranchRule } from '../../domain/rules/decision-rules';
+import type { DfgEdge, IssueId, NoDominantPath, NotEnoughSignal, ReworkLoop, Variant } from '../../domain';
+import { nextRunState, type RunEvent, type RunState } from '../../domain/run';
+
+/**
+ * Shared pieces of the discovery pipeline (ADR-0005): two queues whose events carry only `{ runId }`,
+ * the run checkpoint (`run.step`), error codes and the `run_result` shape (aggregates only, ADR-0003).
+ */
+
+/** The only queue body the pipeline sends. */
+export type DiscoveryEvent = { runId: string };
+
+export const COLLECT_QUEUE = 'discovery-queue';
+export const LABEL_QUEUE = 'discovery-label';
+/** `run.step` checkpoints. */
+export const STEP = { collected: 'collected', labelled: 'labelled' } as const;
+/** A 429 is requeued this many times; the next 429 fails the run (the fifth, counting the first). */
+export const MAX_RATE_LIMIT_REQUEUES = 4;
+/** Forge's longest queue delay. */
+export const MAX_DELAY_SEC = 900;
+/** Wait for a held lease. */
+export const LEASE_RETRY_SEC = 30;
+
+export const ERROR = {
+  rateLimited: 'JIRA_RATE_LIMITED',
+  jira: 'JIRA_ERROR',
+  timeout: 'JIRA_TIMEOUT',
+  notEnoughSignal: 'NOT_ENOUGH_SIGNAL',
+  noDominantPath: 'NO_DOMINANT_PATH',
+  invalidDraft: 'INVALID_DRAFT',
+  internal: 'INTERNAL',
+} as const;
+export type ErrorCode = (typeof ERROR)[keyof typeof ERROR];
+
+/** Mining aggregates kept beside the draft for the review screen (M2-07): no per-event data. */
+export interface MiningAggregates {
+  readonly variants: readonly Variant[];
+  readonly outliers: readonly IssueId[];
+  readonly reworkLoops: readonly ReworkLoop[];
+  readonly filteredEdges: readonly DfgEdge[];
+}
+
+/** `run_result.result_json` written by the collect consumer (version 2; M1-03's naive results are version 1). */
+export type RunResultV2 =
+  | { readonly version: 2; readonly kind: 'draft'; readonly cases: number; readonly draft: Draft; readonly mining: MiningAggregates }
+  | { readonly version: 2; readonly kind: 'not-enough-signal'; readonly cases: number; readonly refusal: NotEnoughSignal }
+  | { readonly version: 2; readonly kind: 'no-dominant-path'; readonly cases: number; readonly refusal: Pick<NoDominantPath, 'N' | 'variants' | 'outliers'> };
+
+export type { BranchRule };
+
+export interface PipelineDeps {
+  readonly store: RunStore;
+  /** Raw Jira transport, as the app; the consumer wraps it with the counting client. */
+  readonly jira: JiraTransport;
+  readonly lease?: LeaseOptions;
+  readonly enqueue: (queue: string, event: DiscoveryEvent, delayInSeconds?: number) => Promise<void>;
+  readonly now?: () => number;
+  readonly random?: () => number;
+  readonly log?: (line: Record<string, unknown>) => void;
+}
+
+/** Consumer logs: one JSON line per event, always with the runId (M1-04 replaces this with its logger). */
+export const jsonLog = (line: Record<string, unknown>): void => {
+  console.log(JSON.stringify(line));
+};
+
+export function forgePipelineDeps(): PipelineDeps {
+  return {
+    store: sqlRunStore(),
+    jira: forgeTransport('app'),
+    enqueue: async (queue, event, delayInSeconds) => {
+      await new Queue({ key: queue }).push({ body: { runId: event.runId }, ...(delayInSeconds === undefined ? {} : { delayInSeconds }) });
+    },
+  };
+}
+
+/** Moves the run through `nextRunState`, guarded on its current state; false if the run moved meanwhile. */
+export function stepper(store: RunStore, run: RunRow, now: () => number) {
+  let state: RunState = run.state;
+  return {
+    get state(): RunState {
+      return state;
+    },
+    async advance(event: RunEvent, extra?: TransitionExtra): Promise<boolean> {
+      const next = nextRunState(state, event);
+      if (!next.ok) return false;
+      const moved = await store.transition(run.id, state, next.state, now(), extra);
+      if (moved) state = next.state;
+      return moved;
+    },
+  };
+}
+
+/** Ends a run as `failed` with a code and deletes its `run_active` row; the run row is kept. */
+export async function failRun(store: RunStore, run: RunRow, advance: ReturnType<typeof stepper>, code: ErrorCode, detail: string): Promise<void> {
+  await advance.advance('fail', { errorCode: code, errorDetail: detail.slice(0, 500) });
+  await store.releaseActive(run.procedureId, run.id);
+}
+
+/** Queue body parsing: only a string `runId` is accepted. */
+export function runIdOf(event: { body?: unknown }): string | null {
+  const b = event.body;
+  return typeof b === 'object' && b !== null && 'runId' in b && typeof b.runId === 'string' && b.runId.length <= 64 ? b.runId : null;
+}
