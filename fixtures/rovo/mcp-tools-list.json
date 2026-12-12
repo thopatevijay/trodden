@@ -1,0 +1,46 @@
+{
+ "client": "@modelcontextprotocol/inspector 2.19.0 (CLI, OAuth 2.1 + PKCE, Streamable HTTP)",
+ "recorded": "2026-12-12",
+ "request": {
+  "method": "tools/list",
+  "params": {},
+  "url": "https://mcp.atlassian.com/forge/REDACTED-APP-ID"
+ },
+ "result": {
+  "tools": [
+   {
+    "annotations": {
+     "destructiveHint": false,
+     "idempotentHint": true,
+     "openWorldHint": false,
+     "readOnlyHint": true,
+     "title": "Get approved procedure (development)"
+    },
+    "description": "Returns the approved procedure (steps, branches, version and approver) for a Jira work item, or for a project and work type. Read-only. Call it before describing any steps.",
+    "inputSchema": {
+     "additionalProperties": false,
+     "properties": {
+      "issueKey": {
+       "description": "The key of the Jira work item the person is asking about, for example REF-12.",
+       "title": "Work item key",
+       "type": "string"
+      },
+      "issueTypeId": {
+       "description": "The ID of the work type, when no work item key is given.",
+       "title": "Work type ID",
+       "type": "string"
+      },
+      "projectKey": {
+       "description": "The Jira project key, when no work item key is given.",
+       "title": "Project key",
+       "type": "string"
+      }
+     },
+     "required": [],
+     "type": "object"
+    },
+    "name": "get-approved-procedure_development"
+   }
+  ]
+ }
+}

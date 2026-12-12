@@ -1,0 +1,12 @@
+Deploying your app to the development environment.
+Press Ctrl+C to cancel.
+
+Running forge lint...
+Error: The deploy failed due to errors in the app code. Fix the errors before rerunning forge deploy, or run forge deploy --no-verify to skip the linter.
+
+<repo>/spikes/rovo/manifest.yml
+88:4    error    must match pattern "^[a-z0-9]+(-[a-z0-9]+)*$"  MANIFEST_INVALID_RULE
+
+X 1 issue (1 error, 0 warnings, 0 approvals)
+  Issue found is not automatically fixable with forge lint.
+Rerunning the command with --verbose may give more details.

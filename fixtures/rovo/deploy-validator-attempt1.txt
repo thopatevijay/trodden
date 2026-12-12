@@ -1,0 +1,2 @@
+<repo>/spikes/rovo/manifest.yml:6:16 error [valid-module-required] The function key exceeds 23 characters: ‘get-approved-procedure-fn’.
+validate-manifest: FAIL (1 error(s), @forge/manifest 13.10.0)

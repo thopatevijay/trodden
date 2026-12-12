@@ -1,0 +1,33 @@
+{
+ "context": {
+  "installContext": "ari:cloud:jira::site/REDACTED-CLOUD-ID",
+  "installation": {
+   "ari": {
+    "installationId": "REDACTED-INSTALLATION-ID"
+   },
+   "contexts": [
+    {
+     "cloudId": "REDACTED-CLOUD-ID",
+     "resourceOwner": "jira",
+     "workspaceId": "REDACTED-WORKSPACE-ID"
+    }
+   ]
+  },
+  "principal": {
+   "accountId": "acc-01"
+  }
+ },
+ "payload": {
+  "context": {
+   "cloudId": "REDACTED-CLOUD-ID",
+   "moduleKey": "get-approved-procedure",
+   "userAccess": {
+    "enabled": false,
+    "hasAccess": true
+   }
+  },
+  "issueKey": "TRODJR-5"
+ },
+ "question": "MCP tools/call get-approved-procedure_development {issueKey: TRODJR-5} from MCP Inspector CLI 2.19.0",
+ "recorded": "2026-12-12T15:49:11.605Z"
+}

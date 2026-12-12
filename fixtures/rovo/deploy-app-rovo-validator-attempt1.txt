@@ -1,0 +1,2 @@
+<repo>/spikes/rovo/manifest.yml:4:15 error [valid-document-required] app should NOT have additional property 'rovo'
+validate-manifest: FAIL (1 error(s), @forge/manifest 13.10.0)

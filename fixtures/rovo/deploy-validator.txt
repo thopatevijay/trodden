@@ -1,0 +1,1 @@
+validate-manifest: ok (@forge/manifest 13.10.0)

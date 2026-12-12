@@ -1,0 +1,13 @@
+
+Installing your app onto an Atlassian site.
+Press Ctrl+C to cancel.
+
+Your app will be installed with the following scopes:
+- read:jira-work
+- storage:app
+
+WARNING: You are about to install a development app to a production site. If you do not intend to test your app, we strongly recommend that you deploy your app to production and install the production version instead.
+Installing your app in Jira on to development...
+✔ Install in Jira complete!
+
+Your app in the development environment is now installed in Jira on example.atlassian.net. You can install the app into other Atlassian apps by running the forge install command again.

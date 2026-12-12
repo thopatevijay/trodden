@@ -1,0 +1,23 @@
+{
+ "recorded": "2026-12-12T15:45:00Z",
+ "state": "Expose tools OFF for the installation (default after install)",
+ "request": {
+  "step": "OAuth authorize for the MCP server",
+  "url": "https://auth.atlassian.com/authorize?response_type=code&client_id=<inspector client>&redirect_uri=http://127.0.0.1:6776/oauth/callback&scope=<Atlassian default MCP scopes>&resource=https://mcp.atlassian.com/forge/REDACTED-APP-ID"
+ },
+ "response": {
+  "kind": "consent page, no HTTP error",
+  "title": "MCP Inspector is requesting access to trodden-spike-rovo",
+  "siteSelector": "\"Site (For Jira, Confluence and other tools)\": disabled, no options",
+  "acceptButton": "disabled",
+  "permissionsSection": "absent",
+  "client": "OAuth callback never arrives; Inspector CLI exits {\"error\":{\"code\":\"oauth_timeout\",\"message\":\"OAuth callback timed out after 900s\"}} (exit 3)"
+ },
+ "afterExposing": {
+  "siteSelector": "the dev site pre-selected",
+  "permissionsSection": "trodden-spike-rovo will have these permissions on your behalf in Atlassian products: Read, Write and Search",
+  "acceptButton": "enabled"
+ },
+ "unauthenticatedCall": "see mcp-unauthenticated.json: HTTP 401 {\"error\":\"invalid_token\"} with WWW-Authenticate resource_metadata",
+ "screenshots": "docs/recon/rovo/mcp-consent-not-exposed.jpg, docs/recon/rovo/mcp-consent-exposed.jpg (gitignored)"
+}
