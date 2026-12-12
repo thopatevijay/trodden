@@ -85,3 +85,26 @@ body { margin: 0; background: var(--ds-surface, #FFFFFF); color: var(--ds-text, 
 @media (min-width: 768px) {
   .row, .row-header { grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) 13rem; }
 }
+
+/* Admin health panel (M1-04, docs/design/screens/admin.md): a rail-style panel on surface.sunken. */
+.health { max-width: 760px; background: var(--ds-surface-sunken, #F7F8F9); border-radius: var(--ds-border-radius-200, 8px); padding: var(--ds-space-200, 16px); }
+@media (min-width: 768px) { .health { padding: var(--ds-space-300, 24px); } }
+.section-heading { font: var(--ds-font-heading-medium, 653 20px/24px ui-sans-serif, sans-serif); margin: 0 0 var(--ds-space-100, 8px); }
+.health .lead { font: var(--ds-font-body, 400 14px/20px ui-sans-serif, sans-serif); margin-bottom: var(--ds-space-200, 16px); }
+.health-section { padding: var(--ds-space-200, 16px) 0; border-top: var(--ds-border-width, 1px) solid var(--ds-border, #091E4224); }
+.health-section h3, .health .message h3 { font: var(--ds-font-heading-xsmall, 653 14px/16px ui-sans-serif, sans-serif); margin: 0 0 var(--ds-space-100, 8px); }
+.health-section p { margin: 0 0 var(--ds-space-100, 8px); }
+.health-section p:last-child { margin-bottom: 0; }
+.health-list, .health-codes { list-style: none; margin: 0; padding: 0; }
+.health-run { display: grid; gap: var(--ds-space-050, 4px); padding: var(--ds-space-100, 8px) 0; border-bottom: var(--ds-border-width, 1px) solid var(--ds-border, #091E4224); }
+.health-run:last-child { border-bottom: none; }
+.health-run-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-100, 8px); }
+.health-reason { color: var(--ds-text-danger, #AE2E24); }
+.health-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: var(--ds-space-200, 16px); row-gap: var(--ds-space-025, 2px); color: var(--ds-text-subtle, #44546F); font-variant-numeric: tabular-nums; }
+.page-admin > * { max-width: 760px; box-sizing: border-box; }
+.health-codes li { display: flex; justify-content: space-between; gap: var(--ds-space-200, 16px); padding: var(--ds-space-050, 4px) 0; }
+.health-value { font-weight: var(--ds-font-weight-semibold, 600); font-variant-numeric: tabular-nums; }
+.health-empty-title { font-weight: var(--ds-font-weight-semibold, 600); }
+.health .message { margin-bottom: 0; }
+.health .message-neutral { background: var(--ds-surface, #FFFFFF); }
+.health-facts li, .health-codes li { margin-top: 0; }

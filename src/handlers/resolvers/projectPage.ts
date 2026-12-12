@@ -10,6 +10,7 @@ import type { RunState } from '../../domain/run';
 import type { ContextIds, ResolverRequest } from '../context';
 import { notFound, type NotFound } from '../guard';
 import { COLLECT_QUEUE, type DiscoveryEvent, type RunResultV2 } from '../consumers/pipeline';
+import { consoleSink, logLine } from '../../adapters/log';
 
 /**
  * Project-page resolvers (M1-03), each under 25 s. IDs come from the context (`ctx`), never the
@@ -113,7 +114,7 @@ export async function getRun(req: ResolverRequest, ctx: ContextIds, deps: PageDe
   if (draft === null) return { state: run.state, casesN: run.casesN, errorCode: run.errorCode, draft: null };
   // Names are resolved now, as the viewer; on failure the IDs show (never a guess) and the code is logged.
   const names = await statusNames(deps.userJira, ctx.projectId).catch((err: unknown) => {
-    (deps.log ?? console.warn)(JSON.stringify({ event: 'status_names_failed', code: err instanceof JiraError ? err.code : 'unknown' }));
+    (deps.log ?? consoleSink)(logLine('warn', 'status_names_failed', { code: err instanceof JiraError ? err.code : 'unknown' }));
     return new Map<string, string>();
   });
   return {

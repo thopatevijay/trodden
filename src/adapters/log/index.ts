@@ -1,0 +1,99 @@
+/**
+ * The one logger (ADR-0015): one JSON line per event, written to the Forge log. Fields pass an
+ * allow-list, and each value must have the shape its field allows, so issue text, status names,
+ * comments, SOP text, emails, tokens and request bodies never reach a log (ADR-0012, ADR-0026).
+ * Account IDs are not on the list. This is the only module in `src/` that touches `console`.
+ */
+
+export type LogLevel = 'info' | 'warn' | 'error';
+
+/** A sink for finished lines; modules inject one (`log?: LogSink`) so tests can capture lines. */
+export type LogSink = (line: string) => void;
+
+/** IDs, codes and enum values: no spaces, so no prose fits. */
+const TOKEN = /^[A-Za-z0-9_.:-]{1,128}$/;
+const token = (v: unknown): v is string => typeof v === 'string' && TOKEN.test(v);
+const count = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const flag = (v: unknown): v is boolean => typeof v === 'boolean';
+const tokens = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 64 && v.every(token);
+
+/** Field → the shape its value must have. Anything else is dropped. */
+const ALLOWED = {
+  runId: token,
+  procedureId: token,
+  step: token,
+  code: token,
+  outcome: token,
+  state: token,
+  check: token,
+  trigger: token,
+  version: token,
+  labelSource: token,
+  ms: count,
+  cases: count,
+  steps: count,
+  count: count,
+  deleted: count,
+  batches: count,
+  reported: count,
+  erased: count,
+  jiraCalls: count,
+  attempt: count,
+  delaySec: count,
+  done: flag,
+  existing: flag,
+  applied: tokens,
+} as const satisfies Record<string, (v: unknown) => boolean>;
+
+export type LogField = keyof typeof ALLOWED;
+export type LogFields = Readonly<Partial<Record<LogField, unknown>>> & Readonly<Record<string, unknown>>;
+
+/** The allowed part of `fields`; values of the wrong shape are dropped too. */
+export function allowed(fields: Readonly<Record<string, unknown>>): Partial<Record<LogField, unknown>> {
+  const out: Partial<Record<LogField, unknown>> = {};
+  for (const key of Object.keys(ALLOWED) as LogField[]) {
+    const value = fields[key];
+    if (value !== undefined && ALLOWED[key](value)) out[key] = value;
+  }
+  return out;
+}
+
+/** One finished JSON line: `{ ts, level, event, ...allowed fields }`. */
+export function logLine(level: LogLevel, event: string, fields: LogFields = {}, now: () => number = Date.now): string {
+  return JSON.stringify({ ts: new Date(now()).toISOString(), level, event: token(event) ? event : 'invalid_event', ...allowed(fields) });
+}
+
+function levelOf(line: string): LogLevel {
+  try {
+    const parsed: unknown = JSON.parse(line);
+    const level = typeof parsed === 'object' && parsed !== null && 'level' in parsed ? parsed.level : undefined;
+    return level === 'warn' || level === 'error' ? level : 'info';
+  } catch {
+    return 'info';
+  }
+}
+
+/** The default sink: the Forge log, at the line's level. */
+export const consoleSink: LogSink = (line) => {
+  const level = levelOf(line);
+  if (level === 'error') console.error(line);
+  else if (level === 'warn') console.warn(line);
+  else console.log(line);
+};
+
+/** Writes one allow-listed line. */
+export function log(level: LogLevel, event: string, fields: LogFields = {}, sink: LogSink = consoleSink): void {
+  sink(logLine(level, event, fields));
+}
+
+export interface RunLogger {
+  info(event: string, fields?: LogFields): void;
+  warn(event: string, fields?: LogFields): void;
+  error(event: string, fields?: LogFields): void;
+}
+
+/** A logger bound to a run: every line carries `runId` (and `procedureId` once known). */
+export function withRunLog(runId: string, sink: LogSink = consoleSink, bound: LogFields = {}): RunLogger {
+  const write = (level: LogLevel) => (event: string, fields: LogFields = {}) => log(level, event, { ...fields, ...bound, runId }, sink);
+  return { info: write('info'), warn: write('warn'), error: write('error') };
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isNotFound, type Api, type GetRun, type ListWorkTypes, type WorkTypeRow } from '../api';
 import { DraftList } from '../components/DraftList';
+import { Message, NotFoundPage } from '../components/Message';
 import { RunProgress } from '../components/RunProgress';
 import { StatusBadge } from '../components/StatusBadge';
 import { t } from '../i18n/t';
@@ -18,35 +19,6 @@ function Header() {
       <h1 className="page-title">{t('home.title')}</h1>
       <p className="lead">{t('home.lead')}</p>
     </>
-  );
-}
-
-interface Action {
-  readonly label: string;
-  readonly onClick: () => void;
-}
-
-function Message({ tone, title, body, meta, action, secondary }: { tone: 'neutral' | 'danger' | 'information'; title: string; body?: string; meta?: string; action?: Action; secondary?: Action }) {
-  return (
-    <div className={`message message-${tone}`}>
-      <h2>{title}</h2>
-      {body !== undefined && <p>{body}</p>}
-      {meta !== undefined && <p className="muted">{meta}</p>}
-      {(action !== undefined || secondary !== undefined) && (
-        <p className="actions">
-          {action !== undefined && <button type="button" className="button button-primary" onClick={action.onClick}>{action.label}</button>}
-          {secondary !== undefined && <button type="button" className="button" onClick={secondary.onClick}>{secondary.label}</button>}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function NotFoundPage() {
-  return (
-    <main className="page">
-      <Message tone="neutral" title={t('common.notFound.title')} body={t('common.notFound.body')} />
-    </main>
   );
 }
 

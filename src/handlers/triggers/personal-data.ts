@@ -3,6 +3,7 @@ import { forgeKvs, type KeyValueStore } from '../../adapters/kvs/store';
 import { eraseAccounts, listStoredAccounts } from '../../adapters/sql/privacy';
 import type { ClientOptions } from '../../adapters/sql/client';
 import { DAY_MS } from '../../domain/privacy/retention';
+import { consoleSink, logLine } from '../../adapters/log';
 
 /**
  * Personal-data reporting for Forge apps (ADR-0026; https://developer.atlassian.com/platform/forge/user-privacy-guidelines/).
@@ -53,7 +54,7 @@ function errorCode(err: unknown): string {
 }
 
 export async function runPersonalDataReport(deps: PersonalDataDeps = {}): Promise<PersonalDataResult> {
-  const { now = Date.now, report = privacy.reportPersonalData, store = forgeKvs, client = {}, budgetMs = REPORT_BUDGET_MS, log = console.log } = deps;
+  const { now = Date.now, report = privacy.reportPersonalData, store = forgeKvs, client = {}, budgetMs = REPORT_BUDGET_MS, log = consoleSink } = deps;
   const started = now();
   const saved = await store.get<ReportState>(REPORT_STATE_KEY);
   if (saved?.done === true && started - saved.cycleStartedAt < REPORT_CYCLE_MS) {
@@ -86,7 +87,7 @@ export async function runPersonalDataReport(deps: PersonalDataDeps = {}): Promis
     await store.set(REPORT_STATE_KEY, state);
   }
   await store.set(REPORT_STATE_KEY, state);
-  log(JSON.stringify({ event: 'personal_data_report', reported, erased, done: state.done, error, ms: now() - started }));
+  log(logLine(error === undefined ? 'info' : 'warn', 'personal_data_report', { reported, erased, done: state.done, code: error, ms: now() - started }));
   return { skipped: false, reported, erased, done: state.done, ...(error === undefined ? {} : { error }) };
 }
 

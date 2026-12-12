@@ -183,3 +183,129 @@ export function sqlRunStore(client: ClientOptions = {}): RunStore {
     },
   };
 }
+
+// ---- Observability (M1-04, ADR-0015): the `run` row is the record of step timings, tokens and failures.
+
+export type RunStep = 'collect' | 'mine' | 'label';
+
+/** What one step adds to its run. Timings and cases are set; LLM calls and tokens accumulate (M2-06). */
+export interface RunStepMetrics {
+  readonly ms?: number;
+  readonly casesN?: number;
+  readonly llmCalls?: number;
+  readonly tokensIn?: number;
+  readonly tokensOut?: number;
+  readonly errorCode?: string;
+  /** Codes, statuses and ID-only paths; never user text. Capped at `ERROR_DETAIL_MAX`. */
+  readonly errorDetail?: string;
+}
+
+export const ERROR_DETAIL_MAX = 500;
+/** Fixed column per step: never built from input. */
+const STEP_MS_COLUMN: Readonly<Record<RunStep, string>> = { collect: 'collect_ms', mine: 'mine_ms', label: 'label_ms' };
+const stepSql = (step: RunStep): string =>
+  `UPDATE run SET updated_at = ?, ${STEP_MS_COLUMN[step]} = COALESCE(?, ${STEP_MS_COLUMN[step]}), cases_n = COALESCE(?, cases_n), llm_calls = llm_calls + ?, tokens_in = tokens_in + ?, tokens_out = tokens_out + ?, error_code = COALESCE(?, error_code), error_detail = COALESCE(?, error_detail) WHERE id = ?`;
+
+const whole = (v: number | undefined): number | null => (v === undefined || !Number.isFinite(v) ? null : Math.max(0, Math.round(v)));
+
+export interface ObservabilityOptions {
+  readonly client?: ClientOptions;
+  readonly now?: () => number;
+}
+
+/**
+ * Records one step's metrics on its run with a single UPDATE keyed by `run_id` (ADR-0004: no
+ * transactions). False when the run does not exist. M2-06 calls it with `{ llmCalls, tokensIn, tokensOut }`.
+ */
+export async function recordRunStep(runId: string, step: RunStep, metrics: RunStepMetrics, options: ObservabilityOptions = {}): Promise<boolean> {
+  const { client = {}, now = Date.now } = options;
+  const params = [
+    now(),
+    whole(metrics.ms),
+    whole(metrics.casesN),
+    whole(metrics.llmCalls) ?? 0,
+    whole(metrics.tokensIn) ?? 0,
+    whole(metrics.tokensOut) ?? 0,
+    metrics.errorCode?.slice(0, 64) ?? null,
+    metrics.errorDetail?.slice(0, ERROR_DETAIL_MAX) ?? null,
+    runId,
+  ];
+  return (await execute(stepSql(step), params, client)).affectedRows > 0;
+}
+
+export interface RecentRun {
+  readonly runId: string;
+  readonly projectId: string;
+  readonly issueTypeId: string;
+  readonly state: RunState;
+  readonly createdAt: number;
+  readonly updatedAt: number;
+  readonly collectMs: number | null;
+  readonly mineMs: number | null;
+  readonly labelMs: number | null;
+  readonly casesN: number | null;
+  readonly llmCalls: number;
+  readonly tokensIn: number;
+  readonly tokensOut: number;
+  readonly errorCode: string | null;
+}
+
+export const RECENT_RUNS = 20;
+
+export const HEALTH_SQL = {
+  recentRuns: `SELECT r.id, r.state, r.created_at, r.updated_at, r.collect_ms, r.mine_ms, r.label_ms, r.cases_n, r.llm_calls, r.tokens_in, r.tokens_out, r.error_code, p.project_id, p.issue_type_id FROM run r JOIN work_procedure p ON p.id = r.procedure_id ORDER BY r.created_at DESC LIMIT ${RECENT_RUNS}`,
+  failuresSince: "SELECT error_code, COUNT(*) AS n FROM run WHERE state = 'failed' AND updated_at >= ? GROUP BY error_code",
+  pendingPublications: "SELECT COUNT(*) AS n FROM version WHERE twg_status = 'pending'",
+} as const;
+
+interface RecentRunSqlRow {
+  id: string;
+  state: RunState;
+  created_at: unknown;
+  updated_at: unknown;
+  collect_ms: unknown;
+  mine_ms: unknown;
+  label_ms: unknown;
+  cases_n: unknown;
+  llm_calls: unknown;
+  tokens_in: unknown;
+  tokens_out: unknown;
+  error_code: unknown;
+  project_id: unknown;
+  issue_type_id: unknown;
+}
+
+/** The newest `RECENT_RUNS` runs on the site, newest first. */
+export async function recentRuns(client: ClientOptions = {}): Promise<RecentRun[]> {
+  const rows = await query<RecentRunSqlRow>(HEALTH_SQL.recentRuns, [], client);
+  return rows.map((r) => ({
+    runId: r.id,
+    projectId: String(r.project_id),
+    issueTypeId: String(r.issue_type_id),
+    state: r.state,
+    createdAt: num(r.created_at),
+    updatedAt: num(r.updated_at),
+    collectMs: numOrNull(r.collect_ms),
+    mineMs: numOrNull(r.mine_ms),
+    labelMs: numOrNull(r.label_ms),
+    casesN: numOrNull(r.cases_n),
+    llmCalls: num(r.llm_calls ?? 0),
+    tokensIn: num(r.tokens_in ?? 0),
+    tokensOut: num(r.tokens_out ?? 0),
+    errorCode: strOrNull(r.error_code),
+  }));
+}
+
+/** Failed runs since `since` (epoch ms), grouped by `error_code` (null → `unknown`), most first. */
+export async function failuresSince(since: number, client: ClientOptions = {}): Promise<{ code: string; count: number }[]> {
+  const rows = await query<{ error_code: unknown; n: unknown }>(HEALTH_SQL.failuresSince, [since], client);
+  return rows
+    .map((r) => ({ code: strOrNull(r.error_code) ?? 'unknown', count: num(r.n) }))
+    .sort((a, b) => b.count - a.count || (a.code < b.code ? -1 : 1));
+}
+
+/** Versions waiting for their Teamwork Graph publication (`twg_status = 'pending'`). */
+export async function pendingPublications(client: ClientOptions = {}): Promise<number> {
+  const [row] = await query<{ n: unknown }>(HEALTH_SQL.pendingPublications, [], client);
+  return row === undefined ? 0 : num(row.n);
+}

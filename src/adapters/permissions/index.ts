@@ -1,5 +1,6 @@
 import api, { route } from '@forge/api';
 import type { ProjectId } from '../../domain/ids';
+import { consoleSink, logLine } from '../log';
 
 /**
  * Jira permissions, always **as the calling user** (ADR-0011), through one bulk
@@ -85,7 +86,7 @@ async function checkOrDeny(body: PermissionCheckBody, what: string, options: Per
     return await check(body, options);
   } catch (err: unknown) {
     const code = err instanceof CheckFailed ? err.code : 'UNKNOWN';
-    (options.log ?? console.warn)(JSON.stringify({ event: 'permission_check_failed', check: what, code }));
+    (options.log ?? consoleSink)(logLine('warn', 'permission_check_failed', { check: what, code }));
     return null;
   }
 }

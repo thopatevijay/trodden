@@ -32,3 +32,33 @@ export interface Api {
 
 export const isNotFound = (x: unknown): x is NotFound =>
   typeof x === 'object' && x !== null && 'ok' in x && (x).ok === false;
+
+/** Response of the `adminHealth` resolver (src/handlers/resolvers/adminHealth.ts), site admins only. */
+export interface HealthRun {
+  runId: string;
+  projectId: string;
+  workType: { id: string; name: string | null };
+  state: RunState;
+  createdAt: number;
+  collectMs: number | null;
+  mineMs: number | null;
+  labelMs: number | null;
+  casesN: number | null;
+  tokens: number;
+  errorCode: string | null;
+}
+export interface HealthReady {
+  state: 'ready';
+  runs: HealthRun[];
+  failures: { since: number; total: number; byCode: { code: string; count: number }[] };
+  spend: { day: string; tokensIn: number; tokensOut: number; calls: number; costUsd: number } | null;
+  pending: number;
+  consoleUrl: string;
+}
+export type AdminHealth = NotFound | { state: 'setting_up' } | { state: 'error'; reason: 'setup' } | HealthReady;
+
+export interface AdminApi {
+  adminHealth(): Promise<AdminHealth>;
+  /** Opens an external page (the developer console) through the Forge router. */
+  open(url: string): void;
+}
