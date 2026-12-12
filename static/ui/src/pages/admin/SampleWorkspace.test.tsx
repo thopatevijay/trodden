@@ -65,7 +65,7 @@ describe('SampleWorkspace states (admin.md)', () => {
     vi.useFakeTimers();
     const { container, calls } = await show({ ok: true, state: 'seeding', key: 'TROD', done: 23, total: 52 });
     const label = t('admin.sample.seeding', { done: 23, total: 52 });
-    expect(label).toBe('Creating sample cases: 23 of 52 (50 resolved, 2 open)');
+    expect(label).toBe('Creating sample cases: 23 of 52');
     expect(screen.getByLabelText(label).getAttribute('value')).toBe('23');
     expect(screen.getByText(t('admin.sample.seedingNote'))).toBeTruthy();
     expect(screen.queryAllByRole('button')).toEqual([]);

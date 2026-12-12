@@ -134,6 +134,10 @@ cover the last 24 hours (`admin.health.failures.title`, ticket M1-04); the full 
 | `admin.sample.failed.reasonJira` | Jira limited how fast Trodden could create work items. |
 | `admin.sample.failed.reasonPermission` | Jira rejected a request. Check that you are a site admin. |
 | `admin.sample.resume` | Resume |
+| `admin.sample.failed.reasonStalled` | Trodden stopped hearing from the job that creates the sample. |
+| `admin.sample.failed.reasonStalledRemove` | Trodden stopped hearing from the job that removes the sample. |
+| `admin.sample.failed.reasonOther` | Jira returned an error Trodden didn't expect. |
+| `admin.sample.failed.reasonForeign` | Project {key} has work items Trodden didn't create, so it was not deleted. Move or delete those items in Jira, then try again. |
 | `admin.sample.previous.title` | Sample found from a previous install |
 | `admin.sample.previous.body` | Project {key} was created by an earlier install of Trodden. Use it again, or delete it. |
 | `admin.sample.adopt` | Use this sample |
@@ -153,7 +157,7 @@ cover the last 24 hours (`admin.health.failures.title`, ticket M1-04); the full 
 | `admin.sample.removeConfirm.title` | Remove the sample? |
 | `admin.sample.removeConfirm.body` | This deletes project {key}, its fields' sample values and its procedure. Other projects are not touched. |
 | `admin.sample.removeConfirm.action` | Remove sample |
-| `admin.sample.removing` | Removing sample: {done, number} of {total, number} |
+| `admin.sample.removing` | Removing sample: {done, number} of {total, number} Jira objects deleted |
 | `admin.owners.title` | Procedures and owners |
 | `admin.owners.col.project` | Project |
 | `admin.owners.col.workType` | Work type |

@@ -307,7 +307,7 @@
   "admin.sample.empty.title": "Try Trodden on sample data",
   "admin.sample.empty.body": "Creates a project with about 50 resolved refund cases from a fictional process, with teams instead of people. It uses real Jira data on this site, and you can remove it later.",
   "admin.sample.load": "Load sample",
-  "admin.sample.seeding": "Creating sample cases: {done, number} of {total, number} (50 resolved, 2 open)",
+  "admin.sample.seeding": "Creating sample cases: {done, number} of {total, number}",
   "admin.sample.seedingNote": "You can leave this page. Creating continues.",
   "admin.sample.progressLabel": "Sample progress",
   "admin.sample.failed.title": "Creating the sample stopped",
