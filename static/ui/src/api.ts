@@ -1,5 +1,3 @@
-import { invoke } from '@forge/bridge';
-
 /** Response shapes of the project-page resolvers (src/handlers/resolvers/projectPage.ts). */
 export type RunState = 'queued' | 'collecting' | 'mining' | 'labelling' | 'drafted' | 'failed';
 export type NotFound = { ok: false; error: 'not_found' };
@@ -28,10 +26,3 @@ export interface Api {
 
 export const isNotFound = (x: unknown): x is NotFound =>
   typeof x === 'object' && x !== null && 'ok' in x && (x).ok === false;
-
-/** The live API through the Forge bridge. IDs come from the Forge context on the server, never from here. */
-export const bridgeApi: Api = {
-  listWorkTypes: () => invoke<ListWorkTypes>('listWorkTypes', {}).then((r) => r as ListWorkTypes),
-  startDiscovery: (issueTypeId) => invoke<StartDiscovery>('startDiscovery', { issueTypeId }).then((r) => r as StartDiscovery),
-  getRun: (runId) => invoke<GetRun>('getRun', { runId }).then((r) => r as GetRun),
-};

@@ -4,7 +4,7 @@ import './styles.css';
 import { view } from '@forge/bridge';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { bridgeApi } from './api';
+import { bridgeApi } from './bridgeApi';
 import { ProjectPage } from './pages/ProjectPage';
 
 // Token themes ship as a bundled stylesheet (vite.config.ts), so no inline <style> is needed under the
