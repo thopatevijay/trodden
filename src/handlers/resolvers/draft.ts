@@ -76,6 +76,8 @@ interface BranchBase {
   readonly id: string;
   readonly step: string;
   readonly stepName: string;
+  /** The steps the path splits from (M2-02 decision points): the block is drawn after them. */
+  readonly from: readonly string[];
 }
 export type BranchRow =
   | (BranchBase & { readonly kind: 'rule'; readonly conditions: readonly ConditionRow[]; readonly plain: string; readonly n: number; readonly N: number; readonly counterExamples: number })
@@ -208,7 +210,7 @@ function conditionRow(c: Condition, names: Names): ConditionRow {
 }
 
 function branchRow(b: BranchRule, names: Names): BranchRow {
-  const base = { id: `branch:${b.step}`, step: b.step, stepName: names.status(b.activityId) };
+  const base = { id: `branch:${b.step}`, step: b.step, stepName: names.status(b.activityId), from: [...b.decisionPoints] };
   if (b.kind === 'owner-decides') return { ...base, kind: 'owner-decides', taken: b.taken, of: b.of };
   const plainNames = Object.fromEntries(names.fields);
   return {

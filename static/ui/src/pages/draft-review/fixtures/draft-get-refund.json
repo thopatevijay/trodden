@@ -63,6 +63,9 @@
     "id": "branch:status:10003",
     "step": "status:10003",
     "stepName": "Finance approval",
+    "from": [
+     "status:10002"
+    ],
     "kind": "rule",
     "conditions": [
      {

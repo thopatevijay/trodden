@@ -70,7 +70,7 @@ describe('draft.get on the recorded TRODJR run', () => {
       ['Done', 60, 60, false],
       ['In Progress', 30, 60, true],
     ]);
-    expect(res.result.branches).toEqual([{ id: 'branch:status:3', step: 'status:3', stepName: 'In Progress', kind: 'owner-decides', taken: 30, of: 60 }]);
+    expect(res.result.branches).toEqual([{ id: 'branch:status:3', step: 'status:3', stepName: 'In Progress', from: ['status:10033'], kind: 'owner-decides', taken: 30, of: 60 }]);
     expect(res.range).not.toBeNull();
     expect(res.range?.from).toBeLessThanOrEqual(res.range?.to ?? 0);
     matchesFixture('draft-get-trodjr', res);
@@ -203,7 +203,7 @@ describe('draft.get on the refund log (M2-02 rule) with recorded names and wordi
       ['Finance approval', 'Finance approval step', 9],
     ]);
     expect(res.result.branches).toEqual([
-      { id: `branch:status:${FINANCE}`, step: `status:${FINANCE}`, stepName: 'Finance approval', kind: 'rule', conditions: [{ fieldId: AMOUNT, field: 'Amount', op: 'gt', value: 500, currency: null }], plain: 'Amount > 500', n: 9, N: 9, counterExamples: 0 },
+      { id: `branch:status:${FINANCE}`, step: `status:${FINANCE}`, stepName: 'Finance approval', from: [`status:${TRIAGE}`], kind: 'rule', conditions: [{ fieldId: AMOUNT, field: 'Amount', op: 'gt', value: 500, currency: null }], plain: 'Amount > 500', n: 9, N: 9, counterExamples: 0 },
     ]);
     expect(res.result.rework).toEqual([{ id: `rework:status:${ISSUED}>status:${TRIAGE}`, from: `status:${ISSUED}`, fromName: 'Refund issued', to: `status:${TRIAGE}`, toName: 'Triage', cases: 4, N: 50 }]);
     expect(res.result.outliers).toEqual([expect.objectContaining({ steps: ['Open', 'Triage', 'Legal check', 'Refund issued'], cases: 1, N: 50 })]);

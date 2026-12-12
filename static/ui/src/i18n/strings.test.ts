@@ -5,10 +5,14 @@ import en from './en.json';
 import { t } from './t';
 
 const ROOT = 'static/ui/src';
-const sources = ['pages', 'components'].flatMap((d) => readdirSync(join(ROOT, d)).filter((f) => f.endsWith('.tsx') && !f.endsWith('.test.tsx')).map((f) => join(ROOT, d, f)));
+/** Every component source under pages/, components/ and screens/, recursively (tests excluded). */
+const sources = ['pages', 'components', 'screens'].flatMap((d) =>
+  (readdirSync(join(ROOT, d), { recursive: true }) as string[]).filter((f) => f.endsWith('.tsx') && !f.endsWith('.test.tsx')).map((f) => join(ROOT, d, f)),
+);
 
 describe('UI strings', () => {
-  it('has no hard-coded user-facing literals in pages or components', () => {
+  it('has no hard-coded user-facing literals in pages, components or screens', () => {
+    expect(sources).toContain(join(ROOT, 'pages/draft-review/StepList.tsx'));
     for (const file of sources) {
       const src = readFileSync(file, 'utf8');
       // JSX text between tags, and literal aria-label / title / alt / placeholder attributes.

@@ -1,0 +1,156 @@
+import { isNotFound, type Api, type RunState } from '../../api';
+import { t } from '../../i18n/t';
+import { Exceptions } from './Exceptions';
+import { screenOf, stageLines, stageNumber, type DraftVM, type Screen } from './model';
+import { StepList } from './StepList';
+import { useRun, type RunView } from './useRun';
+
+/**
+ * Draft review (docs/design/screens/draft-review.md), M2-07: run progress, then the draft with the
+ * evidence behind every count, its splits, exceptions and outliers, or the state that replaces it.
+ * The SOP rail (M3-02) and the approve bar (M2-08) attach here later.
+ */
+export interface DraftReviewProps {
+  readonly api: Api;
+  readonly runId: string;
+  readonly workType: string;
+  readonly issueTypeId: string;
+  /** Owner or admin: may start a new run. */
+  readonly canStart: boolean;
+  readonly onBack: () => void;
+  readonly onRestart: (runId: string) => void;
+  /** The viewer's locale for numbers and dates. */
+  readonly locale?: string;
+}
+
+interface Action {
+  readonly label: string;
+  readonly onClick: () => void;
+}
+
+function Block({ tone, title, body, meta, action }: { tone: 'neutral' | 'danger' | 'information'; title: string; body?: readonly string[]; meta?: string; action?: Action }) {
+  return (
+    <div className={`message message-${tone}`}>
+      <h2>{title}</h2>
+      {body?.map((b) => <p key={b}>{b}</p>)}
+      {meta !== undefined && <p className="muted">{meta}</p>}
+      {action !== undefined && (
+        <p className="actions"><button type="button" className="button button-primary" onClick={action.onClick}>{action.label}</button></p>
+      )}
+    </div>
+  );
+}
+
+const STAGES = ['run.stage.collectingStart', 'run.stage.mining', 'run.stage.labelling'] as const;
+
+/** Three-stage progress: the current stage marked, the rest listed, announced politely. */
+function Progress({ state, casesN }: { state: RunState; casesN: number | null }) {
+  const current = stageNumber(state);
+  const [line, ...detail] = stageLines(state, casesN);
+  return (
+    <div className="progress" role="status" aria-label={t('run.trackerAria')}>
+      <ol className="stages" aria-hidden="true">
+        {STAGES.map((key, i) => (
+          <li key={key} className={i + 1 < current ? 'stage stage-done' : i + 1 === current ? 'stage stage-current' : 'stage'}>{t(key)}</li>
+        ))}
+      </ol>
+      <p className="progress-text">{line}</p>
+      {detail.map((d) => <p key={d} className="muted">{d}</p>)}
+      <p className="muted">{t('draft.run.note')}</p>
+    </div>
+  );
+}
+
+function Loading() {
+  return (
+    <div aria-busy="true" className="path-skeleton">
+      {[1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton skeleton-step" />)}
+    </div>
+  );
+}
+
+function Draft({ api, runId, view, canStart, restart }: { api: Api; runId: string; view: DraftVM; canStart: boolean; restart: () => void }) {
+  return (
+    <>
+      {view.fallback !== null && <Block tone="information" title={view.fallback.title} body={[view.fallback.body, view.fallback.counts]} />}
+      {!canStart && <p className="message message-information">{t('draft.readOnly')}</p>}
+      <section aria-labelledby="steps-title" id="steps">
+        <h2 id="steps-title" className="visually-hidden">{t('draft.tab.procedure')}</h2>
+        <StepList api={api} runId={runId} runN={view.N} rows={view.rows} />
+      </section>
+      <Exceptions api={api} runId={runId} runN={view.N} rework={view.rework} outliers={view.outliers} />
+      {canStart && (
+        <p className="actions"><button type="button" className="button" onClick={restart}>{t('draft.approved.findAgain')}</button></p>
+      )}
+    </>
+  );
+}
+
+function Finished({ api, runId, screen, canStart, restart }: { api: Api; runId: string; screen: Screen; canStart: boolean; restart: () => void }) {
+  const find = canStart ? { label: t('home.row.find'), onClick: restart } : undefined;
+  switch (screen.kind) {
+    case 'draft':
+      return <Draft api={api} runId={runId} view={screen.view} canStart={canStart} restart={restart} />;
+    case 'empty':
+      return <Block tone="neutral" title={t('draft.empty.title')} body={[canStart ? t('draft.empty.body') : t('draft.empty.bodyReadOnly')]} {...(find === undefined ? {} : { action: find })} />;
+    case 'signal':
+      return <Block tone="neutral" title={t('draft.signal.title')} body={[screen.body, screen.items, screen.activities, t('draft.signal.guidance')]} />;
+    case 'no-path':
+      return <Block tone="neutral" title={t('draft.noPath.title')} body={[screen.body]} />;
+    case 'failed':
+      return (
+        <Block tone="danger" title={t('draft.run.failedTitle')} body={[screen.reason]} meta={t('error.runId', { runId })} {...(canStart ? { action: { label: t('draft.run.retry'), onClick: restart } } : {})} />
+      );
+  }
+}
+
+function StatusLozenge({ view }: { view: RunView }) {
+  if (view.kind === 'active') return <span className="badge badge-information">{t('status.running')}</span>;
+  if (view.kind !== 'done') return null;
+  if (view.draft.result?.kind === 'not-enough-signal') return <span className="badge badge-neutral">{t('status.notEnoughSignal')}</span>;
+  if (view.draft.state === 'failed') return <span className="badge badge-danger">{t('status.runFailed')}</span>;
+  return <span className="badge badge-information">{t('status.draft')}</span>;
+}
+
+function Meta({ view }: { view: DraftVM }) {
+  return (
+    <div className="draft-meta">
+      <p>{view.found}</p>
+      {view.range !== null && <p>{view.range}</p>}
+      <p>{view.labelSource}</p>
+      <p className="honesty">{t('draft.meta.honesty')}</p>
+      {view.sample && <p className="muted">{t('common.sampleData.note')}</p>}
+    </div>
+  );
+}
+
+export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBack, onRestart, locale = navigator.language }: DraftReviewProps) {
+  const { view, retry } = useRun(api, runId);
+  const restart = (): void => {
+    api.startDiscovery(issueTypeId).then((res) => (!isNotFound(res) && res.state === 'started' ? onRestart(res.runId) : retry()), retry);
+  };
+  const screen = view.kind === 'done' ? screenOf(view.draft, locale) : null;
+  const draft = screen?.kind === 'draft' ? screen.view : null;
+  let body;
+  if (view.kind === 'loading') body = <Loading />;
+  else if (view.kind === 'error') body = <Block tone="danger" title={t('draft.error.title')} body={[t('draft.error.body')]} action={{ label: t('common.retry'), onClick: retry }} />;
+  else if (view.kind === 'not-found') body = <Block tone="neutral" title={t('common.notFound.title')} body={[t('common.notFound.body')]} />;
+  else if (view.kind === 'active') body = <Progress state={view.status.state} casesN={view.status.casesN} />;
+  else body = <Finished api={api} runId={runId} screen={screen ?? { kind: 'failed', reason: '' }} canStart={canStart} restart={restart} />;
+  return (
+    <main className="page draft-review">
+      {draft !== null && <a className="skip-link" href="#steps">{t('draft.skip.path')}</a>}
+      <nav aria-label={t('draft.breadcrumb.home')} className="back">
+        <button type="button" className="link-button" onClick={onBack}>{t('draft.back')}</button>
+      </nav>
+      <h1 className="page-title" dir="auto">{workType}</h1>
+      <p className="badges">
+        <StatusLozenge view={view} />
+        {view.kind === 'done' && view.draft.isSample && <span className="badge badge-neutral">{t('common.sampleData')}</span>}
+      </p>
+      {draft !== null && <Meta view={draft} />}
+      <p className="visually-hidden" aria-live="polite">{draft !== null ? t('draft.run.doneLive', { count: draft.stepCount }) : ''}</p>
+      {body}
+    </main>
+  );
+}
