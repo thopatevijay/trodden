@@ -6,3 +6,4 @@ export * from './history';
 export * from './draft';
 export * from './invariants';
 export * from './run';
+export * from './mining';

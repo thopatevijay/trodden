@@ -7,6 +7,7 @@ import {
   STATUS_FIELD_ID,
   activityFromField,
   activityFromStatus,
+  compareIds,
   parseStatusId,
   type ActivityId,
   type FieldId,
@@ -58,12 +59,6 @@ export interface BuildCaseInput {
   /** Only the fields that are activities, the team field, and synthetic creation-time records. */
   readonly changes: readonly ChangeRecord[];
   readonly teamFieldId: FieldId | null;
-}
-
-function compareIds(a: string, b: string): number {
-  const digits = /^[0-9]+$/;
-  if (digits.test(a) && digits.test(b) && a.length !== b.length) return a.length - b.length;
-  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 /** A total order: `at`, then `changeId`, then the team field first, then `fieldId`, then `toId`. */

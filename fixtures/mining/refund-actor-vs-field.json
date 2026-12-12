@@ -1,0 +1,4447 @@
+{
+ "_note": "Hand-built, Jira-shaped (search + changelog subset). Fictional refund process; teams, not people. Every history is authored by the app actor; the team comes from customfield_10050.",
+ "teamFieldId": "customfield_10050",
+ "actorAccountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+ "issues": [
+  {
+   "id": "20001",
+   "key": "REF-1",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-02T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "300000",
+      "created": "2026-11-02T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "300001",
+      "created": "2026-11-02T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "300002",
+      "created": "2026-11-02T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "300003",
+      "created": "2026-11-02T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "300004",
+      "created": "2026-11-02T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20002",
+   "key": "REF-2",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-03T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "300100",
+      "created": "2026-11-03T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "300101",
+      "created": "2026-11-03T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "300102",
+      "created": "2026-11-03T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "300103",
+      "created": "2026-11-03T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "300104",
+      "created": "2026-11-03T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20003",
+   "key": "REF-3",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-04T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "300200",
+      "created": "2026-11-04T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "300201",
+      "created": "2026-11-04T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "300202",
+      "created": "2026-11-04T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "300203",
+      "created": "2026-11-04T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "300204",
+      "created": "2026-11-04T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20004",
+   "key": "REF-4",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-05T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "300300",
+      "created": "2026-11-05T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "300301",
+      "created": "2026-11-05T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "300302",
+      "created": "2026-11-05T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "300303",
+      "created": "2026-11-05T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "300304",
+      "created": "2026-11-05T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20005",
+   "key": "REF-5",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-06T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "300400",
+      "created": "2026-11-06T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "300401",
+      "created": "2026-11-06T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "300402",
+      "created": "2026-11-06T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "300403",
+      "created": "2026-11-06T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "300404",
+      "created": "2026-11-06T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20006",
+   "key": "REF-6",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-07T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "300500",
+      "created": "2026-11-07T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "300501",
+      "created": "2026-11-07T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "300502",
+      "created": "2026-11-07T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "300503",
+      "created": "2026-11-07T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "300504",
+      "created": "2026-11-07T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20007",
+   "key": "REF-7",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-08T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "300600",
+      "created": "2026-11-08T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "300601",
+      "created": "2026-11-08T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "300602",
+      "created": "2026-11-08T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "300603",
+      "created": "2026-11-08T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "300604",
+      "created": "2026-11-08T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20008",
+   "key": "REF-8",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-09T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "300700",
+      "created": "2026-11-09T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "300701",
+      "created": "2026-11-09T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "300702",
+      "created": "2026-11-09T11:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10006",
+        "toString": "Waiting for customer"
+       }
+      ]
+     },
+     {
+      "id": "300703",
+      "created": "2026-11-09T14:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "300704",
+      "created": "2026-11-09T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "300705",
+      "created": "2026-11-09T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "300706",
+      "created": "2026-11-09T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20009",
+   "key": "REF-9",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-10T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "300800",
+      "created": "2026-11-10T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "300801",
+      "created": "2026-11-10T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "300802",
+      "created": "2026-11-10T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "300803",
+      "created": "2026-11-10T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "300804",
+      "created": "2026-11-10T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20010",
+   "key": "REF-10",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-11T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "300900",
+      "created": "2026-11-11T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "300901",
+      "created": "2026-11-11T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "300902",
+      "created": "2026-11-11T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "300903",
+      "created": "2026-11-11T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "300904",
+      "created": "2026-11-11T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20011",
+   "key": "REF-11",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-12T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "301000",
+      "created": "2026-11-12T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "301001",
+      "created": "2026-11-12T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "301002",
+      "created": "2026-11-12T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "301003",
+      "created": "2026-11-12T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "301004",
+      "created": "2026-11-12T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20012",
+   "key": "REF-12",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-13T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "301100",
+      "created": "2026-11-13T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "301101",
+      "created": "2026-11-13T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "301102",
+      "created": "2026-11-13T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "301103",
+      "created": "2026-11-13T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "301104",
+      "created": "2026-11-13T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20013",
+   "key": "REF-13",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-14T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "301200",
+      "created": "2026-11-14T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "301201",
+      "created": "2026-11-14T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "301202",
+      "created": "2026-11-14T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "301203",
+      "created": "2026-11-14T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "301204",
+      "created": "2026-11-14T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20014",
+   "key": "REF-14",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-15T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "301300",
+      "created": "2026-11-15T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "301301",
+      "created": "2026-11-15T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "301302",
+      "created": "2026-11-15T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "301303",
+      "created": "2026-11-15T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "301304",
+      "created": "2026-11-15T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20015",
+   "key": "REF-15",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-16T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "301400",
+      "created": "2026-11-16T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "301401",
+      "created": "2026-11-16T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "301402",
+      "created": "2026-11-16T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "301403",
+      "created": "2026-11-16T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "301404",
+      "created": "2026-11-16T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20016",
+   "key": "REF-16",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-17T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "301500",
+      "created": "2026-11-17T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "301501",
+      "created": "2026-11-17T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "301502",
+      "created": "2026-11-17T11:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10006",
+        "toString": "Waiting for customer"
+       }
+      ]
+     },
+     {
+      "id": "301503",
+      "created": "2026-11-17T14:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "301504",
+      "created": "2026-11-17T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "301505",
+      "created": "2026-11-17T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "301506",
+      "created": "2026-11-17T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20017",
+   "key": "REF-17",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-18T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "301600",
+      "created": "2026-11-18T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "301601",
+      "created": "2026-11-18T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "301602",
+      "created": "2026-11-18T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "301603",
+      "created": "2026-11-18T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "301604",
+      "created": "2026-11-18T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20018",
+   "key": "REF-18",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-19T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "301700",
+      "created": "2026-11-19T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "301701",
+      "created": "2026-11-19T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "301702",
+      "created": "2026-11-19T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "301703",
+      "created": "2026-11-19T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "301704",
+      "created": "2026-11-19T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20019",
+   "key": "REF-19",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-20T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "301800",
+      "created": "2026-11-20T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "301801",
+      "created": "2026-11-20T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "301802",
+      "created": "2026-11-20T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "301803",
+      "created": "2026-11-20T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "301804",
+      "created": "2026-11-20T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20020",
+   "key": "REF-20",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-21T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "301900",
+      "created": "2026-11-21T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "301901",
+      "created": "2026-11-21T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "301902",
+      "created": "2026-11-21T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "301903",
+      "created": "2026-11-21T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "301904",
+      "created": "2026-11-21T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20021",
+   "key": "REF-21",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-22T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "302000",
+      "created": "2026-11-22T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "302001",
+      "created": "2026-11-22T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "302002",
+      "created": "2026-11-22T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "302003",
+      "created": "2026-11-22T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "302004",
+      "created": "2026-11-22T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20022",
+   "key": "REF-22",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-23T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "302100",
+      "created": "2026-11-23T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "302101",
+      "created": "2026-11-23T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "302102",
+      "created": "2026-11-23T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "302103",
+      "created": "2026-11-23T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "302104",
+      "created": "2026-11-23T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20023",
+   "key": "REF-23",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-24T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "302200",
+      "created": "2026-11-24T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "302201",
+      "created": "2026-11-24T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "302202",
+      "created": "2026-11-24T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "302203",
+      "created": "2026-11-24T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "302204",
+      "created": "2026-11-24T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20024",
+   "key": "REF-24",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-25T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "302300",
+      "created": "2026-11-25T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "302301",
+      "created": "2026-11-25T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "302302",
+      "created": "2026-11-25T11:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10006",
+        "toString": "Waiting for customer"
+       }
+      ]
+     },
+     {
+      "id": "302303",
+      "created": "2026-11-25T14:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "302304",
+      "created": "2026-11-25T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "302305",
+      "created": "2026-11-25T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "302306",
+      "created": "2026-11-25T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20025",
+   "key": "REF-25",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-26T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "302400",
+      "created": "2026-11-26T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "302401",
+      "created": "2026-11-26T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "302402",
+      "created": "2026-11-26T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "302403",
+      "created": "2026-11-26T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "302404",
+      "created": "2026-11-26T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20026",
+   "key": "REF-26",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-27T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "302500",
+      "created": "2026-11-27T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "302501",
+      "created": "2026-11-27T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "302502",
+      "created": "2026-11-27T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "302503",
+      "created": "2026-11-27T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "302504",
+      "created": "2026-11-27T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20027",
+   "key": "REF-27",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-28T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "302600",
+      "created": "2026-11-28T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "302601",
+      "created": "2026-11-28T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "302602",
+      "created": "2026-11-28T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "302603",
+      "created": "2026-11-28T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "302604",
+      "created": "2026-11-28T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20028",
+   "key": "REF-28",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-29T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "302700",
+      "created": "2026-11-29T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "302701",
+      "created": "2026-11-29T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "302702",
+      "created": "2026-11-29T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "302703",
+      "created": "2026-11-29T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "302704",
+      "created": "2026-11-29T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20029",
+   "key": "REF-29",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-11-30T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "302800",
+      "created": "2026-11-30T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "302801",
+      "created": "2026-11-30T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "302802",
+      "created": "2026-11-30T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "302803",
+      "created": "2026-11-30T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "302804",
+      "created": "2026-11-30T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20030",
+   "key": "REF-30",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-12-01T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "302900",
+      "created": "2026-12-01T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "302901",
+      "created": "2026-12-01T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "302902",
+      "created": "2026-12-01T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "302903",
+      "created": "2026-12-01T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "302904",
+      "created": "2026-12-01T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20031",
+   "key": "REF-31",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-12-02T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "303000",
+      "created": "2026-12-02T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "303001",
+      "created": "2026-12-02T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "303002",
+      "created": "2026-12-02T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "303003",
+      "created": "2026-12-02T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "303004",
+      "created": "2026-12-02T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "20032",
+   "key": "REF-32",
+   "fields": {
+    "project": {
+     "id": "10000"
+    },
+    "issuetype": {
+     "id": "10002"
+    },
+    "resolutiondate": "2026-12-03T18:00:00.000Z",
+    "customfield_10050": {
+     "id": "10301",
+     "value": "Finance"
+    }
+   },
+   "changelog": {
+    "histories": [
+     {
+      "id": "303100",
+      "created": "2026-12-03T09:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10001",
+        "toString": "Open"
+       },
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10300",
+        "toString": "Support"
+       }
+      ]
+     },
+     {
+      "id": "303101",
+      "created": "2026-12-03T10:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "303102",
+      "created": "2026-12-03T11:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10006",
+        "toString": "Waiting for customer"
+       }
+      ]
+     },
+     {
+      "id": "303103",
+      "created": "2026-12-03T14:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10002",
+        "toString": "Triage"
+       }
+      ]
+     },
+     {
+      "id": "303104",
+      "created": "2026-12-03T15:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "Team",
+        "fieldtype": "custom",
+        "fieldId": "customfield_10050",
+        "from": null,
+        "fromString": null,
+        "to": "10301",
+        "toString": "Finance"
+       },
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10003",
+        "toString": "Finance review"
+       }
+      ]
+     },
+     {
+      "id": "303105",
+      "created": "2026-12-03T17:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10004",
+        "toString": "Refund issued"
+       }
+      ]
+     },
+     {
+      "id": "303106",
+      "created": "2026-12-03T18:00:00.000Z",
+      "author": {
+       "accountId": "557058:00000000-0000-4000-8000-0000000a99a0",
+       "displayName": "Trodden sample"
+      },
+      "items": [
+       {
+        "field": "status",
+        "fieldtype": "jira",
+        "fieldId": "status",
+        "from": null,
+        "fromString": null,
+        "to": "10005",
+        "toString": "Done"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}
