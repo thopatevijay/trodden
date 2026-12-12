@@ -1,0 +1,25 @@
+{
+  "name": "@trodden/ui",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p .",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@atlaskit/css-reset": "8.4.10",
+    "@atlaskit/tokens": "20.15.0",
+    "@forge/bridge": "7.5.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.32",
+    "@types/react-dom": "18.3.7",
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.2"
+  }
+}

@@ -1,0 +1,10 @@
+import { defineConfig } from 'vitest/config';
+
+// Budget: the whole unit suite runs in <= 60 s (docs/architecture.md §1; measured in
+// docs/evidence/feedback-loops.md). A slower suite is a BL-01 entry, not a bigger budget.
+export default defineConfig({
+  test: {
+    include: ['src/**/*.test.ts'],
+    environment: 'node',
+  },
+});
