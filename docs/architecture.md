@@ -125,6 +125,13 @@ sample (seeds history on empty sites)         audit (append-only, every module w
 | `audit` | `id`; UNIQUE `idem_key` | append-only events; agent reads expire after 90 days |
 | `sample` | `project_id` | seeding state, seed index, ground truth |
 
+Schema v1 is created by the append-only migrations in `src/adapters/sql/migrations.ts`: `v000_app_meta`, `v001_work_procedure`, `v002_run`, `v003_run_active`, `v004_run_result`, `v005_version`, `v006_conformance_check`, `v007_drift_alert` and `v008_audit` (M1-01; `sop` and `sample` arrive as later steps).
+
+- **Names.** `PROCEDURE` and `CHECK` are reserved words in Forge SQL (MySQL-compatible), so the tables are named `work_procedure` and `conformance_check`.
+- **IDs.** Jira IDs are `VARCHAR(32)`, app IDs `VARCHAR(64)`, Atlassian account IDs `VARCHAR(128)`; there are no email or name columns.
+- **Times** are epoch milliseconds.
+- **Indexes:** `run(procedure_id)`, `run(created_at)`, `version(twg_status)`, `conformance_check(procedure_id, resolved_at)` and `audit(kind, created_at)`.
+
 KVS holds the per-install daily LLM token counter (updated in a KVS transaction), settings (kill switch, show names, drift k/N) and the discovery concurrency lease. Idempotency records are the UNIQUE keys above; there is no separate outbox table, because the hourly reconciler finds approved versions whose `twg_status` is not `done`.
 
 ## 6. Events and real-time

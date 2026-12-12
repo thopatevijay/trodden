@@ -1,0 +1,302 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+// @forge/sql only exists inside the Forge runtime: replace its runner with a fake that behaves like
+// the real one (dedupes enqueued names, skips names already recorded, returns the applied names).
+const fake = vi.hoisted(() => {
+  const state = { enqueued: [] as { name: string; sql: string }[], recorded: new Set<string>(), runs: 0, failNext: false };
+  const runner = {
+    enqueue(name: string, sql: string) {
+      if (!state.enqueued.some((m) => m.name === name)) state.enqueued.push({ name, sql });
+      return runner;
+    },
+    run(): Promise<string[]> {
+      state.runs += 1;
+      if (state.failNext) {
+        state.failNext = false;
+        return Promise.reject(new Error('MigrationExecutionError'));
+      }
+      const todo = state.enqueued.filter((m) => !state.recorded.has(m.name)).map((m) => m.name);
+      todo.forEach((n) => state.recorded.add(n));
+      return Promise.resolve(todo);
+    },
+  };
+  return { state, runner };
+});
+vi.mock('@forge/sql', () => ({ migrationRunner: fake.runner, sql: {} }));
+
+const { MIGRATIONS, runMigrations } = await import('./migrations');
+const { ensureMigrated, resetMigrateForTests } = await import('./migrate');
+const { handler } = await import('../../handlers/lifecycle');
+
+const sha256 = (s: string): string => createHash('sha256').update(s).digest('hex');
+const ALL = MIGRATIONS.map((m) => m.id);
+
+beforeEach(() => {
+  fake.state.enqueued = [];
+  fake.state.recorded = new Set();
+  fake.state.runs = 0;
+  fake.state.failNext = false;
+  resetMigrateForTests();
+  vi.restoreAllMocks();
+});
+
+// ---------------------------------------------------------------------------------------------------
+// A small parser for the DDL conventions in migrations.ts: one CREATE TABLE per step, constraints inline.
+
+interface Table {
+  readonly name: string;
+  readonly columns: string[];
+  readonly primaryKey: string[];
+  readonly unique: string[][];
+  readonly indexes: string[][];
+  /** Every identifier the statement declares: table, columns, constraint and index names. */
+  readonly identifiers: string[];
+}
+
+/** Splits on commas that are not inside parentheses or quotes. */
+function splitTopLevel(body: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let quoted = false;
+  let current = '';
+  for (const ch of body) {
+    if (ch === "'") quoted = !quoted;
+    if (!quoted && ch === '(') depth++;
+    if (!quoted && ch === ')') depth--;
+    if (!quoted && depth === 0 && ch === ',') {
+      parts.push(current.trim());
+      current = '';
+    } else current += ch;
+  }
+  if (current.trim() !== '') parts.push(current.trim());
+  return parts;
+}
+
+const cols = (list: string): string[] => list.split(',').map((c) => c.trim());
+
+function parse(sql: string): Table {
+  const m = /^CREATE TABLE IF NOT EXISTS (\w+) \((.*)\)$/s.exec(sql);
+  if (m === null) throw new Error(`not a guarded CREATE TABLE: ${sql.slice(0, 60)}`);
+  const [, name, body] = m as unknown as [string, string, string];
+  const t: Table = { name, columns: [], primaryKey: [], unique: [], indexes: [], identifiers: [name] };
+  for (const part of splitTopLevel(body)) {
+    const unique = /^CONSTRAINT (\w+) UNIQUE \(([^)]+)\)$/.exec(part);
+    const index = /^INDEX (\w+) \(([^)]+)\)$/.exec(part);
+    if (unique !== null) {
+      t.unique.push(cols(unique[2] as string));
+      t.identifiers.push(unique[1] as string);
+    } else if (index !== null) {
+      t.indexes.push(cols(index[2] as string));
+      t.identifiers.push(index[1] as string);
+    } else {
+      const column = (/^(\w+) /.exec(part) as RegExpExecArray)[1] as string;
+      t.columns.push(column);
+      t.identifiers.push(column);
+      if (/ PRIMARY KEY\b/.test(part)) t.primaryKey.push(column);
+    }
+  }
+  return t;
+}
+
+const tables = MIGRATIONS.map((m) => parse(m.sql));
+const table = (name: string): Table => {
+  const t = tables.find((x) => x.name === name);
+  if (t === undefined) throw new Error(`no table ${name}`);
+  return t;
+};
+
+/** The schema the ticket specifies (M1-01 Scope), column for column. */
+const EXPECTED: Readonly<Record<string, { columns: string[]; primaryKey: string; unique: string[][]; indexes: string[][] }>> = {
+  app_meta: { columns: ['k', 'v'], primaryKey: 'k', unique: [], indexes: [] },
+  work_procedure: {
+    columns: ['id', 'project_id', 'issue_type_id', 'owner_account_id', 'created_by', 'created_at', 'retired_at'],
+    primaryKey: 'id',
+    unique: [['project_id', 'issue_type_id']],
+    indexes: [],
+  },
+  run: {
+    columns: ['id', 'procedure_id', 'state', 'step', 'created_at', 'updated_at', 'collect_ms', 'mine_ms', 'label_ms', 'cases_n', 'llm_calls', 'tokens_in', 'tokens_out', 'error_code', 'error_detail', 'started_by'],
+    primaryKey: 'id',
+    unique: [],
+    indexes: [['procedure_id'], ['created_at']],
+  },
+  run_active: { columns: ['procedure_id', 'run_id', 'created_at'], primaryKey: 'procedure_id', unique: [], indexes: [] },
+  run_result: { columns: ['run_id', 'result_json', 'created_at'], primaryKey: 'run_id', unique: [], indexes: [] },
+  version: {
+    columns: ['id', 'procedure_id', 'n', 'steps_json', 'approved_by', 'approved_at', 'from_cases', 'run_id', 'base_n', 'twg_status', 'twg_reason'],
+    primaryKey: 'id',
+    unique: [['procedure_id', 'n']],
+    indexes: [['twg_status']],
+  },
+  conformance_check: {
+    columns: ['id', 'issue_id', 'resolved_at', 'version_n', 'procedure_id', 'verdict', 'deviations_json', 'created_at'],
+    primaryKey: 'id',
+    unique: [['issue_id', 'resolved_at', 'version_n']],
+    indexes: [['procedure_id', 'resolved_at']],
+  },
+  drift_alert: {
+    columns: ['id', 'procedure_id', 'version_n', 'deviation_key', 'window_end', 'k', 'window_n', 'resolution', 'resolved_by', 'resolved_at', 'created_at'],
+    primaryKey: 'id',
+    unique: [['procedure_id', 'version_n', 'deviation_key', 'window_end']],
+    indexes: [],
+  },
+  audit: {
+    columns: ['id', 'idem_key', 'kind', 'procedure_id', 'version_n', 'actor_account_id', 'data_json', 'created_at'],
+    primaryKey: 'id',
+    unique: [['idem_key']],
+    indexes: [['kind', 'created_at']],
+  },
+};
+
+const RESERVED = ['procedure', 'check', 'order', 'key', 'index', 'group'];
+
+describe('schema', () => {
+  it('every step is one IF NOT EXISTS-guarded CREATE TABLE', () => {
+    for (const m of MIGRATIONS) {
+      expect(m.sql.startsWith('CREATE TABLE IF NOT EXISTS ')).toBe(true);
+      expect(m.sql.includes(';')).toBe(false);
+    }
+  });
+
+  it('creates exactly the specified tables, columns, primary keys, UNIQUE keys and indexes', () => {
+    expect(tables.map((t) => t.name)).toEqual(Object.keys(EXPECTED));
+    for (const [name, want] of Object.entries(EXPECTED)) {
+      const t = table(name);
+      expect(t.columns, name).toEqual(want.columns);
+      expect(t.primaryKey, name).toEqual([want.primaryKey]);
+      expect(t.unique, name).toEqual(want.unique);
+      expect(t.indexes, name).toEqual(want.indexes);
+    }
+  });
+
+  it('every table has exactly one primary key', () => {
+    for (const t of tables) expect(t.primaryKey, t.name).toHaveLength(1);
+  });
+
+  it('uses no MySQL reserved word as a table, column, constraint or index name', () => {
+    for (const t of tables) for (const id of t.identifiers) expect(RESERVED, `${t.name}.${id}`).not.toContain(id.toLowerCase());
+    expect(tables.map((t) => t.name)).toContain('work_procedure');
+    expect(tables.map((t) => t.name)).toContain('conformance_check');
+  });
+
+  it('stores IDs, never emails or display names (ADR-0024, ADR-0026)', () => {
+    for (const t of tables) for (const c of t.columns) expect(c, `${t.name}.${c}`).not.toMatch(/email|_name$|^name$/);
+    expect(MIGRATIONS.map((m) => m.sql).join(' ')).toMatch(/project_id VARCHAR\(32\)/);
+  });
+
+  it('keeps run.state and version.twg_status to their specified values', () => {
+    const sql = MIGRATIONS.map((m) => m.sql).join(' ');
+    expect(sql).toContain("state ENUM('queued','collecting','mining','labelling','drafted','failed') NOT NULL");
+    expect(sql).toContain("twg_status ENUM('pending','done','failed','not_published') NOT NULL DEFAULT 'pending'");
+    expect(sql).toContain('error_detail VARCHAR(500) NULL');
+  });
+});
+
+describe('migration list', () => {
+  const snapshot = readFileSync(join(__dirname, '__snapshots__', 'migrations.snap'), 'utf8')
+    .split('\n')
+    .filter((l) => l.trim() !== '' && !l.startsWith('#'))
+    .map((l) => {
+      const [id, hash] = l.split(' ');
+      return { id: id as string, sha256: hash as string };
+    });
+
+  it('has unique names in ascending vNNN order', () => {
+    expect(new Set(ALL).size).toBe(ALL.length);
+    ALL.forEach((id, i) => expect(id).toMatch(new RegExp(`^v${String(i).padStart(3, '0')}_[a-z0-9_]+$`)));
+  });
+
+  it('is append-only: the first N names, and their SQL, match the committed snapshot', () => {
+    expect(MIGRATIONS.length).toBeGreaterThanOrEqual(snapshot.length);
+    snapshot.forEach((s, i) => {
+      expect(MIGRATIONS[i]?.id).toBe(s.id);
+      expect(sha256(MIGRATIONS[i]?.sql ?? ''), s.id).toBe(s.sha256);
+    });
+  });
+
+  it('pins every migration (a new step adds its snapshot line in the same commit)', () => {
+    expect(snapshot.map((s) => s.id)).toEqual(ALL);
+  });
+});
+
+describe('runMigrations', () => {
+  it('enqueues the list in order and returns what the runner applied', async () => {
+    expect(await runMigrations()).toEqual(ALL);
+    expect(fake.state.enqueued.map((m) => m.name)).toEqual(ALL);
+  });
+
+  it('applies nothing the second time (idempotent upgrade)', async () => {
+    await runMigrations();
+    expect(await runMigrations()).toEqual([]);
+  });
+});
+
+describe('ensureMigrated', () => {
+  it('calls migrationRunner.run() at most once per invocation, however many callers ask', async () => {
+    const results = await Promise.all([ensureMigrated(), ensureMigrated(), ensureMigrated()]);
+    await ensureMigrated();
+    expect(fake.state.runs).toBe(1);
+    expect(results[0]).toEqual({ state: 'ready', applied: ALL });
+    expect(await ensureMigrated()).toEqual({ state: 'ready', applied: ALL });
+  });
+
+  it('uses an injected runner', async () => {
+    const run = vi.fn(() => Promise.resolve(['v000_app_meta']));
+    const runner = { enqueue: vi.fn(), run };
+    expect(await ensureMigrated({ runner })).toEqual({ state: 'ready', applied: ['v000_app_meta'] });
+    await ensureMigrated({ runner });
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(runner.enqueue).toHaveBeenCalledTimes(MIGRATIONS.length);
+  });
+
+  it('answers pending while the run is still going, then ready, without a second run', async () => {
+    let finish: (ids: string[]) => void = () => undefined;
+    const run = vi.fn(() => new Promise<string[]>((resolve) => (finish = resolve)));
+    const runner = { enqueue: vi.fn(), run };
+    expect(await ensureMigrated({ runner, waitMs: 5 })).toEqual({ state: 'pending' });
+    finish(['v001_work_procedure']);
+    expect(await ensureMigrated({ runner, waitMs: 5 })).toEqual({ state: 'ready', applied: ['v001_work_procedure'] });
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns error without throwing, keeps it within the invocation, and retries after 30 s', async () => {
+    let clock = 1_000;
+    const now = () => clock;
+    fake.state.failNext = true;
+    expect(await ensureMigrated({ now })).toEqual({ state: 'error', error: 'Error: MigrationExecutionError' });
+    clock += 29_000;
+    expect((await ensureMigrated({ now })).state).toBe('error');
+    expect(fake.state.runs).toBe(1);
+    clock += 1_000;
+    expect(await ensureMigrated({ now })).toEqual({ state: 'ready', applied: ALL });
+    expect(fake.state.runs).toBe(2);
+  });
+});
+
+describe('lifecycle handler', () => {
+  it('logs one migrations JSON line with the state and applied IDs', async () => {
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    await handler({ eventType: 'avi:forge:installed:app', app: { version: '2.0.0' } });
+    expect(log).toHaveBeenCalledTimes(1);
+    const line = JSON.parse(String(log.mock.calls[0]?.[0])) as Record<string, unknown>;
+    expect(line).toMatchObject({ event: 'migrations', state: 'ready', applied: ALL, trigger: 'avi:forge:installed:app', version: '2.0.0' });
+    expect(typeof line['ms']).toBe('number');
+  });
+
+  it('logs applied: [] when everything is already migrated', async () => {
+    ALL.forEach((id) => fake.state.recorded.add(id));
+    const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    await handler({ eventType: 'avi:forge:upgraded:app' });
+    expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toMatchObject({ event: 'migrations', state: 'ready', applied: [] });
+  });
+
+  it('logs migrations_failed and rethrows on error', async () => {
+    fake.state.failNext = true;
+    const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    await expect(handler({})).rejects.toThrow('migrations failed');
+    expect(JSON.parse(String(err.mock.calls[0]?.[0]))).toMatchObject({ event: 'migrations_failed', trigger: 'unknown' });
+  });
+});

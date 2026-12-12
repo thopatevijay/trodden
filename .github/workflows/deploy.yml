@@ -1,0 +1,109 @@
+# Forge deploys (ADR-0016). Development: automatically after CI passes on a push to main (standing
+# approval 2). Staging and production: manual dispatch only. Production needs the owner (the
+# `production` environment's required reviewer if the plan offers one, and always the owner + confirm
+# fallback below) and stops at the freeze guard once DEPLOY_FREEZE=on (M4-06; ADR-0009).
+name: deploy
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Forge environment to deploy
+        type: choice
+        options: [staging, production]
+        required: true
+      confirm:
+        description: "Production only: the short SHA (7 chars) of the main commit being deployed"
+        type: string
+        required: false
+        default: ''
+      approve_major:
+        description: "Acknowledge a major version (scope or egress change); admins must accept it on every site"
+        type: boolean
+        required: false
+        default: false
+
+concurrency:
+  group: forge-deploy-${{ inputs.environment || 'development' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FORGE_DISABLE_ANALYTICS: '1'
+  FORGE_CLI_VERSION: 16.1.0
+  FORGE_EMAIL: ${{ secrets.FORGE_EMAIL }}
+  FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+
+jobs:
+  development:
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout the commit CI passed
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - uses: ./.github/actions/forge-deploy
+        with:
+          environment: development
+          forge-cli-version: ${{ env.FORGE_CLI_VERSION }}
+          approve-major: 'true'
+
+      - name: Upgrade the dev-site install
+        env:
+          FORGE_DEV_SITE: ${{ vars.FORGE_DEV_SITE || secrets.FORGE_DEV_SITE }}
+        run: |
+          start=$(date +%s)
+          forge install --upgrade --non-interactive --site "$FORGE_DEV_SITE" --product jira -e development
+          echo "install_upgrade_seconds=$(( $(date +%s) - start ))" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  staging:
+    if: github.event_name == 'workflow_dispatch' && inputs.environment == 'staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/forge-deploy
+        with:
+          environment: staging
+          forge-cli-version: ${{ env.FORGE_CLI_VERSION }}
+          approve-major: ${{ inputs.approve_major }}
+
+  production:
+    if: github.event_name == 'workflow_dispatch' && inputs.environment == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Freeze guard
+        env:
+          DEPLOY_FREEZE: ${{ vars.DEPLOY_FREEZE }}
+        run: ./scripts/deploy-guard.sh freeze
+
+      - name: Owner approval (owner + confirm fallback)
+        env:
+          ACTOR: ${{ github.actor }}
+          OWNER: ${{ github.repository_owner }}
+          CONFIRM: ${{ inputs.confirm }}
+          SHA: ${{ github.sha }}
+          REF: ${{ github.ref }}
+        run: ./scripts/deploy-guard.sh approval
+
+      - uses: ./.github/actions/forge-deploy
+        with:
+          environment: production
+          forge-cli-version: ${{ env.FORGE_CLI_VERSION }}
+          approve-major: ${{ inputs.approve_major }}

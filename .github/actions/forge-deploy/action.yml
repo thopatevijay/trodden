@@ -1,0 +1,51 @@
+# Shared steps for every deploy job in deploy.yml: Node from .nvmrc, npm ci, the pinned Forge CLI,
+# the UI build (the Custom UI resource is static/ui/build), then `forge deploy`.
+name: forge-deploy
+description: Build the app and deploy it to one Forge environment
+inputs:
+  environment:
+    description: Forge environment (development | staging | production)
+    required: true
+  forge-cli-version:
+    description: Pinned @forge/cli version (PROJECT.md §4)
+    required: true
+  approve-major:
+    description: >-
+      'true' acknowledges MAJOR_VERSION_RULE (a scope or egress change makes a major version, which
+      `forge deploy --non-interactive` otherwise refuses). Development always; production only when
+      the owner ticks it on the dispatch.
+    required: false
+    default: 'false'
+runs:
+  using: composite
+  steps:
+    - name: Set up Node (npm cache keyed on package-lock.json)
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+        cache-dependency-path: package-lock.json
+
+    - name: Install
+      shell: bash
+      run: npm ci
+
+    - name: Install the Forge CLI
+      shell: bash
+      run: npm install --global --no-audit --no-fund "@forge/cli@${{ inputs.forge-cli-version }}" && forge --version
+
+    - name: Build UI
+      shell: bash
+      run: npm run build:ui
+
+    - name: Forge deploy
+      shell: bash
+      env:
+        FORGE_ENV: ${{ inputs.environment }}
+        APPROVE_MAJOR: ${{ inputs.approve-major }}
+      run: |
+        approve=()
+        [ "$APPROVE_MAJOR" = "true" ] && approve=(--approve MAJOR_VERSION_RULE)
+        start=$(date +%s)
+        forge deploy -e "$FORGE_ENV" --non-interactive "${approve[@]}"
+        echo "deploy_seconds=$(( $(date +%s) - start ))" | tee -a "$GITHUB_STEP_SUMMARY"

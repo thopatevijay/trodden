@@ -1,0 +1,24 @@
+{
+  "name": "contract-intake",
+  "description": "Contract intake: Legal review only when value > 10000 AND region = EU (a depth-2 rule).",
+  "activityNames": {
+    "status:40001": "Intake",
+    "status:40002": "Commercial review",
+    "status:40003": "Legal review",
+    "status:40004": "Signature",
+    "status:40005": "Filed"
+  },
+  "spine": ["status:40001", "status:40002", "status:40004", "status:40005"],
+  "attributes": {
+    "customfield_10800": { "kind": "number", "bands": [ { "min": 1000, "max": 8000, "weight": 0.5 }, { "min": 12000, "max": 50000, "weight": 0.5 } ] },
+    "customfield_10900": { "kind": "category", "values": { "EU": 0.5, "US": 0.3, "APAC": 0.2 } }
+  },
+  "branches": [
+    {
+      "activityId": "status:40003",
+      "before": "status:40004",
+      "rule": { "all": [ { "fieldId": "customfield_10800", "op": "gt", "value": 10000 }, { "fieldId": "customfield_10900", "op": "eq", "value": "EU" } ] },
+      "gaps": { "customfield_10800": [8000, 12000] }
+    }
+  ]
+}

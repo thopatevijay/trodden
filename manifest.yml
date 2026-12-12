@@ -1,14 +1,24 @@
-# Trodden manifest skeleton (M0-07). app.id is a placeholder until M0-08 runs `forge register`.
+# Trodden manifest. app.id registered by M0-08 (`forge register`, Developer Space "trodden").
 # sql and llm are declared from the first deploy: adding either later forces a major version
 # upgrade that every admin must approve. No Confluence scopes (ADR-0002), no licensing.
 app:
-  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  id: ari:cloud:ecosystem::app/8811e08e-b4c6-47b8-8923-166d97e1d09a
   runtime:
     name: nodejs24.x
 modules:
   function:
     - key: resolver
       handler: handlers/index.handler
+    - key: lifecycle
+      handler: handlers/lifecycle.handler
+  # Migrations on install and upgrade (ADR-0023). Forge sends upgraded:app for major versions only;
+  # ensureMigrated covers every other path lazily.
+  trigger:
+    - key: trodden-lifecycle
+      function: lifecycle
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
   jira:projectPage:
     - key: trodden-project-page
       title: Trodden
