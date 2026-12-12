@@ -1,0 +1,108 @@
+{
+  "callCount": 2,
+  "calls": [
+    {
+      "body": {
+        "errorMessages": [
+          "We couldn't find project 10209 in this scope."
+        ],
+        "errors": {}
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "197"
+      },
+      "method": "POST",
+      "ms": 189,
+      "path": "/rest/api/3/statuses",
+      "probe": true,
+      "request": {
+        "scope": {
+          "project": {
+            "id": "10209"
+          },
+          "type": "PROJECT"
+        },
+        "statuses": [
+          {
+            "name": "TSPK Project-scoped probe app",
+            "statusCategory": "TODO"
+          }
+        ]
+      },
+      "status": 400
+    },
+    {
+      "body": {
+        "errorMessages": [
+          "Status name \"TSPK Triage app\" already in use. Try a different name.",
+          "Status name \"TSPK Finance approval app\" already in use. Try a different name.",
+          "Status name \"TSPK Legal check app\" already in use. Try a different name.",
+          "Status name \"TSPK Refund issued app\" already in use. Try a different name.",
+          "Status name \"TSPK Customer notified app\" already in use. Try a different name.",
+          "Status name \"TSPK Closed app\" already in use. Try a different name."
+        ],
+        "errors": {}
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "196"
+      },
+      "method": "POST",
+      "ms": 294,
+      "path": "/rest/api/3/statuses",
+      "probe": false,
+      "request": {
+        "scope": {
+          "type": "GLOBAL"
+        },
+        "statuses": [
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Triage app",
+            "statusCategory": "TODO"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Finance approval app",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Legal check app",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Refund issued app",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Customer notified app",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Closed app",
+            "statusCategory": "DONE"
+          }
+        ]
+      },
+      "status": 400
+    }
+  ],
+  "error": "POST /rest/api/3/statuses -> 400",
+  "mode": "asApp",
+  "ok": false,
+  "run": "rerun",
+  "statuses": [
+    400,
+    400
+  ],
+  "step": "A1",
+  "update": {},
+  "wallMs": 483
+}

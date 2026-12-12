@@ -15,7 +15,7 @@ const domainForbidden = {
 };
 
 module.exports = tseslint.config(
-  { ignores: ['**/node_modules/**', '**/build/**', '**/dist/**', '**/coverage/**', '.claude/**'] },
+  { ignores: ['**/node_modules/**', '**/build/**', '**/dist/**', '**/coverage/**', '.claude/**', 'spikes/**' /* throwaway spikes: own tsconfig, not product code */] },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
   {

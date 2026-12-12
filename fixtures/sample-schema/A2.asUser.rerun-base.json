@@ -1,0 +1,497 @@
+{
+  "callCount": 2,
+  "calls": [
+    {
+      "body": [
+        {
+          "description": "Work has been completed on this issue.",
+          "id": "10000",
+          "name": "Done",
+          "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/resolution/10000"
+        },
+        {
+          "description": "This issue won't be actioned.",
+          "id": "10001",
+          "name": "Won't Do",
+          "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/resolution/10001"
+        },
+        {
+          "description": "The problem is a duplicate of an existing work item.",
+          "id": "10002",
+          "name": "Duplicate",
+          "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/resolution/10002"
+        },
+        {
+          "description": "All attempts at reproducing this work item failed, or not enough information was available to reproduce the work item. Reading the code produces no clues as to why this behaviour would occur. If more information appears later, please reopen the work item.",
+          "id": "10003",
+          "name": "Cannot Reproduce",
+          "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/resolution/10003"
+        },
+        {
+          "description": "This issue was not approved.",
+          "id": "10004",
+          "name": "Declined",
+          "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/resolution/10004"
+        },
+        {
+          "description": "The problem has a documented root cause and a workaround.",
+          "id": "10005",
+          "name": "Known Error",
+          "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/resolution/10005"
+        },
+        {
+          "description": "",
+          "id": "10006",
+          "name": "Hardware failure",
+          "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/resolution/10006"
+        },
+        {
+          "description": "",
+          "id": "10007",
+          "name": "Software failure",
+          "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/resolution/10007"
+        },
+        {
+          "description": "A conversation that resulted in the customers request being resolved",
+          "id": "10100",
+          "name": "Resolved",
+          "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/resolution/10100"
+        },
+        {
+          "description": "A conversation that resulted in a new work item being created",
+          "id": "10101",
+          "name": "Escalated",
+          "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/resolution/10101"
+        },
+        {
+          "description": "A conversation where the customer didnt respond or the request wasnt relevant",
+          "id": "10102",
+          "name": "No action required",
+          "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/resolution/10102"
+        },
+        {
+          "description": "A conversation that was automatically closed because wrap-up timed out",
+          "id": "10103",
+          "name": "Wrap-up timed out",
+          "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/resolution/10103"
+        },
+        {
+          "description": "A conversation that was automatically closed because it timed out waiting for an agent to join",
+          "id": "10104",
+          "name": "No agent joined",
+          "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/resolution/10104"
+        }
+      ],
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "349"
+      },
+      "method": "GET",
+      "ms": 101,
+      "path": "/rest/api/3/resolution",
+      "probe": false,
+      "status": 200
+    },
+    {
+      "body": {
+        "statuses": [
+          {
+            "description": "",
+            "id": "10331",
+            "name": "TSPK Customer notified",
+            "scope": {
+              "type": "GLOBAL"
+            },
+            "statusCategory": "IN_PROGRESS",
+            "statusReference": "10331"
+          },
+          {
+            "description": "",
+            "id": "10328",
+            "name": "TSPK Finance approval",
+            "scope": {
+              "type": "GLOBAL"
+            },
+            "statusCategory": "IN_PROGRESS",
+            "statusReference": "10328"
+          },
+          {
+            "description": "",
+            "id": "10327",
+            "name": "TSPK Triage",
+            "scope": {
+              "type": "GLOBAL"
+            },
+            "statusCategory": "TODO",
+            "statusReference": "10327"
+          },
+          {
+            "description": "",
+            "id": "10332",
+            "name": "TSPK Closed",
+            "scope": {
+              "type": "GLOBAL"
+            },
+            "statusCategory": "DONE",
+            "statusReference": "10332"
+          },
+          {
+            "description": "",
+            "id": "10329",
+            "name": "TSPK Legal check",
+            "scope": {
+              "type": "GLOBAL"
+            },
+            "statusCategory": "IN_PROGRESS",
+            "statusReference": "10329"
+          },
+          {
+            "description": "",
+            "id": "10330",
+            "name": "TSPK Refund issued",
+            "scope": {
+              "type": "GLOBAL"
+            },
+            "statusCategory": "IN_PROGRESS",
+            "statusReference": "10330"
+          }
+        ],
+        "workflows": [
+          {
+            "description": "Trodden M0-02 spike",
+            "id": "9f470cab-a9d9-4c2c-87c3-6fa50a59bdc6",
+            "isEditable": true,
+            "name": "TSPK Refund workflow",
+            "scope": {
+              "type": "GLOBAL"
+            },
+            "startPointLayout": {},
+            "statuses": [
+              {
+                "deprecated": false,
+                "layout": {},
+                "properties": {},
+                "statusReference": "10327"
+              },
+              {
+                "deprecated": false,
+                "layout": {},
+                "properties": {},
+                "statusReference": "10328"
+              },
+              {
+                "deprecated": false,
+                "layout": {},
+                "properties": {},
+                "statusReference": "10329"
+              },
+              {
+                "deprecated": false,
+                "layout": {},
+                "properties": {},
+                "statusReference": "10330"
+              },
+              {
+                "deprecated": false,
+                "layout": {},
+                "properties": {},
+                "statusReference": "10331"
+              },
+              {
+                "deprecated": false,
+                "layout": {},
+                "properties": {},
+                "statusReference": "10332"
+              }
+            ],
+            "transitions": [
+              {
+                "actions": [],
+                "description": "",
+                "id": "11",
+                "links": [],
+                "name": "Triage",
+                "properties": {},
+                "toStatusReference": "10327",
+                "triggers": [],
+                "type": "GLOBAL",
+                "validators": []
+              },
+              {
+                "actions": [],
+                "description": "",
+                "id": "21",
+                "links": [],
+                "name": "Finance approval",
+                "properties": {},
+                "toStatusReference": "10328",
+                "triggers": [],
+                "type": "GLOBAL",
+                "validators": []
+              },
+              {
+                "actions": [],
+                "description": "",
+                "id": "31",
+                "links": [],
+                "name": "Legal check",
+                "properties": {},
+                "toStatusReference": "10329",
+                "triggers": [],
+                "type": "GLOBAL",
+                "validators": []
+              },
+              {
+                "actions": [],
+                "description": "",
+                "id": "41",
+                "links": [],
+                "name": "Refund issued",
+                "properties": {},
+                "toStatusReference": "10330",
+                "triggers": [],
+                "type": "GLOBAL",
+                "validators": []
+              },
+              {
+                "actions": [],
+                "description": "",
+                "id": "51",
+                "links": [],
+                "name": "Customer notified",
+                "properties": {},
+                "toStatusReference": "10331",
+                "triggers": [],
+                "type": "GLOBAL",
+                "validators": []
+              },
+              {
+                "actions": [
+                  {
+                    "id": "3616b663-35a8-4f6b-bc5f-3843a407b65f",
+                    "parameters": {
+                      "field": "resolution",
+                      "mode": "replace",
+                      "value": "10000"
+                    },
+                    "ruleKey": "system:update-field"
+                  }
+                ],
+                "description": "",
+                "id": "61",
+                "links": [],
+                "name": "Closed",
+                "properties": {},
+                "toStatusReference": "10332",
+                "triggers": [],
+                "type": "GLOBAL",
+                "validators": []
+              },
+              {
+                "actions": [],
+                "description": "",
+                "id": "1",
+                "links": [],
+                "name": "Create",
+                "properties": {},
+                "toStatusReference": "10327",
+                "triggers": [],
+                "type": "INITIAL",
+                "validators": []
+              }
+            ],
+            "version": {
+              "id": "d2012a9a-322c-4872-a2cb-f3831917dc88",
+              "versionNumber": 0
+            }
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 890,
+      "path": "/rest/api/3/workflows/create",
+      "probe": true,
+      "request": {
+        "scope": {
+          "type": "GLOBAL"
+        },
+        "statuses": [
+          {
+            "id": "10327",
+            "name": "TSPK Triage",
+            "statusCategory": "TODO",
+            "statusReference": "s0"
+          },
+          {
+            "id": "10328",
+            "name": "TSPK Finance approval",
+            "statusCategory": "IN_PROGRESS",
+            "statusReference": "s1"
+          },
+          {
+            "id": "10329",
+            "name": "TSPK Legal check",
+            "statusCategory": "IN_PROGRESS",
+            "statusReference": "s2"
+          },
+          {
+            "id": "10330",
+            "name": "TSPK Refund issued",
+            "statusCategory": "IN_PROGRESS",
+            "statusReference": "s3"
+          },
+          {
+            "id": "10331",
+            "name": "TSPK Customer notified",
+            "statusCategory": "IN_PROGRESS",
+            "statusReference": "s4"
+          },
+          {
+            "id": "10332",
+            "name": "TSPK Closed",
+            "statusCategory": "DONE",
+            "statusReference": "s5"
+          }
+        ],
+        "workflows": [
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Refund workflow",
+            "statuses": [
+              {
+                "properties": {},
+                "statusReference": "s0"
+              },
+              {
+                "properties": {},
+                "statusReference": "s1"
+              },
+              {
+                "properties": {},
+                "statusReference": "s2"
+              },
+              {
+                "properties": {},
+                "statusReference": "s3"
+              },
+              {
+                "properties": {},
+                "statusReference": "s4"
+              },
+              {
+                "properties": {},
+                "statusReference": "s5"
+              }
+            ],
+            "transitions": [
+              {
+                "actions": [],
+                "id": "1",
+                "links": [],
+                "name": "Create",
+                "properties": {},
+                "toStatusReference": "s0",
+                "triggers": [],
+                "type": "INITIAL",
+                "validators": []
+              },
+              {
+                "actions": [],
+                "id": "11",
+                "links": [],
+                "name": "Triage",
+                "properties": {},
+                "toStatusReference": "s0",
+                "triggers": [],
+                "type": "GLOBAL",
+                "validators": []
+              },
+              {
+                "actions": [],
+                "id": "21",
+                "links": [],
+                "name": "Finance approval",
+                "properties": {},
+                "toStatusReference": "s1",
+                "triggers": [],
+                "type": "GLOBAL",
+                "validators": []
+              },
+              {
+                "actions": [],
+                "id": "31",
+                "links": [],
+                "name": "Legal check",
+                "properties": {},
+                "toStatusReference": "s2",
+                "triggers": [],
+                "type": "GLOBAL",
+                "validators": []
+              },
+              {
+                "actions": [],
+                "id": "41",
+                "links": [],
+                "name": "Refund issued",
+                "properties": {},
+                "toStatusReference": "s3",
+                "triggers": [],
+                "type": "GLOBAL",
+                "validators": []
+              },
+              {
+                "actions": [],
+                "id": "51",
+                "links": [],
+                "name": "Customer notified",
+                "properties": {},
+                "toStatusReference": "s4",
+                "triggers": [],
+                "type": "GLOBAL",
+                "validators": []
+              },
+              {
+                "actions": [
+                  {
+                    "parameters": {
+                      "field": "resolution",
+                      "value": "10000"
+                    },
+                    "ruleKey": "system:update-field"
+                  }
+                ],
+                "id": "61",
+                "links": [],
+                "name": "Closed",
+                "properties": {},
+                "toStatusReference": "s5",
+                "triggers": [],
+                "type": "GLOBAL",
+                "validators": []
+              }
+            ]
+          }
+        ]
+      },
+      "status": 200
+    }
+  ],
+  "mode": "asUser",
+  "ok": true,
+  "run": "rerun-base",
+  "statuses": [
+    200,
+    200
+  ],
+  "step": "A2",
+  "update": {
+    "workflowName": "TSPK Refund workflow"
+  },
+  "wallMs": 991
+}

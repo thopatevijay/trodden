@@ -1,0 +1,190 @@
+{
+  "callCount": 7,
+  "calls": [
+    {
+      "body": {
+        "isLast": true,
+        "maxResults": 50,
+        "startAt": 0,
+        "total": 1,
+        "values": [
+          {
+            "issueTypeScreenScheme": {
+              "description": "",
+              "id": "10204",
+              "name": "TRODSPK: Task Management Issue Type Screen Scheme",
+              "projects": {
+                "isLast": true,
+                "maxResults": 0,
+                "startAt": 0,
+                "total": 0,
+                "values": []
+              }
+            },
+            "projectIds": [
+              "10204"
+            ]
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "349"
+      },
+      "method": "GET",
+      "ms": 107,
+      "path": "/rest/api/3/issuetypescreenscheme/project?projectId=10204",
+      "probe": false,
+      "status": 200
+    },
+    {
+      "body": {
+        "isLast": true,
+        "maxResults": 50,
+        "startAt": 0,
+        "total": 1,
+        "values": [
+          {
+            "issueTypeId": "default",
+            "issueTypeScreenSchemeId": "10204",
+            "screenSchemeId": "10308"
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "349"
+      },
+      "method": "GET",
+      "ms": 114,
+      "path": "/rest/api/3/issuetypescreenscheme/mapping?issueTypeScreenSchemeId=10204",
+      "probe": false,
+      "status": 200
+    },
+    {
+      "body": {
+        "isLast": true,
+        "maxResults": 25,
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/screenscheme?startAt=0&maxResults=25",
+        "startAt": 0,
+        "total": 1,
+        "values": [
+          {
+            "description": "",
+            "id": 10308,
+            "name": "TRODSPK: Task Management Default Screen Scheme",
+            "screens": {
+              "default": 10433
+            }
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "349"
+      },
+      "method": "GET",
+      "ms": 113,
+      "path": "/rest/api/3/screenscheme?id=10308",
+      "probe": false,
+      "status": 200
+    },
+    {
+      "body": [
+        {
+          "id": 10532,
+          "name": "Field Tab"
+        }
+      ],
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "349"
+      },
+      "method": "GET",
+      "ms": 102,
+      "path": "/rest/api/3/screens/10433/tabs",
+      "probe": false,
+      "status": 200
+    },
+    {
+      "body": {
+        "id": "customfield_10848",
+        "name": "TSPK Amount"
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 341,
+      "path": "/rest/api/3/screens/10433/tabs/10532/fields",
+      "probe": false,
+      "request": {
+        "fieldId": "customfield_10848"
+      },
+      "status": 200
+    },
+    {
+      "body": {
+        "id": "customfield_10849",
+        "name": "TSPK Account type"
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "198"
+      },
+      "method": "POST",
+      "ms": 371,
+      "path": "/rest/api/3/screens/10433/tabs/10532/fields",
+      "probe": false,
+      "request": {
+        "fieldId": "customfield_10849"
+      },
+      "status": 200
+    },
+    {
+      "body": {
+        "id": "customfield_10850",
+        "name": "TSPK Team"
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "197"
+      },
+      "method": "POST",
+      "ms": 373,
+      "path": "/rest/api/3/screens/10433/tabs/10532/fields",
+      "probe": false,
+      "request": {
+        "fieldId": "customfield_10850"
+      },
+      "status": 200
+    }
+  ],
+  "mode": "asUser",
+  "ok": true,
+  "run": "run2",
+  "statuses": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    200,
+    200
+  ],
+  "step": "S3",
+  "update": {
+    "screens": [
+      "10433"
+    ]
+  },
+  "wallMs": 1521
+}

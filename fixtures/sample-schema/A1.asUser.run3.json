@@ -1,0 +1,161 @@
+{
+  "callCount": 2,
+  "calls": [
+    {
+      "body": {
+        "errorMessages": [
+          "We couldn't find project 10210 in this scope."
+        ],
+        "errors": {}
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 205,
+      "path": "/rest/api/3/statuses",
+      "probe": true,
+      "request": {
+        "scope": {
+          "project": {
+            "id": "10210"
+          },
+          "type": "PROJECT"
+        },
+        "statuses": [
+          {
+            "name": "TSPK Project-scoped probe",
+            "statusCategory": "TODO"
+          }
+        ]
+      },
+      "status": 400
+    },
+    {
+      "body": [
+        {
+          "description": "Trodden M0-02 spike",
+          "id": "10339",
+          "name": "TSPK Triage",
+          "scope": {
+            "type": "GLOBAL"
+          },
+          "statusCategory": "TODO"
+        },
+        {
+          "description": "Trodden M0-02 spike",
+          "id": "10340",
+          "name": "TSPK Finance approval",
+          "scope": {
+            "type": "GLOBAL"
+          },
+          "statusCategory": "IN_PROGRESS"
+        },
+        {
+          "description": "Trodden M0-02 spike",
+          "id": "10341",
+          "name": "TSPK Legal check",
+          "scope": {
+            "type": "GLOBAL"
+          },
+          "statusCategory": "IN_PROGRESS"
+        },
+        {
+          "description": "Trodden M0-02 spike",
+          "id": "10342",
+          "name": "TSPK Refund issued",
+          "scope": {
+            "type": "GLOBAL"
+          },
+          "statusCategory": "IN_PROGRESS"
+        },
+        {
+          "description": "Trodden M0-02 spike",
+          "id": "10343",
+          "name": "TSPK Customer notified",
+          "scope": {
+            "type": "GLOBAL"
+          },
+          "statusCategory": "IN_PROGRESS"
+        },
+        {
+          "description": "Trodden M0-02 spike",
+          "id": "10344",
+          "name": "TSPK Closed",
+          "scope": {
+            "type": "GLOBAL"
+          },
+          "statusCategory": "DONE"
+        }
+      ],
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "198"
+      },
+      "method": "POST",
+      "ms": 965,
+      "path": "/rest/api/3/statuses",
+      "probe": false,
+      "request": {
+        "scope": {
+          "type": "GLOBAL"
+        },
+        "statuses": [
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Triage",
+            "statusCategory": "TODO"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Finance approval",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Legal check",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Refund issued",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Customer notified",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Closed",
+            "statusCategory": "DONE"
+          }
+        ]
+      },
+      "status": 200
+    }
+  ],
+  "mode": "asUser",
+  "ok": true,
+  "run": "run3",
+  "statuses": [
+    400,
+    200
+  ],
+  "step": "A1",
+  "update": {
+    "statusIds": {
+      "Closed": "10344",
+      "Customer notified": "10343",
+      "Finance approval": "10340",
+      "Legal check": "10341",
+      "Refund issued": "10342",
+      "Triage": "10339"
+    }
+  },
+  "wallMs": 1170
+}

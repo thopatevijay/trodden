@@ -1,0 +1,108 @@
+{
+  "callCount": 2,
+  "calls": [
+    {
+      "body": {
+        "errorMessages": [
+          "We couldn't find project 10208 in this scope."
+        ],
+        "errors": {}
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 221,
+      "path": "/rest/api/3/statuses",
+      "probe": true,
+      "request": {
+        "scope": {
+          "project": {
+            "id": "10208"
+          },
+          "type": "PROJECT"
+        },
+        "statuses": [
+          {
+            "name": "TSPK Project-scoped probe",
+            "statusCategory": "TODO"
+          }
+        ]
+      },
+      "status": 400
+    },
+    {
+      "body": {
+        "errorMessages": [
+          "Status name \"TSPK Triage\" already in use. Try a different name.",
+          "Status name \"TSPK Finance approval\" already in use. Try a different name.",
+          "Status name \"TSPK Legal check\" already in use. Try a different name.",
+          "Status name \"TSPK Refund issued\" already in use. Try a different name.",
+          "Status name \"TSPK Customer notified\" already in use. Try a different name.",
+          "Status name \"TSPK Closed\" already in use. Try a different name."
+        ],
+        "errors": {}
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "198"
+      },
+      "method": "POST",
+      "ms": 222,
+      "path": "/rest/api/3/statuses",
+      "probe": false,
+      "request": {
+        "scope": {
+          "type": "GLOBAL"
+        },
+        "statuses": [
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Triage",
+            "statusCategory": "TODO"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Finance approval",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Legal check",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Refund issued",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Customer notified",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Closed",
+            "statusCategory": "DONE"
+          }
+        ]
+      },
+      "status": 400
+    }
+  ],
+  "error": "POST /rest/api/3/statuses -> 400",
+  "mode": "asUser",
+  "ok": false,
+  "run": "rerun",
+  "statuses": [
+    400,
+    400
+  ],
+  "step": "A1",
+  "update": {},
+  "wallMs": 443
+}

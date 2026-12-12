@@ -1,0 +1,189 @@
+{
+  "callCount": 7,
+  "calls": [
+    {
+      "body": {
+        "id": "66403",
+        "key": "TRODSPKA-2",
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66403"
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 716,
+      "path": "/rest/api/3/issue",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10843": 1250,
+          "customfield_10844": {
+            "id": "10507"
+          },
+          "customfield_10845": {
+            "id": "10508"
+          },
+          "issuetype": {
+            "id": "10206"
+          },
+          "project": {
+            "id": "10203"
+          },
+          "summary": "TSPK plan B case app"
+        }
+      },
+      "status": 201
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "299"
+      },
+      "method": "PUT",
+      "ms": 460,
+      "path": "/rest/api/3/issue/TRODSPKA-2",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10845": {
+            "id": "10508"
+          },
+          "customfield_10847": {
+            "id": "10518"
+          }
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "298"
+      },
+      "method": "PUT",
+      "ms": 503,
+      "path": "/rest/api/3/issue/TRODSPKA-2",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10845": {
+            "id": "10509"
+          },
+          "customfield_10847": {
+            "id": "10519"
+          }
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "297"
+      },
+      "method": "PUT",
+      "ms": 452,
+      "path": "/rest/api/3/issue/TRODSPKA-2",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10845": {
+            "id": "10510"
+          },
+          "customfield_10847": {
+            "id": "10520"
+          }
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "299"
+      },
+      "method": "PUT",
+      "ms": 526,
+      "path": "/rest/api/3/issue/TRODSPKA-2",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10845": {
+            "id": "10511"
+          },
+          "customfield_10847": {
+            "id": "10521"
+          }
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "298"
+      },
+      "method": "PUT",
+      "ms": 469,
+      "path": "/rest/api/3/issue/TRODSPKA-2",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10845": {
+            "id": "10508"
+          },
+          "customfield_10847": {
+            "id": "10522"
+          }
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "297"
+      },
+      "method": "PUT",
+      "ms": 429,
+      "path": "/rest/api/3/issue/TRODSPKA-2",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10845": {
+            "id": "10508"
+          },
+          "customfield_10847": {
+            "id": "10523"
+          }
+        }
+      },
+      "status": 204
+    }
+  ],
+  "mode": "asApp",
+  "ok": true,
+  "run": "run1",
+  "statuses": [
+    201,
+    204,
+    204,
+    204,
+    204,
+    204,
+    204
+  ],
+  "step": "B2",
+  "update": {
+    "b2Issue": "TRODSPKA-2"
+  },
+  "wallMs": 3555
+}

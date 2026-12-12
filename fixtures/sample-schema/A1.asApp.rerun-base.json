@@ -1,0 +1,161 @@
+{
+  "callCount": 2,
+  "calls": [
+    {
+      "body": {
+        "errorMessages": [
+          "We couldn't find project 10207 in this scope."
+        ],
+        "errors": {}
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "197"
+      },
+      "method": "POST",
+      "ms": 276,
+      "path": "/rest/api/3/statuses",
+      "probe": true,
+      "request": {
+        "scope": {
+          "project": {
+            "id": "10207"
+          },
+          "type": "PROJECT"
+        },
+        "statuses": [
+          {
+            "name": "TSPK Project-scoped probe app",
+            "statusCategory": "TODO"
+          }
+        ]
+      },
+      "status": 400
+    },
+    {
+      "body": [
+        {
+          "description": "Trodden M0-02 spike",
+          "id": "10333",
+          "name": "TSPK Triage app",
+          "scope": {
+            "type": "GLOBAL"
+          },
+          "statusCategory": "TODO"
+        },
+        {
+          "description": "Trodden M0-02 spike",
+          "id": "10334",
+          "name": "TSPK Finance approval app",
+          "scope": {
+            "type": "GLOBAL"
+          },
+          "statusCategory": "IN_PROGRESS"
+        },
+        {
+          "description": "Trodden M0-02 spike",
+          "id": "10335",
+          "name": "TSPK Legal check app",
+          "scope": {
+            "type": "GLOBAL"
+          },
+          "statusCategory": "IN_PROGRESS"
+        },
+        {
+          "description": "Trodden M0-02 spike",
+          "id": "10336",
+          "name": "TSPK Refund issued app",
+          "scope": {
+            "type": "GLOBAL"
+          },
+          "statusCategory": "IN_PROGRESS"
+        },
+        {
+          "description": "Trodden M0-02 spike",
+          "id": "10337",
+          "name": "TSPK Customer notified app",
+          "scope": {
+            "type": "GLOBAL"
+          },
+          "statusCategory": "IN_PROGRESS"
+        },
+        {
+          "description": "Trodden M0-02 spike",
+          "id": "10338",
+          "name": "TSPK Closed app",
+          "scope": {
+            "type": "GLOBAL"
+          },
+          "statusCategory": "DONE"
+        }
+      ],
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 642,
+      "path": "/rest/api/3/statuses",
+      "probe": false,
+      "request": {
+        "scope": {
+          "type": "GLOBAL"
+        },
+        "statuses": [
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Triage app",
+            "statusCategory": "TODO"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Finance approval app",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Legal check app",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Refund issued app",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Customer notified app",
+            "statusCategory": "IN_PROGRESS"
+          },
+          {
+            "description": "Trodden M0-02 spike",
+            "name": "TSPK Closed app",
+            "statusCategory": "DONE"
+          }
+        ]
+      },
+      "status": 200
+    }
+  ],
+  "mode": "asApp",
+  "ok": true,
+  "run": "rerun-base",
+  "statuses": [
+    400,
+    200
+  ],
+  "step": "A1",
+  "update": {
+    "statusIds": {
+      "Closed": "10338",
+      "Customer notified": "10337",
+      "Financeroval app": "10334",
+      "Legal check": "10335",
+      "Refund issued": "10336",
+      "Triage": "10333"
+    }
+  },
+  "wallMs": 918
+}

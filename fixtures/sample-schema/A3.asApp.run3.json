@@ -1,0 +1,519 @@
+{
+  "callCount": 1,
+  "calls": [
+    {
+      "body": {
+        "defaultWorkflow": "TSPK Refund workflow",
+        "description": "Trodden M0-02 spike",
+        "draft": false,
+        "id": 10219,
+        "issueTypeMappings": {
+          "10212": "TSPK Refund workflow"
+        },
+        "issueTypes": {
+          "10000": {
+            "description": "A big user story that needs to be broken down. Created by Jira Software - do not edit or delete.",
+            "hierarchyLevel": 1,
+            "iconUrl": "https://example.atlassian.net/images/icons/issuetypes/epic.svg",
+            "id": "10000",
+            "name": "Epic",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10000",
+            "subtask": false
+          },
+          "10001": {
+            "avatarId": 10310,
+            "description": "An improvement or enhancement to an existing feature or task.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+            "id": "10001",
+            "name": "Improvement",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10001",
+            "subtask": false
+          },
+          "10002": {
+            "avatarId": 10318,
+            "description": "A small, distinct piece of work.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+            "id": "10002",
+            "name": "Task",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
+            "subtask": false
+          },
+          "10003": {
+            "avatarId": 10316,
+            "description": "A small piece of work that's part of a larger task.",
+            "hierarchyLevel": -1,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10316?size=medium",
+            "id": "10003",
+            "name": "Sub-task",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10003",
+            "subtask": true
+          },
+          "10004": {
+            "avatarId": 10311,
+            "description": "A new feature of the product, which has yet to be developed.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10311?size=medium",
+            "id": "10004",
+            "name": "New Feature",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10004",
+            "subtask": false
+          },
+          "10005": {
+            "avatarId": 10303,
+            "description": "A problem or error.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+            "id": "10005",
+            "name": "Bug",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10005",
+            "subtask": false
+          },
+          "10006": {
+            "avatarId": 10551,
+            "description": "For system outages or incidents. Created by Jira Service Management.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10551?size=medium",
+            "id": "10006",
+            "name": "[System] Incident",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10006",
+            "subtask": false
+          },
+          "10007": {
+            "avatarId": 10552,
+            "description": "A request that follows ITSM workflows.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10552?size=medium",
+            "id": "10007",
+            "name": "[System] Service request",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10007",
+            "subtask": false
+          },
+          "10008": {
+            "avatarId": 10553,
+            "description": "A request that follows ITSM workflows.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10553?size=medium",
+            "id": "10008",
+            "name": "[System] Service request with approvals",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10008",
+            "subtask": false
+          },
+          "10009": {
+            "avatarId": 10554,
+            "description": "Created by Jira Service Management.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10554?size=medium",
+            "id": "10009",
+            "name": "[System] Change",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10009",
+            "subtask": false
+          },
+          "10010": {
+            "avatarId": 10555,
+            "description": "Track underlying causes of incidents. Created by Jira Service Management.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10555?size=medium",
+            "id": "10010",
+            "name": "[System] Problem",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10010",
+            "subtask": false
+          },
+          "10011": {
+            "avatarId": 10556,
+            "description": "For customer support issues. Created by Jira Service Desk.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10556?size=medium",
+            "id": "10011",
+            "name": "Support",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10011",
+            "subtask": false
+          },
+          "10012": {
+            "avatarId": 10557,
+            "description": "Send a request to make changes to your information.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10557?size=medium",
+            "id": "10012",
+            "name": "Change request",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10012",
+            "subtask": false
+          },
+          "10013": {
+            "avatarId": 10558,
+            "description": "Send us a question or make a general request.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10558?size=medium",
+            "id": "10013",
+            "name": "Questions for HR",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10013",
+            "subtask": false
+          },
+          "10014": {
+            "avatarId": 10559,
+            "description": "Submit an onboarding request for a new hire.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10559?size=medium",
+            "id": "10014",
+            "name": "Employee onboarding",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10014",
+            "subtask": false
+          },
+          "10015": {
+            "avatarId": 10560,
+            "description": "Submit an offboarding request for an employee leaving the company.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10560?size=medium",
+            "id": "10015",
+            "name": "Employee offboarding",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10015",
+            "subtask": false
+          },
+          "10016": {
+            "avatarId": 10561,
+            "description": "Request received from your email support channel.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10561?size=medium",
+            "id": "10016",
+            "name": "Emailed request",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10016",
+            "subtask": false
+          },
+          "10017": {
+            "avatarId": 10562,
+            "description": "Log a maintenance concern that needs our attention.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10562?size=medium",
+            "id": "10017",
+            "name": "Report a maintenance issue",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10017",
+            "subtask": false
+          },
+          "10018": {
+            "avatarId": 10563,
+            "description": "Need help with your upcoming office or desk move? Log your request here.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10563?size=medium",
+            "id": "10018",
+            "name": "Request a move",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10018",
+            "subtask": false
+          },
+          "10019": {
+            "avatarId": 10564,
+            "description": "Send a request to help you plan your upcoming event.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10564?size=medium",
+            "id": "10019",
+            "name": "Request an event",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10019",
+            "subtask": false
+          },
+          "10020": {
+            "avatarId": 10565,
+            "description": "Send us a question or make a general request.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10565?size=medium",
+            "id": "10020",
+            "name": "Questions for facilities",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10020",
+            "subtask": false
+          },
+          "10021": {
+            "avatarId": 10566,
+            "description": "A procurement request.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10566?size=medium",
+            "id": "10021",
+            "name": "Order",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10021",
+            "subtask": false
+          },
+          "10022": {
+            "avatarId": 10315,
+            "description": "Functionality or a feature expressed as a user goal.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10315?size=medium",
+            "id": "10022",
+            "name": "Story",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10022",
+            "subtask": false
+          },
+          "10023": {
+            "avatarId": 10311,
+            "description": "A request to setup a new hire with all necessary access and equipment.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10311?size=medium",
+            "id": "10023",
+            "name": "Employee setup",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10023",
+            "subtask": false
+          },
+          "10024": {
+            "avatarId": 10318,
+            "description": "Multi-level approvals for new or upgraded access. ",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+            "id": "10024",
+            "name": "Access",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10024",
+            "subtask": false
+          },
+          "10025": {
+            "avatarId": 10567,
+            "description": "A document requiring approval.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10567?size=medium",
+            "id": "10025",
+            "name": "Document",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10025",
+            "subtask": false
+          },
+          "10026": {
+            "avatarId": 10313,
+            "description": "A digital or physical item to be tracked.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10313?size=medium",
+            "id": "10026",
+            "name": "Marketing Asset",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10026",
+            "subtask": false
+          },
+          "10027": {
+            "avatarId": 10569,
+            "description": "Submit a request or report a problem.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10569?size=medium",
+            "id": "10027",
+            "name": "Submit a request or incident",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10027",
+            "subtask": false
+          },
+          "10028": {
+            "avatarId": 10570,
+            "description": "Have a question? Submit it here.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10570?size=medium",
+            "id": "10028",
+            "name": "Ask a question",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10028",
+            "subtask": false
+          },
+          "10029": {
+            "avatarId": 10631,
+            "description": "Document and share incident learning.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10631?size=medium",
+            "id": "10029",
+            "name": "[System] Post-incident review",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10029",
+            "subtask": false
+          },
+          "10030": {
+            "avatarId": 10648,
+            "description": "Submit your contract for review.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10648?size=medium",
+            "id": "10030",
+            "name": "Request a contract review",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10030",
+            "subtask": false
+          },
+          "10031": {
+            "avatarId": 10649,
+            "description": "Got a legal question? Submit it here.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10649?size=medium",
+            "id": "10031",
+            "name": "Questions for legal",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10031",
+            "subtask": false
+          },
+          "10036": {
+            "avatarId": 10665,
+            "description": "For general requests",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10665?size=medium",
+            "id": "10036",
+            "name": "General request",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10036",
+            "subtask": false
+          },
+          "10037": {
+            "avatarId": 10300,
+            "description": "Security Incident - NIST Framework",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10300?size=medium",
+            "id": "10037",
+            "name": "Security Incident",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10037",
+            "subtask": false
+          },
+          "10043": {
+            "avatarId": 10310,
+            "description": "",
+            "hierarchyLevel": 3,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10310?size=medium",
+            "id": "10043",
+            "name": "Initiative",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10043",
+            "subtask": false
+          },
+          "10044": {
+            "avatarId": 10800,
+            "description": "",
+            "hierarchyLevel": 2,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10800?size=medium",
+            "id": "10044",
+            "name": "Campaign",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10044",
+            "subtask": false
+          },
+          "10045": {
+            "avatarId": 10311,
+            "description": "",
+            "hierarchyLevel": 2,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10311?size=medium",
+            "id": "10045",
+            "name": "Feature",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10045",
+            "subtask": false
+          },
+          "10046": {
+            "avatarId": 10794,
+            "description": "",
+            "hierarchyLevel": 2,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10794?size=medium",
+            "id": "10046",
+            "name": "Project",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10046",
+            "subtask": false
+          },
+          "10047": {
+            "avatarId": 10799,
+            "description": "",
+            "hierarchyLevel": 1,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10799?size=medium",
+            "id": "10047",
+            "name": "Deliverable",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10047",
+            "subtask": false
+          },
+          "10048": {
+            "avatarId": 10303,
+            "description": "",
+            "hierarchyLevel": 1,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10303?size=medium",
+            "id": "10048",
+            "name": "Risk",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10048",
+            "subtask": false
+          },
+          "10200": {
+            "avatarId": 10576,
+            "description": "Track hardware asset requests through approval, fulfilment and delivery",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/SD_REQTYPE/avatar/10576?size=medium",
+            "id": "10200",
+            "name": "Hardware Management",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10200",
+            "subtask": false
+          },
+          "10201": {
+            "avatarId": 10681,
+            "description": "A customer support question.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/SD_REQTYPE/avatar/10681?size=medium",
+            "id": "10201",
+            "name": "Question",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10201",
+            "subtask": false
+          },
+          "10202": {
+            "avatarId": 10677,
+            "description": "A problem or error.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/SD_REQTYPE/avatar/10677?size=medium",
+            "id": "10202",
+            "name": "Problem",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10202",
+            "subtask": false
+          },
+          "10203": {
+            "avatarId": 10679,
+            "description": "A suggestion for the product which has yet to be implemented.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/SD_REQTYPE/avatar/10679?size=medium",
+            "id": "10203",
+            "name": "Suggestion",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10203",
+            "subtask": false
+          },
+          "10204": {
+            "avatarId": 11000,
+            "description": "A Conversation between a customer and a support agent. Do not edit or delete.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/CSM_ISSUE_TYPE/avatar/11000?size=medium",
+            "id": "10204",
+            "name": "Conversation",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10204",
+            "subtask": false
+          },
+          "10211": {
+            "avatarId": 10300,
+            "description": "Trodden M0-02 spike",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10300?size=medium",
+            "id": "10211",
+            "name": "TSPK Refund over policy limit",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10211",
+            "subtask": false
+          },
+          "10212": {
+            "avatarId": 10300,
+            "description": "Trodden M0-02 spike",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10300?size=medium",
+            "id": "10212",
+            "name": "TSPK Refund over policy limit app",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10212",
+            "subtask": false
+          }
+        },
+        "name": "TSPK Refund scheme app",
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10219"
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "location": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/workflowscheme/10219",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "198"
+      },
+      "method": "POST",
+      "ms": 211,
+      "path": "/rest/api/3/workflowscheme",
+      "probe": false,
+      "request": {
+        "defaultWorkflow": "TSPK Refund workflow",
+        "description": "Trodden M0-02 spike",
+        "issueTypeMappings": {
+          "10212": "TSPK Refund workflow"
+        },
+        "name": "TSPK Refund scheme app"
+      },
+      "status": 201
+    }
+  ],
+  "mode": "asApp",
+  "ok": true,
+  "run": "run3",
+  "statuses": [
+    201
+  ],
+  "step": "A3",
+  "update": {
+    "schemeId": "10219"
+  },
+  "wallMs": 211
+}

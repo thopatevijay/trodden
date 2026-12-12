@@ -1,0 +1,145 @@
+{
+  "callCount": 3,
+  "calls": [
+    {
+      "body": {
+        "assigneeType": "PROJECT_LEAD",
+        "avatarUrls": {},
+        "components": [],
+        "description": "Trodden M0-02 throwaway spike project",
+        "entityId": "1436ef5f-71fd-4660-8b5e-230c53366081",
+        "expand": "description,lead,issueTypes,url,projectKeys,permissions,insight",
+        "id": "10206",
+        "isLiveTemplate": false,
+        "isPrivate": false,
+        "issueTypes": [
+          {
+            "avatarId": 10318,
+            "description": "A small, distinct piece of work.",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+            "id": "10002",
+            "name": "Task",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
+            "subtask": false
+          },
+          {
+            "avatarId": 10316,
+            "description": "A small piece of work that's part of a larger task.",
+            "hierarchyLevel": -1,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10316?size=medium",
+            "id": "10003",
+            "name": "Sub-task",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10003",
+            "subtask": true
+          },
+          {
+            "avatarId": 10300,
+            "description": "Trodden M0-02 spike",
+            "hierarchyLevel": 0,
+            "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10300?size=medium",
+            "id": "10209",
+            "name": "TSPK Refund over policy limit",
+            "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10209",
+            "subtask": false
+          }
+        ],
+        "key": "TRODSPK",
+        "lead": {
+          "accountId": "REDACTED-ACCOUNT-ID",
+          "active": true,
+          "avatarUrls": {},
+          "displayName": "REDACTED-NAME",
+          "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=REDACTED-ACCOUNT-ID"
+        },
+        "name": "TSPK Refunds spike TRODSPK",
+        "projectTypeKey": "business",
+        "properties": {},
+        "roles": {
+          "Administrators": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10206/role/10002",
+          "Collaborator": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10206/role/10201",
+          "Customer Service Team": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10206/role/10200",
+          "Member": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10206/role/10019",
+          "Service Desk Customers": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10206/role/10004",
+          "Service Desk Team": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10206/role/10005",
+          "atlassian-addons-project-access": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10206/role/10003",
+          "atlassian-member-role": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10206/role/10186",
+          "jira-guest-member": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10206/role/10151"
+        },
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10206",
+        "simplified": false,
+        "style": "classic",
+        "uuid": "1436ef5f-71fd-4660-8b5e-230c53366081",
+        "versions": []
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "349"
+      },
+      "method": "GET",
+      "ms": 195,
+      "path": "/rest/api/3/project/TRODSPK",
+      "probe": true,
+      "status": 200
+    },
+    {
+      "body": {
+        "errorMessages": [
+          "No project could be found with key 'TRODSPK2'."
+        ],
+        "errors": {}
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "348"
+      },
+      "method": "GET",
+      "ms": 106,
+      "path": "/rest/api/3/project/TRODSPK2",
+      "probe": true,
+      "status": 404
+    },
+    {
+      "body": {
+        "id": 10208,
+        "key": "TRODSPK2",
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10208"
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "location": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10208",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 2218,
+      "path": "/rest/api/3/project",
+      "probe": false,
+      "request": {
+        "description": "Trodden M0-02 throwaway spike project",
+        "key": "TRODSPK2",
+        "leadAccountId": "REDACTED-ACCOUNT-ID",
+        "name": "TSPK Refunds spike TRODSPK2",
+        "projectTemplateKey": "com.atlassian.jira-core-project-templates:jira-core-simplified-task-tracking",
+        "projectTypeKey": "business"
+      },
+      "status": 201
+    }
+  ],
+  "mode": "asUser",
+  "ok": true,
+  "run": "rerun",
+  "statuses": [
+    200,
+    404,
+    201
+  ],
+  "step": "S1",
+  "update": {
+    "projectId": "10208",
+    "projectKey": "TRODSPK2"
+  },
+  "wallMs": 2519
+}

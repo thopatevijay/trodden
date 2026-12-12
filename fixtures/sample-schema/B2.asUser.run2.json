@@ -1,0 +1,189 @@
+{
+  "callCount": 7,
+  "calls": [
+    {
+      "body": {
+        "id": "66406",
+        "key": "TRODSPK-2",
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66406"
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 677,
+      "path": "/rest/api/3/issue",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10848": 1250,
+          "customfield_10849": {
+            "id": "10525"
+          },
+          "customfield_10850": {
+            "id": "10526"
+          },
+          "issuetype": {
+            "id": "10207"
+          },
+          "project": {
+            "id": "10204"
+          },
+          "summary": "TSPK plan B case"
+        }
+      },
+      "status": 201
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "299"
+      },
+      "method": "PUT",
+      "ms": 531,
+      "path": "/rest/api/3/issue/TRODSPK-2",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10850": {
+            "id": "10526"
+          },
+          "customfield_10854": {
+            "id": "10536"
+          }
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "298"
+      },
+      "method": "PUT",
+      "ms": 773,
+      "path": "/rest/api/3/issue/TRODSPK-2",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10850": {
+            "id": "10527"
+          },
+          "customfield_10854": {
+            "id": "10537"
+          }
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "299"
+      },
+      "method": "PUT",
+      "ms": 610,
+      "path": "/rest/api/3/issue/TRODSPK-2",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10850": {
+            "id": "10528"
+          },
+          "customfield_10854": {
+            "id": "10538"
+          }
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "298"
+      },
+      "method": "PUT",
+      "ms": 748,
+      "path": "/rest/api/3/issue/TRODSPK-2",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10850": {
+            "id": "10529"
+          },
+          "customfield_10854": {
+            "id": "10539"
+          }
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "299"
+      },
+      "method": "PUT",
+      "ms": 525,
+      "path": "/rest/api/3/issue/TRODSPK-2",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10850": {
+            "id": "10526"
+          },
+          "customfield_10854": {
+            "id": "10540"
+          }
+        }
+      },
+      "status": 204
+    },
+    {
+      "body": null,
+      "headers": {
+        "x-ratelimit-limit": "300",
+        "x-ratelimit-remaining": "298"
+      },
+      "method": "PUT",
+      "ms": 480,
+      "path": "/rest/api/3/issue/TRODSPK-2",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10850": {
+            "id": "10526"
+          },
+          "customfield_10854": {
+            "id": "10541"
+          }
+        }
+      },
+      "status": 204
+    }
+  ],
+  "mode": "asUser",
+  "ok": true,
+  "run": "run2",
+  "statuses": [
+    201,
+    204,
+    204,
+    204,
+    204,
+    204,
+    204
+  ],
+  "step": "B2",
+  "update": {
+    "b2Issue": "TRODSPK-2"
+  },
+  "wallMs": 4344
+}

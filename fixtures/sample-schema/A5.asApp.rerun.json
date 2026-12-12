@@ -1,0 +1,140 @@
+{
+  "callCount": 2,
+  "calls": [
+    {
+      "body": {
+        "id": "66413",
+        "key": "TRODSPKA2-1",
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66413"
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "200",
+        "x-ratelimit-remaining": "199"
+      },
+      "method": "POST",
+      "ms": 676,
+      "path": "/rest/api/3/issue",
+      "probe": false,
+      "request": {
+        "fields": {
+          "customfield_10867": 1250,
+          "customfield_10868": {
+            "id": "10579"
+          },
+          "customfield_10869": {
+            "id": "10580"
+          },
+          "issuetype": {
+            "name": "Task"
+          },
+          "project": {
+            "id": "10209"
+          },
+          "summary": "TSPK plan A case app"
+        }
+      },
+      "status": 201
+    },
+    {
+      "body": {
+        "expand": "transitions",
+        "transitions": [
+          {
+            "hasScreen": false,
+            "id": "4",
+            "isAvailable": true,
+            "isConditional": true,
+            "isGlobal": false,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Start Progress",
+            "to": {
+              "description": "This work item is being actively worked on at the moment by the assignee.",
+              "iconUrl": "https://example.atlassian.net/images/icons/statuses/inprogress.png",
+              "id": "3",
+              "name": "In Progress",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/3",
+              "statusCategory": {
+                "colorName": "yellow",
+                "id": 4,
+                "key": "indeterminate",
+                "name": "In Progress",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/4"
+              }
+            }
+          },
+          {
+            "hasScreen": true,
+            "id": "5",
+            "isAvailable": true,
+            "isConditional": true,
+            "isGlobal": false,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Resolve Issue",
+            "to": {
+              "description": "A resolution has been taken, and it's awaiting verification by the reporter. From here work items are either reopened, or are closed.",
+              "iconUrl": "https://example.atlassian.net/images/icons/statuses/resolved.png",
+              "id": "5",
+              "name": "Resolved",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/5",
+              "statusCategory": {
+                "colorName": "green",
+                "id": 3,
+                "key": "done",
+                "name": "Done",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+              }
+            }
+          },
+          {
+            "hasScreen": true,
+            "id": "2",
+            "isAvailable": true,
+            "isConditional": true,
+            "isGlobal": false,
+            "isInitial": false,
+            "isLooped": false,
+            "name": "Close Issue",
+            "to": {
+              "description": "The work item is considered finished, the resolution is correct. work items which are closed can be reopened.",
+              "iconUrl": "https://example.atlassian.net/images/icons/statuses/closed.png",
+              "id": "6",
+              "name": "Closed",
+              "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/6",
+              "statusCategory": {
+                "colorName": "green",
+                "id": 3,
+                "key": "done",
+                "name": "Done",
+                "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+              }
+            }
+          }
+        ]
+      },
+      "headers": {
+        "content-type": "application/json;charset=UTF-8",
+        "x-ratelimit-limit": "350",
+        "x-ratelimit-remaining": "349"
+      },
+      "method": "GET",
+      "ms": 156,
+      "path": "/rest/api/3/issue/TRODSPKA2-1/transitions",
+      "probe": false,
+      "status": 200
+    }
+  ],
+  "error": "no transition Finance approval",
+  "mode": "asApp",
+  "ok": false,
+  "run": "rerun",
+  "statuses": [
+    201,
+    200
+  ],
+  "step": "A5",
+  "update": {},
+  "wallMs": 832
+}

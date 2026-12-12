@@ -17,3 +17,7 @@ Asking judges to import a CSV; relying on the site's seeded demo data (it never 
 ## Consequences
 
 The highest-risk ticket; spiked first.
+
+## Update (2026-12-12, M0-02)
+
+**Plan A** is chosen: the sample project gets real global statuses and its own workflow and scheme, and activities are keyed by status ID. Every step returned 2xx as the site admin (`asUser()`) in two clean runs, the changelog carries status IDs, and teardown removes everything. `asApp()` also succeeded on every admin endpoint. Evidence: [`docs/evidence/sample-schema-plan.md`](../evidence/sample-schema-plan.md).
