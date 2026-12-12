@@ -134,12 +134,12 @@ const a1: StepFn = async (r, _c, s, v) => {
   const res = await r.req('POST', '/rest/api/3/statuses', { scope: { type: 'GLOBAL' },
     statuses: STEPS.map((n) => ({ name: `${P} ${n}${v.sfx}`, statusCategory: CATS[n] ?? 'IN_PROGRESS', description: 'Trodden M0-02 spike' })) });
   const statusIds: Record<string, string> = {};
-  for (const st of res.body as { id: string; name: string }[]) statusIds[st.name.replace(`${P} `, '').replace(v.sfx, '')] = String(st.id);
+  for (const st of res.body as { id: string; name: string }[]) statusIds[st.name.slice(P.length + 1, st.name.length - v.sfx.length)] = String(st.id);
   return { statusIds };
 };
 
 // ---------- A2 workflow ----------
-function workflowBody(name: string, ids: Record<string, string>, resolutionId?: string): Json {
+function workflowBody(name: string, ids: Record<string, string>, sfx: string, resolutionId?: string): Json {
   const ref = (n: string) => `s${STEPS.indexOf(n)}`;
   const transitions = [
     { id: '1', name: 'Create', type: 'INITIAL', toStatusReference: ref('Triage'), links: [], actions: [], validators: [], triggers: [], properties: {} },
@@ -150,7 +150,7 @@ function workflowBody(name: string, ids: Record<string, string>, resolutionId?: 
   ];
   return {
     scope: { type: 'GLOBAL' },
-    statuses: STEPS.map((n) => ({ id: ids[n], statusReference: ref(n), name: `${P} ${n}`, statusCategory: CATS[n] ?? 'IN_PROGRESS' })),
+    statuses: STEPS.map((n) => ({ id: ids[n], statusReference: ref(n), name: `${P} ${n}${sfx}`, statusCategory: CATS[n] ?? 'IN_PROGRESS' })),
     workflows: [{ name, description: 'Trodden M0-02 spike', statuses: STEPS.map((n) => ({ statusReference: ref(n), properties: {} })), transitions }],
   };
 }
@@ -159,8 +159,8 @@ const a2: StepFn = async (r, _c, s, v) => {
   const name = `${P} Refund workflow${v.sfx}`;
   const res = await r.req('GET', '/rest/api/3/resolution');
   const done = (res.body as { id: string; name: string }[]).find((x) => x.name === 'Done') ?? res.body[0];
-  const first = await r.req('POST', '/rest/api/3/workflows/create', workflowBody(name, s.statusIds!, done?.id), true);
-  if (first.status < 200 || first.status > 299) await r.req('POST', '/rest/api/3/workflows/create', workflowBody(name, s.statusIds!));
+  const first = await r.req('POST', '/rest/api/3/workflows/create', workflowBody(name, s.statusIds!, v.sfx, done?.id), true);
+  if (first.status < 200 || first.status > 299) await r.req('POST', '/rest/api/3/workflows/create', workflowBody(name, s.statusIds!, v.sfx));
   return { workflowName: name };
 };
 

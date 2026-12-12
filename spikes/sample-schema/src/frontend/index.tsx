@@ -8,7 +8,7 @@ type Result = { state: object; appState: object; asUser: Brief; asApp?: Brief };
 
 const SETUP = ['S1', 'S2', 'S3', 'S4', 'A1', 'A2', 'A3', 'A4', 'A5', 'B1', 'B2', 'R1'];
 const T1 = ['T1a', 'T1b', 'T1c', 'T1d'];
-const RUNS = ['run1', 'run2', 'rerun-base', 'rerun', 'final'];
+const RUNS = ['run1', 'run2', 'rerun-base', 'rerun', 'final', 'run3', 'run4'];
 
 const fmt = (b?: Brief) => (b ? `${b.ok ? 'OK' : 'FAIL'} [${b.statuses.join(',')}] ${b.callCount} calls ${b.wallMs} ms${b.error ? ` (${b.error})` : ''}` : '-');
 
