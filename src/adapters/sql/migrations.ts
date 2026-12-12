@@ -1,23 +1,172 @@
 import { migrationRunner } from '@forge/sql';
 
 /**
- * Forge SQL schema migrations (ADR-0023), applied in order by `migrationRunner`, which records each
- * applied ID in its own `__migrations` table and skips it next time.
+ * Forge SQL schema migrations (ADR-0003, ADR-0023), applied in order by `migrationRunner`, which
+ * records each applied ID in its own `__migrations` table and skips it next time.
  *
  * APPEND-ONLY: never edit, reorder, rename or remove an entry once it is on `main`. A schema change is
- * a new entry at the end. `migrations.lock.json` pins every shipped ID and the SHA-256 of its SQL;
- * `migrations.test.ts` fails if a locked entry changes. Add the new entry's line to the lock in the
- * same commit.
+ * a new entry at the end. `__snapshots__/migrations.snap` pins every shipped ID and the SHA-256 of its
+ * SQL; `migrations.test.ts` fails if a pinned entry changes. Add the new entry's line in the same commit.
+ *
+ * Conventions: one `CREATE TABLE IF NOT EXISTS` per step, with its indexes and UNIQUE keys inline.
+ * Jira IDs are VARCHAR(32), app IDs VARCHAR(64), Atlassian account IDs VARCHAR(128) (ADR-0024: IDs,
+ * never display names; ADR-0026: account IDs only). Times are epoch milliseconds (BIGINT).
+ * Forge SQL runs one statement per call: correctness comes from the UNIQUE keys here and guarded
+ * `INSERT … SELECT` writes (ADR-0004, ADR-0006). `procedure` and `check` are reserved words, hence
+ * `work_procedure` and `conformance_check`.
  */
 export interface Migration {
   readonly id: string;
   readonly sql: string;
 }
 
+const ddl = (lines: readonly string[]): string => lines.join(' ');
+
 export const MIGRATIONS: readonly Migration[] = [
   {
     id: 'v000_app_meta',
     sql: 'CREATE TABLE IF NOT EXISTS app_meta (k VARCHAR(64) PRIMARY KEY, v VARCHAR(255))',
+  },
+  {
+    // One procedure per project × issue type (ADR-0024).
+    id: 'v001_work_procedure',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS work_procedure (',
+      'id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'project_id VARCHAR(32) NOT NULL,',
+      'issue_type_id VARCHAR(32) NOT NULL,',
+      'owner_account_id VARCHAR(128) NULL,',
+      'created_by VARCHAR(128) NOT NULL,',
+      'created_at BIGINT NOT NULL,',
+      'retired_at BIGINT NULL,',
+      'CONSTRAINT uq_work_procedure_project_type UNIQUE (project_id, issue_type_id)',
+      ')',
+    ]),
+  },
+  {
+    // Discovery runs: state, checkpoint step, timings and token use (ADR-0005, ADR-0015).
+    id: 'v002_run',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS run (',
+      'id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'procedure_id VARCHAR(64) NOT NULL,',
+      "state ENUM('queued','collecting','mining','labelling','drafted','failed') NOT NULL,",
+      'step VARCHAR(32) NULL,',
+      'created_at BIGINT NOT NULL,',
+      'updated_at BIGINT NOT NULL,',
+      'collect_ms INT NULL,',
+      'mine_ms INT NULL,',
+      'label_ms INT NULL,',
+      'cases_n INT NULL,',
+      'llm_calls INT NOT NULL DEFAULT 0,',
+      'tokens_in INT NOT NULL DEFAULT 0,',
+      'tokens_out INT NOT NULL DEFAULT 0,',
+      'error_code VARCHAR(64) NULL,',
+      'error_detail VARCHAR(500) NULL,',
+      'started_by VARCHAR(128) NOT NULL,',
+      'INDEX idx_run_procedure (procedure_id),',
+      'INDEX idx_run_created_at (created_at)',
+      ')',
+    ]),
+  },
+  {
+    // At most one active run per procedure: the primary key is the lock (ADR-0004).
+    id: 'v003_run_active',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS run_active (',
+      'procedure_id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'run_id VARCHAR(64) NOT NULL,',
+      'created_at BIGINT NOT NULL',
+      ')',
+    ]),
+  },
+  {
+    // Aggregates only: graph, variants, draft steps with evidence keys. Raw events are never stored (ADR-0003).
+    id: 'v004_run_result',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS run_result (',
+      'run_id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'result_json JSON NOT NULL,',
+      'created_at BIGINT NOT NULL',
+      ')',
+    ]),
+  },
+  {
+    // Approved versions, append-only; the row is the approval record. Current = max(n) (ADR-0004).
+    id: 'v005_version',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS version (',
+      'id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'procedure_id VARCHAR(64) NOT NULL,',
+      'n INT NOT NULL,',
+      'steps_json JSON NOT NULL,',
+      'approved_by VARCHAR(128) NOT NULL,',
+      'approved_at BIGINT NOT NULL,',
+      'from_cases INT NOT NULL,',
+      'run_id VARCHAR(64) NULL,',
+      'base_n INT NOT NULL,',
+      "twg_status ENUM('pending','done','failed','not_published') NOT NULL DEFAULT 'pending',",
+      'twg_reason VARCHAR(500) NULL,',
+      'CONSTRAINT uq_version_procedure_n UNIQUE (procedure_id, n),',
+      'INDEX idx_version_twg_status (twg_status)',
+      ')',
+    ]),
+  },
+  {
+    // One conformance check per resolution per version (ADR-0006).
+    id: 'v006_conformance_check',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS conformance_check (',
+      'id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'issue_id VARCHAR(32) NOT NULL,',
+      'resolved_at BIGINT NOT NULL,',
+      'version_n INT NOT NULL,',
+      'procedure_id VARCHAR(64) NOT NULL,',
+      'verdict VARCHAR(32) NOT NULL,',
+      'deviations_json JSON NOT NULL,',
+      'created_at BIGINT NOT NULL,',
+      'CONSTRAINT uq_conformance_check_issue_resolution_version UNIQUE (issue_id, resolved_at, version_n),',
+      'INDEX idx_conformance_check_procedure_resolved (procedure_id, resolved_at)',
+      ')',
+    ]),
+  },
+  {
+    // Drift alerts; their state is derived from `resolution` (ADR-0006).
+    id: 'v007_drift_alert',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS drift_alert (',
+      'id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'procedure_id VARCHAR(64) NOT NULL,',
+      'version_n INT NOT NULL,',
+      'deviation_key VARCHAR(255) NOT NULL,',
+      'window_end BIGINT NOT NULL,',
+      'k INT NOT NULL,',
+      'window_n INT NOT NULL,',
+      'resolution VARCHAR(32) NULL,',
+      'resolved_by VARCHAR(128) NULL,',
+      'resolved_at BIGINT NULL,',
+      'created_at BIGINT NOT NULL,',
+      'CONSTRAINT uq_drift_alert_window UNIQUE (procedure_id, version_n, deviation_key, window_end)',
+      ')',
+    ]),
+  },
+  {
+    // Audit rows keyed by an idempotency key; (kind, created_at) serves the 90-day expiry (ADR-0026).
+    id: 'v008_audit',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS audit (',
+      'id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'idem_key VARCHAR(191) NOT NULL,',
+      'kind VARCHAR(32) NOT NULL,',
+      'procedure_id VARCHAR(64) NULL,',
+      'version_n INT NULL,',
+      'actor_account_id VARCHAR(128) NOT NULL,',
+      'data_json JSON NOT NULL,',
+      'created_at BIGINT NOT NULL,',
+      'CONSTRAINT uq_audit_idem_key UNIQUE (idem_key),',
+      'INDEX idx_audit_kind_created (kind, created_at)',
+      ')',
+    ]),
   },
 ];
 

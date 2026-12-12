@@ -1,0 +1,72 @@
+import { sql } from '@forge/sql';
+
+/**
+ * A thin typed wrapper over `sql.prepare(...).bindParams(...).execute()` (ADR-0003): one statement
+ * per call, a per-call timeout, and one error type. Repository functions per table belong to the
+ * tickets that use them.
+ *
+ * `SqlError` carries the error code and the statement text, never the bound values: values can hold
+ * user data (ADR-0012, ADR-0026) and errors end up in logs.
+ */
+export class SqlError extends Error {
+  constructor(
+    /** The Forge SQL error code (e.g. `ER_DUP_ENTRY`), `TIMEOUT`, or `UNKNOWN`. */
+    readonly code: string,
+    /** The statement text with `?` placeholders. */
+    readonly statement: string,
+  ) {
+    super(`SQL ${code}: ${statement.slice(0, 200)}`);
+    this.name = 'SqlError';
+  }
+}
+
+export type SqlValue = string | number | boolean | null;
+
+/** The part of `@forge/sql`'s client this wrapper uses; tests pass a fake. */
+export interface SqlDriver {
+  prepare(query: string): { bindParams(...args: SqlValue[]): { execute(): Promise<{ rows: unknown }> } };
+}
+
+export interface ClientOptions {
+  /** Per-call timeout. Default 10 s, well inside a 25 s resolver. */
+  readonly timeoutMs?: number;
+  readonly driver?: SqlDriver;
+}
+
+export const DEFAULT_SQL_TIMEOUT_MS = 10_000;
+
+function codeOf(err: unknown): string {
+  if (typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string' && err.code !== '') return err.code;
+  return 'UNKNOWN';
+}
+
+async function run(statement: string, params: readonly SqlValue[], options: ClientOptions): Promise<unknown> {
+  const driver: SqlDriver = options.driver ?? sql;
+  const ms = options.timeoutMs ?? DEFAULT_SQL_TIMEOUT_MS;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new SqlError('TIMEOUT', statement)), ms);
+  });
+  try {
+    const call = driver.prepare(statement).bindParams(...params).execute();
+    const result = await Promise.race([call, timeout]);
+    return result.rows;
+  } catch (err: unknown) {
+    throw err instanceof SqlError ? err : new SqlError(codeOf(err), statement);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Rows of a SELECT, typed by the caller. */
+export async function query<T>(statement: string, params: readonly SqlValue[] = [], options: ClientOptions = {}): Promise<T[]> {
+  const rows = await run(statement, params, options);
+  return Array.isArray(rows) ? (rows as T[]) : [];
+}
+
+/** An INSERT, UPDATE or DELETE; returns the affected row count (0 when a guarded write did nothing). */
+export async function execute(statement: string, params: readonly SqlValue[] = [], options: ClientOptions = {}): Promise<{ affectedRows: number }> {
+  const rows = await run(statement, params, options);
+  const affected = typeof rows === 'object' && rows !== null && 'affectedRows' in rows ? Number(rows.affectedRows) : 0;
+  return { affectedRows: affected };
+}
