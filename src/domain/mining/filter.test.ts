@@ -38,6 +38,12 @@ describe('θ rule (edge has ≥ 2 cases but < θ × outgoing cases of its source
     expect(has(loose.edges, s('1'), s('9'))).toBe(true);
     expect(loose.branchCandidates.map((b) => b.step.activityId)).toEqual([s('9')]);
   });
+
+  it('an edge exactly at the threshold is kept (the rule is "below", not "at or below")', () => {
+    // θ = 0.05 of 60 outgoing cases = 3.
+    const r = mined(mine([...repeat(1, 57, ['1', '2', '3', '4']), ...repeat(200, 3, ['1', '9', '3', '4'])], { theta: 0.05 }));
+    expect(has(r.edges, s('1'), s('9'))).toBe(true);
+  });
 });
 
 describe('options', () => {
