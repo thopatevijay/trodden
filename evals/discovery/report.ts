@@ -136,7 +136,7 @@ function procedureTable(rows: readonly Row[]): string[] {
 export function markdown(rows: readonly Row[], meta: { sha: string; procedures: readonly string[]; failures: readonly string[] }): string {
   const levels = rows.filter((r) => r.config in LEVELS);
   const single = rows.filter((r) => !(r.config in LEVELS));
-  const rr = (t: (typeof THRESHOLDS)[Level]['ruleRecovery'], size: number): string => (t === null ? 'reported only' : f(t[size] ?? 0));
+  const rr = (t: (typeof THRESHOLDS)[Level]['ruleRecovery'], size: number): string => (t === null ? 'reported only' : String(t[size] ?? 0));
   const thresholdRows = (Object.keys(THRESHOLDS) as Level[]).map((l) => {
     const t = THRESHOLDS[l];
     return `| ${l} | ${LEVELS[l]} | ${f(t.precision)} | ${f(t.recall)} | ${rr(t.ruleRecovery, 100)} | ${rr(t.ruleRecovery, 500)} |`;

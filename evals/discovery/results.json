@@ -1,5 +1,5 @@
 {
- "commit": "5818fbd",
+ "commit": "6a0073d",
  "seeds": 10,
  "sizes": [
   30,
@@ -21,11 +21,11 @@
     "min": 1
    },
    "ruleRecovery": {
-    "mean": 0.55,
+    "mean": 0.7,
     "min": 0
    },
-   "ruleRecoveryPartition": {
-    "mean": 0.7,
+   "ruleRecoveryBandGap": {
+    "mean": 0.55,
     "min": 0
    },
    "byProcedure": {
@@ -42,7 +42,7 @@
     "refund": {
      "precision": 1,
      "recall": 1,
-     "ruleRecovery": 0.3
+     "ruleRecovery": 0.6
     },
     "vendor-onboarding": {
      "precision": 1,
@@ -65,11 +65,11 @@
     "min": 1
    },
    "ruleRecovery": {
-    "mean": 0.8,
+    "mean": 0.95,
     "min": 0
    },
-   "ruleRecoveryPartition": {
-    "mean": 0.95,
+   "ruleRecoveryBandGap": {
+    "mean": 0.8,
     "min": 0
    },
    "byProcedure": {
@@ -86,7 +86,7 @@
     "refund": {
      "precision": 1,
      "recall": 1,
-     "ruleRecovery": 0.7
+     "ruleRecovery": 1
     },
     "vendor-onboarding": {
      "precision": 1,
@@ -112,7 +112,7 @@
     "mean": 1,
     "min": 1
    },
-   "ruleRecoveryPartition": {
+   "ruleRecoveryBandGap": {
     "mean": 1,
     "min": 1
    },
@@ -153,11 +153,11 @@
     "min": 0.833
    },
    "ruleRecovery": {
-    "mean": 0.175,
+    "mean": 0.425,
     "min": 0
    },
-   "ruleRecoveryPartition": {
-    "mean": 0.425,
+   "ruleRecoveryBandGap": {
+    "mean": 0.175,
     "min": 0
    },
    "byProcedure": {
@@ -169,12 +169,12 @@
     "contract-intake": {
      "precision": 1,
      "recall": 1,
-     "ruleRecovery": 0.2
+     "ruleRecovery": 0.4
     },
     "refund": {
      "precision": 1,
      "recall": 0.983,
-     "ruleRecovery": 0.15
+     "ruleRecovery": 0.45
     },
     "vendor-onboarding": {
      "precision": 1,
@@ -197,11 +197,11 @@
     "min": 1
    },
    "ruleRecovery": {
-    "mean": 0.55,
+    "mean": 0.625,
     "min": 0
    },
-   "ruleRecoveryPartition": {
-    "mean": 0.625,
+   "ruleRecoveryBandGap": {
+    "mean": 0.55,
     "min": 0
    },
    "byProcedure": {
@@ -218,7 +218,7 @@
     "refund": {
      "precision": 1,
      "recall": 1,
-     "ruleRecovery": 0.7
+     "ruleRecovery": 0.85
     },
     "vendor-onboarding": {
      "precision": 1,
@@ -244,7 +244,7 @@
     "mean": 0.625,
     "min": 0
    },
-   "ruleRecoveryPartition": {
+   "ruleRecoveryBandGap": {
     "mean": 0.625,
     "min": 0
    },
@@ -288,7 +288,7 @@
     "mean": 0.125,
     "min": 0
    },
-   "ruleRecoveryPartition": {
+   "ruleRecoveryBandGap": {
     "mean": 0.125,
     "min": 0
    },
@@ -329,11 +329,11 @@
     "min": 1
    },
    "ruleRecovery": {
-    "mean": 0.2,
+    "mean": 0.225,
     "min": 0
    },
-   "ruleRecoveryPartition": {
-    "mean": 0.225,
+   "ruleRecoveryBandGap": {
+    "mean": 0.2,
     "min": 0
    },
    "byProcedure": {
@@ -350,7 +350,7 @@
     "refund": {
      "precision": 1,
      "recall": 1,
-     "ruleRecovery": 0.3
+     "ruleRecovery": 0.35
     },
     "vendor-onboarding": {
      "precision": 1,
@@ -376,7 +376,7 @@
     "mean": 0.05,
     "min": 0
    },
-   "ruleRecoveryPartition": {
+   "ruleRecoveryBandGap": {
     "mean": 0.05,
     "min": 0
    },
@@ -420,7 +420,7 @@
     "mean": 0.025,
     "min": 0
    },
-   "ruleRecoveryPartition": {
+   "ruleRecoveryBandGap": {
     "mean": 0.025,
     "min": 0
    },
@@ -464,7 +464,7 @@
     "mean": 0.05,
     "min": 0
    },
-   "ruleRecoveryPartition": {
+   "ruleRecoveryBandGap": {
     "mean": 0.05,
     "min": 0
    },
@@ -508,7 +508,7 @@
     "mean": 0,
     "min": 0
    },
-   "ruleRecoveryPartition": {
+   "ruleRecoveryBandGap": {
     "mean": 0,
     "min": 0
    },
@@ -549,11 +549,11 @@
     "min": 0.833
    },
    "ruleRecovery": {
-    "mean": 0.1,
+    "mean": 0.2,
     "min": 0
    },
-   "ruleRecoveryPartition": {
-    "mean": 0.2,
+   "ruleRecoveryBandGap": {
+    "mean": 0.1,
     "min": 0
    },
    "byProcedure": {
@@ -565,12 +565,12 @@
     "contract-intake": {
      "precision": 1,
      "recall": 1,
-     "ruleRecovery": 0
+     "ruleRecovery": 0.1
     },
     "refund": {
      "precision": 1,
      "recall": 0.95,
-     "ruleRecovery": 0.2
+     "ruleRecovery": 0.3
     },
     "vendor-onboarding": {
      "precision": 1,
@@ -593,11 +593,11 @@
     "min": 1
    },
    "ruleRecovery": {
-    "mean": 0.475,
+    "mean": 0.525,
     "min": 0
    },
-   "ruleRecoveryPartition": {
-    "mean": 0.525,
+   "ruleRecoveryBandGap": {
+    "mean": 0.475,
     "min": 0
    },
    "byProcedure": {
@@ -614,7 +614,7 @@
     "refund": {
      "precision": 1,
      "recall": 1,
-     "ruleRecovery": 0.55
+     "ruleRecovery": 0.65
     },
     "vendor-onboarding": {
      "precision": 1,
@@ -640,7 +640,7 @@
     "mean": 0.6,
     "min": 0
    },
-   "ruleRecoveryPartition": {
+   "ruleRecoveryBandGap": {
     "mean": 0.6,
     "min": 0
    },
@@ -681,11 +681,11 @@
     "min": 0.833
    },
    "ruleRecovery": {
-    "mean": 0.6,
+    "mean": 0.7,
     "min": 0
    },
-   "ruleRecoveryPartition": {
-    "mean": 0.7,
+   "ruleRecoveryBandGap": {
+    "mean": 0.6,
     "min": 0
    },
    "byProcedure": {
@@ -698,6 +698,270 @@
      "precision": 1,
      "recall": 1,
      "ruleRecovery": 0.9
+    },
+    "refund": {
+     "precision": 1,
+     "recall": 0.967,
+     "ruleRecovery": 0.5
+    },
+    "vendor-onboarding": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": null
+    }
+   }
+  },
+  {
+   "config": "reorder",
+   "size": 100,
+   "runs": 40,
+   "drafted": 40,
+   "precision": {
+    "mean": 1,
+    "min": 1
+   },
+   "recall": {
+    "mean": 1,
+    "min": 1
+   },
+   "ruleRecovery": {
+    "mean": 0.95,
+    "min": 0
+   },
+   "ruleRecoveryBandGap": {
+    "mean": 0.85,
+    "min": 0
+   },
+   "byProcedure": {
+    "access-request": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": null
+    },
+    "contract-intake": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": 0.9
+    },
+    "refund": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": 1
+    },
+    "vendor-onboarding": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": null
+    }
+   }
+  },
+  {
+   "config": "reorder",
+   "size": 500,
+   "runs": 40,
+   "drafted": 40,
+   "precision": {
+    "mean": 1,
+    "min": 1
+   },
+   "recall": {
+    "mean": 1,
+    "min": 1
+   },
+   "ruleRecovery": {
+    "mean": 0.95,
+    "min": 0
+   },
+   "ruleRecoveryBandGap": {
+    "mean": 0.95,
+    "min": 0
+   },
+   "byProcedure": {
+    "access-request": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": null
+    },
+    "contract-intake": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": 0.9
+    },
+    "refund": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": 1
+    },
+    "vendor-onboarding": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": null
+    }
+   }
+  },
+  {
+   "config": "standupBatch",
+   "size": 30,
+   "runs": 40,
+   "drafted": 40,
+   "precision": {
+    "mean": 1,
+    "min": 1
+   },
+   "recall": {
+    "mean": 1,
+    "min": 1
+   },
+   "ruleRecovery": {
+    "mean": 0.6,
+    "min": 0
+   },
+   "ruleRecoveryBandGap": {
+    "mean": 0.45,
+    "min": 0
+   },
+   "byProcedure": {
+    "access-request": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": null
+    },
+    "contract-intake": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": 0.6
+    },
+    "refund": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": 0.6
+    },
+    "vendor-onboarding": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": null
+    }
+   }
+  },
+  {
+   "config": "standupBatch",
+   "size": 100,
+   "runs": 40,
+   "drafted": 40,
+   "precision": {
+    "mean": 1,
+    "min": 1
+   },
+   "recall": {
+    "mean": 1,
+    "min": 1
+   },
+   "ruleRecovery": {
+    "mean": 0.9,
+    "min": 0
+   },
+   "ruleRecoveryBandGap": {
+    "mean": 0.725,
+    "min": 0
+   },
+   "byProcedure": {
+    "access-request": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": null
+    },
+    "contract-intake": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": 0.8
+    },
+    "refund": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": 1
+    },
+    "vendor-onboarding": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": null
+    }
+   }
+  },
+  {
+   "config": "standupBatch",
+   "size": 500,
+   "runs": 40,
+   "drafted": 40,
+   "precision": {
+    "mean": 1,
+    "min": 1
+   },
+   "recall": {
+    "mean": 1,
+    "min": 1
+   },
+   "ruleRecovery": {
+    "mean": 0.9,
+    "min": 0
+   },
+   "ruleRecoveryBandGap": {
+    "mean": 0.875,
+    "min": 0
+   },
+   "byProcedure": {
+    "access-request": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": null
+    },
+    "contract-intake": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": 0.8
+    },
+    "refund": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": 1
+    },
+    "vendor-onboarding": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": null
+    }
+   }
+  },
+  {
+   "config": "mislabel",
+   "size": 30,
+   "runs": 40,
+   "drafted": 40,
+   "precision": {
+    "mean": 1,
+    "min": 1
+   },
+   "recall": {
+    "mean": 0.992,
+    "min": 0.833
+   },
+   "ruleRecovery": {
+    "mean": 0.3,
+    "min": 0
+   },
+   "ruleRecoveryBandGap": {
+    "mean": 0.175,
+    "min": 0
+   },
+   "byProcedure": {
+    "access-request": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": null
+    },
+    "contract-intake": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": 0.3
     },
     "refund": {
      "precision": 1,
@@ -712,270 +976,6 @@
    }
   },
   {
-   "config": "reorder",
-   "size": 100,
-   "runs": 40,
-   "drafted": 40,
-   "precision": {
-    "mean": 1,
-    "min": 1
-   },
-   "recall": {
-    "mean": 1,
-    "min": 1
-   },
-   "ruleRecovery": {
-    "mean": 0.85,
-    "min": 0
-   },
-   "ruleRecoveryPartition": {
-    "mean": 0.95,
-    "min": 0
-   },
-   "byProcedure": {
-    "access-request": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": null
-    },
-    "contract-intake": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": 0.9
-    },
-    "refund": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": 0.8
-    },
-    "vendor-onboarding": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": null
-    }
-   }
-  },
-  {
-   "config": "reorder",
-   "size": 500,
-   "runs": 40,
-   "drafted": 40,
-   "precision": {
-    "mean": 1,
-    "min": 1
-   },
-   "recall": {
-    "mean": 1,
-    "min": 1
-   },
-   "ruleRecovery": {
-    "mean": 0.95,
-    "min": 0
-   },
-   "ruleRecoveryPartition": {
-    "mean": 0.95,
-    "min": 0
-   },
-   "byProcedure": {
-    "access-request": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": null
-    },
-    "contract-intake": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": 0.9
-    },
-    "refund": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": 1
-    },
-    "vendor-onboarding": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": null
-    }
-   }
-  },
-  {
-   "config": "standupBatch",
-   "size": 30,
-   "runs": 40,
-   "drafted": 40,
-   "precision": {
-    "mean": 1,
-    "min": 1
-   },
-   "recall": {
-    "mean": 1,
-    "min": 1
-   },
-   "ruleRecovery": {
-    "mean": 0.45,
-    "min": 0
-   },
-   "ruleRecoveryPartition": {
-    "mean": 0.6,
-    "min": 0
-   },
-   "byProcedure": {
-    "access-request": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": null
-    },
-    "contract-intake": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": 0.5
-    },
-    "refund": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": 0.4
-    },
-    "vendor-onboarding": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": null
-    }
-   }
-  },
-  {
-   "config": "standupBatch",
-   "size": 100,
-   "runs": 40,
-   "drafted": 40,
-   "precision": {
-    "mean": 1,
-    "min": 1
-   },
-   "recall": {
-    "mean": 1,
-    "min": 1
-   },
-   "ruleRecovery": {
-    "mean": 0.725,
-    "min": 0
-   },
-   "ruleRecoveryPartition": {
-    "mean": 0.9,
-    "min": 0
-   },
-   "byProcedure": {
-    "access-request": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": null
-    },
-    "contract-intake": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": 0.7
-    },
-    "refund": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": 0.75
-    },
-    "vendor-onboarding": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": null
-    }
-   }
-  },
-  {
-   "config": "standupBatch",
-   "size": 500,
-   "runs": 40,
-   "drafted": 40,
-   "precision": {
-    "mean": 1,
-    "min": 1
-   },
-   "recall": {
-    "mean": 1,
-    "min": 1
-   },
-   "ruleRecovery": {
-    "mean": 0.875,
-    "min": 0
-   },
-   "ruleRecoveryPartition": {
-    "mean": 0.9,
-    "min": 0
-   },
-   "byProcedure": {
-    "access-request": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": null
-    },
-    "contract-intake": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": 0.8
-    },
-    "refund": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": 0.95
-    },
-    "vendor-onboarding": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": null
-    }
-   }
-  },
-  {
-   "config": "mislabel",
-   "size": 30,
-   "runs": 40,
-   "drafted": 40,
-   "precision": {
-    "mean": 1,
-    "min": 1
-   },
-   "recall": {
-    "mean": 0.992,
-    "min": 0.833
-   },
-   "ruleRecovery": {
-    "mean": 0.175,
-    "min": 0
-   },
-   "ruleRecoveryPartition": {
-    "mean": 0.3,
-    "min": 0
-   },
-   "byProcedure": {
-    "access-request": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": null
-    },
-    "contract-intake": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": 0.2
-    },
-    "refund": {
-     "precision": 1,
-     "recall": 0.967,
-     "ruleRecovery": 0.15
-    },
-    "vendor-onboarding": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": null
-    }
-   }
-  },
-  {
    "config": "mislabel",
    "size": 100,
    "runs": 40,
@@ -989,55 +989,11 @@
     "min": 1
    },
    "ruleRecovery": {
-    "mean": 0.475,
-    "min": 0
-   },
-   "ruleRecoveryPartition": {
     "mean": 0.575,
     "min": 0
    },
-   "byProcedure": {
-    "access-request": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": null
-    },
-    "contract-intake": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": 0.5
-    },
-    "refund": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": 0.45
-    },
-    "vendor-onboarding": {
-     "precision": 1,
-     "recall": 1,
-     "ruleRecovery": null
-    }
-   }
-  },
-  {
-   "config": "mislabel",
-   "size": 500,
-   "runs": 40,
-   "drafted": 40,
-   "precision": {
-    "mean": 1,
-    "min": 1
-   },
-   "recall": {
-    "mean": 1,
-    "min": 1
-   },
-   "ruleRecovery": {
-    "mean": 0.65,
-    "min": 0
-   },
-   "ruleRecoveryPartition": {
-    "mean": 0.675,
+   "ruleRecoveryBandGap": {
+    "mean": 0.475,
     "min": 0
    },
    "byProcedure": {
@@ -1054,7 +1010,51 @@
     "refund": {
      "precision": 1,
      "recall": 1,
-     "ruleRecovery": 0.7
+     "ruleRecovery": 0.55
+    },
+    "vendor-onboarding": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": null
+    }
+   }
+  },
+  {
+   "config": "mislabel",
+   "size": 500,
+   "runs": 40,
+   "drafted": 40,
+   "precision": {
+    "mean": 1,
+    "min": 1
+   },
+   "recall": {
+    "mean": 1,
+    "min": 1
+   },
+   "ruleRecovery": {
+    "mean": 0.675,
+    "min": 0
+   },
+   "ruleRecoveryBandGap": {
+    "mean": 0.65,
+    "min": 0
+   },
+   "byProcedure": {
+    "access-request": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": null
+    },
+    "contract-intake": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": 0.6
+    },
+    "refund": {
+     "precision": 1,
+     "recall": 1,
+     "ruleRecovery": 0.75
     },
     "vendor-onboarding": {
      "precision": 1,
@@ -1077,11 +1077,11 @@
     "min": 1
    },
    "ruleRecovery": {
-    "mean": 0.525,
+    "mean": 0.675,
     "min": 0
    },
-   "ruleRecoveryPartition": {
-    "mean": 0.675,
+   "ruleRecoveryBandGap": {
+    "mean": 0.525,
     "min": 0
    },
    "byProcedure": {
@@ -1093,12 +1093,12 @@
     "contract-intake": {
      "precision": 1,
      "recall": 1,
-     "ruleRecovery": 0.7
+     "ruleRecovery": 0.8
     },
     "refund": {
      "precision": 1,
      "recall": 1,
-     "ruleRecovery": 0.35
+     "ruleRecovery": 0.55
     },
     "vendor-onboarding": {
      "precision": 1,
@@ -1121,12 +1121,12 @@
     "min": 1
    },
    "ruleRecovery": {
-    "mean": 0.9,
-    "min": 0.5
-   },
-   "ruleRecoveryPartition": {
     "mean": 1,
     "min": 1
+   },
+   "ruleRecoveryBandGap": {
+    "mean": 0.9,
+    "min": 0.5
    },
    "byProcedure": {
     "access-request": {
@@ -1142,7 +1142,7 @@
     "refund": {
      "precision": 1,
      "recall": 1,
-     "ruleRecovery": 0.8
+     "ruleRecovery": 1
     },
     "vendor-onboarding": {
      "precision": 1,
@@ -1165,11 +1165,11 @@
     "min": 1
    },
    "ruleRecovery": {
-    "mean": 0.925,
+    "mean": 0.95,
     "min": 0
    },
-   "ruleRecoveryPartition": {
-    "mean": 0.95,
+   "ruleRecoveryBandGap": {
+    "mean": 0.925,
     "min": 0
    },
    "byProcedure": {
@@ -1186,7 +1186,7 @@
     "refund": {
      "precision": 1,
      "recall": 1,
-     "ruleRecovery": 0.95
+     "ruleRecovery": 1
     },
     "vendor-onboarding": {
      "precision": 1,
