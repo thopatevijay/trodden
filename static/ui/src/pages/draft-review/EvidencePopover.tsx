@@ -79,7 +79,6 @@ function IssueList({ api, items }: { api: Api; items: readonly IssueRef[] }) {
             href={`/browse/${encodeURIComponent(i.key)}`}
             target="_blank"
             rel="noreferrer"
-            aria-label={t('evidence.issueAria', { key: i.key, summary: i.summary })}
             onClick={(e) => {
               e.preventDefault();
               api.openIssue(i.key);
@@ -87,6 +86,7 @@ function IssueList({ api, items }: { api: Api; items: readonly IssueRef[] }) {
           >
             <span className="evidence-key">{i.key}</span>
             <span className="evidence-summary" dir="auto">{i.summary}</span>
+            <span className="visually-hidden">{t('common.newTab')}</span>
           </a>
         </li>
       ))}

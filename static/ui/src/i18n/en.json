@@ -188,6 +188,6 @@
   "evidence.counterTitle": "Counter-examples",
   "evidence.matchedSkipped": "Matched the condition but skipped this step: {count, number}",
   "evidence.tookUnmatched": "Took this step without matching: {count, number}",
-  "evidence.issueAria": "{key}: {summary} (opens in a new tab)",
-  "evidence.dialogAria": "Evidence"
+  "evidence.dialogAria": "Evidence",
+  "common.newTab": "(opens in a new tab)"
 }
