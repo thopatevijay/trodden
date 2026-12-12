@@ -15,6 +15,10 @@ modules:
       handler: handlers/triggers/daily-retention.handler
     - key: personal-data
       handler: handlers/triggers/personal-data.handler
+    # discovery-collect consumer (ADR-0005): the event carries only { runId }.
+    - key: collect
+      handler: handlers/consumers/collect.handler
+      timeoutSeconds: 900
   # Migrations on install and upgrade (ADR-0023). Forge sends upgraded:app for major versions only;
   # ensureMigrated covers every other path lazily.
   trigger:
@@ -32,6 +36,11 @@ modules:
     - key: trodden-personal-data
       function: personal-data
       interval: day
+  # Queue consumers use the `consumer` module; a `resolver:` entry makes every push fail with 400 (BL-01 7654192199).
+  consumer:
+    - key: discovery-collect-consumer
+      queue: discovery-collect
+      function: collect
   jira:projectPage:
     - key: trodden-project-page
       title: Trodden

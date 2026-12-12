@@ -49,11 +49,21 @@ export async function requireSiteAdmin(ctx: ContextIds, perms: Permissions = use
   return perms.isSiteAdmin();
 }
 
-export type Policy = 'browse' | 'project_admin' | 'site_admin';
+/**
+ * The user may browse the context project and start discovery there: a project admin or a Jira admin
+ * (ADR-0011 amendment, owner decision on #15).
+ */
+export async function requireDiscoveryStarter(ctx: ContextIds, perms: Permissions = userPermissions()): Promise<boolean> {
+  if (!(await requireBrowse(ctx, perms)) || ctx.projectId === undefined) return false;
+  return (await perms.isProjectAdmin(ctx.projectId)) || perms.isSiteAdmin();
+}
+
+export type Policy = 'browse' | 'project_admin' | 'site_admin' | 'discovery_starter';
 const REQUIRE: Readonly<Record<Policy, (ctx: ContextIds, perms: Permissions) => Promise<boolean>>> = {
   browse: requireBrowse,
   project_admin: requireProjectAdmin,
   site_admin: requireSiteAdmin,
+  discovery_starter: requireDiscoveryStarter,
 };
 
 /** Marks a guarded resolver; the resolver-map test asserts every resolver carries it. */

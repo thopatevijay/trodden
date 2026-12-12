@@ -634,3 +634,17 @@ Defined in: `screens/admin.md`
 | `admin.twg.step3` | Come back here and press Retry under Pending publications. |
 | `admin.error.title` | Couldn't load settings |
 | `admin.error.body` | Jira didn't respond in time. Try again. |
+
+## Walking skeleton (M1-03; replaced by the draft review screen in M2-07)
+
+| Key | English |
+|---|---|
+| `run.stage.collectingStart` | Reading resolved work |
+| `skeleton.steps.title` | Steps |
+| `skeleton.edges.title` | Transitions |
+| `skeleton.edges.row` | {from} then {to} |
+| `skeleton.edges.cases` | {count, plural, one {# case} other {# cases}} |
+| `skeleton.noAction` | A project admin can find the procedure. |
+| `skeleton.empty.body` | Choose a work type below and find its procedure. Trodden reads its resolved work and shows each step with the cases behind it. |
+
+In M1-03 the empty state for a project or Jira admin uses `skeleton.empty.body` with no `home.empty.create` action, because owner assignment arrives with `admin.md` (M2-08); each row offers `home.row.find` directly.

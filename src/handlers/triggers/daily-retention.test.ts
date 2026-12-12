@@ -10,7 +10,7 @@ describe('daily retention (ADR-0026, 90 days)', () => {
     const t = sqliteDb();
     seed(t);
     const logs: string[] = [];
-    const res = await runRetention({ now: () => NOW, client: { driver: t.driver }, batch: 2, log: (l) => logs.push(l) });
+    const res = await runRetention({ now: () => NOW, client: { driver: t.driver }, batch: 2, log: (l) => void (logs[logs.length] = l) });
     expect(res).toEqual({ deleted: 3, batches: 2, done: true });
     expect(ids(t, 'audit')).toEqual(['a-new-1', 'a-new-2', 'appr-old', 'drift-old', 'pub-old']);
     expect(ids(t, 'version')).toEqual(['v-1', 'v-2']);
