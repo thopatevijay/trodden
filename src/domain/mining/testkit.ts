@@ -2,7 +2,7 @@
  * Test-only builders for mining tests: hand-built logs go through the real M1-02 `buildCase`.
  * Not imported by product code.
  */
-import { buildCase, type Case, type ChangeRecord } from '../history';
+import { buildCase, type AttributeValue, type Case, type ChangeRecord } from '../history';
 import type { FieldId, IssueId, IssueTypeId, ProjectId } from '../ids';
 
 export const TEAM_FIELD = 'customfield_10050' as FieldId;
@@ -12,7 +12,7 @@ export const MINUTE = 60_000;
 /** A status ID, or a status ID entered at a time (ms from the case start) with a team value. */
 export type StepSpec = string | { readonly s: string; readonly at?: number; readonly team?: string };
 
-export function makeCase(issueId: number, steps: readonly StepSpec[]): Case {
+export function makeCase(issueId: number, steps: readonly StepSpec[], attributes: Readonly<Record<string, AttributeValue>> = {}): Case {
   const changes: ChangeRecord[] = [];
   steps.forEach((spec, i) => {
     const { s, at = i * HOUR, team } = typeof spec === 'string' ? { s: spec } : spec;
@@ -25,15 +25,20 @@ export function makeCase(issueId: number, steps: readonly StepSpec[]): Case {
     projectId: '10000' as ProjectId,
     issueTypeId: '10002' as IssueTypeId,
     resolvedAt: steps.length * HOUR,
-    attributes: {},
+    attributes: attributes,
     changes,
     teamFieldId: TEAM_FIELD,
   });
 }
 
 /** `count` cases with consecutive issue IDs from `firstId`, all following `steps`. */
-export function repeat(firstId: number, count: number, steps: readonly StepSpec[]): Case[] {
-  return Array.from({ length: count }, (_, i) => makeCase(firstId + i, steps));
+export function repeat(
+  firstId: number,
+  count: number,
+  steps: readonly StepSpec[],
+  attributes: Readonly<Record<string, AttributeValue>> = {},
+): Case[] {
+  return Array.from({ length: count }, (_, i) => makeCase(firstId + i, steps, attributes));
 }
 
 /** Deterministic shuffle (mulberry32 Fisher–Yates), so a failing seed is reproducible. */
