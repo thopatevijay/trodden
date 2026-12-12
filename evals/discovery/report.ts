@@ -12,11 +12,15 @@ export const SEEDS = 10;
 export const SINGLE_KIND_RATE = 0.1;
 export const BASELINE_TOLERANCE = 0.02;
 
-/** CI fails below these (mean over procedures × seeds, at 100 and 500 cases). `null` = reported only. */
-export const THRESHOLDS: Readonly<Record<Level, { precision: number; recall: number; ruleRecovery: number | null }>> = {
-  L0: { precision: 1, recall: 1, ruleRecovery: 1 },
-  L1: { precision: 0.95, recall: 0.95, ruleRecovery: 0.9 },
-  L2: { precision: 0.9, recall: 0.9, ruleRecovery: 0.8 },
+/**
+ * CI fails below these (mean over procedures × seeds, at 100 and 500 cases); `null` = reported only.
+ * Step P/R are the ticket's thresholds. Rule recovery is the measured value minus 0.02 per level ×
+ * size, and L2/L3 rule recovery is reported only (owner decision on #23, 2026-12-12).
+ */
+export const THRESHOLDS: Readonly<Record<Level, { precision: number; recall: number; ruleRecovery: Readonly<Record<number, number>> | null }>> = {
+  L0: { precision: 1, recall: 1, ruleRecovery: { 100: 0.93, 500: 0.98 } },
+  L1: { precision: 0.95, recall: 0.95, ruleRecovery: { 100: 0.605, 500: 0.605 } },
+  L2: { precision: 0.9, recall: 0.9, ruleRecovery: null },
   L3: { precision: 0.75, recall: 0.75, ruleRecovery: null },
 };
 
@@ -35,7 +39,7 @@ export interface Row {
   readonly recall: Stat;
   /** Over procedures with truth rules; `null` when none. */
   readonly ruleRecovery: Stat | null;
-  readonly ruleRecoveryPartition: Stat | null;
+  readonly ruleRecoveryBandGap: Stat | null;
   /** Mean per procedure, for the breakdown table. */
   readonly byProcedure: Readonly<Record<string, { precision: number; recall: number; ruleRecovery: number | null }>>;
 }
@@ -64,7 +68,7 @@ export function aggregate(config: string, size: number, scores: readonly { proce
     precision: stat(nums((s) => s.precision)) ?? { mean: 0, min: 0 },
     recall: stat(nums((s) => s.recall)) ?? { mean: 0, min: 0 },
     ruleRecovery: stat(nums((s) => s.ruleRecovery)),
-    ruleRecoveryPartition: stat(nums((s) => s.ruleRecoveryPartition)),
+    ruleRecoveryBandGap: stat(nums((s) => s.ruleRecoveryBandGap)),
     byProcedure,
   };
 }
@@ -84,7 +88,7 @@ export function violations(rows: readonly Row[], baseline: Baseline | null): str
     const checks: [string, number | undefined, number | null | undefined][] = [
       ['precision', r.precision.mean, t?.precision],
       ['recall', r.recall.mean, t?.recall],
-      ['rule recovery', r.ruleRecovery?.mean, t?.ruleRecovery],
+      ['rule recovery', r.ruleRecovery?.mean, t?.ruleRecovery?.[r.size] ?? null],
     ];
     for (const [name, got, min] of checks) {
       if (got !== undefined && min !== null && min !== undefined && got < min) out.push(`${rowKey(r)} ${name} ${got} < threshold ${min}`);
@@ -108,9 +112,9 @@ const fs = (s: Stat | null): string => (s === null ? '–' : `${f(s.mean)} / ${f
 
 function table(rows: readonly Row[]): string[] {
   return [
-    '| Noise | Cases | Runs | Drafted | Step precision (mean / min) | Step recall (mean / min) | Rule recovery (mean / min) | Rule recovery, same partition (mean / min) |',
+    '| Noise | Cases | Runs | Drafted | Step precision (mean / min) | Step recall (mean / min) | Rule recovery (mean / min) | Rule recovery inside the truth band gap (mean / min, reported) |',
     '|---|---|---|---|---|---|---|---|',
-    ...rows.map((r) => `| ${r.config} | ${r.size} | ${r.runs} | ${r.drafted} | ${fs(r.precision)} | ${fs(r.recall)} | ${fs(r.ruleRecovery)} | ${fs(r.ruleRecoveryPartition)} |`),
+    ...rows.map((r) => `| ${r.config} | ${r.size} | ${r.runs} | ${r.drafted} | ${fs(r.precision)} | ${fs(r.recall)} | ${fs(r.ruleRecovery)} | ${fs(r.ruleRecoveryBandGap)} |`),
   ];
 }
 
@@ -132,9 +136,10 @@ function procedureTable(rows: readonly Row[]): string[] {
 export function markdown(rows: readonly Row[], meta: { sha: string; procedures: readonly string[]; failures: readonly string[] }): string {
   const levels = rows.filter((r) => r.config in LEVELS);
   const single = rows.filter((r) => !(r.config in LEVELS));
+  const rr = (t: (typeof THRESHOLDS)[Level]['ruleRecovery'], size: number): string => (t === null ? 'reported only' : f(t[size] ?? 0));
   const thresholdRows = (Object.keys(THRESHOLDS) as Level[]).map((l) => {
     const t = THRESHOLDS[l];
-    return `| ${l} | ${LEVELS[l]} | ${f(t.precision)} | ${f(t.recall)} | ${t.ruleRecovery === null ? 'reported only' : f(t.ruleRecovery)} |`;
+    return `| ${l} | ${LEVELS[l]} | ${f(t.precision)} | ${f(t.recall)} | ${rr(t.ruleRecovery, 100)} | ${rr(t.ruleRecovery, 500)} |`;
   });
   return [
     '# Discovery eval',
@@ -147,16 +152,19 @@ export function markdown(rows: readonly Row[], meta: { sha: string; procedures: 
     `- **Gate:** the mean over procedures × seeds, at ${GATED_SIZES.join(' and ')} cases, against the thresholds below, and no more than ${BASELINE_TOLERANCE} under \`evals/discovery/baseline.json\`. The 30-case rows are reported only.`,
     `- **Result:** ${meta.failures.length === 0 ? 'every gated row passes' : `${meta.failures.length} gated check(s) fail (listed at the end)`}`,
     '',
-    'Accuracy is quoted **per noise level only**. Each noise kind is applied per event at the level’s rate p.',
+    'Accuracy is quoted **per noise level only**.',
+    '',
+    '**Noise model.** Each of the five kinds (skip, reorder, stand-up batch, mislabel, rework) is applied **per event** at the level’s rate p, in that seeded stream. So at L2, skip and mislabel each remove the branch step from about 10% of the cases that took it.',
     '',
     '- **Step precision and recall** match on activity ID. A run with no draft (not enough signal or no dominant path) scores 0, never a skip.',
-    '- **Rule recovery** is the share of truth rules found with the same field ID and operator, the same category values, and a threshold inside the truth’s value gap.',
-    '- **Same partition** (reported only) counts a threshold that splits the generated cases exactly as the truth threshold does.',
+    '- **Rule recovery** is the share of truth rules found with the same field ID and operator and the same category values. A numeric threshold counts when it splits the generated cases exactly as the truth threshold does (same partition of the observed cases).',
+    '- **Inside the truth band gap** (reported only) also requires the threshold to lie in the truth’s band gap; on sparse logs that is a sampling effect.',
+    '- **L2 and L3 rule recovery are reported, not gated.** Rule-recovery thresholds are the values measured at the owner’s decision minus 0.02 (#23, 2026-12-12). The purity bar of the decision rules stays 0.9.',
     '',
     '## Thresholds',
     '',
-    '| Level | p per kind | Step precision | Step recall | Rule recovery |',
-    '|---|---|---|---|---|',
+    '| Level | p per kind | Step precision | Step recall | Rule recovery, 100 cases | Rule recovery, 500 cases |',
+    '|---|---|---|---|---|---|',
     ...thresholdRows,
     '',
     '## By noise level',

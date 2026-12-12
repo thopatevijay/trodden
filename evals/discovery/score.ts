@@ -11,13 +11,14 @@ import { truthActivities, type GroundTruth, type TruthBranch } from './generator
 export interface Score {
   readonly precision: number;
   readonly recall: number;
-  /** Share of truth rules recovered (threshold inside the truth's value gap); `null` without rules. */
-  readonly ruleRecovery: number | null;
   /**
-   * Reported only: a numeric threshold counts when it splits this log's cases exactly as the truth
-   * threshold does (it lies between the log's nearest values on either side of the truth value).
+   * Share of truth rules recovered; `null` when the truth has no rules. Same field and operator, the
+   * same category values, and a numeric threshold that splits this log's cases exactly as the truth
+   * threshold does (owner decision on #23, 2026-12-12).
    */
-  readonly ruleRecoveryPartition: number | null;
+  readonly ruleRecovery: number | null;
+  /** Reported only: a numeric threshold must also lie inside the truth's band gap. */
+  readonly ruleRecoveryBandGap: number | null;
   readonly drafted: boolean;
 }
 
@@ -71,7 +72,7 @@ function recovered(truth: GroundTruth, result: Draft, gapsOf: (t: TruthBranch) =
 export function score(truth: GroundTruth, result: Draft | NotEnoughSignal | NoDominantPath, log: readonly Case[] = []): Score {
   const hasRules = truth.branches.length > 0;
   if (!('steps' in result)) {
-    return { precision: 0, recall: 0, ruleRecovery: hasRules ? 0 : null, ruleRecoveryPartition: hasRules ? 0 : null, drafted: false };
+    return { precision: 0, recall: 0, ruleRecovery: hasRules ? 0 : null, ruleRecoveryBandGap: hasRules ? 0 : null, drafted: false };
   }
   const want = new Set(truthActivities(truth));
   const got = new Set<string>(result.steps.map((s) => s.activityId));
@@ -80,8 +81,8 @@ export function score(truth: GroundTruth, result: Draft | NotEnoughSignal | NoDo
   return {
     precision: got.size === 0 ? 0 : hit / got.size,
     recall: hit / want.size,
-    ruleRecovery: hasRules ? recovered(truth, result, (t) => t.gaps) / n : null,
-    ruleRecoveryPartition: hasRules ? recovered(truth, result, (t) => partitionGaps(t, log)) / n : null,
+    ruleRecovery: hasRules ? recovered(truth, result, (t) => partitionGaps(t, log)) / n : null,
+    ruleRecoveryBandGap: hasRules ? recovered(truth, result, (t) => t.gaps) / n : null,
     drafted: true,
   };
 }
