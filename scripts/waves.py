@@ -92,7 +92,9 @@ def failing_prereqs() -> tuple[dict[str, dict], str | None]:
     script = Path("scripts/check-prereqs.py")
     if not script.exists() or not (PLAN / "prereqs.json").exists():
         return {}, "no prerequisites inventory yet (ticket M0-00): holds not evaluated"
-    code, out = sh([sys.executable, str(script), "--json"])
+    # check-prereqs exits 1 while anything required is missing; its JSON is still on stdout.
+    r = subprocess.run([sys.executable, str(script), "--json"], capture_output=True, text=True)
+    out = r.stdout.strip() or r.stderr.strip()
     try:
         rows = json.loads(out)
     except json.JSONDecodeError:
