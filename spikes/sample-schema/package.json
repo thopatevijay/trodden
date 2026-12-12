@@ -1,0 +1,21 @@
+{
+  "name": "trodden-spike-schema",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Throwaway M0-02 spike: sample-schema recon on the dev site",
+  "license": "UNLICENSED",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@forge/api": "8.6.0",
+    "@forge/bridge": "7.5.0",
+    "@forge/react": "12.6.1",
+    "@forge/resolver": "2.0.2",
+    "react": "18.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.32",
+    "typescript": "5.9.3"
+  }
+}

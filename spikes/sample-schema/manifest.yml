@@ -1,0 +1,26 @@
+# Throwaway M0-02 spike: sample-schema recon (ADR-0021). Not product code; never deploy to production.
+modules:
+  jira:adminPage:
+    - key: trodden-spike-schema-admin
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Trodden spike - sample schema
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.tsx
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/REPLACED_BY_FORGE_REGISTER
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - manage:jira-project
+    - manage:jira-configuration
+    - read:jira-user
