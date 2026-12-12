@@ -1,0 +1,18 @@
+{
+  "name": "vendor-onboarding",
+  "description": "Vendor onboarding: a spine where 30% of cases return from Compliance review to Documents (a genuine rework loop, hours apart).",
+  "activityNames": {
+    "status:30001": "Requested",
+    "status:30002": "Documents",
+    "status:30003": "Compliance review",
+    "status:30004": "Approved",
+    "status:30005": "Set up in ERP",
+    "status:30006": "Active"
+  },
+  "spine": ["status:30001", "status:30002", "status:30003", "status:30004", "status:30005", "status:30006"],
+  "attributes": {
+    "customfield_10700": { "kind": "category", "values": { "goods": 0.6, "services": 0.4 } }
+  },
+  "branches": [],
+  "rework": { "from": "status:30003", "to": "status:30002", "rate": 0.3 }
+}

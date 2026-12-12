@@ -4,7 +4,9 @@ import { defineConfig } from 'vitest/config';
 // docs/evidence/feedback-loops.md). A slower suite is a BL-01 entry, not a bigger budget.
 export default defineConfig({
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'evals/**/*.test.ts'],
+    // Heavy eval runs are collected only by vitest.eval.config.ts (`npm run eval`).
+    exclude: ['**/node_modules/**', '**/*.eval.test.ts'],
     environment: 'node',
   },
 });
