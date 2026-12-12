@@ -1,0 +1,35 @@
+# Jira REST fixtures (M0-03)
+
+Recorded on **2026-12-12** from the dev site by the throwaway spike `spikes/jira-rest/` and
+scrubbed by `spikes/jira-rest/scripts/write_fixtures.py`:
+- the cloud ID → `REDACTED-CLOUD-ID`; hosts → `example.atlassian.net`
+- account IDs → `acc-01`, `acc-02`, … (consistent across files, raw and URL-encoded); emails → `REDACTED-EMAIL`; display names → `User acc-NN`
+- avatars, time zones, `set-cookie`, `report-to` and `nel` are dropped
+
+Each file is `{recorded, request: {method, path, body?}, status, headers, body}`. The data is
+project `TRODJR` (id 10214, kanban, issue type Task 10002, Team field `customfield_10888`): 60
+issues seeded through the API. See `docs/evidence/jira-points.md`.
+
+| File | Mode | What it proves |
+|---|---|---|
+| `P1-search-max50-page1.json`, `P1-search-max50-page2.json` | asApp | `GET /search/jql` (Done, `ORDER BY resolutiondate DESC`, `fields=status,resolutiondate,issuetype,<team>`) pages at 50: 50 issues + `nextPageToken`, then 10 with `isLast: true` |
+| `P1-search-max100.json`, `P1-search-max5000.json` | asApp | all 60 in one page; `resolutiondate` set on every Done issue |
+| `P1-search-site-cap.json` | asApp | site-wide query asking for 5000 returns **100** and a token: the page-size cap |
+| `P2-bulkfetch-status-default.json` | asApp | **the full 60-issue changelog** (`fieldIds: ["status"]`, 342 histories, one page): the file mining tests replay |
+| `P2-bulkfetch-status-max10000.json` | asApp | same with `maxResults: 10000` |
+| `P2-bulkfetch-wide-default.json`, `P2-bulkfetch-wide-max10000.json` | asApp | `fieldIds: [status, assignee, customfield_10888]`: 672 histories (342 status, 300 Team, 30 assignee `acc-03 → null`); Team is its own history, set before each transition |
+| `P2-bulkfetch-status-max100-page1..4.json` | asApp | `maxResults` counts **histories**: 100/100/100/42, chained by `nextPageToken` |
+| `P3-changelog-TRODJR-{1,2,11}.json` | asApp | per-issue fallback `GET /issue/{key}/changelog`: `{values, startAt, maxResults, total, isLast}` |
+| `P4-comments-endpoint.json`, `P4-search-fields-comment.json` | asApp | comments via `/issue/{key}/comment` vs `fields=comment` in search |
+| `P5-permissions-check-granted.json` | **asUser** | `POST /permissions/check`: BROWSE on [TRODJR 10214, DESIGN 10016, a no-Browse project 10215] → `[10016, 10214]`; ADMINISTER_PROJECTS on [10214] → `[]` |
+| `P5-permissions-check-denied.json` | **asUser** | BROWSE on 3 projects whose permission scheme grants nothing → `[]`; ADMINISTER_PROJECTS → `[]` (a genuine denial for the site admin) |
+| `P5-permissions-check-over-1000.json` | asUser | 1001 project IDs → **400** "Cannot check more than 1000 projects at a time" |
+| `permissions-check-granted.json`, `permissions-check-denied.json` | **asUser** | the P5 granted/denied recordings plus `response: {status, body}`, the shape M1-05 replays |
+| `P6-mypermissions-browse-{granted,denied}.json` | asUser | single-project fallback: `havePermission` true / false |
+| `P7-project-without-browse-as-site-admin.json` | asUser | **`GET /project/{key}` returns 200 to a site admin without Browse**: not a visibility check |
+| `P7-issue-in-project-without-browse.json`, `P7-issue-nonexistent.json` | asUser | both 404 with the same body: "Issue does not exist or you do not have permission to see it." |
+| `P8-statuses-search.json`, `P8-fields.json` | asApp | ID → name resolution for statuses and fields (ADR-0024) |
+| `P9-burst-120.json` | asApp | 120 parallel GETs: all 200, no 429; `remaining` and `ms` per call; headers of the lowest-remaining response |
+
+The no-Browse projects (`TRODJRX`, `TRODJRY`, `TRODJRZ`, ids 10215–10217) and their permission
+scheme were deleted after recording. `TRODJR` is kept on the dev site for M1-03.

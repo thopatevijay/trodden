@@ -1,0 +1,425 @@
+{
+ "body": {
+  "isLast": true,
+  "issues": [
+   {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "fields": {
+     "customfield_10888": {
+      "id": "10646",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/customFieldOption/10646",
+      "value": "QA"
+     },
+     "issuetype": {
+      "avatarId": 10318,
+      "description": "A small, distinct piece of work.",
+      "hierarchyLevel": 0,
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+      "id": "10002",
+      "name": "Task",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
+      "subtask": false
+     },
+     "resolutiondate": "2026-12-12T09:43:58.947-0500",
+     "status": {
+      "description": "",
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+      "id": "10002",
+      "name": "Done",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10002",
+      "statusCategory": {
+       "colorName": "green",
+       "id": 3,
+       "key": "done",
+       "name": "Done",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+      }
+     }
+    },
+    "id": "66433",
+    "key": "TRODJR-10",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66433"
+   },
+   {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "fields": {
+     "customfield_10888": {
+      "id": "10646",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/customFieldOption/10646",
+      "value": "QA"
+     },
+     "issuetype": {
+      "avatarId": 10318,
+      "description": "A small, distinct piece of work.",
+      "hierarchyLevel": 0,
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+      "id": "10002",
+      "name": "Task",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
+      "subtask": false
+     },
+     "resolutiondate": "2026-12-12T09:43:52.850-0500",
+     "status": {
+      "description": "",
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+      "id": "10002",
+      "name": "Done",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10002",
+      "statusCategory": {
+       "colorName": "green",
+       "id": 3,
+       "key": "done",
+       "name": "Done",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+      }
+     }
+    },
+    "id": "66432",
+    "key": "TRODJR-9",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66432"
+   },
+   {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "fields": {
+     "customfield_10888": {
+      "id": "10646",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/customFieldOption/10646",
+      "value": "QA"
+     },
+     "issuetype": {
+      "avatarId": 10318,
+      "description": "A small, distinct piece of work.",
+      "hierarchyLevel": 0,
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+      "id": "10002",
+      "name": "Task",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
+      "subtask": false
+     },
+     "resolutiondate": "2026-12-12T09:43:48.913-0500",
+     "status": {
+      "description": "",
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+      "id": "10002",
+      "name": "Done",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10002",
+      "statusCategory": {
+       "colorName": "green",
+       "id": 3,
+       "key": "done",
+       "name": "Done",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+      }
+     }
+    },
+    "id": "66431",
+    "key": "TRODJR-8",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66431"
+   },
+   {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "fields": {
+     "customfield_10888": {
+      "id": "10646",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/customFieldOption/10646",
+      "value": "QA"
+     },
+     "issuetype": {
+      "avatarId": 10318,
+      "description": "A small, distinct piece of work.",
+      "hierarchyLevel": 0,
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+      "id": "10002",
+      "name": "Task",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
+      "subtask": false
+     },
+     "resolutiondate": "2026-12-12T09:43:42.386-0500",
+     "status": {
+      "description": "",
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+      "id": "10002",
+      "name": "Done",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10002",
+      "statusCategory": {
+       "colorName": "green",
+       "id": 3,
+       "key": "done",
+       "name": "Done",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+      }
+     }
+    },
+    "id": "66430",
+    "key": "TRODJR-7",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66430"
+   },
+   {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "fields": {
+     "customfield_10888": {
+      "id": "10646",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/customFieldOption/10646",
+      "value": "QA"
+     },
+     "issuetype": {
+      "avatarId": 10318,
+      "description": "A small, distinct piece of work.",
+      "hierarchyLevel": 0,
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+      "id": "10002",
+      "name": "Task",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
+      "subtask": false
+     },
+     "resolutiondate": "2026-12-12T09:43:34.111-0500",
+     "status": {
+      "description": "",
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+      "id": "10002",
+      "name": "Done",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10002",
+      "statusCategory": {
+       "colorName": "green",
+       "id": 3,
+       "key": "done",
+       "name": "Done",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+      }
+     }
+    },
+    "id": "66429",
+    "key": "TRODJR-6",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66429"
+   },
+   {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "fields": {
+     "customfield_10888": {
+      "id": "10646",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/customFieldOption/10646",
+      "value": "QA"
+     },
+     "issuetype": {
+      "avatarId": 10318,
+      "description": "A small, distinct piece of work.",
+      "hierarchyLevel": 0,
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+      "id": "10002",
+      "name": "Task",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
+      "subtask": false
+     },
+     "resolutiondate": "2026-12-12T09:43:29.735-0500",
+     "status": {
+      "description": "",
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+      "id": "10002",
+      "name": "Done",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10002",
+      "statusCategory": {
+       "colorName": "green",
+       "id": 3,
+       "key": "done",
+       "name": "Done",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+      }
+     }
+    },
+    "id": "66428",
+    "key": "TRODJR-5",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66428"
+   },
+   {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "fields": {
+     "customfield_10888": {
+      "id": "10646",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/customFieldOption/10646",
+      "value": "QA"
+     },
+     "issuetype": {
+      "avatarId": 10318,
+      "description": "A small, distinct piece of work.",
+      "hierarchyLevel": 0,
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+      "id": "10002",
+      "name": "Task",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
+      "subtask": false
+     },
+     "resolutiondate": "2026-12-12T09:43:26.027-0500",
+     "status": {
+      "description": "",
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+      "id": "10002",
+      "name": "Done",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10002",
+      "statusCategory": {
+       "colorName": "green",
+       "id": 3,
+       "key": "done",
+       "name": "Done",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+      }
+     }
+    },
+    "id": "66427",
+    "key": "TRODJR-4",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66427"
+   },
+   {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "fields": {
+     "customfield_10888": {
+      "id": "10646",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/customFieldOption/10646",
+      "value": "QA"
+     },
+     "issuetype": {
+      "avatarId": 10318,
+      "description": "A small, distinct piece of work.",
+      "hierarchyLevel": 0,
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+      "id": "10002",
+      "name": "Task",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
+      "subtask": false
+     },
+     "resolutiondate": "2026-12-12T09:43:17.953-0500",
+     "status": {
+      "description": "",
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+      "id": "10002",
+      "name": "Done",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10002",
+      "statusCategory": {
+       "colorName": "green",
+       "id": 3,
+       "key": "done",
+       "name": "Done",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+      }
+     }
+    },
+    "id": "66426",
+    "key": "TRODJR-3",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66426"
+   },
+   {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "fields": {
+     "customfield_10888": {
+      "id": "10646",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/customFieldOption/10646",
+      "value": "QA"
+     },
+     "issuetype": {
+      "avatarId": 10318,
+      "description": "A small, distinct piece of work.",
+      "hierarchyLevel": 0,
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+      "id": "10002",
+      "name": "Task",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
+      "subtask": false
+     },
+     "resolutiondate": "2026-12-12T09:43:11.931-0500",
+     "status": {
+      "description": "",
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+      "id": "10002",
+      "name": "Done",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10002",
+      "statusCategory": {
+       "colorName": "green",
+       "id": 3,
+       "key": "done",
+       "name": "Done",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+      }
+     }
+    },
+    "id": "66425",
+    "key": "TRODJR-2",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66425"
+   },
+   {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "fields": {
+     "customfield_10888": {
+      "id": "10646",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/customFieldOption/10646",
+      "value": "QA"
+     },
+     "issuetype": {
+      "avatarId": 10318,
+      "description": "A small, distinct piece of work.",
+      "hierarchyLevel": 0,
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+      "id": "10002",
+      "name": "Task",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
+      "subtask": false
+     },
+     "resolutiondate": "2026-12-12T09:43:07.114-0500",
+     "status": {
+      "description": "",
+      "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/",
+      "id": "10002",
+      "name": "Done",
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/status/10002",
+      "statusCategory": {
+       "colorName": "green",
+       "id": 3,
+       "key": "done",
+       "name": "Done",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/statuscategory/3"
+      }
+     }
+    },
+    "id": "66424",
+    "key": "TRODJR-1",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66424"
+   }
+  ]
+ },
+ "headers": {
+  "atl-paas-sp-origin-region": "us-east-1",
+  "atl-request-id": "0cc42bd9-2d35-4ecf-a6be-fc8f94f47296",
+  "atl-traceid": "f7b56de295864fd680223b1751f43abe",
+  "cache-control": "no-cache, no-store, no-transform",
+  "connection": "keep-alive",
+  "content-encoding": "br",
+  "content-type": "application/json;charset=UTF-8",
+  "date": "Sat, 12 Dec 2026 14:49:11 GMT",
+  "forge-proxy-upstream-latency": "216",
+  "ratelimit": "\"jira-burst-based\";r=349;t=1",
+  "ratelimit-policy": "\"jira-burst-based\";q=100;w=1",
+  "server": "envoy",
+  "server-timing": "cdn-upstream-layer;desc=\"EDGE\",cdn-upstream-dns;dur=0,cdn-upstream-connect;dur=0,cdn-upstream-fbl;dur=189,atl-edge;dur=189,atl-edge-internal;dur=11,atl-edge-upstream;dur=178,atl-edge-pop;desc=\"aws-us-east-1\",cdn-cache-miss,cdn-pop;desc=\"IAD61-P4\",cdn-rid;desc=\"PDJCg4YwRfE2-XJXk2NH8M1y4X8eifCjOZSaZCHO5eRyd_X6i9mDUQ==\",cdn-downstream-fbl;dur=202",
+  "strict-transport-security": "max-age=63072000; preload",
+  "timing-allow-origin": "*",
+  "transfer-encoding": "chunked",
+  "vary": "Accept-Encoding",
+  "via": "1.1 a0d145d0791dd4e5051fa117c0e46d48.cloudfront.net (CloudFront)",
+  "x-aaccountid": "acc-01",
+  "x-amz-cf-id": "PDJCg4YwRfE2-XJXk2NH8M1y4X8eifCjOZSaZCHO5eRyd_X6i9mDUQ==",
+  "x-amz-cf-pop": "IAD61-P4",
+  "x-arequestid": "6a3322dfef38718196d4760c5685b454",
+  "x-cache": "Miss from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-envoy-upstream-service-time": "219",
+  "x-frame-options": "SameOrigin",
+  "x-ratelimit-limit": "350",
+  "x-ratelimit-remaining": "349",
+  "x-trace-id": "f7b56de295864fd680223b1751f43abe",
+  "x-xss-protection": "1; mode=block"
+ },
+ "recorded": "2026-12-12",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/search/jql?jql=project+%3D+TRODJR+AND+issuetype+%3D+Task+AND+statusCategory+%3D+Done+ORDER+BY+resolutiondate+DESC&fields=status%2Cresolutiondate%2Cissuetype%2Ccustomfield_10888&maxResults=50&nextPageToken=EDIY_N_q1aY0Ilxwcm9qZWN0ID0gVFJPREpSIEFORCBpc3N1ZXR5cGUgPSBUYXNrIEFORCBzdGF0dXNDYXRlZ29yeSA9IERvbmUgT1JERVIgQlkgcmVzb2x1dGlvbmRhdGUgREVTQyoCW10yF1RFTkFOVF9OT1RfQk9PVFNUUkFQUEVE"
+ },
+ "status": 200
+}

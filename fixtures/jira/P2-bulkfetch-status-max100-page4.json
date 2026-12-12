@@ -1,0 +1,1161 @@
+{
+ "body": {
+  "issueChangeLogs": [
+   {
+    "changeHistories": [
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086904487,
+      "id": "244352",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10002",
+        "toString": "Done"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086903722,
+      "id": "244351",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086902815,
+      "id": "244349",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086901997,
+      "id": "244347",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086901111,
+      "id": "244345",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10032",
+        "fromString": "Backlog",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     }
+    ],
+    "issueId": "66477"
+   },
+   {
+    "changeHistories": [
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086898261,
+      "id": "244339",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086897021,
+      "id": "244337",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10032",
+        "fromString": "Backlog",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     }
+    ],
+    "issueId": "66476"
+   },
+   {
+    "changeHistories": [
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086917964,
+      "id": "244377",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10002",
+        "toString": "Done"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086917230,
+      "id": "244376",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086916448,
+      "id": "244374",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086915590,
+      "id": "244372",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086914781,
+      "id": "244370",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086913905,
+      "id": "244368",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086913053,
+      "id": "244366",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10032",
+        "fromString": "Backlog",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     }
+    ],
+    "issueId": "66479"
+   },
+   {
+    "changeHistories": [
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086911961,
+      "id": "244364",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "10002",
+        "toString": "Done"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086910900,
+      "id": "244362",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086909975,
+      "id": "244360",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086909129,
+      "id": "244358",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086908162,
+      "id": "244356",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086907000,
+      "id": "244354",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10032",
+        "fromString": "Backlog",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     }
+    ],
+    "issueId": "66478"
+   },
+   {
+    "changeHistories": [
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086928631,
+      "id": "244394",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10002",
+        "toString": "Done"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086927951,
+      "id": "244393",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086927083,
+      "id": "244391",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086926139,
+      "id": "244389",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086925197,
+      "id": "244387",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10032",
+        "fromString": "Backlog",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     }
+    ],
+    "issueId": "66481"
+   },
+   {
+    "changeHistories": [
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086922582,
+      "id": "244385",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "10002",
+        "toString": "Done"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086921704,
+      "id": "244383",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086920856,
+      "id": "244381",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086919642,
+      "id": "244379",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10032",
+        "fromString": "Backlog",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     }
+    ],
+    "issueId": "66480"
+   },
+   {
+    "changeHistories": [
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086940937,
+      "id": "244419",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10002",
+        "toString": "Done"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086940130,
+      "id": "244418",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086939170,
+      "id": "244416",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086938336,
+      "id": "244414",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086937392,
+      "id": "244412",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086936457,
+      "id": "244410",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086935579,
+      "id": "244408",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10032",
+        "fromString": "Backlog",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     }
+    ],
+    "issueId": "66483"
+   },
+   {
+    "changeHistories": [
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086934448,
+      "id": "244406",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "10002",
+        "toString": "Done"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086933427,
+      "id": "244404",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086932523,
+      "id": "244402",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086931582,
+      "id": "244400",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "3",
+        "fromString": "In Progress",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086930721,
+      "id": "244398",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10033",
+        "fromString": "Selected for Development",
+        "to": "3",
+        "toString": "In Progress"
+       }
+      ]
+     },
+     {
+      "author": {
+       "accountId": "acc-02",
+       "accountType": "app",
+       "active": true,
+       "avatarUrls": {},
+       "displayName": "User acc-02",
+       "emailAddress": "REDACTED-EMAIL",
+       "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+      },
+      "created": 1797086929672,
+      "id": "244396",
+      "items": [
+       {
+        "field": "status",
+        "fieldId": "status",
+        "fieldtype": "jira",
+        "from": "10032",
+        "fromString": "Backlog",
+        "to": "10033",
+        "toString": "Selected for Development"
+       }
+      ]
+     }
+    ],
+    "issueId": "66482"
+   }
+  ]
+ },
+ "headers": {
+  "atl-paas-sp-origin-region": "us-east-1",
+  "atl-request-id": "b06da593-abd3-4594-ad11-00054d775480",
+  "atl-traceid": "e32277e2ca164dc4982973bfa71e32f3",
+  "cache-control": "no-cache, no-store, no-transform",
+  "connection": "keep-alive",
+  "content-encoding": "br",
+  "content-type": "application/json;charset=UTF-8",
+  "date": "Sat, 12 Dec 2026 14:49:52 GMT",
+  "forge-proxy-upstream-latency": "161",
+  "ratelimit": "\"jira-burst-based\";r=199;t=1",
+  "ratelimit-policy": "\"jira-burst-based\";q=100;w=1",
+  "server": "envoy",
+  "server-timing": "cdn-upstream-layer;desc=\"EDGE\",cdn-upstream-dns;dur=0,cdn-upstream-connect;dur=0,cdn-upstream-fbl;dur=138,atl-edge;dur=133,atl-edge-internal;dur=4,atl-edge-upstream;dur=129,atl-edge-pop;desc=\"aws-us-east-1\",cdn-cache-miss,cdn-pop;desc=\"IAD61-P2\",cdn-rid;desc=\"ZG4r8_bGwyDhwdq0j80JrODwzCbzv6oC3KqWZ67ZxuPLK79nCZi0BA==\",cdn-downstream-fbl;dur=142",
+  "strict-transport-security": "max-age=63072000; preload",
+  "timing-allow-origin": "*",
+  "transfer-encoding": "chunked",
+  "vary": "Accept-Encoding",
+  "via": "1.1 87e6563b344d9d0eb9b5aa233652bc74.cloudfront.net (CloudFront)",
+  "x-aaccountid": "acc-01",
+  "x-amz-cf-id": "ZG4r8_bGwyDhwdq0j80JrODwzCbzv6oC3KqWZ67ZxuPLK79nCZi0BA==",
+  "x-amz-cf-pop": "IAD61-P2",
+  "x-arequestid": "85ef2f265f57e571ccefddbf1bd9bb0b",
+  "x-cache": "Miss from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-envoy-upstream-service-time": "169",
+  "x-frame-options": "SameOrigin",
+  "x-ratelimit-limit": "200",
+  "x-ratelimit-remaining": "199",
+  "x-trace-id": "e32277e2ca164dc4982973bfa71e32f3",
+  "x-xss-protection": "1; mode=block"
+ },
+ "recorded": "2026-12-12",
+ "request": {
+  "body": {
+   "fieldIds": [
+    "status"
+   ],
+   "issueIdsOrKeys": [
+    "66424",
+    "66425",
+    "66426",
+    "66427",
+    "66428",
+    "66429",
+    "66430",
+    "66431",
+    "66432",
+    "66433",
+    "66434",
+    "66435",
+    "66436",
+    "66437",
+    "66438",
+    "66439",
+    "66440",
+    "66441",
+    "66442",
+    "66443",
+    "66444",
+    "66445",
+    "66446",
+    "66447",
+    "66448",
+    "66449",
+    "66450",
+    "66451",
+    "66452",
+    "66453",
+    "66454",
+    "66455",
+    "66456",
+    "66457",
+    "66458",
+    "66459",
+    "66460",
+    "66461",
+    "66462",
+    "66463",
+    "66464",
+    "66465",
+    "66466",
+    "66467",
+    "66468",
+    "66469",
+    "66470",
+    "66471",
+    "66472",
+    "66473",
+    "66474",
+    "66475",
+    "66476",
+    "66477",
+    "66478",
+    "66479",
+    "66480",
+    "66481",
+    "66482",
+    "66483"
+   ],
+   "maxResults": 100,
+   "nextPageToken": "CKyHBBD19A4Yo-Uu"
+  },
+  "method": "POST",
+  "path": "/rest/api/3/changelog/bulkfetch"
+ },
+ "status": 200
+}

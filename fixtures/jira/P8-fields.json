@@ -1,0 +1,6934 @@
+{
+ "body": [
+  {
+   "clauseNames": [
+    "Next Steps",
+    "Next Steps[Paragraph]",
+    "cf[10190]"
+   ],
+   "custom": true,
+   "id": "customfield_10190",
+   "key": "customfield_10190",
+   "name": "Next Steps",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textarea",
+    "customId": 10190,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Next Steps"
+  },
+  {
+   "clauseNames": [
+    "cf[10070]",
+    "Event count",
+    "Event count[Short text]"
+   ],
+   "custom": true,
+   "id": "customfield_10070",
+   "key": "customfield_10070",
+   "name": "Event count",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10070,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Event count"
+  },
+  {
+   "clauseNames": [
+    "Threat Score[Number]",
+    "cf[10191]",
+    "Threat Score"
+   ],
+   "custom": true,
+   "id": "customfield_10191",
+   "key": "customfield_10191",
+   "name": "Threat Score",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+    "customId": 10191,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Threat Score"
+  },
+  {
+   "clauseNames": [
+    "cf[10071]",
+    "Amount[Short text]",
+    "Amount"
+   ],
+   "custom": true,
+   "id": "customfield_10071",
+   "key": "customfield_10071",
+   "name": "Amount",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10071,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Amount"
+  },
+  {
+   "clauseNames": [
+    "cf[10192]",
+    "Mitigation Score",
+    "Mitigation Score[Number]"
+   ],
+   "custom": true,
+   "id": "customfield_10192",
+   "key": "customfield_10192",
+   "name": "Mitigation Score",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+    "customId": 10192,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Mitigation Score"
+  },
+  {
+   "clauseNames": [
+    "Vendor[Short text]",
+    "cf[10072]",
+    "Vendor"
+   ],
+   "custom": true,
+   "id": "customfield_10072",
+   "key": "customfield_10072",
+   "name": "Vendor",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10072,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Vendor"
+  },
+  {
+   "clauseNames": [
+    "Design",
+    "cf[10193]"
+   ],
+   "custom": true,
+   "id": "customfield_10193",
+   "key": "customfield_10193",
+   "name": "Design",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.jira-development-integration-plugin:designcf",
+    "customId": 10193,
+    "items": "design.field.name",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Design"
+  },
+  {
+   "clauseNames": [
+    "Account",
+    "Account[Short text]",
+    "cf[10073]"
+   ],
+   "custom": true,
+   "id": "customfield_10073",
+   "key": "customfield_10073",
+   "name": "Account",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10073,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Account"
+  },
+  {
+   "clauseNames": [
+    "cf[10194]",
+    "Vulnerability"
+   ],
+   "custom": true,
+   "id": "customfield_10194",
+   "key": "customfield_10194",
+   "name": "Vulnerability",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.jira-development-integration-plugin:vulnerabilitycf",
+    "customId": 10194,
+    "type": "any"
+   },
+   "searchable": true,
+   "untranslatedName": "Vulnerability"
+  },
+  {
+   "clauseNames": [
+    "Job role[Short text]",
+    "cf[10197]",
+    "Job role"
+   ],
+   "custom": true,
+   "id": "customfield_10197",
+   "key": "customfield_10197",
+   "name": "Job role",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10197,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10022"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Job role"
+  },
+  {
+   "clauseNames": [
+    "Impact",
+    "Impact[Rating]",
+    "cf[10198]"
+   ],
+   "custom": true,
+   "id": "customfield_10198",
+   "key": "customfield_10198",
+   "name": "Impact",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:rating",
+    "customId": 10198,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Impact"
+  },
+  {
+   "clauseNames": [
+    "statusCategory"
+   ],
+   "custom": false,
+   "id": "statusCategory",
+   "key": "statusCategory",
+   "name": "Status category",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "statusCategory",
+    "type": "statusCategory"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "parent"
+   ],
+   "custom": false,
+   "id": "parent",
+   "key": "parent",
+   "name": "Parent",
+   "navigable": true,
+   "orderable": true,
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "resolution"
+   ],
+   "custom": false,
+   "id": "resolution",
+   "key": "resolution",
+   "name": "Resolution",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "system": "resolution",
+    "type": "resolution"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [],
+   "custom": true,
+   "id": "customfield_10630",
+   "key": "customfield_10630",
+   "name": "Work item created forms",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.proforma-managed-fields:proforma-forms-field-cftype",
+    "customId": 10630,
+    "items": "Forms",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Work item created forms"
+  },
+  {
+   "clauseNames": [
+    "lastViewed"
+   ],
+   "custom": false,
+   "id": "lastViewed",
+   "key": "lastViewed",
+   "name": "Last Viewed",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "lastViewed",
+    "type": "datetime"
+   },
+   "searchable": false
+  },
+  {
+   "clauseNames": [
+    "cf[10180]",
+    "Attack Vector(s)"
+   ],
+   "custom": true,
+   "id": "customfield_10180",
+   "key": "customfield_10180",
+   "name": "Attack Vector(s)",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10180,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Attack Vector(s)"
+  },
+  {
+   "clauseNames": [
+    "cf[10060]",
+    "Resignation date[Date]",
+    "Resignation date"
+   ],
+   "custom": true,
+   "id": "customfield_10060",
+   "key": "customfield_10060",
+   "name": "Resignation date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10060,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Resignation date"
+  },
+  {
+   "clauseNames": [
+    "cf[10181]",
+    "Attack Tactic(s)"
+   ],
+   "custom": true,
+   "id": "customfield_10181",
+   "key": "customfield_10181",
+   "name": "Attack Tactic(s)",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10181,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Attack Tactic(s)"
+  },
+  {
+   "clauseNames": [
+    "Maintenance type[Dropdown]",
+    "Maintenance type",
+    "cf[10061]"
+   ],
+   "custom": true,
+   "id": "customfield_10061",
+   "key": "customfield_10061",
+   "name": "Maintenance type",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10061,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Maintenance type"
+  },
+  {
+   "clauseNames": [
+    "Attack Technique(s)",
+    "cf[10182]"
+   ],
+   "custom": true,
+   "id": "customfield_10182",
+   "key": "customfield_10182",
+   "name": "Attack Technique(s)",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10182,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Attack Technique(s)"
+  },
+  {
+   "clauseNames": [
+    "Maintenance location[Short text]",
+    "cf[10062]",
+    "Maintenance location"
+   ],
+   "custom": true,
+   "id": "customfield_10062",
+   "key": "customfield_10062",
+   "name": "Maintenance location",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10062,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Maintenance location"
+  },
+  {
+   "clauseNames": [
+    "Security Alert Assessment",
+    "cf[10183]"
+   ],
+   "custom": true,
+   "id": "customfield_10183",
+   "key": "customfield_10183",
+   "name": "Security Alert Assessment",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10183,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Security Alert Assessment"
+  },
+  {
+   "clauseNames": [
+    "Move date[Date]",
+    "cf[10063]",
+    "Move date"
+   ],
+   "custom": true,
+   "id": "customfield_10063",
+   "key": "customfield_10063",
+   "name": "Move date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10063,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Move date"
+  },
+  {
+   "clauseNames": [
+    "cf[10184]",
+    "Kill Chain Step"
+   ],
+   "custom": true,
+   "id": "customfield_10184",
+   "key": "customfield_10184",
+   "name": "Kill Chain Step",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10184,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Kill Chain Step"
+  },
+  {
+   "clauseNames": [
+    "cf[10064]",
+    "Move from[Short text]",
+    "Move from"
+   ],
+   "custom": true,
+   "id": "customfield_10064",
+   "key": "customfield_10064",
+   "name": "Move from",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10064,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Move from"
+  },
+  {
+   "clauseNames": [
+    "cf[10185]",
+    "Attack Mitigation(s)"
+   ],
+   "custom": true,
+   "id": "customfield_10185",
+   "key": "customfield_10185",
+   "name": "Attack Mitigation(s)",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10185,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Attack Mitigation(s)"
+  },
+  {
+   "clauseNames": [
+    "Move to",
+    "Move to[Short text]",
+    "cf[10065]"
+   ],
+   "custom": true,
+   "id": "customfield_10065",
+   "key": "customfield_10065",
+   "name": "Move to",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10065,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Move to"
+  },
+  {
+   "clauseNames": [
+    "cf[10186]",
+    "SecOps Information Impact Category"
+   ],
+   "custom": true,
+   "id": "customfield_10186",
+   "key": "customfield_10186",
+   "name": "SecOps Information Impact Category",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10186,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "SecOps Information Impact Category"
+  },
+  {
+   "clauseNames": [
+    "Move count[Short text]",
+    "Move count",
+    "cf[10066]"
+   ],
+   "custom": true,
+   "id": "customfield_10066",
+   "key": "customfield_10066",
+   "name": "Move count",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10066,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Move count"
+  },
+  {
+   "clauseNames": [
+    "cf[10187]",
+    "Impacted Configuration Items"
+   ],
+   "custom": true,
+   "id": "customfield_10187",
+   "key": "customfield_10187",
+   "name": "Impacted Configuration Items",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10187,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Impacted Configuration Items"
+  },
+  {
+   "clauseNames": [
+    "Authorized Viewers",
+    "cf[10188]",
+    "Authorized Viewers[User Picker (multiple users)]"
+   ],
+   "custom": true,
+   "id": "customfield_10188",
+   "key": "customfield_10188",
+   "name": "Authorized Viewers",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multiuserpicker",
+    "customId": 10188,
+    "items": "user",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Authorized Viewers"
+  },
+  {
+   "clauseNames": [
+    "Who is moving?[User Picker (multiple users)]",
+    "cf[10067]",
+    "Who is moving?"
+   ],
+   "custom": true,
+   "id": "customfield_10067",
+   "key": "customfield_10067",
+   "name": "Who is moving?",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multiuserpicker",
+    "customId": 10067,
+    "items": "user",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Who is moving?"
+  },
+  {
+   "clauseNames": [
+    "cf[10189]",
+    "Security Source"
+   ],
+   "custom": true,
+   "id": "customfield_10189",
+   "key": "customfield_10189",
+   "name": "Security Source",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10189,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Security Source"
+  },
+  {
+   "clauseNames": [
+    "cf[10068]",
+    "Event date",
+    "Event date[Date]"
+   ],
+   "custom": true,
+   "id": "customfield_10068",
+   "key": "customfield_10068",
+   "name": "Event date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10068,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Event date"
+  },
+  {
+   "clauseNames": [
+    "Event location[Short text]",
+    "cf[10069]",
+    "Event location"
+   ],
+   "custom": true,
+   "id": "customfield_10069",
+   "key": "customfield_10069",
+   "name": "Event location",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10069,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Event location"
+  },
+  {
+   "clauseNames": [
+    "labels"
+   ],
+   "custom": false,
+   "id": "labels",
+   "key": "labels",
+   "name": "Labels",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "items": "string",
+    "system": "labels",
+    "type": "array"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [],
+   "custom": false,
+   "id": "aggregatetimeoriginalestimate",
+   "key": "aggregatetimeoriginalestimate",
+   "name": "\u03a3 Original Estimate",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "aggregatetimeoriginalestimate",
+    "type": "number"
+   },
+   "searchable": false
+  },
+  {
+   "clauseNames": [
+    "issueLink",
+    "workItemLink"
+   ],
+   "custom": false,
+   "id": "issuelinks",
+   "key": "issuelinks",
+   "name": "Linked Issues",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "items": "issuelinks",
+    "system": "issuelinks",
+    "type": "array"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "assignee"
+   ],
+   "custom": false,
+   "id": "assignee",
+   "key": "assignee",
+   "name": "Assignee",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "system": "assignee",
+    "type": "user"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "component"
+   ],
+   "custom": false,
+   "id": "components",
+   "key": "components",
+   "name": "Components",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "items": "component",
+    "system": "components",
+    "type": "array"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "cf[10170]",
+    "Department[Short text]",
+    "Department"
+   ],
+   "custom": true,
+   "id": "customfield_10170",
+   "key": "customfield_10170",
+   "name": "Department",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10170,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Department"
+  },
+  {
+   "clauseNames": [
+    "Legal Request Topic",
+    "Legal Request Topic[Dropdown]",
+    "cf[10171]"
+   ],
+   "custom": true,
+   "id": "customfield_10171",
+   "key": "customfield_10171",
+   "name": "Legal Request Topic",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10171,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Legal Request Topic"
+  },
+  {
+   "clauseNames": [
+    "cf[10050]",
+    "Time to resolution"
+   ],
+   "custom": true,
+   "id": "customfield_10050",
+   "key": "customfield_10050",
+   "name": "Time to resolution",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk:sd-sla-field",
+    "customId": 10050,
+    "type": "sd-servicelevelagreement"
+   },
+   "searchable": true,
+   "untranslatedName": "Time to resolution"
+  },
+  {
+   "clauseNames": [
+    "Legal Revew Topic[Dropdown]",
+    "Legal Revew Topic",
+    "cf[10172]"
+   ],
+   "custom": true,
+   "id": "customfield_10172",
+   "key": "customfield_10172",
+   "name": "Legal Revew Topic",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10172,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Legal Revew Topic"
+  },
+  {
+   "clauseNames": [
+    "cf[10051]",
+    "Time to first response"
+   ],
+   "custom": true,
+   "id": "customfield_10051",
+   "key": "customfield_10051",
+   "name": "Time to first response",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk:sd-sla-field",
+    "customId": 10051,
+    "type": "sd-servicelevelagreement"
+   },
+   "searchable": true,
+   "untranslatedName": "Time to first response"
+  },
+  {
+   "clauseNames": [
+    "cf[10294]",
+    "IT Stock Category"
+   ],
+   "custom": true,
+   "id": "customfield_10294",
+   "key": "customfield_10294",
+   "name": "IT Stock Category",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10294,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "IT Stock Category"
+  },
+  {
+   "clauseNames": [
+    "Time to close after resolution",
+    "cf[10052]"
+   ],
+   "custom": true,
+   "id": "customfield_10052",
+   "key": "customfield_10052",
+   "name": "Time to close after resolution",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk:sd-sla-field",
+    "customId": 10052,
+    "type": "sd-servicelevelagreement"
+   },
+   "searchable": true,
+   "untranslatedName": "Time to close after resolution"
+  },
+  {
+   "clauseNames": [
+    "cf[10173]",
+    "Company"
+   ],
+   "custom": true,
+   "id": "customfield_10173",
+   "key": "customfield_10173",
+   "name": "Company",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10173,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Company"
+  },
+  {
+   "clauseNames": [
+    "cf[10295]",
+    "IT Stock Options"
+   ],
+   "custom": true,
+   "id": "customfield_10295",
+   "key": "customfield_10295",
+   "name": "IT Stock Options",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10295,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "IT Stock Options"
+  },
+  {
+   "clauseNames": [
+    "cf[10053]",
+    "Time to review normal change"
+   ],
+   "custom": true,
+   "id": "customfield_10053",
+   "key": "customfield_10053",
+   "name": "Time to review normal change",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk:sd-sla-field",
+    "customId": 10053,
+    "type": "sd-servicelevelagreement"
+   },
+   "searchable": true,
+   "untranslatedName": "Time to review normal change"
+  },
+  {
+   "clauseNames": [
+    "cf[10174]",
+    "Contact"
+   ],
+   "custom": true,
+   "id": "customfield_10174",
+   "key": "customfield_10174",
+   "name": "Contact",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10174,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Contact"
+  },
+  {
+   "clauseNames": [
+    "Employee Start date[Date]",
+    "Employee Start date",
+    "cf[10054]"
+   ],
+   "custom": true,
+   "id": "customfield_10054",
+   "key": "customfield_10054",
+   "name": "Employee Start date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10054,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Employee Start date"
+  },
+  {
+   "clauseNames": [
+    "Contract",
+    "cf[10175]"
+   ],
+   "custom": true,
+   "id": "customfield_10175",
+   "key": "customfield_10175",
+   "name": "Contract",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10175,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Contract"
+  },
+  {
+   "clauseNames": [
+    "Employee location[Short text]",
+    "cf[10055]",
+    "Employee location"
+   ],
+   "custom": true,
+   "id": "customfield_10055",
+   "key": "customfield_10055",
+   "name": "Employee location",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10055,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Employee location"
+  },
+  {
+   "clauseNames": [
+    "Project(s)",
+    "cf[10176]"
+   ],
+   "custom": true,
+   "id": "customfield_10176",
+   "key": "customfield_10176",
+   "name": "Project(s)",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10176,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Project(s)"
+  },
+  {
+   "clauseNames": [
+    "Employment type",
+    "cf[10056]",
+    "Employment type[Dropdown]"
+   ],
+   "custom": true,
+   "id": "customfield_10056",
+   "key": "customfield_10056",
+   "name": "Employment type",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10056,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Employment type"
+  },
+  {
+   "clauseNames": [
+    "cf[10177]",
+    "VMware Option"
+   ],
+   "custom": true,
+   "id": "customfield_10177",
+   "key": "customfield_10177",
+   "name": "VMware Option",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10177,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "VMware Option"
+  },
+  {
+   "clauseNames": [
+    "cf[10057]",
+    "Job title",
+    "Job title[Short text]"
+   ],
+   "custom": true,
+   "id": "customfield_10057",
+   "key": "customfield_10057",
+   "name": "Job title",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10057,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Job title"
+  },
+  {
+   "clauseNames": [
+    "Compliance review scope[Paragraph]",
+    "cf[10178]",
+    "Compliance review scope"
+   ],
+   "custom": true,
+   "id": "customfield_10178",
+   "key": "customfield_10178",
+   "name": "Compliance review scope",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textarea",
+    "customId": 10178,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Compliance review scope"
+  },
+  {
+   "clauseNames": [
+    "Manager",
+    "Manager[User Picker (multiple users)]",
+    "cf[10058]"
+   ],
+   "custom": true,
+   "id": "customfield_10058",
+   "key": "customfield_10058",
+   "name": "Manager",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multiuserpicker",
+    "customId": 10058,
+    "items": "user",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Manager"
+  },
+  {
+   "clauseNames": [
+    "Details[Paragraph]",
+    "cf[10179]",
+    "Details"
+   ],
+   "custom": true,
+   "id": "customfield_10179",
+   "key": "customfield_10179",
+   "name": "Details",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textarea",
+    "customId": 10179,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Details"
+  },
+  {
+   "clauseNames": [
+    "Last working day[Date]",
+    "Last working day",
+    "cf[10059]"
+   ],
+   "custom": true,
+   "id": "customfield_10059",
+   "key": "customfield_10059",
+   "name": "Last working day",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10059,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Last working day"
+  },
+  {
+   "clauseNames": [
+    "cf[10049]",
+    "Workaround",
+    "Workaround[Paragraph]"
+   ],
+   "custom": true,
+   "id": "customfield_10049",
+   "key": "customfield_10049",
+   "name": "Workaround",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textarea",
+    "customId": 10049,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Workaround"
+  },
+  {
+   "clauseNames": [],
+   "custom": true,
+   "id": "customfield_10729",
+   "key": "customfield_10729",
+   "name": "Status pages",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.modules.servicemanagement.status-pages-entity:status-pages-entity-field-cftype",
+    "customId": 10729,
+    "items": "string",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Status pages"
+  },
+  {
+   "clauseNames": [
+    "subtasks"
+   ],
+   "custom": false,
+   "id": "subtasks",
+   "key": "subtasks",
+   "name": "Sub-tasks",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "items": "issuelinks",
+    "system": "subtasks",
+    "type": "array"
+   },
+   "searchable": false
+  },
+  {
+   "clauseNames": [
+    "Category[Category]",
+    "cf[10160]"
+   ],
+   "custom": true,
+   "id": "customfield_10160",
+   "key": "customfield_10160",
+   "name": "Category",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:jwm-category",
+    "customId": 10160,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Category"
+  },
+  {
+   "clauseNames": [
+    "cf[10040]",
+    "Severity",
+    "Severity[Dropdown]"
+   ],
+   "custom": true,
+   "id": "customfield_10040",
+   "key": "customfield_10040",
+   "name": "Severity",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10040,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Severity"
+  },
+  {
+   "clauseNames": [
+    "Product",
+    "cf[10161]"
+   ],
+   "custom": true,
+   "id": "customfield_10161",
+   "key": "customfield_10161",
+   "name": "Product",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10161,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Product"
+  },
+  {
+   "clauseNames": [
+    "Source[Dropdown]",
+    "cf[10041]",
+    "Source"
+   ],
+   "custom": true,
+   "id": "customfield_10041",
+   "key": "customfield_10041",
+   "name": "Source",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10041,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Source"
+  },
+  {
+   "clauseNames": [
+    "cf[10162]",
+    "Feature"
+   ],
+   "custom": true,
+   "id": "customfield_10162",
+   "key": "customfield_10162",
+   "name": "Feature",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10162,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Feature"
+  },
+  {
+   "clauseNames": [
+    "Implementation plan[Paragraph]",
+    "cf[10042]",
+    "Implementation plan"
+   ],
+   "custom": true,
+   "id": "customfield_10042",
+   "key": "customfield_10042",
+   "name": "Implementation plan",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textarea",
+    "customId": 10042,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Implementation plan"
+  },
+  {
+   "clauseNames": [
+    "cf[10163]",
+    "Product Family"
+   ],
+   "custom": true,
+   "id": "customfield_10163",
+   "key": "customfield_10163",
+   "name": "Product Family",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10163,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Product Family"
+  },
+  {
+   "clauseNames": [
+    "Backout plan",
+    "Backout plan[Paragraph]",
+    "cf[10043]"
+   ],
+   "custom": true,
+   "id": "customfield_10043",
+   "key": "customfield_10043",
+   "name": "Backout plan",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textarea",
+    "customId": 10043,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Backout plan"
+  },
+  {
+   "clauseNames": [
+    "Engineering Team",
+    "cf[10164]"
+   ],
+   "custom": true,
+   "id": "customfield_10164",
+   "key": "customfield_10164",
+   "name": "Engineering Team",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10164,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Engineering Team"
+  },
+  {
+   "clauseNames": [
+    "reporter"
+   ],
+   "custom": false,
+   "id": "reporter",
+   "key": "reporter",
+   "name": "Reporter",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "system": "reporter",
+    "type": "user"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "cf[10044]",
+    "Test plan",
+    "Test plan[Paragraph]"
+   ],
+   "custom": true,
+   "id": "customfield_10044",
+   "key": "customfield_10044",
+   "name": "Test plan",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textarea",
+    "customId": 10044,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Test plan"
+  },
+  {
+   "clauseNames": [
+    "cf[10165]",
+    "Engineering Offering"
+   ],
+   "custom": true,
+   "id": "customfield_10165",
+   "key": "customfield_10165",
+   "name": "Engineering Offering",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10165,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Engineering Offering"
+  },
+  {
+   "clauseNames": [
+    "cf[10045]",
+    "Planned start[Time stamp]",
+    "Planned start"
+   ],
+   "custom": true,
+   "id": "customfield_10045",
+   "key": "customfield_10045",
+   "name": "Planned start",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datetime",
+    "customId": 10045,
+    "type": "datetime"
+   },
+   "searchable": true,
+   "untranslatedName": "Planned start"
+  },
+  {
+   "clauseNames": [
+    "cf[10166]",
+    "Engineering Group"
+   ],
+   "custom": true,
+   "id": "customfield_10166",
+   "key": "customfield_10166",
+   "name": "Engineering Group",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10166,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Engineering Group"
+  },
+  {
+   "clauseNames": [
+    "cf[10046]",
+    "Planned end",
+    "Planned end[Time stamp]"
+   ],
+   "custom": true,
+   "id": "customfield_10046",
+   "key": "customfield_10046",
+   "name": "Planned end",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datetime",
+    "customId": 10046,
+    "type": "datetime"
+   },
+   "searchable": true,
+   "untranslatedName": "Planned end"
+  },
+  {
+   "clauseNames": [
+    "cf[10167]",
+    "Security Offerings"
+   ],
+   "custom": true,
+   "id": "customfield_10167",
+   "key": "customfield_10167",
+   "name": "Security Offerings",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10167,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Security Offerings"
+  },
+  {
+   "clauseNames": [
+    "Investigation reason",
+    "Investigation reason[Dropdown]",
+    "cf[10047]"
+   ],
+   "custom": true,
+   "id": "customfield_10047",
+   "key": "customfield_10047",
+   "name": "Investigation reason",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10047,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Investigation reason"
+  },
+  {
+   "clauseNames": [
+    "Security Team",
+    "cf[10168]"
+   ],
+   "custom": true,
+   "id": "customfield_10168",
+   "key": "customfield_10168",
+   "name": "Security Team",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10168,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Security Team"
+  },
+  {
+   "clauseNames": [
+    "Root cause[Paragraph]",
+    "Root cause",
+    "cf[10048]"
+   ],
+   "custom": true,
+   "id": "customfield_10048",
+   "key": "customfield_10048",
+   "name": "Root cause",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textarea",
+    "customId": 10048,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Root cause"
+  },
+  {
+   "clauseNames": [
+    "Party Name[Short text]",
+    "Party Name",
+    "cf[10169]"
+   ],
+   "custom": true,
+   "id": "customfield_10169",
+   "key": "customfield_10169",
+   "name": "Party Name",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10169,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Party Name"
+  },
+  {
+   "clauseNames": [
+    "cf[10038]",
+    "Affected hardware[Short text]",
+    "Affected hardware"
+   ],
+   "custom": true,
+   "id": "customfield_10038",
+   "key": "customfield_10038",
+   "name": "Affected hardware",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10038,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Affected hardware"
+  },
+  {
+   "clauseNames": [
+    "Approved procurement budget[Number]",
+    "cf[10830]",
+    "Approved procurement budget"
+   ],
+   "custom": true,
+   "id": "customfield_10830",
+   "key": "customfield_10830",
+   "name": "Approved procurement budget",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+    "customId": 10830,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Approved procurement budget"
+  },
+  {
+   "clauseNames": [
+    "cf[10039]",
+    "Affected services"
+   ],
+   "custom": true,
+   "id": "customfield_10039",
+   "key": "customfield_10039",
+   "name": "Affected services",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.service-entity:service-entity-field-cftype",
+    "customId": 10039,
+    "items": "service-entity-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Affected services"
+  },
+  {
+   "clauseNames": [
+    "Justification[Short text]",
+    "Justification",
+    "cf[10831]"
+   ],
+   "custom": true,
+   "id": "customfield_10831",
+   "key": "customfield_10831",
+   "name": "Justification",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10831,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Justification"
+  },
+  {
+   "clauseNames": [
+    "cf[10832]",
+    "Requestor",
+    "Requestor[Short text]"
+   ],
+   "custom": true,
+   "id": "customfield_10832",
+   "key": "customfield_10832",
+   "name": "Requestor",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10832,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Requestor"
+  },
+  {
+   "clauseNames": [
+    "cf[10833]",
+    "Justification[Short text]",
+    "Justification"
+   ],
+   "custom": true,
+   "id": "customfield_10833",
+   "key": "customfield_10833",
+   "name": "Justification",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10833,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10124"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Justification"
+  },
+  {
+   "clauseNames": [
+    "Requestor",
+    "cf[10834]",
+    "Requestor[Short text]"
+   ],
+   "custom": true,
+   "id": "customfield_10834",
+   "key": "customfield_10834",
+   "name": "Requestor",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10834,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10124"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Requestor"
+  },
+  {
+   "clauseNames": [
+    "Justification[Short text]",
+    "Justification",
+    "cf[10835]"
+   ],
+   "custom": true,
+   "id": "customfield_10835",
+   "key": "customfield_10835",
+   "name": "Justification",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10835,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Justification"
+  },
+  {
+   "clauseNames": [
+    "cf[10836]",
+    "Requestor",
+    "Requestor[Short text]"
+   ],
+   "custom": true,
+   "id": "customfield_10836",
+   "key": "customfield_10836",
+   "name": "Requestor",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10836,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Requestor"
+  },
+  {
+   "clauseNames": [
+    "cf[10837]",
+    "Channels"
+   ],
+   "custom": true,
+   "id": "customfield_10837",
+   "key": "customfield_10837",
+   "name": "Channels",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk.customer-context:sd-csm-source-channel",
+    "customId": 10837,
+    "items": "sd-csm-source-channel",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Channels"
+  },
+  {
+   "clauseNames": [
+    "Entitlement",
+    "cf[10838]"
+   ],
+   "custom": true,
+   "id": "customfield_10838",
+   "key": "customfield_10838",
+   "name": "Entitlement",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk.customer-context:sd-csm-entitlement",
+    "customId": 10838,
+    "items": "sd-csm-entitlement",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Entitlement"
+  },
+  {
+   "clauseNames": [
+    "progress"
+   ],
+   "custom": false,
+   "id": "progress",
+   "key": "progress",
+   "name": "Progress",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "progress",
+    "type": "progress"
+   },
+   "searchable": false
+  },
+  {
+   "clauseNames": [
+    "cf[10839]",
+    "Organization"
+   ],
+   "custom": true,
+   "id": "customfield_10839",
+   "key": "customfield_10839",
+   "name": "Organization",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk.customer-context:sd-csm-organization",
+    "customId": 10839,
+    "items": "sd-csm-organization",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Organization"
+  },
+  {
+   "clauseNames": [
+    "votes"
+   ],
+   "custom": false,
+   "id": "votes",
+   "key": "votes",
+   "name": "Votes",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "votes",
+    "type": "votes"
+   },
+   "searchable": false
+  },
+  {
+   "clauseNames": [],
+   "custom": false,
+   "id": "worklog",
+   "key": "worklog",
+   "name": "Log Work",
+   "navigable": false,
+   "orderable": true,
+   "schema": {
+    "items": "worklog",
+    "system": "worklog",
+    "type": "array"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "issuetype",
+    "type",
+    "worktype"
+   ],
+   "custom": false,
+   "id": "issuetype",
+   "key": "issuetype",
+   "name": "Issue Type",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "system": "issuetype",
+    "type": "issuetype"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "HR Sensitive",
+    "cf[10150]",
+    "HR Sensitive[Checkboxes]"
+   ],
+   "custom": true,
+   "id": "customfield_10150",
+   "key": "customfield_10150",
+   "name": "HR Sensitive",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes",
+    "customId": 10150,
+    "items": "option",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "HR Sensitive"
+  },
+  {
+   "clauseNames": [
+    "cf[10151]",
+    "Employee Requesting Transfer"
+   ],
+   "custom": true,
+   "id": "customfield_10151",
+   "key": "customfield_10151",
+   "name": "Employee Requesting Transfer",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10151,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Employee Requesting Transfer"
+  },
+  {
+   "clauseNames": [
+    "cf[10393]",
+    "Teams",
+    "Teams[Checkboxes]"
+   ],
+   "custom": true,
+   "id": "customfield_10393",
+   "key": "customfield_10393",
+   "name": "Teams",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes",
+    "customId": 10393,
+    "items": "option",
+    "type": "array"
+   },
+   "scope": {
+    "project": {
+     "id": "10124"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Teams"
+  },
+  {
+   "clauseNames": [
+    "project",
+    "spaceJira"
+   ],
+   "custom": false,
+   "id": "project",
+   "key": "project",
+   "name": "Project",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "project",
+    "type": "project"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "cf[10031]",
+    "Story Points[Number]",
+    "Story Points"
+   ],
+   "custom": true,
+   "id": "customfield_10031",
+   "key": "customfield_10031",
+   "name": "Story Points",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+    "customId": 10031,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Story Points"
+  },
+  {
+   "clauseNames": [
+    "cf[10152]",
+    "Transfer Department"
+   ],
+   "custom": true,
+   "id": "customfield_10152",
+   "key": "customfield_10152",
+   "name": "Transfer Department",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10152,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Transfer Department"
+  },
+  {
+   "clauseNames": [
+    "Transfer Role",
+    "cf[10153]"
+   ],
+   "custom": true,
+   "id": "customfield_10153",
+   "key": "customfield_10153",
+   "name": "Transfer Role",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10153,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Transfer Role"
+  },
+  {
+   "clauseNames": [
+    "Current SW Asset(s)",
+    "cf[10154]"
+   ],
+   "custom": true,
+   "id": "customfield_10154",
+   "key": "customfield_10154",
+   "name": "Current SW Asset(s)",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10154,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Current SW Asset(s)"
+  },
+  {
+   "clauseNames": [
+    "Request language",
+    "cf[10033]"
+   ],
+   "custom": true,
+   "id": "customfield_10033",
+   "key": "customfield_10033",
+   "name": "Request language",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk.servicedesk-lingo-integration-plugin:sd-request-language",
+    "customId": 10033,
+    "type": "sd-request-lang"
+   },
+   "searchable": true,
+   "untranslatedName": "Request language"
+  },
+  {
+   "clauseNames": [
+    "cf[10155]",
+    "Open forms"
+   ],
+   "custom": true,
+   "id": "customfield_10155",
+   "key": "customfield_10155",
+   "name": "Open forms",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.proforma-managed-fields:forms-open-field-cftype",
+    "customId": 10155,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Open forms"
+  },
+  {
+   "clauseNames": [
+    "Urgency[Dropdown]",
+    "Urgency",
+    "cf[10034]"
+   ],
+   "custom": true,
+   "id": "customfield_10034",
+   "key": "customfield_10034",
+   "name": "Urgency",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10034,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Urgency"
+  },
+  {
+   "clauseNames": [
+    "cf[10035]",
+    "Pending reason",
+    "Pending reason[Dropdown]"
+   ],
+   "custom": true,
+   "id": "customfield_10035",
+   "key": "customfield_10035",
+   "name": "Pending reason",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10035,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Pending reason"
+  },
+  {
+   "clauseNames": [
+    "cf[10156]",
+    "Submitted forms"
+   ],
+   "custom": true,
+   "id": "customfield_10156",
+   "key": "customfield_10156",
+   "name": "Submitted forms",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.proforma-managed-fields:forms-submitted-field-cftype",
+    "customId": 10156,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Submitted forms"
+  },
+  {
+   "clauseNames": [
+    "Product categorization[Select List (cascading)]",
+    "Product categorization",
+    "cf[10036]"
+   ],
+   "custom": true,
+   "id": "customfield_10036",
+   "key": "customfield_10036",
+   "name": "Product categorization",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:cascadingselect",
+    "customId": 10036,
+    "type": "option-with-child"
+   },
+   "searchable": true,
+   "untranslatedName": "Product categorization"
+  },
+  {
+   "clauseNames": [
+    "cf[10157]",
+    "Locked forms"
+   ],
+   "custom": true,
+   "id": "customfield_10157",
+   "key": "customfield_10157",
+   "name": "Locked forms",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.proforma-managed-fields:forms-locked-field-cftype",
+    "customId": 10157,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Locked forms"
+  },
+  {
+   "clauseNames": [
+    "Operational categorization[Select List (cascading)]",
+    "Operational categorization",
+    "cf[10037]"
+   ],
+   "custom": true,
+   "id": "customfield_10037",
+   "key": "customfield_10037",
+   "name": "Operational categorization",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:cascadingselect",
+    "customId": 10037,
+    "type": "option-with-child"
+   },
+   "searchable": true,
+   "untranslatedName": "Operational categorization"
+  },
+  {
+   "clauseNames": [
+    "cf[10158]",
+    "Total forms"
+   ],
+   "custom": true,
+   "id": "customfield_10158",
+   "key": "customfield_10158",
+   "name": "Total forms",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.proforma-managed-fields:forms-total-field-cftype",
+    "customId": 10158,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Total forms"
+  },
+  {
+   "clauseNames": [
+    "cf[10027]",
+    "Request participants"
+   ],
+   "custom": true,
+   "id": "customfield_10027",
+   "key": "customfield_10027",
+   "name": "Request participants",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk:sd-request-participants",
+    "customId": 10027,
+    "items": "user",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Request participants"
+  },
+  {
+   "clauseNames": [
+    "Kudos Type",
+    "Kudos Type[Radio Buttons]",
+    "cf[10148]"
+   ],
+   "custom": true,
+   "id": "customfield_10148",
+   "key": "customfield_10148",
+   "name": "Kudos Type",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:radiobuttons",
+    "customId": 10148,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Kudos Type"
+  },
+  {
+   "clauseNames": [
+    "cf[10028]",
+    "Satisfaction"
+   ],
+   "custom": true,
+   "id": "customfield_10028",
+   "key": "customfield_10028",
+   "name": "Satisfaction",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk:sd-request-feedback",
+    "customId": 10028,
+    "type": "sd-feedback"
+   },
+   "searchable": true,
+   "untranslatedName": "Satisfaction"
+  },
+  {
+   "clauseNames": [
+    "cf[10149]",
+    "Company Value[Dropdown]",
+    "Company Value"
+   ],
+   "custom": true,
+   "id": "customfield_10149",
+   "key": "customfield_10149",
+   "name": "Company Value",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10149,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Company Value"
+  },
+  {
+   "clauseNames": [
+    "Delivery date",
+    "Delivery date[Date]",
+    "cf[10820]"
+   ],
+   "custom": true,
+   "id": "customfield_10820",
+   "key": "customfield_10820",
+   "name": "Delivery date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10820,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Delivery date"
+  },
+  {
+   "clauseNames": [
+    "Satisfaction date",
+    "cf[10029]"
+   ],
+   "custom": true,
+   "id": "customfield_10029",
+   "key": "customfield_10029",
+   "name": "Satisfaction date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk:sd-request-feedback-date",
+    "customId": 10029,
+    "type": "datetime"
+   },
+   "searchable": true,
+   "untranslatedName": "Satisfaction date"
+  },
+  {
+   "clauseNames": [
+    "cf[10821]",
+    "Ship from"
+   ],
+   "custom": true,
+   "id": "customfield_10821",
+   "key": "customfield_10821",
+   "name": "Ship from",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10821,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Ship from"
+  },
+  {
+   "clauseNames": [
+    "cf[10822]",
+    "Refresh Hardware model"
+   ],
+   "custom": true,
+   "id": "customfield_10822",
+   "key": "customfield_10822",
+   "name": "Refresh Hardware model",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10822,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Refresh Hardware model"
+  },
+  {
+   "clauseNames": [
+    "New hardware",
+    "cf[10823]"
+   ],
+   "custom": true,
+   "id": "customfield_10823",
+   "key": "customfield_10823",
+   "name": "New hardware",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10823,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "New hardware"
+  },
+  {
+   "clauseNames": [
+    "Source stockroom",
+    "cf[10824]"
+   ],
+   "custom": true,
+   "id": "customfield_10824",
+   "key": "customfield_10824",
+   "name": "Source stockroom",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10824,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Source stockroom"
+  },
+  {
+   "clauseNames": [
+    "resolutiondate",
+    "resolved"
+   ],
+   "custom": false,
+   "id": "resolutiondate",
+   "key": "resolutiondate",
+   "name": "Resolved",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "resolutiondate",
+    "type": "datetime"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "cf[10825]",
+    "Disposal vendor"
+   ],
+   "custom": true,
+   "id": "customfield_10825",
+   "key": "customfield_10825",
+   "name": "Disposal vendor",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10825,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Disposal vendor"
+  },
+  {
+   "clauseNames": [
+    "Fulfilment date[Date]",
+    "cf[10826]",
+    "Fulfilment date"
+   ],
+   "custom": true,
+   "id": "customfield_10826",
+   "key": "customfield_10826",
+   "name": "Fulfilment date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10826,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Fulfilment date"
+  },
+  {
+   "clauseNames": [
+    "cf[10827]",
+    "Transfer completion date",
+    "Transfer completion date[Date]"
+   ],
+   "custom": true,
+   "id": "customfield_10827",
+   "key": "customfield_10827",
+   "name": "Transfer completion date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10827,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Transfer completion date"
+  },
+  {
+   "clauseNames": [
+    "cf[10828]",
+    "Affected hardware"
+   ],
+   "custom": true,
+   "id": "customfield_10828",
+   "key": "customfield_10828",
+   "name": "Affected hardware",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10828,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Affected hardware"
+  },
+  {
+   "clauseNames": [
+    "Shipping tracking ID[Short text]",
+    "cf[10829]",
+    "Shipping tracking ID"
+   ],
+   "custom": true,
+   "id": "customfield_10829",
+   "key": "customfield_10829",
+   "name": "Shipping tracking ID",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10829,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Shipping tracking ID"
+  },
+  {
+   "clauseNames": [
+    "watchers"
+   ],
+   "custom": false,
+   "id": "watches",
+   "key": "watches",
+   "name": "Watchers",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "watches",
+    "type": "watches"
+   },
+   "searchable": false
+  },
+  {
+   "clauseNames": [
+    "cf[10261]",
+    "Time to approval"
+   ],
+   "custom": true,
+   "id": "customfield_10261",
+   "key": "customfield_10261",
+   "name": "Time to approval",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk:sd-sla-field",
+    "customId": 10261,
+    "type": "sd-servicelevelagreement"
+   },
+   "searchable": true,
+   "untranslatedName": "Time to approval"
+  },
+  {
+   "clauseNames": [
+    "Team (Jira Align)[Dropdown]",
+    "cf[10140]",
+    "Team (Jira Align)"
+   ],
+   "custom": true,
+   "id": "customfield_10140",
+   "key": "customfield_10140",
+   "name": "Team (Jira Align)",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10140,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Team (Jira Align)"
+  },
+  {
+   "clauseNames": [
+    "cf[10020]",
+    "Sprint"
+   ],
+   "custom": true,
+   "id": "customfield_10020",
+   "key": "customfield_10020",
+   "name": "Sprint",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.pyxis.greenhopper.jira:gh-sprint",
+    "customId": 10020,
+    "items": "json",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Sprint"
+  },
+  {
+   "clauseNames": [
+    "cf[10141]",
+    "Jira Align Why Definition[Paragraph]",
+    "Jira Align Why Definition"
+   ],
+   "custom": true,
+   "id": "customfield_10141",
+   "key": "customfield_10141",
+   "name": "Jira Align Why Definition",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textarea",
+    "customId": 10141,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Jira Align Why Definition"
+  },
+  {
+   "clauseNames": [
+    "Flagged",
+    "Flagged[Checkboxes]",
+    "cf[10021]"
+   ],
+   "custom": true,
+   "id": "customfield_10021",
+   "key": "customfield_10021",
+   "name": "Flagged",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes",
+    "customId": 10021,
+    "items": "option",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Flagged"
+  },
+  {
+   "clauseNames": [
+    "Work category",
+    "cf[10142]"
+   ],
+   "custom": true,
+   "id": "customfield_10142",
+   "key": "customfield_10142",
+   "name": "Work category",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.work-category-field:work-category-field-cftype",
+    "customId": 10142,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Work category"
+  },
+  {
+   "clauseNames": [
+    "Target start",
+    "cf[10022]"
+   ],
+   "custom": true,
+   "id": "customfield_10022",
+   "key": "customfield_10022",
+   "name": "Target start",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jpo:jpo-custom-field-baseline-start",
+    "customId": 10022,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Target start"
+  },
+  {
+   "clauseNames": [
+    "cf[10143]",
+    "Reporter Asset(s)"
+   ],
+   "custom": true,
+   "id": "customfield_10143",
+   "key": "customfield_10143",
+   "name": "Reporter Asset(s)",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10143,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Reporter Asset(s)"
+  },
+  {
+   "clauseNames": [
+    "cf[10023]",
+    "Target end"
+   ],
+   "custom": true,
+   "id": "customfield_10023",
+   "key": "customfield_10023",
+   "name": "Target end",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jpo:jpo-custom-field-baseline-end",
+    "customId": 10023,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Target end"
+  },
+  {
+   "clauseNames": [
+    "cf[10144]",
+    "Major incident"
+   ],
+   "custom": true,
+   "id": "customfield_10144",
+   "key": "customfield_10144",
+   "name": "Major incident",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.modules.servicemanagement.major-incident-entity:major-incident-entity-field-cftype",
+    "customId": 10144,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Major incident"
+  },
+  {
+   "clauseNames": [
+    "cf[10024]",
+    "[CHART] Date of First Response[Date of first response]",
+    "[CHART] Date of First Response"
+   ],
+   "custom": true,
+   "id": "customfield_10024",
+   "key": "customfield_10024",
+   "name": "[CHART] Date of First Response",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.ext.charting:firstresponsedate",
+    "customId": 10024,
+    "type": "datetime"
+   },
+   "searchable": true,
+   "untranslatedName": "[CHART] Date of First Response"
+  },
+  {
+   "clauseNames": [
+    "cf[10145]",
+    "Access Level",
+    "Access Level[Dropdown]"
+   ],
+   "custom": true,
+   "id": "customfield_10145",
+   "key": "customfield_10145",
+   "name": "Access Level",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10145,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Access Level"
+  },
+  {
+   "clauseNames": [
+    "[CHART] Time in Status[Time in Status]",
+    "cf[10025]",
+    "[CHART] Time in Status"
+   ],
+   "custom": true,
+   "id": "customfield_10025",
+   "key": "customfield_10025",
+   "name": "[CHART] Time in Status",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.ext.charting:timeinstatus",
+    "customId": 10025,
+    "type": "any"
+   },
+   "searchable": true,
+   "untranslatedName": "[CHART] Time in Status"
+  },
+  {
+   "clauseNames": [
+    "Approvals",
+    "cf[10026]",
+    "Approvals[Approvals]"
+   ],
+   "custom": true,
+   "id": "customfield_10026",
+   "key": "customfield_10026",
+   "name": "Approvals",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk.approvals-plugin:sd-approvals",
+    "customId": 10026,
+    "type": "sd-approvals"
+   },
+   "searchable": true,
+   "untranslatedName": "Approvals"
+  },
+  {
+   "clauseNames": [
+    "cf[10147]",
+    "Employee"
+   ],
+   "custom": true,
+   "id": "customfield_10147",
+   "key": "customfield_10147",
+   "name": "Employee",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10147,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Employee"
+  },
+  {
+   "clauseNames": [
+    "Leaving Employee",
+    "cf[10137]"
+   ],
+   "custom": true,
+   "id": "customfield_10137",
+   "key": "customfield_10137",
+   "name": "Leaving Employee",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10137,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Leaving Employee"
+  },
+  {
+   "clauseNames": [
+    "cf[10016]",
+    "Story point estimate"
+   ],
+   "custom": true,
+   "id": "customfield_10016",
+   "key": "customfield_10016",
+   "name": "Story point estimate",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.pyxis.greenhopper.jira:jsw-story-points",
+    "customId": 10016,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Story point estimate"
+  },
+  {
+   "clauseNames": [
+    "cf[10017]",
+    "Issue color"
+   ],
+   "custom": true,
+   "id": "customfield_10017",
+   "key": "customfield_10017",
+   "name": "Issue color",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.pyxis.greenhopper.jira:jsw-issue-color",
+    "customId": 10017,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Issue color"
+  },
+  {
+   "clauseNames": [
+    "cf[10138]",
+    "Time to review emergency change"
+   ],
+   "custom": true,
+   "id": "customfield_10138",
+   "key": "customfield_10138",
+   "name": "Time to review emergency change",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk:sd-sla-field",
+    "customId": 10138,
+    "type": "sd-servicelevelagreement"
+   },
+   "searchable": true,
+   "untranslatedName": "Time to review emergency change"
+  },
+  {
+   "clauseNames": [
+    "Parent Link",
+    "cf[10018]"
+   ],
+   "custom": true,
+   "id": "customfield_10018",
+   "key": "customfield_10018",
+   "name": "Parent Link",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jpo:jpo-custom-field-parent",
+    "customId": 10018,
+    "type": "any"
+   },
+   "searchable": true,
+   "untranslatedName": "Parent Link"
+  },
+  {
+   "clauseNames": [
+    "Consumable Asset",
+    "cf[10139]"
+   ],
+   "custom": true,
+   "id": "customfield_10139",
+   "key": "customfield_10139",
+   "name": "Consumable Asset",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10139,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Consumable Asset"
+  },
+  {
+   "clauseNames": [
+    "cf[10810]",
+    "Disposal method",
+    "Disposal method[Dropdown]"
+   ],
+   "custom": true,
+   "id": "customfield_10810",
+   "key": "customfield_10810",
+   "name": "Disposal method",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10810,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Disposal method"
+  },
+  {
+   "clauseNames": [
+    "cf[10019]",
+    "Rank"
+   ],
+   "custom": true,
+   "id": "customfield_10019",
+   "key": "customfield_10019",
+   "name": "Rank",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.pyxis.greenhopper.jira:gh-lexo-rank",
+    "customId": 10019,
+    "type": "any"
+   },
+   "searchable": true,
+   "untranslatedName": "Rank"
+  },
+  {
+   "clauseNames": [
+    "cf[10811]",
+    "Shipping date[Date]",
+    "Shipping date"
+   ],
+   "custom": true,
+   "id": "customfield_10811",
+   "key": "customfield_10811",
+   "name": "Shipping date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10811,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Shipping date"
+  },
+  {
+   "clauseNames": [
+    "Target Hardware refresh date[Date]",
+    "cf[10812]",
+    "Target Hardware refresh date"
+   ],
+   "custom": true,
+   "id": "customfield_10812",
+   "key": "customfield_10812",
+   "name": "Target Hardware refresh date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10812,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Target Hardware refresh date"
+  },
+  {
+   "clauseNames": [
+    "Total hardware in stock[Number]",
+    "Total hardware in stock",
+    "cf[10813]"
+   ],
+   "custom": true,
+   "id": "customfield_10813",
+   "key": "customfield_10813",
+   "name": "Total hardware in stock",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+    "customId": 10813,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Total hardware in stock"
+  },
+  {
+   "clauseNames": [
+    "cf[10814]",
+    "Receiver"
+   ],
+   "custom": true,
+   "id": "customfield_10814",
+   "key": "customfield_10814",
+   "name": "Receiver",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10814,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Receiver"
+  },
+  {
+   "clauseNames": [
+    "Procurement completion date[Date]",
+    "cf[10815]",
+    "Procurement completion date"
+   ],
+   "custom": true,
+   "id": "customfield_10815",
+   "key": "customfield_10815",
+   "name": "Procurement completion date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10815,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Procurement completion date"
+  },
+  {
+   "clauseNames": [
+    "Stockroom",
+    "cf[10816]"
+   ],
+   "custom": true,
+   "id": "customfield_10816",
+   "key": "customfield_10816",
+   "name": "Stockroom",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10816,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Stockroom"
+  },
+  {
+   "clauseNames": [
+    "Shipping vendor",
+    "cf[10817]"
+   ],
+   "custom": true,
+   "id": "customfield_10817",
+   "key": "customfield_10817",
+   "name": "Shipping vendor",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10817,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Shipping vendor"
+  },
+  {
+   "clauseNames": [
+    "cf[10818]",
+    "Associated Cost",
+    "Associated Cost[Number]"
+   ],
+   "custom": true,
+   "id": "customfield_10818",
+   "key": "customfield_10818",
+   "name": "Associated Cost",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+    "customId": 10818,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Associated Cost"
+  },
+  {
+   "clauseNames": [
+    "cf[10819]",
+    "Ship to"
+   ],
+   "custom": true,
+   "id": "customfield_10819",
+   "key": "customfield_10819",
+   "name": "Ship to",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10819,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Ship to"
+  },
+  {
+   "clauseNames": [
+    "updated",
+    "updatedDate"
+   ],
+   "custom": false,
+   "id": "updated",
+   "key": "updated",
+   "name": "Updated",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "updated",
+    "type": "datetime"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "originalEstimate",
+    "timeoriginalestimate"
+   ],
+   "custom": false,
+   "id": "timeoriginalestimate",
+   "key": "timeoriginalestimate",
+   "name": "Original estimate",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "timeoriginalestimate",
+    "type": "number"
+   },
+   "searchable": false
+  },
+  {
+   "clauseNames": [
+    "cf[10371]",
+    "Effort[Rating]",
+    "Effort"
+   ],
+   "custom": true,
+   "id": "customfield_10371",
+   "key": "customfield_10371",
+   "name": "Effort",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:rating",
+    "customId": 10371,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10124"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Effort"
+  },
+  {
+   "clauseNames": [
+    "Facilities Asset(s)",
+    "cf[10492]"
+   ],
+   "custom": true,
+   "id": "customfield_10492",
+   "key": "customfield_10492",
+   "name": "Facilities Asset(s)",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10492,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Facilities Asset(s)"
+  },
+  {
+   "clauseNames": [
+    "Employee Equipment Needed[Dropdown]",
+    "cf[10130]",
+    "Employee Equipment Needed"
+   ],
+   "custom": true,
+   "id": "customfield_10130",
+   "key": "customfield_10130",
+   "name": "Employee Equipment Needed",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10130,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Employee Equipment Needed"
+  },
+  {
+   "clauseNames": [
+    "description"
+   ],
+   "custom": false,
+   "id": "description",
+   "key": "description",
+   "name": "Description",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "system": "description",
+    "type": "string"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "Idea short description",
+    "cf[10372]",
+    "Idea short description[Short text]"
+   ],
+   "custom": true,
+   "id": "customfield_10372",
+   "key": "customfield_10372",
+   "name": "Idea short description",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10372,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10124"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Idea short description"
+  },
+  {
+   "clauseNames": [
+    "Facilities Equipment",
+    "cf[10493]"
+   ],
+   "custom": true,
+   "id": "customfield_10493",
+   "key": "customfield_10493",
+   "name": "Facilities Equipment",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10493,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Facilities Equipment"
+  },
+  {
+   "clauseNames": [
+    "Request Type",
+    "cf[10010]"
+   ],
+   "custom": true,
+   "id": "customfield_10010",
+   "key": "customfield_10010",
+   "name": "Request Type",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk:vp-origin",
+    "customId": 10010,
+    "type": "sd-customerrequesttype"
+   },
+   "searchable": true,
+   "untranslatedName": "Request Type"
+  },
+  {
+   "clauseNames": [
+    "Employee Department",
+    "cf[10131]"
+   ],
+   "custom": true,
+   "id": "customfield_10131",
+   "key": "customfield_10131",
+   "name": "Employee Department",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10131,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Employee Department"
+  },
+  {
+   "clauseNames": [
+    "Epic Name",
+    "cf[10011]"
+   ],
+   "custom": true,
+   "id": "customfield_10011",
+   "key": "customfield_10011",
+   "name": "Epic Name",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.pyxis.greenhopper.jira:gh-epic-label",
+    "customId": 10011,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Epic Name"
+  },
+  {
+   "clauseNames": [
+    "cf[10132]",
+    "Employee Team(s)"
+   ],
+   "custom": true,
+   "id": "customfield_10132",
+   "key": "customfield_10132",
+   "name": "Employee Team(s)",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10132,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Employee Team(s)"
+  },
+  {
+   "clauseNames": [
+    "Documents[URL Field]",
+    "cf[10374]",
+    "Documents"
+   ],
+   "custom": true,
+   "id": "customfield_10374",
+   "key": "customfield_10374",
+   "name": "Documents",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:url",
+    "customId": 10374,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10124"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Documents"
+  },
+  {
+   "clauseNames": [
+    "Epic Status",
+    "cf[10012]"
+   ],
+   "custom": true,
+   "id": "customfield_10012",
+   "key": "customfield_10012",
+   "name": "Epic Status",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.pyxis.greenhopper.jira:gh-epic-status",
+    "customId": 10012,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Epic Status"
+  },
+  {
+   "clauseNames": [
+    "cf[10133]",
+    "Employee Type"
+   ],
+   "custom": true,
+   "id": "customfield_10133",
+   "key": "customfield_10133",
+   "name": "Employee Type",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10133,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Employee Type"
+  },
+  {
+   "clauseNames": [
+    "cf[10013]",
+    "Epic Color"
+   ],
+   "custom": true,
+   "id": "customfield_10013",
+   "key": "customfield_10013",
+   "name": "Epic Color",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.pyxis.greenhopper.jira:gh-epic-color",
+    "customId": 10013,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Epic Color"
+  },
+  {
+   "clauseNames": [
+    "cf[10134]",
+    "Employee Manager"
+   ],
+   "custom": true,
+   "id": "customfield_10134",
+   "key": "customfield_10134",
+   "name": "Employee Manager",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10134,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Employee Manager"
+  },
+  {
+   "clauseNames": [
+    "Triaged[Checkbox]",
+    "cf[10376]",
+    "Triaged"
+   ],
+   "custom": true,
+   "id": "customfield_10376",
+   "key": "customfield_10376",
+   "name": "Triaged",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:boolean",
+    "customId": 10376,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Triaged"
+  },
+  {
+   "clauseNames": [
+    "cf[10135]",
+    "Suggested Laptop"
+   ],
+   "custom": true,
+   "id": "customfield_10135",
+   "key": "customfield_10135",
+   "name": "Suggested Laptop",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10135,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Suggested Laptop"
+  },
+  {
+   "clauseNames": [
+    "Triaged[Checkbox]",
+    "Triaged",
+    "cf[10377]"
+   ],
+   "custom": true,
+   "id": "customfield_10377",
+   "key": "customfield_10377",
+   "name": "Triaged",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:boolean",
+    "customId": 10377,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10124"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Triaged"
+  },
+  {
+   "clauseNames": [
+    "cf[10014]",
+    "Epic Link"
+   ],
+   "custom": true,
+   "id": "customfield_10014",
+   "key": "customfield_10014",
+   "name": "Epic Link",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.pyxis.greenhopper.jira:gh-epic-link",
+    "customId": 10014,
+    "type": "any"
+   },
+   "searchable": true,
+   "untranslatedName": "Epic Link"
+  },
+  {
+   "clauseNames": [],
+   "custom": false,
+   "id": "timetracking",
+   "key": "timetracking",
+   "name": "Time tracking",
+   "navigable": false,
+   "orderable": true,
+   "schema": {
+    "system": "timetracking",
+    "type": "timetracking"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "cf[10136]",
+    "Suggested Subscriptions"
+   ],
+   "custom": true,
+   "id": "customfield_10136",
+   "key": "customfield_10136",
+   "name": "Suggested Subscriptions",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10136,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Suggested Subscriptions"
+  },
+  {
+   "clauseNames": [
+    "cf[10015]",
+    "Start date",
+    "Start date[Date]"
+   ],
+   "custom": true,
+   "id": "customfield_10015",
+   "key": "customfield_10015",
+   "name": "Start date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10015,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Start date"
+  },
+  {
+   "clauseNames": [
+    "Change type[Dropdown]",
+    "cf[10005]",
+    "Change type"
+   ],
+   "custom": true,
+   "id": "customfield_10005",
+   "key": "customfield_10005",
+   "name": "Change type",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10005,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Change type"
+  },
+  {
+   "clauseNames": [
+    "cf[10126]",
+    "Employee Asset(s)"
+   ],
+   "custom": true,
+   "id": "customfield_10126",
+   "key": "customfield_10126",
+   "name": "Employee Asset(s)",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10126,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Employee Asset(s)"
+  },
+  {
+   "clauseNames": [
+    "cf[10006]",
+    "Change risk",
+    "Change risk[Dropdown]"
+   ],
+   "custom": true,
+   "id": "customfield_10006",
+   "key": "customfield_10006",
+   "name": "Change risk",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10006,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Change risk"
+  },
+  {
+   "clauseNames": [
+    "cf[10127]",
+    "Requested Asset"
+   ],
+   "custom": true,
+   "id": "customfield_10127",
+   "key": "customfield_10127",
+   "name": "Requested Asset",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10127,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Requested Asset"
+  },
+  {
+   "clauseNames": [
+    "Change reason",
+    "Change reason[Dropdown]",
+    "cf[10007]"
+   ],
+   "custom": true,
+   "id": "customfield_10007",
+   "key": "customfield_10007",
+   "name": "Change reason",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10007,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Change reason"
+  },
+  {
+   "clauseNames": [],
+   "custom": true,
+   "id": "customfield_10128",
+   "key": "customfield_10128",
+   "name": "Responders",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.modules.servicemanagement.responders-entity:responders-entity-field-cftype",
+    "customId": 10128,
+    "items": "string",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Responders"
+  },
+  {
+   "clauseNames": [
+    "Change start date[Time stamp]",
+    "cf[10008]",
+    "Change start date"
+   ],
+   "custom": true,
+   "id": "customfield_10008",
+   "key": "customfield_10008",
+   "name": "Change start date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datetime",
+    "customId": 10008,
+    "type": "datetime"
+   },
+   "searchable": true,
+   "untranslatedName": "Change start date"
+  },
+  {
+   "clauseNames": [
+    "Employee Role",
+    "cf[10129]"
+   ],
+   "custom": true,
+   "id": "customfield_10129",
+   "key": "customfield_10129",
+   "name": "Employee Role",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10129,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Employee Role"
+  },
+  {
+   "clauseNames": [
+    "cf[10800]",
+    "Hardware assigned to"
+   ],
+   "custom": true,
+   "id": "customfield_10800",
+   "key": "customfield_10800",
+   "name": "Hardware assigned to",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10800,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Hardware assigned to"
+  },
+  {
+   "clauseNames": [
+    "Change completion date",
+    "cf[10009]",
+    "Change completion date[Time stamp]"
+   ],
+   "custom": true,
+   "id": "customfield_10009",
+   "key": "customfield_10009",
+   "name": "Change completion date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datetime",
+    "customId": 10009,
+    "type": "datetime"
+   },
+   "searchable": true,
+   "untranslatedName": "Change completion date"
+  },
+  {
+   "clauseNames": [
+    "cf[10801]",
+    "Hardware model"
+   ],
+   "custom": true,
+   "id": "customfield_10801",
+   "key": "customfield_10801",
+   "name": "Hardware model",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10801,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Hardware model"
+  },
+  {
+   "clauseNames": [
+    "Disposal completion date",
+    "Disposal completion date[Date]",
+    "cf[10802]"
+   ],
+   "custom": true,
+   "id": "customfield_10802",
+   "key": "customfield_10802",
+   "name": "Disposal completion date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10802,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Disposal completion date"
+  },
+  {
+   "clauseNames": [
+    "cf[10803]",
+    "Approved procurement vendor"
+   ],
+   "custom": true,
+   "id": "customfield_10803",
+   "key": "customfield_10803",
+   "name": "Approved procurement vendor",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10803,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Approved procurement vendor"
+  },
+  {
+   "clauseNames": [
+    "cf[10804]",
+    "Hardware"
+   ],
+   "custom": true,
+   "id": "customfield_10804",
+   "key": "customfield_10804",
+   "name": "Hardware",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10804,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Hardware"
+  },
+  {
+   "clauseNames": [
+    "cf[10805]",
+    "Approved procurement quantity",
+    "Approved procurement quantity[Number]"
+   ],
+   "custom": true,
+   "id": "customfield_10805",
+   "key": "customfield_10805",
+   "name": "Approved procurement quantity",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+    "customId": 10805,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Approved procurement quantity"
+  },
+  {
+   "clauseNames": [
+    "cf[10806]",
+    "Replacement hardware"
+   ],
+   "custom": true,
+   "id": "customfield_10806",
+   "key": "customfield_10806",
+   "name": "Replacement hardware",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10806,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Replacement hardware"
+  },
+  {
+   "clauseNames": [
+    "cf[10807]",
+    "Target stockroom"
+   ],
+   "custom": true,
+   "id": "customfield_10807",
+   "key": "customfield_10807",
+   "name": "Target stockroom",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10807,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Target stockroom"
+  },
+  {
+   "clauseNames": [
+    "Transfer start date[Date]",
+    "cf[10808]",
+    "Transfer start date"
+   ],
+   "custom": true,
+   "id": "customfield_10808",
+   "key": "customfield_10808",
+   "name": "Transfer start date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10808,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Transfer start date"
+  },
+  {
+   "clauseNames": [
+    "Linked Hardware",
+    "cf[10809]"
+   ],
+   "custom": true,
+   "id": "customfield_10809",
+   "key": "customfield_10809",
+   "name": "Linked Hardware",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10809,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Linked Hardware"
+  },
+  {
+   "clauseNames": [
+    "summary"
+   ],
+   "custom": false,
+   "id": "summary",
+   "key": "summary",
+   "name": "Summary",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "system": "summary",
+    "type": "string"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "Purchase Order Number[Short text]",
+    "Purchase Order Number",
+    "cf[10120]"
+   ],
+   "custom": true,
+   "id": "customfield_10120",
+   "key": "customfield_10120",
+   "name": "Purchase Order Number",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10120,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Purchase Order Number"
+  },
+  {
+   "clauseNames": [
+    "cf[10000]",
+    "development"
+   ],
+   "custom": true,
+   "id": "customfield_10000",
+   "key": "customfield_10000",
+   "name": "Development",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.jira-development-integration-plugin:devsummarycf",
+    "customId": 10000,
+    "type": "any"
+   },
+   "searchable": true,
+   "untranslatedName": "development"
+  },
+  {
+   "clauseNames": [
+    "Asset Tag[Short text]",
+    "Asset Tag",
+    "cf[10121]"
+   ],
+   "custom": true,
+   "id": "customfield_10121",
+   "key": "customfield_10121",
+   "name": "Asset Tag",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10121,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Asset Tag"
+  },
+  {
+   "clauseNames": [
+    "Team[Team]",
+    "cf[10001]",
+    "Team"
+   ],
+   "custom": true,
+   "id": "customfield_10001",
+   "key": "customfield_10001",
+   "name": "Team",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "configuration": {
+     "com.atlassian.jira.plugin.system.customfieldtypes:atlassian-team": true
+    },
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:atlassian-team",
+    "customId": 10001,
+    "type": "team"
+   },
+   "searchable": true,
+   "untranslatedName": "Team"
+  },
+  {
+   "clauseNames": [
+    "cf[10122]",
+    "Quantity",
+    "Quantity[Number]"
+   ],
+   "custom": true,
+   "id": "customfield_10122",
+   "key": "customfield_10122",
+   "name": "Quantity",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+    "customId": 10122,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Quantity"
+  },
+  {
+   "clauseNames": [
+    "Spec ready[Checkbox]",
+    "cf[10365]",
+    "Spec ready"
+   ],
+   "custom": true,
+   "id": "customfield_10365",
+   "key": "customfield_10365",
+   "name": "Spec ready",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:boolean",
+    "customId": 10365,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10124"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Spec ready"
+  },
+  {
+   "clauseNames": [
+    "cf[10002]",
+    "Organizations"
+   ],
+   "custom": true,
+   "id": "customfield_10002",
+   "key": "customfield_10002",
+   "name": "Organizations",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk:sd-customer-organizations",
+    "customId": 10002,
+    "items": "sd-customerorganization",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Organizations"
+  },
+  {
+   "clauseNames": [
+    "cf[10123]",
+    "New Owner"
+   ],
+   "custom": true,
+   "id": "customfield_10123",
+   "key": "customfield_10123",
+   "name": "New Owner",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10123,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "New Owner"
+  },
+  {
+   "clauseNames": [
+    "Designs ready[Checkbox]",
+    "cf[10366]",
+    "Designs ready"
+   ],
+   "custom": true,
+   "id": "customfield_10366",
+   "key": "customfield_10366",
+   "name": "Designs ready",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:boolean",
+    "customId": 10366,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10124"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Designs ready"
+  },
+  {
+   "clauseNames": [
+    "Approvers[User Picker (multiple users)]",
+    "cf[10003]",
+    "Approvers"
+   ],
+   "custom": true,
+   "id": "customfield_10003",
+   "key": "customfield_10003",
+   "name": "Approvers",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multiuserpicker",
+    "customId": 10003,
+    "items": "user",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Approvers"
+  },
+  {
+   "clauseNames": [
+    "URL[URL Field]",
+    "URL",
+    "cf[10124]"
+   ],
+   "custom": true,
+   "id": "customfield_10124",
+   "key": "customfield_10124",
+   "name": "URL",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:url",
+    "customId": 10124,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "URL"
+  },
+  {
+   "clauseNames": [
+    "Impact",
+    "cf[10004]",
+    "Impact[Dropdown]"
+   ],
+   "custom": true,
+   "id": "customfield_10004",
+   "key": "customfield_10004",
+   "name": "Impact",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10004,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Impact"
+  },
+  {
+   "clauseNames": [
+    "Cost[Number]",
+    "cf[10115]",
+    "Cost"
+   ],
+   "custom": true,
+   "id": "customfield_10115",
+   "key": "customfield_10115",
+   "name": "Cost",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+    "customId": 10115,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Cost"
+  },
+  {
+   "clauseNames": [
+    "cf[10236]",
+    "Delivery progress"
+   ],
+   "custom": true,
+   "id": "customfield_10236",
+   "key": "customfield_10236",
+   "name": "Delivery progress",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:delivery-progress",
+    "customId": 10236,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Delivery progress"
+  },
+  {
+   "clauseNames": [
+    "cf[10116]",
+    "New Laptop"
+   ],
+   "custom": true,
+   "id": "customfield_10116",
+   "key": "customfield_10116",
+   "name": "New Laptop",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10116,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "New Laptop"
+  },
+  {
+   "clauseNames": [
+    "cf[10237]",
+    "Delivery status"
+   ],
+   "custom": true,
+   "id": "customfield_10237",
+   "key": "customfield_10237",
+   "name": "Delivery status",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:delivery-status",
+    "customId": 10237,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Delivery status"
+  },
+  {
+   "clauseNames": [
+    "Purchase Date",
+    "Purchase Date[Date]",
+    "cf[10117]"
+   ],
+   "custom": true,
+   "id": "customfield_10117",
+   "key": "customfield_10117",
+   "name": "Purchase Date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10117,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Purchase Date"
+  },
+  {
+   "clauseNames": [
+    "environment"
+   ],
+   "custom": false,
+   "id": "environment",
+   "key": "environment",
+   "name": "Environment",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "system": "environment",
+    "type": "string"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "Asset Status[Dropdown]",
+    "Asset Status",
+    "cf[10118]"
+   ],
+   "custom": true,
+   "id": "customfield_10118",
+   "key": "customfield_10118",
+   "name": "Asset Status",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10118,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Asset Status"
+  },
+  {
+   "clauseNames": [
+    "Serial Number[Short text]",
+    "cf[10119]",
+    "Serial Number"
+   ],
+   "custom": true,
+   "id": "customfield_10119",
+   "key": "customfield_10119",
+   "name": "Serial Number",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10119,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Serial Number"
+  },
+  {
+   "clauseNames": [
+    "due",
+    "duedate"
+   ],
+   "custom": false,
+   "id": "duedate",
+   "key": "duedate",
+   "name": "Due date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "system": "duedate",
+    "type": "date"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "comment"
+   ],
+   "custom": false,
+   "id": "comment",
+   "key": "comment",
+   "name": "Comment",
+   "navigable": false,
+   "orderable": true,
+   "schema": {
+    "system": "comment",
+    "type": "comments-page"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "statusCategoryChangedDate"
+   ],
+   "custom": false,
+   "id": "statuscategorychangedate",
+   "key": "statuscategorychangedate",
+   "name": "Status category changed",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "statuscategorychangedate",
+    "type": "datetime"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "Idea archived on[Time stamp]",
+    "Idea archived on",
+    "cf[10230]"
+   ],
+   "custom": true,
+   "id": "customfield_10230",
+   "key": "customfield_10230",
+   "name": "Idea archived on",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datetime",
+    "customId": 10230,
+    "type": "datetime"
+   },
+   "searchable": true,
+   "untranslatedName": "Idea archived on"
+  },
+  {
+   "clauseNames": [
+    "fixVersion"
+   ],
+   "custom": false,
+   "id": "fixVersions",
+   "key": "fixVersions",
+   "name": "Fix versions",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "items": "version",
+    "system": "fixVersions",
+    "type": "array"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "cf[10231]",
+    "Atlassian project"
+   ],
+   "custom": true,
+   "id": "customfield_10231",
+   "key": "customfield_10231",
+   "name": "Atlassian project",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:atlassian-project",
+    "customId": 10231,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Atlassian project"
+  },
+  {
+   "clauseNames": [
+    "Target Device",
+    "cf[10111]"
+   ],
+   "custom": true,
+   "id": "customfield_10111",
+   "key": "customfield_10111",
+   "name": "Target Device",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10111,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Target Device"
+  },
+  {
+   "clauseNames": [
+    "cf[10232]",
+    "Atlassian project status"
+   ],
+   "custom": true,
+   "id": "customfield_10232",
+   "key": "customfield_10232",
+   "name": "Atlassian project status",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:atlassian-project-status",
+    "customId": 10232,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Atlassian project status"
+  },
+  {
+   "clauseNames": [
+    "New Date[Date]",
+    "cf[10112]",
+    "New Date"
+   ],
+   "custom": true,
+   "id": "customfield_10112",
+   "key": "customfield_10112",
+   "name": "New Date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10112,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "New Date"
+  },
+  {
+   "clauseNames": [
+    "cf[10233]",
+    "Insights"
+   ],
+   "custom": true,
+   "id": "customfield_10233",
+   "key": "customfield_10233",
+   "name": "Insights",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:count-insights",
+    "customId": 10233,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Insights"
+  },
+  {
+   "clauseNames": [
+    "Application to Change",
+    "cf[10113]"
+   ],
+   "custom": true,
+   "id": "customfield_10113",
+   "key": "customfield_10113",
+   "name": "Application to Change",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10113,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Application to Change"
+  },
+  {
+   "clauseNames": [
+    "cf[10234]",
+    "Comments"
+   ],
+   "custom": true,
+   "id": "customfield_10234",
+   "key": "customfield_10234",
+   "name": "Comments",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:count-issue-comments",
+    "customId": 10234,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Comments"
+  },
+  {
+   "clauseNames": [
+    "Associated Tasks",
+    "cf[10114]"
+   ],
+   "custom": true,
+   "id": "customfield_10114",
+   "key": "customfield_10114",
+   "name": "Associated Tasks",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10114,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Associated Tasks"
+  },
+  {
+   "clauseNames": [
+    "cf[10235]",
+    "Linked items"
+   ],
+   "custom": true,
+   "id": "customfield_10235",
+   "key": "customfield_10235",
+   "name": "Linked items",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:count-linked-issues",
+    "customId": 10235,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Linked items"
+  },
+  {
+   "clauseNames": [
+    "cf[10346]",
+    "Design ready",
+    "Design ready[Checkbox]"
+   ],
+   "custom": true,
+   "id": "customfield_10346",
+   "key": "customfield_10346",
+   "name": "Design ready",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:boolean",
+    "customId": 10346,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Design ready"
+  },
+  {
+   "clauseNames": [
+    "cf[10104]",
+    "Create Tasks",
+    "Create Tasks[Radio Buttons]"
+   ],
+   "custom": true,
+   "id": "customfield_10104",
+   "key": "customfield_10104",
+   "name": "Create Tasks",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:radiobuttons",
+    "customId": 10104,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Create Tasks"
+  },
+  {
+   "clauseNames": [
+    "Platform",
+    "cf[10347]",
+    "Platform[Dropdown]"
+   ],
+   "custom": true,
+   "id": "customfield_10347",
+   "key": "customfield_10347",
+   "name": "Platform",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10347,
+    "type": "option"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Platform"
+  },
+  {
+   "clauseNames": [
+    "cf[10226]",
+    "Sentiment"
+   ],
+   "custom": true,
+   "id": "customfield_10226",
+   "key": "customfield_10226",
+   "name": "Sentiment",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.servicedesk.sentiment:sd-sentiment",
+    "customId": 10226,
+    "items": "sd-sentiment",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Sentiment"
+  },
+  {
+   "clauseNames": [
+    "Short description",
+    "Short description[Short text]",
+    "cf[10348]"
+   ],
+   "custom": true,
+   "id": "customfield_10348",
+   "key": "customfield_10348",
+   "name": "Short description",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10348,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Short description"
+  },
+  {
+   "clauseNames": [
+    "Host",
+    "cf[10106]"
+   ],
+   "custom": true,
+   "id": "customfield_10106",
+   "key": "customfield_10106",
+   "name": "Host",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10106,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Host"
+  },
+  {
+   "clauseNames": [
+    "Goals",
+    "Goals[Goals]",
+    "cf[10227]"
+   ],
+   "custom": true,
+   "id": "customfield_10227",
+   "key": "customfield_10227",
+   "name": "Goals",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:goals",
+    "customId": 10227,
+    "items": "Goals",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Goals"
+  },
+  {
+   "clauseNames": [
+    "AMI",
+    "cf[10107]"
+   ],
+   "custom": true,
+   "id": "customfield_10107",
+   "key": "customfield_10107",
+   "name": "AMI",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10107,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "AMI"
+  },
+  {
+   "clauseNames": [
+    "Idea archived[Dropdown]",
+    "cf[10228]",
+    "Idea archived"
+   ],
+   "custom": true,
+   "id": "customfield_10228",
+   "key": "customfield_10228",
+   "name": "Idea archived",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10228,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Idea archived"
+  },
+  {
+   "clauseNames": [
+    "cf[10108]"
+   ],
+   "custom": true,
+   "id": "customfield_10108",
+   "key": "customfield_10108",
+   "name": "Environment",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10108,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Environment"
+  },
+  {
+   "clauseNames": [
+    "cf[10229]",
+    "Idea archived by",
+    "Idea archived by[People]"
+   ],
+   "custom": true,
+   "id": "customfield_10229",
+   "key": "customfield_10229",
+   "name": "Idea archived by",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "configuration": {
+     "isMulti": true
+    },
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:people",
+    "customId": 10229,
+    "items": "user",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Idea archived by"
+  },
+  {
+   "clauseNames": [
+    "cf[10109]",
+    "Associated Laptops"
+   ],
+   "custom": true,
+   "id": "customfield_10109",
+   "key": "customfield_10109",
+   "name": "Associated Laptops",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10109,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Associated Laptops"
+  },
+  {
+   "clauseNames": [
+    "Effort[Rating]",
+    "cf[10340]",
+    "Effort"
+   ],
+   "custom": true,
+   "id": "customfield_10340",
+   "key": "customfield_10340",
+   "name": "Effort",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:rating",
+    "customId": 10340,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Effort"
+  },
+  {
+   "clauseNames": [
+    "Confidence",
+    "Confidence[Slider]",
+    "cf[10220]"
+   ],
+   "custom": true,
+   "id": "customfield_10220",
+   "key": "customfield_10220",
+   "name": "Confidence",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:slider",
+    "customId": 10220,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Confidence"
+  },
+  {
+   "clauseNames": [
+    "RICE score[Custom formula]",
+    "cf[10341]",
+    "RICE score"
+   ],
+   "custom": true,
+   "id": "customfield_10341",
+   "key": "customfield_10341",
+   "name": "RICE score",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:formula",
+    "customId": 10341,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "RICE score"
+  },
+  {
+   "clauseNames": [
+    "cf[10221]",
+    "Documents[URL Field]",
+    "Documents"
+   ],
+   "custom": true,
+   "id": "customfield_10221",
+   "key": "customfield_10221",
+   "name": "Documents",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:url",
+    "customId": 10221,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Documents"
+  },
+  {
+   "clauseNames": [
+    "cf[10342]",
+    "Votes[Votes]"
+   ],
+   "custom": true,
+   "id": "customfield_10342",
+   "key": "customfield_10342",
+   "name": "Votes",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:votes",
+    "customId": 10342,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Votes"
+  },
+  {
+   "clauseNames": [
+    "priority"
+   ],
+   "custom": false,
+   "id": "priority",
+   "key": "priority",
+   "name": "Priority",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "system": "priority",
+    "type": "priority"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "cf[10101]",
+    "Risk: Business Hours"
+   ],
+   "custom": true,
+   "id": "customfield_10101",
+   "key": "customfield_10101",
+   "name": "Risk: Business Hours",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10101,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Risk: Business Hours"
+  },
+  {
+   "clauseNames": [
+    "cf[10222]",
+    "Product Area[Checkboxes]",
+    "Product Area"
+   ],
+   "custom": true,
+   "id": "customfield_10222",
+   "key": "customfield_10222",
+   "name": "Product Area",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes",
+    "customId": 10222,
+    "items": "option",
+    "type": "array"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Product Area"
+  },
+  {
+   "clauseNames": [
+    "cf[10343]",
+    "Team votes[Reactions]",
+    "Team votes"
+   ],
+   "custom": true,
+   "id": "customfield_10343",
+   "key": "customfield_10343",
+   "name": "Team votes",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:reactions",
+    "customId": 10343,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Team votes"
+  },
+  {
+   "clauseNames": [
+    "Risk: Rollback",
+    "cf[10102]"
+   ],
+   "custom": true,
+   "id": "customfield_10102",
+   "key": "customfield_10102",
+   "name": "Risk: Rollback",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10102,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Risk: Rollback"
+  },
+  {
+   "clauseNames": [
+    "Teams",
+    "cf[10344]",
+    "Teams[Checkboxes]"
+   ],
+   "custom": true,
+   "id": "customfield_10344",
+   "key": "customfield_10344",
+   "name": "Teams",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes",
+    "customId": 10344,
+    "items": "option",
+    "type": "array"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Teams"
+  },
+  {
+   "clauseNames": [
+    "Spec ready[Checkbox]",
+    "Spec ready",
+    "cf[10345]"
+   ],
+   "custom": true,
+   "id": "customfield_10345",
+   "key": "customfield_10345",
+   "name": "Spec ready",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:boolean",
+    "customId": 10345,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Spec ready"
+  },
+  {
+   "clauseNames": [
+    "Risk: Testing",
+    "cf[10103]"
+   ],
+   "custom": true,
+   "id": "customfield_10103",
+   "key": "customfield_10103",
+   "name": "Risk: Testing",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10103,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Risk: Testing"
+  },
+  {
+   "clauseNames": [
+    "cf[10214]",
+    "Project start[Interval]",
+    "Project start"
+   ],
+   "custom": true,
+   "id": "customfield_10214",
+   "key": "customfield_10214",
+   "name": "Project start",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:interval",
+    "customId": 10214,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Project start"
+  },
+  {
+   "clauseNames": [
+    "cf[10335]",
+    "Programs",
+    "Programs[Checkboxes]"
+   ],
+   "custom": true,
+   "id": "customfield_10335",
+   "key": "customfield_10335",
+   "name": "Programs",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes",
+    "customId": 10335,
+    "items": "option",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Programs"
+  },
+  {
+   "clauseNames": [
+    "Project target[Interval]",
+    "cf[10215]",
+    "Project target"
+   ],
+   "custom": true,
+   "id": "customfield_10215",
+   "key": "customfield_10215",
+   "name": "Project target",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:interval",
+    "customId": 10215,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Project target"
+  },
+  {
+   "clauseNames": [
+    "Impact",
+    "cf[10336]",
+    "Impact[Rating]"
+   ],
+   "custom": true,
+   "id": "customfield_10336",
+   "key": "customfield_10336",
+   "name": "Impact",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:rating",
+    "customId": 10336,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Impact"
+  },
+  {
+   "clauseNames": [
+    "Category[Dropdown]",
+    "cf[10216]"
+   ],
+   "custom": true,
+   "id": "customfield_10216",
+   "key": "customfield_10216",
+   "name": "Category",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10216,
+    "type": "option"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Category"
+  },
+  {
+   "clauseNames": [
+    "Confidence[Rating]",
+    "Confidence",
+    "cf[10337]"
+   ],
+   "custom": true,
+   "id": "customfield_10337",
+   "key": "customfield_10337",
+   "name": "Confidence",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:rating",
+    "customId": 10337,
+    "type": "number"
+   },
+   "searchable": true,
+   "untranslatedName": "Confidence"
+  },
+  {
+   "clauseNames": [
+    "Value",
+    "Value[Rating]",
+    "cf[10217]"
+   ],
+   "custom": true,
+   "id": "customfield_10217",
+   "key": "customfield_10217",
+   "name": "Value",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:rating",
+    "customId": 10217,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Value"
+  },
+  {
+   "clauseNames": [
+    "Enterprise customers[Checkboxes]",
+    "cf[10338]",
+    "Enterprise customers"
+   ],
+   "custom": true,
+   "id": "customfield_10338",
+   "key": "customfield_10338",
+   "name": "Enterprise customers",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes",
+    "customId": 10338,
+    "items": "option",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Enterprise customers"
+  },
+  {
+   "clauseNames": [
+    "cf[10459]",
+    "Focus Areas",
+    "Focus Areas[FocusAreas]"
+   ],
+   "custom": true,
+   "id": "customfield_10459",
+   "key": "customfield_10459",
+   "name": "Focus Areas",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:focus-areas",
+    "customId": 10459,
+    "items": "Focus Areas",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Focus Areas"
+  },
+  {
+   "clauseNames": [
+    "remainingEstimate",
+    "timeestimate"
+   ],
+   "custom": false,
+   "id": "timeestimate",
+   "key": "timeestimate",
+   "name": "Remaining Estimate",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "timeestimate",
+    "type": "number"
+   },
+   "searchable": false
+  },
+  {
+   "clauseNames": [
+    "cf[10218]",
+    "Effort[Rating]",
+    "Effort"
+   ],
+   "custom": true,
+   "id": "customfield_10218",
+   "key": "customfield_10218",
+   "name": "Effort",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:rating",
+    "customId": 10218,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Effort"
+  },
+  {
+   "clauseNames": [
+    "cf[10339]",
+    "Reach[Rating]",
+    "Reach"
+   ],
+   "custom": true,
+   "id": "customfield_10339",
+   "key": "customfield_10339",
+   "name": "Reach",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:rating",
+    "customId": 10339,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Reach"
+  },
+  {
+   "clauseNames": [
+    "affectedVersion"
+   ],
+   "custom": false,
+   "id": "versions",
+   "key": "versions",
+   "name": "Affects versions",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "items": "version",
+    "system": "versions",
+    "type": "array"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "Idea short description",
+    "cf[10219]",
+    "Idea short description[Short text]"
+   ],
+   "custom": true,
+   "id": "customfield_10219",
+   "key": "customfield_10219",
+   "name": "Idea short description",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10219,
+    "type": "string"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Idea short description"
+  },
+  {
+   "clauseNames": [
+    "status"
+   ],
+   "custom": false,
+   "id": "status",
+   "key": "status",
+   "name": "Status",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "status",
+    "type": "status"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "id",
+    "issue",
+    "issuekey",
+    "key",
+    "workItem",
+    "workItemKey"
+   ],
+   "custom": false,
+   "id": "issuekey",
+   "key": "issuekey",
+   "name": "Key",
+   "navigable": true,
+   "orderable": false,
+   "searchable": false
+  },
+  {
+   "clauseNames": [
+    "Stage[Dropdown]",
+    "Stage",
+    "cf[10330]"
+   ],
+   "custom": true,
+   "id": "customfield_10330",
+   "key": "customfield_10330",
+   "name": "Stage",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10330,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Stage"
+  },
+  {
+   "clauseNames": [
+    "Product area[Dropdown]",
+    "cf[10331]",
+    "Product area"
+   ],
+   "custom": true,
+   "id": "customfield_10331",
+   "key": "customfield_10331",
+   "name": "Product area",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10331,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Product area"
+  },
+  {
+   "clauseNames": [
+    "cf[10210]",
+    "Impact score",
+    "Impact score[Custom formula]"
+   ],
+   "custom": true,
+   "id": "customfield_10210",
+   "key": "customfield_10210",
+   "name": "Impact score",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:formula",
+    "customId": 10210,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Impact score"
+  },
+  {
+   "clauseNames": [
+    "Customer segments[Checkboxes]",
+    "Customer segments",
+    "cf[10211]"
+   ],
+   "custom": true,
+   "id": "customfield_10211",
+   "key": "customfield_10211",
+   "name": "Customer segments",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes",
+    "customId": 10211,
+    "items": "option",
+    "type": "array"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Customer segments"
+  },
+  {
+   "clauseNames": [
+    "Goal[Checkboxes]",
+    "cf[10332]",
+    "Goal"
+   ],
+   "custom": true,
+   "id": "customfield_10332",
+   "key": "customfield_10332",
+   "name": "Goal",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes",
+    "customId": 10332,
+    "items": "option",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Goal"
+  },
+  {
+   "clauseNames": [
+    "cf[10696]",
+    "Incident manager[User Picker (single user)]",
+    "Incident manager"
+   ],
+   "custom": true,
+   "id": "customfield_10696",
+   "key": "customfield_10696",
+   "name": "Incident manager",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:userpicker",
+    "customId": 10696,
+    "type": "user"
+   },
+   "searchable": true,
+   "untranslatedName": "Incident manager"
+  },
+  {
+   "clauseNames": [
+    "Spec ready[Checkbox]",
+    "cf[10212]",
+    "Spec ready"
+   ],
+   "custom": true,
+   "id": "customfield_10212",
+   "key": "customfield_10212",
+   "name": "Spec ready",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:boolean",
+    "customId": 10212,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Spec ready"
+  },
+  {
+   "clauseNames": [
+    "Size[Dropdown]",
+    "cf[10333]",
+    "Size"
+   ],
+   "custom": true,
+   "id": "customfield_10333",
+   "key": "customfield_10333",
+   "name": "Size",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10333,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Size"
+  },
+  {
+   "clauseNames": [
+    "Designs ready[Checkbox]",
+    "cf[10213]",
+    "Designs ready"
+   ],
+   "custom": true,
+   "id": "customfield_10213",
+   "key": "customfield_10213",
+   "name": "Designs ready",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:boolean",
+    "customId": 10213,
+    "type": "number"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Designs ready"
+  },
+  {
+   "clauseNames": [
+    "Category[Dropdown]",
+    "cf[10334]"
+   ],
+   "custom": true,
+   "id": "customfield_10334",
+   "key": "customfield_10334",
+   "name": "Category",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10334,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Category"
+  },
+  {
+   "clauseNames": [
+    "Goal[Checkboxes]",
+    "cf[10204]",
+    "Goal"
+   ],
+   "custom": true,
+   "id": "customfield_10204",
+   "key": "customfield_10204",
+   "name": "Goal",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes",
+    "customId": 10204,
+    "items": "option",
+    "type": "array"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Goal"
+  },
+  {
+   "clauseNames": [
+    "Roadmap[Dropdown]",
+    "cf[10205]",
+    "Roadmap"
+   ],
+   "custom": true,
+   "id": "customfield_10205",
+   "key": "customfield_10205",
+   "name": "Roadmap",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10205,
+    "type": "option"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Roadmap"
+  },
+  {
+   "clauseNames": [
+    "Horizon[Dropdown]",
+    "Horizon",
+    "cf[10327]"
+   ],
+   "custom": true,
+   "id": "customfield_10327",
+   "key": "customfield_10327",
+   "name": "Horizon",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10327,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Horizon"
+  },
+  {
+   "clauseNames": [],
+   "custom": false,
+   "id": "aggregatetimeestimate",
+   "key": "aggregatetimeestimate",
+   "name": "\u03a3 Remaining Estimate",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "aggregatetimeestimate",
+    "type": "number"
+   },
+   "searchable": false
+  },
+  {
+   "clauseNames": [
+    "cf[10328]",
+    "KO date",
+    "KO date[Interval]"
+   ],
+   "custom": true,
+   "id": "customfield_10328",
+   "key": "customfield_10328",
+   "name": "KO date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:interval",
+    "customId": 10328,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "KO date"
+  },
+  {
+   "clauseNames": [
+    "Launch date[Interval]",
+    "Launch date",
+    "cf[10329]"
+   ],
+   "custom": true,
+   "id": "customfield_10329",
+   "key": "customfield_10329",
+   "name": "Launch date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:interval",
+    "customId": 10329,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Launch date"
+  },
+  {
+   "clauseNames": [
+    "Teams",
+    "cf[10209]",
+    "Teams[Checkboxes]"
+   ],
+   "custom": true,
+   "id": "customfield_10209",
+   "key": "customfield_10209",
+   "name": "Teams",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multicheckboxes",
+    "customId": 10209,
+    "items": "option",
+    "type": "array"
+   },
+   "scope": {
+    "project": {
+     "id": "10023"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Teams"
+  },
+  {
+   "clauseNames": [
+    "creator"
+   ],
+   "custom": false,
+   "id": "creator",
+   "key": "creator",
+   "name": "Creator",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "creator",
+    "type": "user"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [],
+   "custom": false,
+   "id": "aggregateprogress",
+   "key": "aggregateprogress",
+   "name": "\u03a3 Progress",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "aggregateprogress",
+    "type": "progress"
+   },
+   "searchable": false
+  },
+  {
+   "clauseNames": [
+    "cf[10561]",
+    "Project[AtlassianProject]"
+   ],
+   "custom": true,
+   "id": "customfield_10561",
+   "key": "customfield_10561",
+   "name": "Atlassian Project",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:atlas-project",
+    "customId": 10561,
+    "type": "atlas-project"
+   },
+   "searchable": true,
+   "untranslatedName": "Project"
+  },
+  {
+   "clauseNames": [
+    "timespent"
+   ],
+   "custom": false,
+   "id": "timespent",
+   "key": "timespent",
+   "name": "Time Spent",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "timespent",
+    "type": "number"
+   },
+   "searchable": false
+  },
+  {
+   "clauseNames": [],
+   "custom": false,
+   "id": "aggregatetimespent",
+   "key": "aggregatetimespent",
+   "name": "\u03a3 Time Spent",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "aggregatetimespent",
+    "type": "number"
+   },
+   "searchable": false
+  },
+  {
+   "clauseNames": [
+    "workratio"
+   ],
+   "custom": false,
+   "id": "workratio",
+   "key": "workratio",
+   "name": "Work Ratio",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "workratio",
+    "type": "number"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [],
+   "custom": false,
+   "id": "issuerestriction",
+   "key": "issuerestriction",
+   "name": "Restrict to",
+   "navigable": false,
+   "orderable": true,
+   "schema": {
+    "system": "issuerestriction",
+    "type": "issuerestriction"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [],
+   "custom": false,
+   "id": "thumbnail",
+   "key": "thumbnail",
+   "name": "Images",
+   "navigable": true,
+   "orderable": false,
+   "searchable": false
+  },
+  {
+   "clauseNames": [
+    "created",
+    "createdDate"
+   ],
+   "custom": false,
+   "id": "created",
+   "key": "created",
+   "name": "Created",
+   "navigable": true,
+   "orderable": false,
+   "schema": {
+    "system": "created",
+    "type": "datetime"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "cf[10663]",
+    "AgentSessions"
+   ],
+   "custom": true,
+   "id": "customfield_10663",
+   "key": "customfield_10663",
+   "name": "Agent Sessions",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:agent-sessions",
+    "customId": 10663,
+    "items": "admin.customfield.type.agent.sessions.name",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "AgentSessions"
+  },
+  {
+   "clauseNames": [
+    "Office",
+    "cf[10090]"
+   ],
+   "custom": true,
+   "id": "customfield_10090",
+   "key": "customfield_10090",
+   "name": "Office",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10090,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Office"
+  },
+  {
+   "clauseNames": [
+    "Room",
+    "cf[10091]"
+   ],
+   "custom": true,
+   "id": "customfield_10091",
+   "key": "customfield_10091",
+   "name": "Room",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10091,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Room"
+  },
+  {
+   "clauseNames": [
+    "cf[10092]",
+    "Floor"
+   ],
+   "custom": true,
+   "id": "customfield_10092",
+   "key": "customfield_10092",
+   "name": "Floor",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10092,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Floor"
+  },
+  {
+   "clauseNames": [
+    "cf[10093]",
+    "Bicycles Available"
+   ],
+   "custom": true,
+   "id": "customfield_10093",
+   "key": "customfield_10093",
+   "name": "Bicycles Available",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10093,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Bicycles Available"
+  },
+  {
+   "clauseNames": [
+    "Content type",
+    "Content type[Short text]",
+    "cf[10094]"
+   ],
+   "custom": true,
+   "id": "customfield_10094",
+   "key": "customfield_10094",
+   "name": "Content type",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+    "customId": 10094,
+    "type": "string"
+   },
+   "searchable": true,
+   "untranslatedName": "Content type"
+  },
+  {
+   "clauseNames": [
+    "Publication date[Date]",
+    "cf[10095]",
+    "Publication date"
+   ],
+   "custom": true,
+   "id": "customfield_10095",
+   "key": "customfield_10095",
+   "name": "Publication date",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+    "customId": 10095,
+    "type": "date"
+   },
+   "searchable": true,
+   "untranslatedName": "Publication date"
+  },
+  {
+   "clauseNames": [
+    "Marketing content type(s)[Select List (multiple choices)]",
+    "cf[10096]",
+    "Marketing content type(s)"
+   ],
+   "custom": true,
+   "id": "customfield_10096",
+   "key": "customfield_10096",
+   "name": "Marketing content type(s)",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multiselect",
+    "customId": 10096,
+    "items": "option",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Marketing content type(s)"
+  },
+  {
+   "clauseNames": [
+    "cf[10097]",
+    "Support Group[Group Picker (multiple groups)]",
+    "Support Group"
+   ],
+   "custom": true,
+   "id": "customfield_10097",
+   "key": "customfield_10097",
+   "name": "Support Group",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multigrouppicker",
+    "customId": 10097,
+    "items": "group",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Support Group"
+  },
+  {
+   "clauseNames": [
+    "Application Impacted",
+    "cf[10098]"
+   ],
+   "custom": true,
+   "id": "customfield_10098",
+   "key": "customfield_10098",
+   "name": "Application Impacted",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10098,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Application Impacted"
+  },
+  {
+   "clauseNames": [
+    "cf[10099]",
+    "Standard Change"
+   ],
+   "custom": true,
+   "id": "customfield_10099",
+   "key": "customfield_10099",
+   "name": "Standard Change",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10099,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Standard Change"
+  },
+  {
+   "clauseNames": [
+    "level"
+   ],
+   "custom": false,
+   "id": "security",
+   "key": "security",
+   "name": "Security Level",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "system": "security",
+    "type": "securitylevel"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "Theme[Dropdown]",
+    "cf[10525]",
+    "Theme"
+   ],
+   "custom": true,
+   "id": "customfield_10525",
+   "key": "customfield_10525",
+   "name": "Theme",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10525,
+    "type": "option"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Theme"
+  },
+  {
+   "clauseNames": [
+    "TRODJR Team[Dropdown]",
+    "cf[10888]",
+    "TRODJR Team"
+   ],
+   "custom": true,
+   "id": "customfield_10888",
+   "key": "customfield_10888",
+   "name": "TRODJR Team",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10888,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "TRODJR Team"
+  },
+  {
+   "clauseNames": [
+    "attachments"
+   ],
+   "custom": false,
+   "id": "attachment",
+   "key": "attachment",
+   "name": "Attachment",
+   "navigable": false,
+   "orderable": true,
+   "schema": {
+    "items": "attachment",
+    "system": "attachment",
+    "type": "array"
+   },
+   "searchable": true
+  },
+  {
+   "clauseNames": [
+    "Bet[Connections]",
+    "Bet",
+    "cf[10526]"
+   ],
+   "custom": true,
+   "id": "customfield_10526",
+   "key": "customfield_10526",
+   "name": "Bet",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:connection",
+    "customId": 10526,
+    "type": "any"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Bet"
+  },
+  {
+   "clauseNames": [
+    "Edition[Connections]",
+    "cf[10527]",
+    "Edition"
+   ],
+   "custom": true,
+   "id": "customfield_10527",
+   "key": "customfield_10527",
+   "name": "Edition",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:connection",
+    "customId": 10527,
+    "type": "any"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Edition"
+  },
+  {
+   "clauseNames": [
+    "Solutions",
+    "Solutions[Connections]",
+    "cf[10528]"
+   ],
+   "custom": true,
+   "id": "customfield_10528",
+   "key": "customfield_10528",
+   "name": "Solutions",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "jira.polaris:connection",
+    "customId": 10528,
+    "type": "any"
+   },
+   "scope": {
+    "project": {
+     "id": "10091"
+    },
+    "type": "PROJECT"
+   },
+   "searchable": true,
+   "untranslatedName": "Solutions"
+  },
+  {
+   "clauseNames": [
+    "Approver groups[Group Picker (multiple groups)]",
+    "Approver groups",
+    "cf[10080]"
+   ],
+   "custom": true,
+   "id": "customfield_10080",
+   "key": "customfield_10080",
+   "name": "Approver groups",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:multigrouppicker",
+    "customId": 10080,
+    "items": "group",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Approver groups"
+  },
+  {
+   "clauseNames": [
+    "cf[10081]",
+    "Device"
+   ],
+   "custom": true,
+   "id": "customfield_10081",
+   "key": "customfield_10081",
+   "name": "Device",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10081,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Device"
+  },
+  {
+   "clauseNames": [
+    "cf[10082]",
+    "Device Type"
+   ],
+   "custom": true,
+   "id": "customfield_10082",
+   "key": "customfield_10082",
+   "name": "Device Type",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10082,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Device Type"
+  },
+  {
+   "clauseNames": [
+    "cf[10083]",
+    "Supported Laptop Models"
+   ],
+   "custom": true,
+   "id": "customfield_10083",
+   "key": "customfield_10083",
+   "name": "Supported Laptop Models",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10083,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Supported Laptop Models"
+  },
+  {
+   "clauseNames": [
+    "Supported Laptop Accessories",
+    "cf[10084]"
+   ],
+   "custom": true,
+   "id": "customfield_10084",
+   "key": "customfield_10084",
+   "name": "Supported Laptop Accessories",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10084,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Supported Laptop Accessories"
+  },
+  {
+   "clauseNames": [
+    "Security Badge[Dropdown]",
+    "cf[10085]",
+    "Security Badge"
+   ],
+   "custom": true,
+   "id": "customfield_10085",
+   "key": "customfield_10085",
+   "name": "Security Badge",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10085,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Security Badge"
+  },
+  {
+   "clauseNames": [
+    "Office Setup[Dropdown]",
+    "cf[10086]",
+    "Office Setup"
+   ],
+   "custom": true,
+   "id": "customfield_10086",
+   "key": "customfield_10086",
+   "name": "Office Setup",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+    "customId": 10086,
+    "type": "option"
+   },
+   "searchable": true,
+   "untranslatedName": "Office Setup"
+  },
+  {
+   "clauseNames": [
+    "Software Catalog",
+    "cf[10087]"
+   ],
+   "custom": true,
+   "id": "customfield_10087",
+   "key": "customfield_10087",
+   "name": "Software Catalog",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10087,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Software Catalog"
+  },
+  {
+   "clauseNames": [
+    "cf[10088]",
+    "New Employee"
+   ],
+   "custom": true,
+   "id": "customfield_10088",
+   "key": "customfield_10088",
+   "name": "New Employee",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10088,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "New Employee"
+  },
+  {
+   "clauseNames": [
+    "cf[10089]",
+    "Region"
+   ],
+   "custom": true,
+   "id": "customfield_10089",
+   "key": "customfield_10089",
+   "name": "Region",
+   "navigable": true,
+   "orderable": true,
+   "schema": {
+    "custom": "com.atlassian.jira.plugins.cmdb:cmdb-object-cftype",
+    "customId": 10089,
+    "items": "cmdb-object-field",
+    "type": "array"
+   },
+   "searchable": true,
+   "untranslatedName": "Region"
+  }
+ ],
+ "headers": {
+  "atl-paas-sp-origin-region": "us-east-1",
+  "atl-request-id": "e4685d59-e94b-462e-9a08-c170948ae6d1",
+  "atl-traceid": "e082d6657c92498abb1422775f311bf9",
+  "cache-control": "no-cache, no-store, no-transform",
+  "connection": "keep-alive",
+  "content-encoding": "br",
+  "content-type": "application/json;charset=UTF-8",
+  "date": "Sat, 12 Dec 2026 14:50:03 GMT",
+  "forge-proxy-upstream-latency": "185",
+  "ratelimit": "\"jira-burst-based\";r=348;t=1",
+  "ratelimit-policy": "\"jira-burst-based\";q=100;w=1",
+  "server": "envoy",
+  "server-timing": "cdn-upstream-layer;desc=\"EDGE\",cdn-upstream-dns;dur=0,cdn-upstream-connect;dur=0,cdn-upstream-fbl;dur=166,atl-edge;dur=165,atl-edge-internal;dur=4,atl-edge-upstream;dur=161,atl-edge-pop;desc=\"aws-us-east-1\",cdn-cache-miss,cdn-pop;desc=\"IAD55-P5\",cdn-rid;desc=\"fpzInrWNFwDtOH04Ms6oqXJ8KDv4nKrW7oLHnm-5QkLnpZpjMDl3FQ==\",cdn-downstream-fbl;dur=170",
+  "strict-transport-security": "max-age=63072000; preload",
+  "timing-allow-origin": "*",
+  "transfer-encoding": "chunked",
+  "vary": "Accept-Encoding",
+  "via": "1.1 7858d9a710c9f9ade149eac1339a9a6c.cloudfront.net (CloudFront)",
+  "x-aaccountid": "acc-01",
+  "x-amz-cf-id": "fpzInrWNFwDtOH04Ms6oqXJ8KDv4nKrW7oLHnm-5QkLnpZpjMDl3FQ==",
+  "x-amz-cf-pop": "IAD55-P5",
+  "x-arequestid": "2ea603f34347678660aafadcb35d07e6",
+  "x-cache": "Miss from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-envoy-upstream-service-time": "191",
+  "x-frame-options": "SameOrigin",
+  "x-ratelimit-limit": "350",
+  "x-ratelimit-remaining": "348",
+  "x-trace-id": "e082d6657c92498abb1422775f311bf9",
+  "x-xss-protection": "1; mode=block"
+ },
+ "recorded": "2026-12-12",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/field"
+ },
+ "status": 200
+}

@@ -1,0 +1,52 @@
+{
+ "body": {
+  "permissions": {
+   "BROWSE_PROJECTS": {
+    "description": "Ability to browse projects and the issues within them.",
+    "havePermission": false,
+    "id": "10",
+    "key": "BROWSE_PROJECTS",
+    "name": "Browse Projects",
+    "type": "PROJECT"
+   }
+  }
+ },
+ "headers": {
+  "atl-paas-sp-origin-region": "us-east-1",
+  "atl-request-id": "ad1c8a54-6fff-4b0b-b0f5-7c0ee7a834a4",
+  "atl-traceid": "26fff5dbab4f433fb73d15676b7a15cd",
+  "cache-control": "no-cache, no-store, no-transform",
+  "connection": "keep-alive",
+  "content-encoding": "br",
+  "content-type": "application/json;charset=UTF-8",
+  "date": "Sat, 12 Dec 2026 14:51:59 GMT",
+  "forge-proxy-upstream-latency": "132",
+  "ratelimit": "\"jira-burst-based\";r=348;t=1",
+  "ratelimit-policy": "\"jira-burst-based\";q=100;w=1",
+  "server": "envoy",
+  "server-timing": "cdn-upstream-layer;desc=\"EDGE\",cdn-upstream-dns;dur=0,cdn-upstream-connect;dur=5,cdn-upstream-fbl;dur=105,atl-edge;dur=99,atl-edge-internal;dur=4,atl-edge-upstream;dur=95,atl-edge-pop;desc=\"aws-us-east-1\",cdn-cache-miss,cdn-pop;desc=\"IAD55-P5\",cdn-rid;desc=\"ua5mRFH4df92nSf9cmrdYfACwPUjLvFk7ABJEsP5tCQBeEzqg7HO9g==\",cdn-downstream-fbl;dur=110",
+  "strict-transport-security": "max-age=63072000; preload",
+  "timing-allow-origin": "*",
+  "transfer-encoding": "chunked",
+  "vary": "Accept-Encoding",
+  "via": "1.1 14386bbe111197c789e1b85b0496361c.cloudfront.net (CloudFront)",
+  "x-aaccountid": "acc-03",
+  "x-amz-cf-id": "ua5mRFH4df92nSf9cmrdYfACwPUjLvFk7ABJEsP5tCQBeEzqg7HO9g==",
+  "x-amz-cf-pop": "IAD55-P5",
+  "x-arequestid": "33151b91f6eb0cc220ae220a09924f45",
+  "x-cache": "Miss from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-envoy-upstream-service-time": "144",
+  "x-frame-options": "SameOrigin",
+  "x-ratelimit-limit": "350",
+  "x-ratelimit-remaining": "348",
+  "x-trace-id": "26fff5dbab4f433fb73d15676b7a15cd",
+  "x-xss-protection": "1; mode=block"
+ },
+ "recorded": "2026-12-12",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/mypermissions?permissions=BROWSE_PROJECTS&projectId=10215"
+ },
+ "status": 200
+}
