@@ -9,6 +9,13 @@ inputs:
   forge-cli-version:
     description: Pinned @forge/cli version (PROJECT.md §4)
     required: true
+  approve-major:
+    description: >-
+      'true' acknowledges MAJOR_VERSION_RULE (a scope or egress change makes a major version, which
+      `forge deploy --non-interactive` otherwise refuses). Development always; production only when
+      the owner ticks it on the dispatch.
+    required: false
+    default: 'false'
 runs:
   using: composite
   steps:
@@ -35,7 +42,10 @@ runs:
       shell: bash
       env:
         FORGE_ENV: ${{ inputs.environment }}
+        APPROVE_MAJOR: ${{ inputs.approve-major }}
       run: |
+        approve=()
+        [ "$APPROVE_MAJOR" = "true" ] && approve=(--approve MAJOR_VERSION_RULE)
         start=$(date +%s)
-        forge deploy -e "$FORGE_ENV" --non-interactive
+        forge deploy -e "$FORGE_ENV" --non-interactive "${approve[@]}"
         echo "deploy_seconds=$(( $(date +%s) - start ))" | tee -a "$GITHUB_STEP_SUMMARY"

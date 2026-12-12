@@ -21,6 +21,11 @@ on:
         type: string
         required: false
         default: ''
+      approve_major:
+        description: "Acknowledge a major version (scope or egress change); admins must accept it on every site"
+        type: boolean
+        required: false
+        default: false
 
 concurrency:
   group: forge-deploy-${{ inputs.environment || 'development' }}
@@ -53,6 +58,7 @@ jobs:
         with:
           environment: development
           forge-cli-version: ${{ env.FORGE_CLI_VERSION }}
+          approve-major: 'true'
 
       - name: Upgrade the dev-site install
         env:
@@ -72,6 +78,7 @@ jobs:
         with:
           environment: staging
           forge-cli-version: ${{ env.FORGE_CLI_VERSION }}
+          approve-major: ${{ inputs.approve_major }}
 
   production:
     if: github.event_name == 'workflow_dispatch' && inputs.environment == 'production'
@@ -99,3 +106,4 @@ jobs:
         with:
           environment: production
           forge-cli-version: ${{ env.FORGE_CLI_VERSION }}
+          approve-major: ${{ inputs.approve_major }}
