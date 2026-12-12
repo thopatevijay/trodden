@@ -1,0 +1,137 @@
+{
+  "dataset": {
+    "cases": 621,
+    "id": "asf-arrow-bug-2021h1",
+    "issueType": "Bug",
+    "jql": "project = ARROW AND issuetype = Bug AND resolution is not EMPTY AND resolved >= \"2021-01-01\" AND resolved < \"2021-07-01\" ORDER BY key ASC",
+    "project": "ARROW",
+    "source": "Apache Software Foundation public Jira, https://issues.apache.org/jira (REST API v2, anonymous)"
+  },
+  "filter": {
+    "rule": "keep edge if weight >= max(2, theta x source outgoing weight)",
+    "theta": 0.05
+  },
+  "firstPass": {
+    "activities": 5,
+    "cases": 621,
+    "edges": {
+      "common": 11,
+      "jaccard": 1.0,
+      "onlyOurs": [],
+      "onlyPm4py": [],
+      "ourEdges": 11,
+      "pm4pyEdges": 11,
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "events": 1360,
+    "fitnessOurGraph": {
+      "fittingTraces": 0.9614,
+      "logFitness": 0.9907
+    },
+    "reference": {
+      "heuristicsMiner": {
+        "fittingTraces": 0.6248,
+        "logFitness": 0.9159,
+        "places": 8,
+        "silentTransitions": 6,
+        "transitions": 5
+      },
+      "inductiveMiner": {
+        "fittingTraces": 1.0,
+        "logFitness": 1.0,
+        "places": 10,
+        "silentTransitions": 6,
+        "transitions": 5
+      }
+    },
+    "topVariant": {
+      "cases": 310,
+      "editDistance": 0,
+      "equalsSpine": true,
+      "trace": [
+        "status:1",
+        "status:5"
+      ]
+    }
+  },
+  "fitnessMethod": "pm4py token-based replay of our kept directly-follows graph (spine + branches), converted to a Petri net with pm4py's DFG converter (activity-defines-place)",
+  "ours": {
+    "N": 621,
+    "branchActivities": [
+      "status:3",
+      "status:6"
+    ],
+    "droppedEdges": 3,
+    "keptEdges": 11,
+    "reworkLoops": [
+      {
+        "cases": 5,
+        "from": "status:3",
+        "to": "status:1"
+      },
+      {
+        "cases": 5,
+        "from": "status:4",
+        "to": "status:5"
+      }
+    ],
+    "spine": [
+      "status:1",
+      "status:5"
+    ]
+  },
+  "raw": {
+    "activities": 5,
+    "cases": 621,
+    "edges": {
+      "common": 9,
+      "jaccard": 0.75,
+      "onlyOurs": [
+        "status:3 -> status:6",
+        "status:4 -> end"
+      ],
+      "onlyPm4py": [
+        "status:3 -> status:1"
+      ],
+      "ourEdges": 11,
+      "pm4pyEdges": 10,
+      "precision": 0.8182,
+      "recall": 0.9
+    },
+    "events": 1382,
+    "fitnessOurGraph": {
+      "fittingTraces": 0.9356,
+      "logFitness": 0.9847
+    },
+    "reference": {
+      "heuristicsMiner": {
+        "fittingTraces": 0.6264,
+        "logFitness": 0.9214,
+        "places": 9,
+        "silentTransitions": 8,
+        "transitions": 5
+      },
+      "inductiveMiner": {
+        "fittingTraces": 1.0,
+        "logFitness": 1.0,
+        "places": 8,
+        "silentTransitions": 7,
+        "transitions": 5
+      }
+    },
+    "topVariant": {
+      "cases": 308,
+      "editDistance": 0,
+      "equalsSpine": true,
+      "trace": [
+        "status:1",
+        "status:5"
+      ]
+    }
+  },
+  "versions": {
+    "pandas": "3.1.2",
+    "pm4py": "2.7.23.16"
+  }
+}
