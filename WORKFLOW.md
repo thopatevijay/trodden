@@ -1,0 +1,48 @@
+# Workflow
+
+## Where state lives
+| State | Where |
+|---|---|
+| Plan (source of truth for tickets) | `.github/plan/*.md`, `milestones.json`, `resources.json`, `prereqs.json` |
+| Ticket ↔ issue numbers | `.github/plan/issue-map.json` |
+| Work status, handoffs | GitHub issues and PRs (`thopatevijay/trodden`) |
+| Per-ticket working memory | `.prp/<ID>.md` (gitignored; deleted after the handoff comment) |
+| Kickoff decisions | `.kickoff-state.md` (gitignored), `docs/adr/` |
+| Credential locations | `.dev-refs.md` (gitignored); values only in `.env` |
+
+## Commands
+- `/status`: zero-context status, the owner list and risks
+- `/start <ID>`: one ticket end to end (prerequisites → PRP → implement → verify each AC → landing checks → design review for `frontend` → PR → backlog pass → merge → handoff)
+- `/start-milestone <n>`: run `python3 scripts/waves.py <n>` first; a manager and one worktree worker per ticket, in parallel waves. A held or blocked ticket stops only its dependants. It ends with one owner list
+- `/gate <n>`: the milestone gate from a clean state (fresh install on a clean site, migrations, sample). The last gate runs after `M4-CLEANUP`, from a clean clone. Then a non-blocking post-gate backlog sweep
+- `/backlog`: log a finding to BL-01 with `**Owner ticket:**` and `**Status:**` lines
+
+## Prerequisites rule
+Every ticket lists `needs: [P-..]`. `/start` Phase 1 runs `python3 scripts/check-prereqs.py --ticket <ID>`. A missing prerequisite **holds** the ticket and is added to the owner list; it never waits silently.
+
+## Design review
+Every ticket labelled `frontend` passes the `ui-reviewer` agent against `docs/design/` before merge. The reviewer is never the builder. Screenshots go in `.review/` (gitignored).
+
+## Shared resources
+`resources.json` lists the resources tickets share:
+- **DEPLOY** (exclusive): one production deploy at a time.
+- **DEV_SITE** (exclusive): the single provisioned site's live state (sample project, installs).
+- **LLM** (budgeted): daily token cap.
+
+`waves.py` never batches two tickets that claim the same exclusive resource.
+
+## Hard rules
+- Landing chain: `./scripts/landing-checks.sh` (workers use `--fast`; the manager runs the full level)
+- Never print or read secret values; never commit private paths
+- Gates never defer features; a failing gate means fix, then re-run
+- Production deploys freeze before 22 Dec 2026 (ADR-0009, ADR-0016)
+
+## How a cold session resumes
+1. `/status`
+2. Read the last handoff comments on open issues
+3. `python3 scripts/waves.py <current milestone>`
+4. Continue with `/start-milestone <n>` or `/start <ID>`
+
+## Keeping the backlog small
+- Every ticket runs a best-effort backlog pass before merging (`/start` Phase 7b). It never blocks the merge.
+- Every passed gate spawns a post-gate sweep worker (`/gate` step 8), with one PR. Owner decisions are asked, and the sweep never holds the next milestone.

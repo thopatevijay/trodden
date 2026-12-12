@@ -1,0 +1,42 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+.forge-credentials*
+
+# local state (never tracked)
+.dev-refs.md
+.kickoff-state.md
+.prp/
+.claude/worktrees/
+.claude/settings.local.json
+
+# private from day one
+docs/research/
+docs/outreach/
+docs/recon/
+.review/
+
+# build output and deps
+node_modules/
+dist/
+build/
+static/ui/build/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# large or rendered media
+media/raw/
+*.mov
+*.mp4
+*.wav
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

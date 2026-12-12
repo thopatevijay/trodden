@@ -1,0 +1,7 @@
+[
+  {"title": "M0 · Recon & Bootstrap", "due": "2026-12-13", "description": "Prerequisites, platform spikes with recorded fixtures (sample schema, Jira points, Forge LLM, Rovo + MCP, Teamwork Graph), repo + CI + deploy pipeline, design system."},
+  {"title": "M1 · Walking Skeleton", "due": "2026-12-14", "description": "A thin slice through every layer deployed to production: pick a work type → collect history → naive graph → draft shown."},
+  {"title": "M2 · Core Loop", "due": "2026-12-17", "description": "Discover → review → approve → serve to Rovo action/skill/agent, MCP and skill.md; sample workspace; evals. Storyboard scenes 1:00–2:55 run for real."},
+  {"title": "M3 · Watch & Trust", "due": "2026-12-19", "description": "SOP comparison, conformance + drift + Simulate new work, Teamwork Graph, privacy, i18n/a11y, pm4py cross-check, points test. Full storyboard runs for real."},
+  {"title": "M4 · Submission", "due": "2026-12-21", "description": "Judges' guide, README, video, Devpost text, release + freeze, public-tree cleanup, final gate; submit Tue 22 Dec by 18:00 IST (deadline 22 Dec 12:00 PT)."}
+]
