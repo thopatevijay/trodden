@@ -85,9 +85,9 @@ async function put(input: Input, id: string, title: string, revision: number, pr
   return { request, response: await graph.setObjects(request) };
 }
 
-async function jira(path: string): Promise<unknown> {
-  const res = await api.asApp().requestJira(route`${path}`);
-  return { path, status: res.status, body: await res.json().catch(() => null) };
+async function jira(r: ReturnType<typeof route>): Promise<unknown> {
+  const res = await api.asApp().requestJira(r);
+  return { path: r.value, status: res.status, body: await res.json().catch(() => null) };
 }
 
 const G1_ID = 'twg-spike-g1-quillfeather';
@@ -99,8 +99,10 @@ const PROBES: Record<string, (input: Input) => Promise<unknown>> = {
   conn: async () => ({ events: (await kvs.get(CONN_KEY)) ?? [] }),
   // Account and group IDs for the principal probes (asApp, read:jira-user).
   lookup: async (input) => ({
-    groups: await jira(`/rest/api/3/groups/picker?maxResults=50`),
-    members: typeof input.groupId === 'string' ? await jira(`/rest/api/3/group/member?groupId=${input.groupId}&maxResults=50`) : null,
+    groups: await jira(route`/rest/api/3/groups/picker?maxResults=${50}`),
+    users: input.users ? await jira(route`/rest/api/3/users/search?maxResults=${100}`) : null,
+    members: typeof input.groupId === 'string' ? await jira(route`/rest/api/3/group/member?groupId=${input.groupId}&maxResults=${50}`) : null,
+    myself: typeof input.accountId === 'string' ? await jira(route`/rest/api/3/user/groups?accountId=${input.accountId}`) : null,
   }),
   G1: (input) => put(input, G1_ID, G1_TITLE, 1, [{ type: 'USER', atlassianAccountId: str(input, 'accountId') }]),
   G2: (input) => put({ ...input, usn: 2 }, G1_ID, G1_TITLE, 2, [{ type: 'USER', atlassianAccountId: str(input, 'accountId') }]),
