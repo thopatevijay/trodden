@@ -1,0 +1,67 @@
+# Throwaway M0-05 spike: Rovo action + skill + agent + MCP (ADR-0009). Not product code; never deploy to production.
+modules:
+  action:
+    - key: get-approved-procedure
+      name: Get approved procedure
+      function: get-procedure-fn
+      actionVerb: GET
+      description: >-
+        Returns the approved procedure (steps, branches, version and approver)
+        for a Jira work item, or for a project and work type. Read-only. Call it
+        before describing any steps.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The key of the Jira work item the person is asking about, for
+            example REF-12.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key, when no work item key is given.
+        issueTypeId:
+          title: Work type ID
+          type: string
+          required: false
+          description: The ID of the work type, when no work item key is given.
+  rovo:skill:
+    - key: procedure-guide
+      source:
+        dir: skills/procedure-guide
+      dependencies:
+        tools:
+          - get-approved-procedure
+  rovo:agent:
+    - key: trodden-procedure-agent
+      name: Trodden procedure (spike)
+      description: Follows your team's approved procedure for a Jira work item. Read-only.
+      prompt: resource:agent-prompt;agent.txt
+      conversationStarters:
+        - What is the approved procedure for refunds?
+        - What's the next step for this work item?
+        - Which team approves refunds over 500?
+      actions:
+        - get-approved-procedure
+      skills:
+        - procedure-guide
+  rovo:mcp:
+    - key: trodden-mcp
+      name: Trodden spike MCP
+      tools:
+        - get-approved-procedure
+  function:
+    - key: get-procedure-fn
+      handler: index.getApprovedProcedure
+resources:
+  - key: agent-prompt
+    path: prompts
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/2d39e9c6-f19b-43af-b76f-833b3497479a
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app

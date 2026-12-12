@@ -1,0 +1,10 @@
+{
+  "name": "trodden-spike-rovo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Throwaway M0-05 spike: Rovo action, skill, agent and MCP on the dev site",
+  "license": "UNLICENSED",
+  "scripts": { "typecheck": "tsc --noEmit" },
+  "dependencies": {},
+  "devDependencies": { "typescript": "5.9.3" }
+}
