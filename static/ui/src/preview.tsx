@@ -149,7 +149,7 @@ function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versio
   const people = ['Finance ops lead', 'Support lead', 'Payments analyst'];
   return {
     procedure: () => Promise.resolve(proc),
-    preview: (_runId, edits) => (state === 'draft-approve-loading' ? never() : Promise.resolve(preview(edits))),
+    preview: (_runId, edits) => (state === 'draft-approve-loading' ? never() : Promise.resolve(preview(state === 'draft-approve-empty' ? { wording: {}, rejected: (r?.steps ?? []).map((x) => x.key) } : edits))),
     approve: () => {
       if (state === 'draft-approve-stale') return Promise.resolve({ ok: false, error: 'STALE_DRAFT', current: proc.baseN + 1 });
       if (state === 'draft-approve-forbidden') return Promise.resolve({ ok: false, error: 'not_found' });

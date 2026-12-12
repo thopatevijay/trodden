@@ -173,6 +173,8 @@ export function ApproveDialog({ api, runId, edits, role, onClose, onApproved, on
         <div className="dialog-footer">
           {state.kind === 'conflict' ? (
             <button type="button" className="button button-primary" onClick={onReload}>{t('common.reload')}</button>
+          ) : state.kind === 'loading' ? (
+            <button type="button" className="button button-primary" disabled>{t('approve.loading')}</button>
           ) : preview !== null && state.kind !== 'forbidden' ? (
             <button type="button" className="button button-primary" disabled={submitting} aria-busy={submitting} onClick={() => submit(preview)}>
               {submitting ? t('approve.submitting') : t('approve.confirm', { version: next })}

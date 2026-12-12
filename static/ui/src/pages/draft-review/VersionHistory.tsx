@@ -20,12 +20,16 @@ const KIND: Readonly<Record<DiffKind, MessageKey>> = {
   reordered: 'diff.reordered',
 };
 
-function sideText(s: SideView | null, kind: DiffKind): string {
-  if (s === null) return '—';
-  if (kind === 'rule') return s.rule === null ? '—' : s.rule === 'owner-decides' ? t('diff.ownerDecides') : s.rule;
-  if (kind === 'team') return s.team ?? t('path.teamUnknown');
-  if (kind === 'reordered') return String(s.position);
-  return t('diff.side', { label: s.label, n: s.n, total: s.N });
+function Side({ s, kind }: { s: SideView | null; kind: DiffKind }) {
+  if (s === null) return <>—</>;
+  if (kind === 'rule') return <>{s.rule === null ? '—' : s.rule === 'owner-decides' ? t('diff.ownerDecides') : s.rule}</>;
+  if (kind === 'team') return <>{s.team ?? t('path.teamUnknown')}</>;
+  if (kind === 'reordered') return <>{s.position}</>;
+  return (
+    <>
+      <span dir="auto">{s.label}</span> <span className="nowrap">{t('evidence.badge', { n: s.n, total: s.N })}</span>
+    </>
+  );
 }
 
 /** Diff rows as a table; at 375 each row stacks, with its before and after labelled. */
@@ -43,10 +47,10 @@ export function DiffRows({ rows, from, to }: { rows: readonly DiffView[]; from: 
       <tbody>
         {rows.map((r) => (
           <tr key={`${r.kind}:${r.key}`}>
-            <td data-label={t('diff.col.change')}>{t(KIND[r.kind])}</td>
+            <td data-label={t('diff.col.change')}><span className={`diff-kind diff-kind-${r.kind}`}>{t(KIND[r.kind])}</span></td>
             <td data-label={t('diff.col.step')} dir="auto">{r.step}</td>
-            <td data-label={t('diff.col.before', { from })} dir="auto">{sideText(r.before, r.kind)}</td>
-            <td data-label={t('diff.col.after', { to })} dir="auto">{sideText(r.after, r.kind)}</td>
+            <td data-label={t('diff.col.before', { from })}><Side s={r.before} kind={r.kind} /></td>
+            <td data-label={t('diff.col.after', { to })}><Side s={r.after} kind={r.kind} /></td>
           </tr>
         ))}
       </tbody>

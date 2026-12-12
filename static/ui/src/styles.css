@@ -331,3 +331,13 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .breadcrumbs .link-button { min-height: 44px; }
 @media (min-width: 768px) { .breadcrumbs .link-button { min-height: 0; } }
 .owner:has(.owner-combobox) { flex-direction: column; align-items: flex-start; }
+/* Review round 2 (M2-08). */
+.nowrap { white-space: nowrap; }
+.diff-kind { display: inline-block; white-space: nowrap; padding: 0 var(--ds-space-050, 4px); border-radius: var(--ds-border-radius, 3px); font-weight: var(--ds-font-weight-semibold, 600); }
+.diff-kind-added { background: var(--ds-background-success, #DCFFF1); color: var(--ds-text-success, #216E4E); }
+.diff-kind-removed { background: var(--ds-background-danger, #FFECEB); color: var(--ds-text-danger, #AE2E24); }
+.diff-kind-reworded, .diff-kind-rule, .diff-kind-support, .diff-kind-team, .diff-kind-reordered { background: var(--ds-background-information, #E9F2FF); color: var(--ds-text-information, #0055CC); }
+.diff td:first-child { white-space: nowrap; }
+.step-actions { position: relative; z-index: 450; }
+.dialog-footer { border-top: var(--ds-border-width, 1px) solid var(--ds-border, #091E4224); }
+@media (max-width: 767px) { .approve-step-branch .count { padding-left: calc(2rem + var(--ds-space-300, 24px)); } }

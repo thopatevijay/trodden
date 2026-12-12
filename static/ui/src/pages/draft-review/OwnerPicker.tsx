@@ -72,7 +72,7 @@ function Combobox({ api, onPick, onClose }: { api: Api; onPick: (u: UserOption) 
         onKeyDown={onKey}
       />
       <p id={`${listId}-help`} className="muted">{t('admin.owner.personHelp')}</p>
-      <p className="visually-hidden" role="status">{search.kind === 'searching' ? t('owner.searching') : ''}</p>
+      <p className={search.kind === 'searching' ? 'muted' : 'visually-hidden'} role="status">{search.kind === 'searching' ? t('owner.searching') : ''}</p>
       {search.kind === 'error' && <p className="field-error">{t('owner.searchError')}</p>}
       {search.kind === 'ok' && users.length === 0 && <p className="muted">{t('owner.searchEmpty')}</p>}
       <ul id={listId} role="listbox" aria-label={t('admin.owner.person')} className="owner-options">

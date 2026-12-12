@@ -171,7 +171,7 @@ describe('version history', () => {
     expect(screen.getByText('Approved by a project admin')).toBeTruthy();
     expect(screen.getByText('From 56 resolved cases')).toBeTruthy();
     const table = screen.getByRole('table');
-    expect(within(table).getAllByRole('row').map((r) => r.textContent)).toEqual(['ChangeStepv1v2', 'RewordedTriageTriage of case · 50 of 50Check refund policy · 50 of 50']);
+    expect(within(table).getAllByRole('row').map((r) => r.textContent)).toEqual(['ChangeStepv1v2', 'RewordedTriageTriage of case 50 of 50Check refund policy 50 of 50']);
     await expectAccessible(container);
   });
 
