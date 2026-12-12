@@ -1,0 +1,35 @@
+{
+ "error": {
+  "code": "SQL_EXECUTION_ERROR",
+  "context": {
+   "debug": {
+    "code": "ER_DUP_ENTRY",
+    "errno": 1062,
+    "message": "ERROR 1062 (23000): Duplicate entry '?' for key 'spike_version.uq_spike_version_procedure_n'",
+    "sql": "INSERT INTO spike_version (id, procedure_id, n, base_n) VALUES (?, ?, ?, ?)",
+    "sqlMessage": "Duplicate entry '?' for key 'spike_version.uq_spike_version_procedure_n'",
+    "sqlState": "23000"
+   },
+   "queryType": "insert"
+  },
+  "keys": [
+   "message",
+   "name",
+   "responseDetails",
+   "code",
+   "suggestion",
+   "context"
+  ],
+  "message": "Unknown SQL execution error",
+  "name": "ForgeSQLAPIError",
+  "responseDetails": {
+   "status": 400,
+   "statusText": "Bad Request",
+   "traceId": null
+  },
+  "suggestion": "There was an error while executing the given command. Find more information about the SQL execution error in \"debug\" field"
+ },
+ "label": "duplicate-key",
+ "ok": false,
+ "recorded": "2026-12-13"
+}

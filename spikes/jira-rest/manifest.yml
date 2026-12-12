@@ -12,6 +12,10 @@ modules:
         function: resolver
       render: native
       title: Trodden spike - Jira REST
+  sql:
+    # M2-08: record Forge SQL responses for the guarded version insert (development only).
+    - key: main
+      engine: mysql
   function:
     - key: wt
       handler: index.run
