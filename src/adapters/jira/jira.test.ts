@@ -78,7 +78,7 @@ describe('changelog/bulkfetch (replaying P2)', () => {
   });
 });
 
-describe('project issue types and status names (replaying P7, P8)', () => {
+describe('project issue types and status names (replaying P7, M1-03)', () => {
   it('lists the project’s work types without sub-tasks, names capped', async () => {
     const types = await projectWorkTypes(replay(...TRODJR), P);
     expect(types.map((t) => t.id)).toContain('10002');
@@ -86,10 +86,11 @@ describe('project issue types and status names (replaying P7, P8)', () => {
     expect(types.every((t) => t.name.length <= 120)).toBe(true);
   });
 
-  it('resolves status IDs to names at read time', async () => {
-    const names = await statusNames(replay(...TRODJR), P);
-    expect(names.get('10029' as never)).toBe('Accepted');
-    expect(names.size).toBeGreaterThanOrEqual(50);
+  it('resolves status IDs to names at read time, as the viewer (replaying M1-03-project-statuses)', async () => {
+    const jira = replay(...TRODJR);
+    const names = await statusNames(jira, P);
+    expect(Object.fromEntries(names)).toEqual({ '10032': 'Backlog', '10033': 'Selected for Development', '3': 'In Progress', '10002': 'Done' });
+    expect(jira.calls[0]).toEqual({ method: 'GET', path: '/rest/api/3/project/10214/statuses' });
   });
 });
 

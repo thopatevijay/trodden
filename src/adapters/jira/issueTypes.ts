@@ -31,23 +31,23 @@ export async function projectWorkTypes(transport: JiraTransport, projectId: Proj
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
 
-/** Status ID → name for a project, from `GET /rest/api/3/statuses/search?projectId=`, every page. */
+/**
+ * Status ID → name for a project, as the viewer, from `GET /rest/api/3/project/{id}/statuses` (every
+ * issue type's workflow statuses). Needs only `read:jira-work` and Browse, which the guard checked.
+ */
 export async function statusNames(transport: JiraTransport, projectId: ProjectId): Promise<Map<StatusId, string>> {
+  const path = `/rest/api/3/project/${projectId}/statuses`;
+  const types = await jiraJson(transport, { method: 'GET', path });
+  if (!Array.isArray(types)) throw new JiraError('bad_response', 200, path);
   const names = new Map<StatusId, string>();
-  let startAt = 0;
-  for (let guard = 0; guard < 20; guard++) {
-    const path = `/rest/api/3/statuses/search?projectId=${encodeURIComponent(projectId)}&startAt=${startAt}&maxResults=200`;
-    const page = await jiraJson(transport, { method: 'GET', path });
-    if (!isRecord(page)) throw new JiraError('bad_response', 200, path);
-    const values = asArray(page.values);
-    for (const v of values) {
-      if (!isRecord(v)) continue;
-      const id = parseStatusId(asString(v.id));
-      const name = asString(v.name);
-      if (id !== null && name !== null) names.set(id, cap(name));
+  for (const t of types) {
+    if (!isRecord(t)) continue;
+    for (const s of asArray(t.statuses)) {
+      if (!isRecord(s)) continue;
+      const id = parseStatusId(asString(s.id));
+      const name = asString(s.name);
+      if (id !== null && name !== null && !names.has(id)) names.set(id, cap(name));
     }
-    if (page.isLast === true || values.length === 0) break;
-    startAt += values.length;
   }
   return names;
 }

@@ -40,8 +40,8 @@ const bodyOf = (req: JiraRequest): Record<string, unknown> => (typeof req.body =
 export const TRODJR: Route[] = [
   (req) => (req.path === '/rest/api/3/search/jql' ? 'P1-search-max100.json' : null),
   (req) => (req.path === '/rest/api/3/changelog/bulkfetch' && bodyOf(req).nextPageToken === undefined ? 'P2-bulkfetch-status-default.json' : null),
-  (req) => (req.path.startsWith('/rest/api/3/project/') ? 'P7-project-without-browse-as-site-admin.json' : null),
-  (req) => (req.path.startsWith('/rest/api/3/statuses/search') ? 'P8-statuses-search.json' : null),
+  (req) => (/^\/rest\/api\/3\/project\/\d+\/statuses$/.test(req.path) ? 'M1-03-project-statuses.json' : null),
+  (req) => (/^\/rest\/api\/3\/project\/\d+$/.test(req.path) ? 'P7-project-without-browse-as-site-admin.json' : null),
 ];
 export const TRODJR_PROJECT = '10214';
 export const TRODJR_TASK = '10002';

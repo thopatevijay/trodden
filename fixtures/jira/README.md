@@ -34,3 +34,4 @@ issues seeded through the API. See `docs/evidence/jira-points.md`.
 
 The no-Browse projects (`TRODJRX`, `TRODJRY`, `TRODJRZ`, ids 10215–10217) and their permission
 scheme were deleted after recording. `TRODJR` is kept on the dev site for M1-03.
+| `M1-03-project-statuses.json` | **asUser** | recorded by M1-03 (2026-12-12): `GET /project/10214/statuses`, every issue type's statuses `{id, name, statusCategory}` (trimmed to the fields read). Status names resolved when read, as the viewer (ADR-0024), with `read:jira-work` only |

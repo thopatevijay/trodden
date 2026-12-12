@@ -1,0 +1,186 @@
+{
+ "recorded": "2026-12-12T16:20:00Z",
+ "note": "Recorded by M1-03 on the dev site as the user (site admin) via the browser session; trimmed to the fields Trodden reads (id, name, subtask, statuses[id, name, statusCategory.key]). No account IDs, hosts or URLs.",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/project/10214/statuses"
+ },
+ "status": 200,
+ "body": [
+  {
+   "id": "10002",
+   "name": "Task",
+   "subtask": false,
+   "statuses": [
+    {
+     "id": "10032",
+     "name": "Backlog",
+     "statusCategory": {
+      "key": "new"
+     }
+    },
+    {
+     "id": "10033",
+     "name": "Selected for Development",
+     "statusCategory": {
+      "key": "new"
+     }
+    },
+    {
+     "id": "3",
+     "name": "In Progress",
+     "statusCategory": {
+      "key": "indeterminate"
+     }
+    },
+    {
+     "id": "10002",
+     "name": "Done",
+     "statusCategory": {
+      "key": "done"
+     }
+    }
+   ]
+  },
+  {
+   "id": "10003",
+   "name": "Sub-task",
+   "subtask": true,
+   "statuses": [
+    {
+     "id": "10032",
+     "name": "Backlog",
+     "statusCategory": {
+      "key": "new"
+     }
+    },
+    {
+     "id": "10033",
+     "name": "Selected for Development",
+     "statusCategory": {
+      "key": "new"
+     }
+    },
+    {
+     "id": "3",
+     "name": "In Progress",
+     "statusCategory": {
+      "key": "indeterminate"
+     }
+    },
+    {
+     "id": "10002",
+     "name": "Done",
+     "statusCategory": {
+      "key": "done"
+     }
+    }
+   ]
+  },
+  {
+   "id": "10022",
+   "name": "Story",
+   "subtask": false,
+   "statuses": [
+    {
+     "id": "10032",
+     "name": "Backlog",
+     "statusCategory": {
+      "key": "new"
+     }
+    },
+    {
+     "id": "10033",
+     "name": "Selected for Development",
+     "statusCategory": {
+      "key": "new"
+     }
+    },
+    {
+     "id": "3",
+     "name": "In Progress",
+     "statusCategory": {
+      "key": "indeterminate"
+     }
+    },
+    {
+     "id": "10002",
+     "name": "Done",
+     "statusCategory": {
+      "key": "done"
+     }
+    }
+   ]
+  },
+  {
+   "id": "10005",
+   "name": "Bug",
+   "subtask": false,
+   "statuses": [
+    {
+     "id": "10032",
+     "name": "Backlog",
+     "statusCategory": {
+      "key": "new"
+     }
+    },
+    {
+     "id": "10033",
+     "name": "Selected for Development",
+     "statusCategory": {
+      "key": "new"
+     }
+    },
+    {
+     "id": "3",
+     "name": "In Progress",
+     "statusCategory": {
+      "key": "indeterminate"
+     }
+    },
+    {
+     "id": "10002",
+     "name": "Done",
+     "statusCategory": {
+      "key": "done"
+     }
+    }
+   ]
+  },
+  {
+   "id": "10000",
+   "name": "Epic",
+   "subtask": false,
+   "statuses": [
+    {
+     "id": "10032",
+     "name": "Backlog",
+     "statusCategory": {
+      "key": "new"
+     }
+    },
+    {
+     "id": "10033",
+     "name": "Selected for Development",
+     "statusCategory": {
+      "key": "new"
+     }
+    },
+    {
+     "id": "3",
+     "name": "In Progress",
+     "statusCategory": {
+      "key": "indeterminate"
+     }
+    },
+    {
+     "id": "10002",
+     "name": "Done",
+     "statusCategory": {
+      "key": "done"
+     }
+    }
+   ]
+  }
+ ]
+}

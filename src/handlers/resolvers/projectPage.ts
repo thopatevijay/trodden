@@ -20,8 +20,9 @@ export interface PageDeps {
   readonly store: RunStore;
   /** Jira as the calling user (issue types). */
   readonly userJira: JiraTransport;
-  /** Jira as the app (status names; `statuses/search` as recorded by M0-03). */
+  /** Jira as the app (not used by the page today; kept for M2 readers that have no user). */
   readonly appJira: JiraTransport;
+  readonly log?: (line: string) => void;
   /** Whether the user may start discovery here: project admin or Jira admin (ADR-0011 amendment). */
   readonly canStart: (projectId: ProjectId) => Promise<boolean>;
   readonly enqueue: (payload: CollectPayload) => Promise<void>;
@@ -128,7 +129,11 @@ export async function getRun(req: ResolverRequest, ctx: ContextIds, deps: PageDe
   const json = await deps.store.getResult(runId);
   if (json === null) return { state: run.state, casesN: run.casesN, errorCode: 'missing_result', draft: null };
   const { draft } = JSON.parse(json) as RunResult;
-  const names = await statusNames(deps.appJira, ctx.projectId).catch(() => new Map<string, string>());
+  // Names are resolved now, as the viewer; on failure the IDs show (never a guess) and the code is logged.
+  const names = await statusNames(deps.userJira, ctx.projectId).catch((err: unknown) => {
+    (deps.log ?? console.warn)(JSON.stringify({ event: 'status_names_failed', code: err instanceof JiraError ? err.code : 'unknown' }));
+    return new Map<string, string>();
+  });
   return {
     state: run.state,
     casesN: run.casesN,
