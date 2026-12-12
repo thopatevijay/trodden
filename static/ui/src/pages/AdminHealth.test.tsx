@@ -10,7 +10,7 @@ afterEach(cleanup);
 const ready: HealthReady = {
   state: 'ready',
   runs: [
-    { runId: 'r1', projectId: '10214', workType: { id: '10002', name: 'Task' }, state: 'drafted', createdAt: Date.UTC(2026, 11, 12, 16, 0), collectMs: 820, mineMs: 3, labelMs: null, casesN: 60, tokens: 0, errorCode: null },
+    { runId: 'r1', projectId: '10214', workType: { id: '10002', name: 'Task' }, state: 'drafted', createdAt: Date.UTC(2026, 11, 12, 16, 0), collectMs: 820, mineMs: 3, labelMs: 1240, casesN: 60, tokens: 1500, errorCode: null },
     { runId: 'r2', projectId: '10215', workType: { id: '10005', name: null }, state: 'failed', createdAt: Date.UTC(2026, 11, 12, 15, 0), collectMs: null, mineMs: null, labelMs: null, casesN: null, tokens: 0, errorCode: 'rate_limited' },
   ],
   failures: { since: 0, total: 3, byCode: [{ code: 'rate_limited', count: 2 }, { code: 'weird_code', count: 1 }] },
@@ -36,7 +36,7 @@ describe('AdminHealth panel', () => {
     expect(await screen.findByText('Task')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Trodden settings' })).toBeTruthy();
     for (const h of ['Recent runs', 'Failures in the last 24 hours', "Today's LLM use", 'Pending publications']) expect(screen.getByRole('heading', { level: 3, name: h })).toBeTruthy();
-    for (const fact of ['60 cases', 'Read in 820 ms', 'Mined in 3 ms']) expect(screen.getByText(fact)).toBeTruthy();
+    for (const fact of ['60 cases', 'Read in 820 ms', 'Steps found in 3 ms', 'Wording suggested in 1,240 ms', '1,500 tokens']) expect(screen.getByText(fact)).toBeTruthy();
     expect(screen.getByText('Work type 10005')).toBeTruthy();
     expect(screen.getAllByText('Jira limited how fast Trodden could read')).toHaveLength(2);
     expect(screen.getByText('Other error (weird_code)')).toBeTruthy();

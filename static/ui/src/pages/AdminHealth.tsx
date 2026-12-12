@@ -63,8 +63,8 @@ function RunItem({ run, when }: { run: HealthRun; when: Intl.DateTimeFormat }) {
         <span className="row-name">{run.workType.name ?? t('admin.health.runs.unknownType', { id: run.workType.id })}</span>
         <StatusBadge run={run.state} />
       </span>
-      {run.state === 'failed' && run.errorCode !== null && <span className="health-reason">{reason(run.errorCode)}</span>}
       {run.workType.name === null && <span className="row-meta">{t('admin.health.runs.unknownTypeHint')}</span>}
+      {run.state === 'failed' && run.errorCode !== null && <span className="health-reason">{reason(run.errorCode)}</span>}
       {facts.length > 0 && <ul className="health-facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
       <span className="row-meta">{t('admin.health.runs.started', { time: when.format(run.createdAt) })}</span>
     </li>
