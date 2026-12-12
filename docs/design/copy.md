@@ -24,7 +24,7 @@ wording only through a spec change, so the specs and the catalogue stay in step.
 - **What is not here:** example data in the wireframes (work-type names such as "Refund over policy
   limit", status names, team names, case keys, amounts) is Jira data shown at read time, not
   catalogue text.
-- **Never in any string:** percentages of cases or of compliance; durations; credit to the AI or the
+- **Never in any string:** percentages of cases or of compliance; case or status durations (Trodden's own step processing times on the admin health panel are the one exception, M1-04); credit to the AI or the
   LLM for finding anything (the LLM "suggests wording" or "suggests a match"); person names by
   default.
 

@@ -100,9 +100,11 @@ body { margin: 0; background: var(--ds-surface, #FFFFFF); color: var(--ds-text, 
 .health-run:last-child { border-bottom: none; }
 .health-run-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-100, 8px); }
 .health-reason { color: var(--ds-text-danger, #AE2E24); }
-.health-facts { color: var(--ds-text-subtle, #44546F); font-variant-numeric: tabular-nums; }
+.health-facts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; column-gap: var(--ds-space-200, 16px); row-gap: var(--ds-space-025, 2px); color: var(--ds-text-subtle, #44546F); font-variant-numeric: tabular-nums; }
+.page-admin > * { max-width: 760px; }
 .health-codes li { display: flex; justify-content: space-between; gap: var(--ds-space-200, 16px); padding: var(--ds-space-050, 4px) 0; }
 .health-value { font-weight: var(--ds-font-weight-semibold, 600); font-variant-numeric: tabular-nums; }
 .health-empty-title { font-weight: var(--ds-font-weight-semibold, 600); }
 .health .message { margin-bottom: 0; }
 .health .message-neutral { background: var(--ds-surface, #FFFFFF); }
+.health-facts li, .health-codes li { margin-top: 0; }

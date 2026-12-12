@@ -36,7 +36,7 @@ describe('AdminHealth panel', () => {
     expect(await screen.findByText('Task')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Trodden settings' })).toBeTruthy();
     for (const h of ['Recent runs', 'Failures in the last 24 hours', "Today's LLM use", 'Pending publications']) expect(screen.getByRole('heading', { level: 3, name: h })).toBeTruthy();
-    expect(screen.getByText('60 cases · Read in 820 ms · Mined in 3 ms')).toBeTruthy();
+    for (const fact of ['60 cases', 'Read in 820 ms', 'Mined in 3 ms']) expect(screen.getByText(fact)).toBeTruthy();
     expect(screen.getByText('Work type 10005')).toBeTruthy();
     expect(screen.getAllByText('Jira limited how fast Trodden could read')).toHaveLength(2);
     expect(screen.getByText('Other error (weird_code)')).toBeTruthy();

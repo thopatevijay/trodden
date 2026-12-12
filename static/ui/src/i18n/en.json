@@ -82,6 +82,7 @@
   "admin.health.runs.empty": "No runs yet.",
   "admin.health.runs.emptyBody": "Runs appear here once someone finds a procedure on a project page.",
   "admin.health.runs.unknownType": "Work type {id}",
+  "admin.health.runs.unknownTypeHint": "Renamed, deleted, or in a project you can't browse.",
   "admin.health.runs.cases": "{count, plural, one {# case} other {# cases}}",
   "admin.health.runs.collectMs": "Read in {ms, number} ms",
   "admin.health.runs.mineMs": "Mined in {ms, number} ms",
@@ -103,7 +104,7 @@
   "admin.health.spendNone": "No LLM calls today",
   "admin.health.spendValue": "{used, number} tokens",
   "admin.health.spendCost": "about {cost}",
-  "admin.health.spendDay": "Counted for {day} (UTC)",
+  "admin.health.spendDay": "Counted for {day} (UTC day)",
   "admin.health.pending": "Pending publications",
   "admin.health.pendingNone": "None",
   "admin.health.pendingValue": "{count, plural, one {# version waiting} other {# versions waiting}}",
@@ -111,5 +112,5 @@
   "admin.health.consoleBody": "Function errors and invocation metrics are in the Forge developer console, under Metrics.",
   "admin.health.consoleLink": "Open the developer console",
   "admin.health.error": "Couldn't load health.",
-  "admin.health.errorBody": "Jira didn't respond in time. Try again."
+  "admin.health.errorBody": "Try again. If it keeps failing, check invocation errors in the Forge developer console."
 }

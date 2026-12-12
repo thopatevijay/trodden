@@ -94,8 +94,11 @@ These apply to every string in [`copy.md`](copy.md).
 - **Never attribute findings to the AI or to the LLM.** The event log finds steps. The LLM "suggests
   wording" or "suggests a match", and the chip says so. Never call the product "AI-powered".
 - **Sample data never shows durations.** Sample timestamps are seed-time (ADR-0021). No screen in this
-  version shows durations at all; time-of-event stamps (approved at, agent read at) are real events
-  and are shown in the viewer's time zone (ADR-0018).
+  version shows case or work durations at all; time-of-event stamps (approved at, agent read at) are
+  real events and are shown in the viewer's time zone (ADR-0018). **One exception (M1-04, ticket
+  #16):** the admin health panel shows Trodden's own processing time per run step ("Read in 820 ms"),
+  measured by the app when the run executes, so it is real on sample data too. It never describes how
+  long a case or a status took.
 - **Teams and roles, not people.** Approvers and owners appear as a role ("the procedure owner", "a
   project admin") and, where known, a team. Person names and avatars appear only when the owner
   turns on "Show names" (ADR-0026). The admin user picker is the one place names are unavoidable,

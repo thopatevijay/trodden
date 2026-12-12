@@ -21,6 +21,8 @@ const reason = (code: string): string => {
   return key === undefined ? t('admin.health.code.other', { code }) : t(key);
 };
 
+/** The budget day is a UTC day (ADR-0013): formatted in the viewer's locale, in UTC. */
+const utcDay = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
 const usd = new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: 2, minimumFractionDigits: 2 });
 
 function useHealth(api: AdminApi) {
@@ -62,7 +64,8 @@ function RunItem({ run, when }: { run: HealthRun; when: Intl.DateTimeFormat }) {
         <StatusBadge run={run.state} />
       </span>
       {run.state === 'failed' && run.errorCode !== null && <span className="health-reason">{reason(run.errorCode)}</span>}
-      {facts.length > 0 && <span className="health-facts">{facts.join(' · ')}</span>}
+      {run.workType.name === null && <span className="row-meta">{t('admin.health.runs.unknownTypeHint')}</span>}
+      {facts.length > 0 && <ul className="health-facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
       <span className="row-meta">{t('admin.health.runs.started', { time: when.format(run.createdAt) })}</span>
     </li>
   );
@@ -108,7 +111,8 @@ function Sections({ health, api, when }: { health: HealthReady; api: AdminApi; w
         ) : (
           <>
             <p className="health-value">{t('admin.health.spendValue', { used: spend.tokensIn + spend.tokensOut })}</p>
-            <p className="row-meta">{t('admin.health.spendCost', { cost: usd.format(spend.costUsd) })} · {t('admin.health.spendDay', { day: spend.day })}</p>
+            <p>{t('admin.health.spendCost', { cost: usd.format(spend.costUsd) })}</p>
+            <p className="row-meta">{t('admin.health.spendDay', { day: utcDay.format(new Date(`${spend.day}T00:00:00Z`)) })}</p>
           </>
         )}
       </section>
@@ -132,7 +136,7 @@ export function AdminHealth({ api, timeZone }: { api: AdminApi; timeZone?: strin
   const { data, slow, retry } = useHealth(api);
   if (data !== 'loading' && data !== 'failed' && isNotFound(data)) {
     return (
-      <main className="page">
+      <main className="page page-admin">
         <h1 className="page-title">{t('admin.title')}</h1>
         <Message tone="neutral" title={t('common.notFound.title')} body={t('common.notFound.body')} />
       </main>
@@ -155,7 +159,7 @@ export function AdminHealth({ api, timeZone }: { api: AdminApi; timeZone?: strin
     body = <Sections health={data} api={api} when={when} />;
   }
   return (
-    <main className="page">
+    <main className="page page-admin">
       <h1 className="page-title">{t('admin.title')}</h1>
       <section className="health" aria-labelledby="health-title">
         <h2 id="health-title" className="section-heading">{t('admin.health.title')}</h2>
