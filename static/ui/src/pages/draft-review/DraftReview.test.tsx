@@ -78,7 +78,8 @@ describe('DraftReview states, each with en.json copy', () => {
     expect(rows.map((li) => li.querySelector('.step-jira')?.textContent)).toEqual(['Jira status: Open', 'Jira status: Triage', 'Jira status: Refund issued']);
     expect(screen.getByRole('group', { name: 'When Amount > 500' })).toBeTruthy();
     expect(screen.getByText('Sent back to Triage and redone')).toBeTruthy();
-    expect(screen.getByText('Open → Triage → Legal check → Refund issued')).toBeTruthy();
+    expect(screen.getByText('Open then Triage then Legal check then Refund issued')).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Otherwise' })).toBeTruthy();
     expect(screen.getAllByText(en['labelSource.llm']).length).toBe(4);
     await expectAccessible(container);
   });
@@ -87,7 +88,8 @@ describe('DraftReview states, each with en.json copy', () => {
     const d: DraftGet = { ...TRODJR, state: 'failed', errorCode: 'NOT_ENOUGH_SIGNAL', result: { kind: 'not-enough-signal', cases: 12, activities: 2, needCases: 30, needActivities: 3 } };
     renderReview(fakeApi(d).api);
     expect(await screen.findByRole('heading', { name: en['draft.signal.title'] })).toBeTruthy();
-    expect(screen.getByText('Needs at least 30 resolved items and 3 steps; found 12 and 2.')).toBeTruthy();
+    expect(screen.getByText('12 resolved items, needs 30')).toBeTruthy();
+    expect(screen.getByText('2 distinct statuses, needs 3')).toBeTruthy();
     expect(screen.getByText(en['draft.signal.guidance'])).toBeTruthy();
   });
 
@@ -95,6 +97,7 @@ describe('DraftReview states, each with en.json copy', () => {
     const d: DraftGet = { ...TRODJR, state: 'failed', errorCode: 'NOT_ENOUGH_SIGNAL', result: { kind: 'not-enough-signal', cases: 0, activities: 0, needCases: 30, needActivities: 3 } };
     renderReview(fakeApi(d).api);
     expect(await screen.findByRole('heading', { name: en['draft.empty.title'] })).toBeTruthy();
+    expect(screen.queryByText(en['status.notEnoughSignal'])).toBeNull();
     expect(screen.getByRole('button', { name: en['home.row.find'] })).toBeTruthy();
   });
 
@@ -158,8 +161,8 @@ describe('evidence popover', () => {
     const dialog = await screen.findByRole('dialog', { name: '60 of 60 cases took this step' });
     await within(dialog).findByText('TRODJR-1');
     expect(within(dialog).getAllByRole('link')).toHaveLength(18);
-    expect(within(dialog).getByText('1 item not visible to you')).toBeTruthy();
-    expect(within(dialog).getByText('1 item deleted')).toBeTruthy();
+    expect(within(dialog).getByText('1 case is not visible to you')).toBeTruthy();
+    expect(within(dialog).getByText('1 case was deleted')).toBeTruthy();
     expect(within(dialog).getByText('Page 1 of 3')).toBeTruthy();
     fireEvent.click(within(dialog).getByRole('button', { name: en['evidence.next'] }));
     await within(dialog).findByText('TRODJR-21');

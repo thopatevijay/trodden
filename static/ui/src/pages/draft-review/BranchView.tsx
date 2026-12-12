@@ -4,8 +4,9 @@ import { EvidenceButton } from './EvidencePopover';
 import type { BranchVM } from './model';
 
 /**
- * A path split after a step (M2-02 rules): "When Amount > 500" with the step it leads to and its
- * "n of N", or "Owner decides" with the counts and why. The arm is a group named by its condition.
+ * Path splits after a step (M2-02 rules). Every case at the split is in one arm: the condition arm
+ * ("When Amount > 500", its step and "n of N") or "Owner decides" with its step, then "Otherwise"
+ * with its own count. Each arm is a group named by its condition.
  */
 export function BranchView({ api, runId, runN, branches }: { api: Api; runId: string; runN: number; branches: readonly BranchVM[] }) {
   if (branches.length === 0) return null;
@@ -13,16 +14,25 @@ export function BranchView({ api, runId, runN, branches }: { api: Api; runId: st
     <div className="branch">
       <p className="branch-title">{t('path.branch.title')}</p>
       {branches.map((b) => (
-        <div key={b.id} role="group" aria-label={b.heading} className={`branch-arm branch-${b.kind}`}>
-          <div className="branch-head">
-            <span className="branch-condition" dir="auto">{b.heading}</span>
-            <EvidenceButton api={api} runId={runId} runN={runN} badge={b.badge} />
+        <div key={b.id} className="branch-split">
+          {b.source !== null && <p className="branch-source">{b.source}</p>}
+          <div role="group" aria-label={b.heading} className={`branch-arm branch-${b.kind}`}>
+            <div className="branch-head">
+              <span className="branch-condition" dir="auto">{b.heading}</span>
+              <EvidenceButton api={api} runId={runId} runN={runN} badge={b.badge} />
+            </div>
+            <div className="branch-step">
+              <StepLabel name={b.stepName} llm={b.stepLlm} />
+            </div>
+            {b.body !== null && <p className="branch-body">{b.body}</p>}
+            {b.counter !== null && <p className="muted">{b.counter}</p>}
           </div>
-          <div className="branch-step">
-            <StepLabel name={b.stepName} llm={b.stepLlm} />
+          <div role="group" aria-label={b.otherwise.heading} className="branch-arm branch-otherwise">
+            <div className="branch-head">
+              <span className="branch-condition">{b.otherwise.heading}</span>
+              <EvidenceButton api={api} runId={runId} runN={runN} badge={b.otherwise.badge} />
+            </div>
           </div>
-          {b.body !== null && <p className="branch-body">{b.body}</p>}
-          {b.counter !== null && <p className="muted">{b.counter}</p>}
         </div>
       ))}
     </div>

@@ -141,7 +141,7 @@ createRoot(container).render(
     {admin ? (
       <AdminHealth api={adminApi} timeZone="UTC" />
     ) : state.startsWith('draft-') ? (
-      <DraftReview api={draftApi()} runId="run-1" workType="Refund over policy limit" issueTypeId="10002" canStart={state !== 'draft-readonly'} onBack={() => undefined} onRestart={() => undefined} />
+      <DraftReview api={draftApi()} runId="run-1" workType={state === 'draft-trodjr' || state === 'draft-fallback' ? 'Task' : 'Refund over policy limit'} issueTypeId="10002" canStart={state !== 'draft-readonly'} onBack={() => undefined} onRestart={() => undefined} />
     ) : (
       <ProjectPage api={homeApi} />
     )}

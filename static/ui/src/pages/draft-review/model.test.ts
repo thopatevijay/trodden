@@ -24,6 +24,7 @@ describe('view model on the recorded TRODJR run_result (M2-03 pipeline)', () => 
       [3, 'Done', '60 of 60'],
     ]);
     expect(v.rows.map((r) => r.splits.map((b) => b.summary))).toEqual([[], ['In Progress · 30 of 60'], []]);
+    expect(v.rows[1]?.splits[0]?.otherwise).toMatchObject({ heading: 'Otherwise', badge: { n: 30, N: 60, target: { ruleId: 'branch:status:3:otherwise' } } });
     const [split] = v.rows[1]?.splits ?? [];
     expect(split).toMatchObject({ kind: 'owner-decides', heading: 'Owner decides', badge: { n: 30, N: 60, target: { ruleId: 'branch:status:3' } } });
     expect(split?.body).toContain('No single field explains this split');
@@ -35,7 +36,8 @@ describe('view model on the recorded TRODJR run_result (M2-03 pipeline)', () => 
     expect(v.rows.every((r) => r.llm === null)).toBe(true);
     expect(v.fallback).toBeNull();
     expect(v.rows.every((r) => r.team === 'Team not recorded')).toBe(true);
-    expect(v.range).toMatch(/^Resolved between .+ and .+$/);
+    // The recorded TRODJR cases were all resolved on one day: one date, not an empty range.
+    expect(v.range).toMatch(/^Resolved on .+$/);
   });
 });
 
@@ -44,13 +46,15 @@ describe('view model on the refund run_result (M2-02 rule, L2-recorded wording)'
     const v = view(REFUND);
     const triage = v.rows.find((r) => r.name === 'Triage');
     expect(triage?.splits.map((b) => b.summary)).toEqual(['Amount > 500 → Finance approval · 9 of 9']);
+    expect(triage?.splits[0]?.otherwise.badge.text).toBe('41 of 41');
+    expect(triage?.splits[0]?.source).toBe('Rule from the Amount field, found in the event log');
     expect(triage?.splits[0]).toMatchObject({ heading: 'When Amount > 500', stepLlm: 'Finance approval step', counter: null, badge: { text: '9 of 9', title: '9 of 9 cases matched this condition and took this path' } });
   });
 
   it('gives the exceptions list: rework and outliers, each with n of N and an evidence target', () => {
     const v = view(REFUND);
     expect(v.rework.map((e) => [e.text, e.badge.text, e.badge.target])).toEqual([['Sent back to Triage and redone', '4 of 50', { ruleId: 'rework:status:10004>status:10002' }]]);
-    expect(v.outliers.map((e) => [e.text, e.badge.text])).toEqual([['Open → Triage → Legal check → Refund issued', '1 of 50']]);
+    expect(v.outliers.map((e) => [e.text, e.badge.text])).toEqual([['Open then Triage then Legal check then Refund issued', '1 of 50']]);
     expect(v.rows.find((r) => r.name === 'Triage')?.rework).toBe('Reopened in 4 cases');
   });
 
@@ -98,7 +102,6 @@ describe('states and progress', () => {
     const base = { ...TRODJR, state: 'failed' as const, errorCode: 'NOT_ENOUGH_SIGNAL' };
     expect(screenOf({ ...base, result: { kind: 'not-enough-signal', cases: 12, activities: 2, needCases: 30, needActivities: 3 } }, 'en')).toEqual({
       kind: 'signal',
-      body: 'Needs at least 30 resolved items and 3 steps; found 12 and 2.',
       items: '12 resolved items, needs 30',
       activities: '2 distinct statuses, needs 3',
     });

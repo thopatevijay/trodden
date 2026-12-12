@@ -160,7 +160,6 @@
   "draft.meta.range": "Resolved between {from} and {to}",
   "draft.meta.labelLlm": "Wording by Claude Haiku",
   "draft.meta.labelJira": "Wording from status names",
-  "draft.signal.body": "Needs at least {needCases, number} resolved items and {needActivities, number} steps; found {cases, number} and {activities, number}.",
   "draft.signal.guidance": "Try a work type with more resolved items, or ask an admin to load the sample workspace.",
   "draft.noPath.title": "No common path yet",
   "draft.noPath.body": "{variants, plural, one {# path} other {# different paths}} across {count, plural, one {# case} other {# cases}}, and none is followed by enough of them to be the procedure.",
@@ -177,8 +176,8 @@
   "cond.eq": "{field} = {value}",
   "cond.in": "{field} is one of {values}",
   "cond.and": "{a} and {b}",
-  "evidence.notVisible": "{count, plural, one {# item} other {# items}} not visible to you",
-  "evidence.deleted": "{count, plural, one {# item} other {# items}} deleted",
+  "evidence.notVisible": "{count, plural, one {# case is} other {# cases are}} not visible to you",
+  "evidence.deleted": "{count, plural, one {# case was} other {# cases were}} deleted",
   "evidence.stillCounted": "Still counted from when the procedure was found.",
   "evidence.page": "Page {page, number} of {pages, number}",
   "evidence.prev": "Previous",
@@ -189,5 +188,9 @@
   "evidence.matchedSkipped": "Matched the condition but skipped this step: {count, number}",
   "evidence.tookUnmatched": "Took this step without matching: {count, number}",
   "evidence.dialogAria": "Evidence",
-  "common.newTab": "(opens in a new tab)"
+  "common.newTab": "(opens in a new tab)",
+  "path.branch.otherwise": "Otherwise",
+  "path.branch.ruleSource": "Rule from the {field} field, found in the event log",
+  "outliers.item": "{from} then {to}",
+  "draft.meta.rangeOne": "Resolved on {date}"
 }

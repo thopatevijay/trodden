@@ -78,6 +78,8 @@ interface BranchBase {
   readonly stepName: string;
   /** The steps the path splits from (M2-02 decision points): the block is drawn after them. */
   readonly from: readonly string[];
+  /** The other arm: cases at the decision point outside this arm, and how many kept to the main path. */
+  readonly otherwise: { readonly id: string; readonly n: number; readonly N: number };
 }
 export type BranchRow =
   | (BranchBase & { readonly kind: 'rule'; readonly conditions: readonly ConditionRow[]; readonly plain: string; readonly n: number; readonly N: number; readonly counterExamples: number })
@@ -209,8 +211,25 @@ function conditionRow(c: Condition, names: Names): ConditionRow {
   return { fieldId: c.fieldId, field, op: c.op, value: c.value, currency: c.currency ?? null };
 }
 
-function branchRow(b: BranchRule, names: Names): BranchRow {
-  const base = { id: `branch:${b.step}`, step: b.step, stepName: names.status(b.activityId), from: [...b.decisionPoints] };
+/**
+ * The other arm of a split, from stored evidence only: the cases that reached the decision point,
+ * minus this arm's population (rule: the matched cases; owner decides: the cases that took the step).
+ * `ids` are the cases that kept to the main path; `of` is the arm's population (rule: the unmatched
+ * cases; owner decides: every case at the split).
+ */
+export function otherwiseArm(draft: Draft, b: BranchRule): { ids: IssueId[]; of: number } {
+  const reached = new Set(draft.steps.filter((s) => (b.decisionPoints as readonly string[]).includes(s.key)).flatMap((s) => s.evidenceKeys));
+  const own = new Set<IssueId>(b.kind === 'rule' ? [...b.evidenceKeys, ...b.counterExamples.matchedSkipped] : b.evidenceKeys);
+  const rest = [...reached].filter((id) => !own.has(id));
+  const took = new Set<IssueId>(b.kind === 'rule' ? b.counterExamples.tookUnmatched : []);
+  // Owner decides: both arms count against every case that reached the split (30 of 60, 30 of 60).
+  return { ids: rest.filter((id) => !took.has(id)), of: b.kind === 'rule' ? rest.length : reached.size };
+}
+
+function branchRow(b: BranchRule, draft: Draft, names: Names): BranchRow {
+  const other = otherwiseArm(draft, b);
+  const id = `branch:${b.step}`;
+  const base = { id, step: b.step, stepName: names.status(b.activityId), from: [...b.decisionPoints], otherwise: { id: `${id}:otherwise`, n: other.ids.length, N: other.of } };
   if (b.kind === 'owner-decides') return { ...base, kind: 'owner-decides', taken: b.taken, of: b.of };
   const plainNames = Object.fromEntries(names.fields);
   return {
@@ -241,7 +260,7 @@ async function draftResult(draft: Draft, mining: MiningAggregates | null, projec
   }));
   const rework = loops.map((l) => ({ id: `rework:${l.from}>${l.to}`, from: l.from, fromName: names.status(l.from), to: l.to, toName: names.status(l.to), cases: l.cases, N: draft.N }));
   const outliers = (mining?.variants ?? []).flatMap((v, i) => (v.outlier ? [{ id: `variant:${i}`, steps: v.trace.map(names.status), cases: v.cases, N: draft.N }] : []));
-  return { kind: 'draft', N: draft.N, steps, branches: draft.branches.map((b) => branchRow(b, names)), rework, outliers };
+  return { kind: 'draft', N: draft.N, steps, branches: draft.branches.map((b) => branchRow(b, draft, names)), rework, outliers };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -280,6 +299,11 @@ export function evidenceTarget(draft: Draft, mining: MiningAggregates | null, st
     return s === undefined ? null : { ids: s.evidenceKeys, n: s.support.n, N: s.support.N, counter: null };
   }
   if (typeof ruleId !== 'string') return null;
+  const other = draft.branches.find((x) => `branch:${x.step}:otherwise` === ruleId);
+  if (other !== undefined) {
+    const arm = otherwiseArm(draft, other);
+    return { ids: arm.ids, n: arm.ids.length, N: arm.of, counter: null };
+  }
   const b = draft.branches.find((x) => `branch:${x.step}` === ruleId);
   if (b !== undefined) {
     if (b.kind === 'owner-decides') return { ids: b.evidenceKeys, n: b.taken, N: b.of, counter: null };

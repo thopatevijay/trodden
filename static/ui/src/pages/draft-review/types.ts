@@ -32,6 +32,7 @@ interface BranchBase {
   step: string;
   stepName: string;
   from: readonly string[];
+  otherwise: { id: string; n: number; N: number };
 }
 export type BranchRow =
   | (BranchBase & { kind: 'rule'; conditions: readonly ConditionRow[]; plain: string; n: number; N: number; counterExamples: number })

@@ -66,6 +66,11 @@
     "from": [
      "status:10002"
     ],
+    "otherwise": {
+     "id": "branch:status:10003:otherwise",
+     "n": 41,
+     "N": 41
+    },
     "kind": "rule",
     "conditions": [
      {

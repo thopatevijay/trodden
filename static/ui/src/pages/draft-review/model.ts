@@ -16,6 +16,8 @@ export interface Badge {
   readonly n: number;
   readonly N: number;
   readonly text: string;
+  /** "9 of 9 cases": the 375 px form (docs/design/screens/draft-review.md). */
+  readonly long: string;
   readonly aria: string;
   /** The popover heading. */
   readonly title: string;
@@ -48,7 +50,11 @@ export interface BranchVM {
   readonly stepName: string;
   readonly stepLlm: string | null;
   readonly counter: string | null;
+  /** "Rule from the Amount field, found in the event log"; null for owner decides. */
+  readonly source: string | null;
   readonly badge: Badge;
+  /** The other arm: every case at the split is in one arm or the other. */
+  readonly otherwise: { readonly heading: string; readonly badge: Badge };
 }
 
 export interface ExceptionVM {
@@ -74,7 +80,7 @@ export interface DraftVM {
 type DraftOnly = Extract<DraftResult, { kind: 'draft' }>;
 
 function badge(n: number, N: number, target: EvidenceTarget, titleKey: MessageKey): Badge {
-  return { n, N, text: t('evidence.badge', { n, total: N }), aria: t('evidence.badgeAria', { n, total: N }), title: t(titleKey, { n, total: N }), target };
+  return { n, N, text: t('evidence.badge', { n, total: N }), long: t('evidence.badgeLong', { n, total: N }), aria: t('evidence.badgeAria', { n, total: N }), title: t(titleKey, { n, total: N }), target };
 }
 
 /** A condition value in the viewer's locale; a currency only when the rule carries one. */
@@ -104,7 +110,8 @@ export function ruleText(conditions: readonly ConditionRow[], locale: string): s
 
 function branchVM(b: BranchRow, steps: readonly StepRow[], locale: string): BranchVM {
   const llm = steps.find((s) => s.key === b.step)?.llm ?? null;
-  const base = { id: b.id, stepName: b.stepName, stepLlm: llm };
+  const otherwise = { heading: t('path.branch.otherwise'), badge: badge(b.otherwise.n, b.otherwise.N, { ruleId: b.otherwise.id }, 'evidence.title') };
+  const base = { id: b.id, stepName: b.stepName, stepLlm: llm, otherwise };
   if (b.kind === 'owner-decides') {
     return {
       ...base,
@@ -113,6 +120,7 @@ function branchVM(b: BranchRow, steps: readonly StepRow[], locale: string): Bran
       summary: t('path.branch.ownerDecidesCount', { step: b.stepName, n: b.taken, total: b.of }),
       body: t('path.branch.ownerDecidesBody'),
       counter: null,
+      source: null,
       badge: badge(b.taken, b.of, { ruleId: b.id }, 'evidence.title'),
     };
   }
@@ -124,6 +132,7 @@ function branchVM(b: BranchRow, steps: readonly StepRow[], locale: string): Bran
     summary: t('path.branch.summary', { condition, step: b.stepName, n: b.n, total: b.N }),
     body: null,
     counter: b.counterExamples > 0 ? t('path.branch.counter', { count: b.counterExamples }) : null,
+    source: b.conditions[0] === undefined ? null : t('path.branch.ruleSource', { field: b.conditions[0].field }),
     badge: badge(b.n, b.N, { ruleId: b.id }, 'evidence.titleBranch'),
   };
 }
@@ -157,7 +166,8 @@ function stepRows(r: DraftOnly, locale: string): StepVM[] {
 function dateRange(p: DraftGet, locale: string): string | null {
   if (p.isSample || p.range === null) return null;
   const f = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' });
-  return t('draft.meta.range', { from: f.format(p.range.from), to: f.format(p.range.to) });
+  const [from, to] = [f.format(p.range.from), f.format(p.range.to)];
+  return from === to ? t('draft.meta.rangeOne', { date: from }) : t('draft.meta.range', { from, to });
 }
 
 const FALLBACK: Readonly<Record<'unavailable' | 'cap' | 'paused', MessageKey>> = { unavailable: 'draft.llm.reason.unavailable', cap: 'draft.llm.reason.cap', paused: 'draft.llm.reason.paused' };
@@ -173,9 +183,15 @@ export function draftView(p: DraftGet, r: DraftOnly, locale: string): DraftVM {
     sample: p.isSample,
     rows: stepRows(r, locale),
     rework: r.rework.map((w) => ({ id: w.id, text: t('exceptions.rework', { status: w.toName }), badge: badge(w.cases, w.N, { ruleId: w.id }, 'evidence.title') })),
-    outliers: r.outliers.map((o) => ({ id: o.id, text: o.steps.join(' → '), badge: badge(o.cases, o.N, { ruleId: o.id }, 'evidence.title') })),
+    outliers: r.outliers.map((o) => ({ id: o.id, text: pathText(o.steps), badge: badge(o.cases, o.N, { ruleId: o.id }, 'evidence.title') })),
     stepCount: r.steps.length,
   };
+}
+
+/** "Open then Triage then Legal check" (`outliers.item`, no arrow glyphs). */
+export function pathText(steps: readonly string[]): string {
+  const [first = '', ...rest] = steps;
+  return rest.reduce((acc, s) => t('outliers.item', { from: acc, to: s }), first);
 }
 
 /** Run failure codes (M2-03 `ERROR`, and M1-03's lower-case ones) to copy. */
@@ -188,7 +204,7 @@ export function failureReason(code: string | null): string {
 
 export type Screen =
   | { readonly kind: 'empty' }
-  | { readonly kind: 'signal'; readonly body: string; readonly items: string; readonly activities: string }
+  | { readonly kind: 'signal'; readonly items: string; readonly activities: string }
   | { readonly kind: 'no-path'; readonly body: string }
   | { readonly kind: 'failed'; readonly reason: string }
   | { readonly kind: 'draft'; readonly view: DraftVM };
@@ -200,7 +216,6 @@ export function screenOf(p: DraftGet, locale: string): Screen {
     if (r.cases === 0) return { kind: 'empty' };
     return {
       kind: 'signal',
-      body: t('draft.signal.body', { needCases: r.needCases, needActivities: r.needActivities, cases: r.cases, activities: r.activities }),
       items: t('home.signal.items', { count: r.cases }),
       activities: t('home.signal.activities', { count: r.activities }),
     };

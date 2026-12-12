@@ -69,6 +69,11 @@
     "from": [
      "status:10033"
     ],
+    "otherwise": {
+     "id": "branch:status:3:otherwise",
+     "n": 30,
+     "N": 60
+    },
     "kind": "owner-decides",
     "taken": 30,
     "of": 60

@@ -197,3 +197,19 @@ body { margin: 0; background: var(--ds-surface, #FFFFFF); color: var(--ds-text, 
 .evidence-pager .button { width: auto; }
 .evidence-counter h3 { font: var(--ds-font-heading-xsmall, 653 14px/16px ui-sans-serif, sans-serif); margin: var(--ds-space-200, 16px) 0 var(--ds-space-100, 8px); }
 .message-information.message { color: var(--ds-text, #172B4D); }
+
+/* Review round 1 (M2-07). */
+.badge-long { display: inline; }
+.badge-short { display: none; }
+@media (min-width: 768px) { .badge-long { display: none; } .badge-short { display: inline; } }
+.branch-source { margin: 0 0 var(--ds-space-100, 8px); color: var(--ds-text-subtle, #44546F); font: var(--ds-font-body-small, 400 12px/16px ui-sans-serif, sans-serif); }
+.branch-split + .branch-split { margin-top: var(--ds-space-200, 16px); }
+.branch-otherwise .branch-condition { color: var(--ds-text-subtle, #44546F); }
+.evidence-key { min-width: 6.5rem; }
+.draft-review section { margin-bottom: var(--ds-space-300, 24px); }
+.draft-review section > .muted:last-child { margin-bottom: 0; }
+.message-empty { text-align: center; }
+.message-empty .actions { justify-content: center; }
+.draft-meta .honesty { max-width: 60ch; text-wrap: pretty; }
+.stages { align-items: flex-start; }
+@media (max-width: 767px) { .stages { flex-direction: column; } .stage { min-width: 0; } }

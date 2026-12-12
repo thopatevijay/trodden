@@ -28,9 +28,9 @@ interface Action {
   readonly onClick: () => void;
 }
 
-function Block({ tone, title, body, meta, action }: { tone: 'neutral' | 'danger' | 'information'; title: string; body?: readonly string[]; meta?: string; action?: Action }) {
+function Block({ tone, title, body, meta, action, centred = false }: { tone: 'neutral' | 'danger' | 'information'; title: string; body?: readonly string[]; meta?: string; action?: Action; centred?: boolean }) {
   return (
-    <div className={`message message-${tone}`}>
+    <div className={`message message-${tone}${centred ? ' message-empty' : ''}`}>
       <h2>{title}</h2>
       {body?.map((b) => <p key={b}>{b}</p>)}
       {meta !== undefined && <p className="muted">{meta}</p>}
@@ -92,11 +92,11 @@ function Finished({ api, runId, screen, canStart, restart }: { api: Api; runId: 
     case 'draft':
       return <Draft api={api} runId={runId} view={screen.view} canStart={canStart} restart={restart} />;
     case 'empty':
-      return <Block tone="neutral" title={t('draft.empty.title')} body={[canStart ? t('draft.empty.body') : t('draft.empty.bodyReadOnly')]} {...(find === undefined ? {} : { action: find })} />;
+      return <Block tone="neutral" centred title={t('draft.empty.title')} body={[canStart ? t('draft.empty.body') : t('draft.empty.bodyReadOnly')]} {...(find === undefined ? {} : { action: find })} />;
     case 'signal':
-      return <Block tone="neutral" title={t('draft.signal.title')} body={[screen.body, screen.items, screen.activities, t('draft.signal.guidance')]} />;
+      return <Block tone="neutral" title={t('draft.signal.title')} body={[screen.items, screen.activities, t('draft.signal.guidance')]} />;
     case 'no-path':
-      return <Block tone="neutral" title={t('draft.noPath.title')} body={[screen.body]} />;
+      return <Block tone="neutral" title={t('draft.noPath.title')} body={[screen.body]} {...(canStart ? { action: { label: t('draft.approved.findAgain'), onClick: restart } } : {})} />;
     case 'failed':
       return (
         <Block tone="danger" title={t('draft.run.failedTitle')} body={[screen.reason]} meta={t('error.runId', { runId })} {...(canStart ? { action: { label: t('draft.run.retry'), onClick: restart } } : {})} />
@@ -107,7 +107,10 @@ function Finished({ api, runId, screen, canStart, restart }: { api: Api; runId: 
 function StatusLozenge({ view }: { view: RunView }) {
   if (view.kind === 'active') return <span className="badge badge-information">{t('status.running')}</span>;
   if (view.kind !== 'done') return null;
-  if (view.draft.result?.kind === 'not-enough-signal') return <span className="badge badge-neutral">{t('status.notEnoughSignal')}</span>;
+  const r = view.draft.result;
+  // Empty (no resolved items) and no common path have no status of their own: the block says it.
+  if ((r?.kind === 'not-enough-signal' && r.cases === 0) || r?.kind === 'no-dominant-path') return null;
+  if (r?.kind === 'not-enough-signal') return <span className="badge badge-neutral">{t('status.notEnoughSignal')}</span>;
   if (view.draft.state === 'failed') return <span className="badge badge-danger">{t('status.runFailed')}</span>;
   return <span className="badge badge-information">{t('status.draft')}</span>;
 }

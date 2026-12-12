@@ -20,7 +20,8 @@ export function EvidenceButton({ api, runId, badge, runN }: { api: Api; runId: s
   return (
     <>
       <button ref={trigger} type="button" className="evidence-badge" aria-label={badge.aria} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
-        {badge.text}
+        <span className="badge-short">{badge.text}</span>
+        <span className="badge-long">{badge.long}</span>
       </button>
       {open && <EvidencePopover api={api} runId={runId} badge={badge} runN={runN} onClose={close} />}
     </>
