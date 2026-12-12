@@ -78,3 +78,6 @@ permissions:
     # Personal data reporting API for the account-ID purge (ADR-0026). Adding a scope is a major
     # version: the next production deploy needs approve_major=true and admins approve the upgrade.
     - report:personal-data
+    # Owner picker (M2-08: user/assignable/search) and "Show names" (M3-07: user/bulk), as the user.
+    # ADR-0011 amendment 2026-12-13. Also a major version (same deploy as report:personal-data).
+    - read:jira-user

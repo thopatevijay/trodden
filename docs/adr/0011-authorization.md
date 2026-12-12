@@ -25,3 +25,12 @@ UI-only checks; payload IDs.
 ## Consequences
 
 Small extra permission calls, kept fast by bulk checks.
+
+## Amendment (2026-12-13, M2-08): `read:jira-user`
+
+Owner assignment needs a person picker. Every Jira user-search endpoint needs `read:jira-user`, and so does M3-07's name lookup (`GET /user/bulk`). The scope is added to the manifest.
+- **Who can search:** the search (`GET /rest/api/3/user/assignable/search?project=<context project>`) runs as the user, behind the `project_admin` guard (`procedure.searchUsers`).
+- **What it returns:** active human accounts only; the recording shows app accounts in the raw result. Each result has its account ID and display name.
+- **What is stored:** only the account ID (ADR-0026).
+
+Adding a scope makes the release a major version. The next production deploy is already major because of `report:personal-data`, so it is one `approve_major=true` deploy, and installed sites' admins approve the upgrade once.
