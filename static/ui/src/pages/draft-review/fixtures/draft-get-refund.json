@@ -1,0 +1,107 @@
+{
+ "runId": "run-1",
+ "state": "drafted",
+ "casesN": null,
+ "errorCode": null,
+ "isSample": false,
+ "range": null,
+ "label": {
+  "source": "llm",
+  "fallback": null
+ },
+ "result": {
+  "kind": "draft",
+  "N": 50,
+  "steps": [
+   {
+    "key": "status:10001",
+    "activityId": "status:10001",
+    "name": "Open",
+    "llm": "Case opened",
+    "team": null,
+    "n": 50,
+    "N": 50,
+    "rework": 0,
+    "branch": false
+   },
+   {
+    "key": "status:10002",
+    "activityId": "status:10002",
+    "name": "Triage",
+    "llm": "Triage of case",
+    "team": null,
+    "n": 50,
+    "N": 50,
+    "rework": 4,
+    "branch": false
+   },
+   {
+    "key": "status:10004",
+    "activityId": "status:10004",
+    "name": "Refund issued",
+    "llm": "Refund issued to customer",
+    "team": null,
+    "n": 50,
+    "N": 50,
+    "rework": 0,
+    "branch": false
+   },
+   {
+    "key": "status:10003",
+    "activityId": "status:10003",
+    "name": "Finance approval",
+    "llm": "Finance approval step",
+    "team": null,
+    "n": 9,
+    "N": 50,
+    "rework": 0,
+    "branch": true
+   }
+  ],
+  "branches": [
+   {
+    "id": "branch:status:10003",
+    "step": "status:10003",
+    "stepName": "Finance approval",
+    "kind": "rule",
+    "conditions": [
+     {
+      "fieldId": "customfield_10071",
+      "field": "Amount",
+      "op": "gt",
+      "value": 500,
+      "currency": null
+     }
+    ],
+    "plain": "Amount > 500",
+    "n": 9,
+    "N": 9,
+    "counterExamples": 0
+   }
+  ],
+  "rework": [
+   {
+    "id": "rework:status:10004>status:10002",
+    "from": "status:10004",
+    "fromName": "Refund issued",
+    "to": "status:10002",
+    "toName": "Triage",
+    "cases": 4,
+    "N": 50
+   }
+  ],
+  "outliers": [
+   {
+    "id": "variant:2",
+    "steps": [
+     "Open",
+     "Triage",
+     "Legal check",
+     "Refund issued"
+    ],
+    "cases": 1,
+    "N": 50
+   }
+  ]
+ }
+}
