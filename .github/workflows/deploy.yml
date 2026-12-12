@@ -5,8 +5,6 @@
 name: deploy
 
 on:
-  push: # TEMP (M0-08 pre-merge proof of the development job; reverted before review)
-    branches: [feat/m0-08-deploy-pipeline-12-12-2026]
   workflow_run:
     workflows: [ci]
     types: [completed]
@@ -45,7 +43,7 @@ env:
 jobs:
   development:
     if: >-
-      github.event_name == 'push' || github.event_name == 'workflow_run' &&
+      github.event_name == 'workflow_run' &&
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
@@ -54,7 +52,7 @@ jobs:
       - name: Checkout the commit CI passed
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - uses: ./.github/actions/forge-deploy
         with:
