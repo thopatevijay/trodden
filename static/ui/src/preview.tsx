@@ -17,13 +17,14 @@ import './styles.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { AdminApi, AdminHealth as Health, Api, HealthReady, ListWorkTypes, RunStatus } from './api';
-import { AdminHealth } from './pages/AdminHealth';
 import { DraftReview } from './pages/draft-review';
 import refund from './pages/draft-review/fixtures/draft-get-refund.json';
 import trodjr from './pages/draft-review/fixtures/draft-get-trodjr.json';
 import type { DraftGet, Evidence } from './pages/draft-review/types';
 import type { ApprovePreview, BadRequest, DiffView, ReviewEdits, VersionsView } from './pages/draft-review/procedureTypes';
 import { ProjectPage } from './pages/ProjectPage';
+import { AdminPage } from './pages/admin/AdminPage';
+import type { SampleApi, SampleResponse } from './pages/admin/sampleApi';
 
 const params = new URLSearchParams(location.search);
 const state = params.get('state') ?? 'list';
@@ -229,10 +230,37 @@ const admin = params.get('page') === 'admin';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('root element missing');
+// Admin page (M2-04): /preview.html?page=admin&state=none|seeding|ready|failed|failedRemove|foreign|removing|removed|previous|previousUnfinished|loading|error|settingUp|notFound|confirm
+const samples: Record<string, () => Promise<SampleResponse>> = {
+  loading: never,
+  error: () => Promise.reject(new Error('preview')),
+  settingUp: () => Promise.resolve({ ok: false, error: 'setting_up' }),
+  notFound: () => Promise.resolve({ ok: false, error: 'not_found' }),
+  none: () => Promise.resolve({ ok: true, state: 'none' }),
+  seeding: () => Promise.resolve({ ok: true, state: 'seeding', key: 'TROD', done: 23, total: 52 }),
+  ready: () => Promise.resolve({ ok: true, state: 'ready', key: 'TROD', cases: 50, workType: 'Refund over policy limit' }),
+  confirm: () => Promise.resolve({ ok: true, state: 'ready', key: 'TROD', cases: 50, workType: 'Refund over policy limit' }),
+  failed: () => Promise.resolve({ ok: true, state: 'failed', key: 'TROD', done: 23, total: 52, reason: 'rate_limited', during: 'seeding' }),
+  failedRemove: () => Promise.resolve({ ok: true, state: 'failed', key: 'TROD', done: 4, total: 17, reason: 'stalled', during: 'removing' }),
+  foreign: () => Promise.resolve({ ok: true, state: 'failed', key: 'TROD', done: 0, total: 17, reason: 'foreign_items', during: 'removing' }),
+  removing: () => Promise.resolve({ ok: true, state: 'removing', key: 'TROD', done: 6, total: 17 }),
+  removed: () => Promise.resolve({ ok: true, state: 'removed', key: 'TROD' }),
+  previous: () => Promise.resolve({ ok: true, state: 'previous', key: 'TROD', canAdopt: true }),
+  previousUnfinished: () => Promise.resolve({ ok: true, state: 'previous', key: 'TROD', canAdopt: false }),
+};
+const sampleApi: SampleApi = {
+  status: samples[state] ?? samples.none ?? never,
+  load: () => Promise.resolve({ ok: false, error: 'not_allowed' }),
+  resume: never,
+  remove: never,
+  adopt: never,
+  openProject: () => Promise.resolve(),
+};
+
 createRoot(container).render(
   <StrictMode>
     {admin ? (
-      <AdminHealth api={adminApi} timeZone="UTC" />
+      <AdminPage adminApi={adminApi} sampleApi={sampleApi} timeZone="UTC" />
     ) : state.startsWith('draft-') ? (
       <DraftReview api={draftApi()} runId="run-1" workType={state === 'draft-trodjr' || state === 'draft-fallback' ? 'Task' : 'Refund over policy limit'} issueTypeId="10002" canStart={state !== 'draft-readonly'} onBack={() => undefined} onRestart={() => undefined} />
     ) : (

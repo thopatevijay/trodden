@@ -22,6 +22,10 @@ modules:
     - key: discovery-label
       handler: handlers/consumers/discovery-label.handler
       timeoutSeconds: 900
+    # sample-seed consumer (ADR-0021, M2-04): the event carries only { projectId }; a round is 2 min.
+    - key: sample-seed
+      handler: handlers/consumers/sample-seed.handler
+      timeoutSeconds: 300
   # Migrations on install and upgrade (ADR-0023). Forge sends upgraded:app for major versions only;
   # ensureMigrated covers every other path lazily.
   trigger:
@@ -47,6 +51,9 @@ modules:
     - key: discovery-label-consumer
       queue: discovery-label
       function: discovery-label
+    - key: sample-seed-consumer
+      queue: sample-queue
+      function: sample-seed
   jira:projectPage:
     - key: trodden-project-page
       title: Trodden
@@ -81,3 +88,8 @@ permissions:
     # Owner picker (M2-08: user/assignable/search) and "Show names" (M3-07: user/bulk), as the user.
     # ADR-0011 amendment 2026-12-13. Also a major version (same deploy as report:personal-data).
     - read:jira-user
+    # The sample workspace (ADR-0021, M2-04): project, global fields, statuses, workflow and scheme
+    # as the site admin, then seeded work items as the app. M0-02's measured set. Major version.
+    - write:jira-work
+    - manage:jira-project
+    - manage:jira-configuration

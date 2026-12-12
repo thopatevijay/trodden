@@ -351,3 +351,21 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 /* Fresh review (M2-08): the approve bar is the top layer of the page; nothing in the path draws over it. */
 .approve-bar { z-index: 500; }
 .step-actions { z-index: auto; position: static; }
+/* Admin page: sample workspace (M2-04, docs/design/screens/admin.md). */
+.admin-page { max-width: 760px; }
+.sample-section h3 { font: var(--ds-font-heading-xsmall, 653 14px/16px ui-sans-serif, sans-serif); margin: 0 0 var(--ds-space-100, 8px); }
+.sample-section h3:focus-visible { outline: 2px solid var(--ds-border-focused, #388BFF); outline-offset: 2px; }
+.sample-section > p { max-width: 680px; }
+.sample-subtitle { margin-top: var(--ds-space-200, 16px); }
+.sample-progress { width: 100%; height: 8px; appearance: none; border: none; border-radius: 4px; background: var(--ds-background-neutral, #091E420F); overflow: hidden; }
+.sample-progress::-webkit-progress-bar { background: var(--ds-background-neutral, #091E420F); border-radius: 4px; }
+.sample-progress::-webkit-progress-value { background: var(--ds-background-information-bold, #1D7AFC); border-radius: 4px; }
+.sample-progress::-moz-progress-bar { background: var(--ds-background-information-bold, #1D7AFC); border-radius: 4px; }
+.message-warning { background: var(--ds-background-warning, #FFF7D6); }
+.message-success { background: var(--ds-background-success, #DCFFF1); }
+.message .confirm { margin: var(--ds-space-150, 12px) 0 0; background: var(--ds-surface, #FFFFFF); border: var(--ds-border-width, 1px) solid var(--ds-border, #091E4224); }
+.button-danger { background: var(--ds-background-danger-bold, #C9372C); color: var(--ds-text-inverse, #FFFFFF); }
+.button-danger:hover { background: var(--ds-background-danger-bold-hovered, #AE2E24); }
+/* Admin page layout (M2-04): main column + health rail from 1024 px, one column below. */
+.page-admin > .admin-layout { max-width: 1200px; display: grid; gap: var(--ds-space-400, 32px); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) { .page-admin > .admin-layout { grid-template-columns: minmax(0, 760px) 360px; } }
