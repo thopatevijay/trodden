@@ -1,0 +1,137 @@
+{
+ "L0/30": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.55
+ },
+ "L0/100": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.8
+ },
+ "L0/500": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 1
+ },
+ "L1/30": {
+  "precision": 1,
+  "recall": 0.996,
+  "ruleRecovery": 0.175
+ },
+ "L1/100": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.55
+ },
+ "L1/500": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.625
+ },
+ "L2/30": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.125
+ },
+ "L2/100": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.2
+ },
+ "L2/500": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.05
+ },
+ "L3/30": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.025
+ },
+ "L3/100": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.05
+ },
+ "L3/500": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0
+ },
+ "skip/30": {
+  "precision": 1,
+  "recall": 0.988,
+  "ruleRecovery": 0.1
+ },
+ "skip/100": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.475
+ },
+ "skip/500": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.6
+ },
+ "reorder/30": {
+  "precision": 1,
+  "recall": 0.992,
+  "ruleRecovery": 0.6
+ },
+ "reorder/100": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.85
+ },
+ "reorder/500": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.95
+ },
+ "standupBatch/30": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.45
+ },
+ "standupBatch/100": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.725
+ },
+ "standupBatch/500": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.875
+ },
+ "mislabel/30": {
+  "precision": 1,
+  "recall": 0.992,
+  "ruleRecovery": 0.175
+ },
+ "mislabel/100": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.475
+ },
+ "mislabel/500": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.65
+ },
+ "rework/30": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.525
+ },
+ "rework/100": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.9
+ },
+ "rework/500": {
+  "precision": 1,
+  "recall": 1,
+  "ruleRecovery": 0.925
+ }
+}
