@@ -11,6 +11,10 @@ modules:
       handler: handlers/index.handler
     - key: lifecycle
       handler: handlers/lifecycle.handler
+    - key: daily-retention
+      handler: handlers/triggers/daily-retention.handler
+    - key: personal-data
+      handler: handlers/triggers/personal-data.handler
   # Migrations on install and upgrade (ADR-0023). Forge sends upgraded:app for major versions only;
   # ensureMigrated covers every other path lazily.
   trigger:
@@ -19,6 +23,15 @@ modules:
       events:
         - avi:forge:installed:app
         - avi:forge:upgraded:app
+  # Privacy (ADR-0026, M3-07): 90-day agent_read expiry, and personal-data reporting with the
+  # account-ID purge (7-day cycle per account; the job runs daily and resumes where it stopped).
+  scheduledTrigger:
+    - key: trodden-daily-retention
+      function: daily-retention
+      interval: day
+    - key: trodden-personal-data
+      function: personal-data
+      interval: day
   jira:projectPage:
     - key: trodden-project-page
       title: Trodden
@@ -39,3 +52,6 @@ permissions:
   scopes:
     - read:jira-work
     - storage:app
+    # Personal data reporting API for the account-ID purge (ADR-0026). Adding a scope is a major
+    # version: the next production deploy needs approve_major=true and admins approve the upgrade.
+    - report:personal-data
