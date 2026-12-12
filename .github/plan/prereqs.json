@@ -361,7 +361,7 @@
  },
  {
   "id": "P-15",
-  "what": "rovo:mcp tools exposed for EACH installation (repeat after every fresh install, incl. M2/M3/M4 gates)",
+  "what": "rovo:mcp tools exposed for EACH installation (repeat after every fresh install, incl. M2/M3/M4 gates) [mid-ticket owner step after the deploy; never holds a ticket's start]",
   "kind": "console",
   "needed_by": [
    "M0-05",
@@ -374,12 +374,12 @@
   "who": "owner",
   "how": "Atlassian Administration → Apps → Sites → <site> → Connected apps → <app> → Expose tools",
   "lands_in": "dev site install",
-  "required": true,
+  "required": false,
   "status": "pending"
  },
  {
   "id": "P-16",
-  "what": "MCP client OAuth 2.1 login (Claude Desktop or Claude Code → https://mcp.atlassian.com/forge/<appId>)",
+  "what": "MCP client OAuth 2.1 login (Claude Desktop or Claude Code → https://mcp.atlassian.com/forge/<appId>) [mid-ticket owner step after the deploy; never holds a ticket's start]",
   "kind": "credential",
   "needed_by": [
    "M0-05",
@@ -392,12 +392,12 @@
   "who": "owner",
   "how": "Add the MCP server URL in the client, complete OAuth consent once per app ID",
   "lands_in": "MCP client token store",
-  "required": true,
+  "required": false,
   "status": "pending"
  },
  {
   "id": "P-17",
-  "what": "Teamwork Graph connection for EACH installation (repeat after fresh installs; 'Not connected' is acceptable at gates)",
+  "what": "Teamwork Graph connection for EACH installation (repeat after fresh installs; 'Not connected' is acceptable at gates) [mid-ticket owner step after the deploy; never holds a ticket's start]",
   "kind": "console",
   "needed_by": [
    "M0-06",
