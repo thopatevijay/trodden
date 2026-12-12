@@ -1,0 +1,75 @@
+import type { ChangeRecord } from '../../domain/history';
+import { parseStatusId, STATUS_FIELD_ID } from '../../domain/ids';
+import { asArray, asString, isRecord, JiraError, jiraJson, type JiraTransport } from './http';
+import type { ResolvedIssue } from './search';
+
+/**
+ * `POST /rest/api/3/changelog/bulkfetch` for status changes, mapped to M1-02 change records
+ * (`{ at, fieldId, toId, changeId }`), IDs only: display strings (`fromString`, `toString`) and the
+ * history author are never read (ADR-0012, ADR-0024).
+ */
+
+/** Bulkfetch takes at most this many issues per request. */
+export const BULKFETCH_ISSUES = 1_000;
+/** Upper bound on pages per batch, so a repeating cursor can never loop forever. */
+export const BULKFETCH_MAX_PAGES = 200;
+
+interface History {
+  readonly id: string;
+  readonly at: number;
+  readonly from: string | null;
+  readonly to: string | null;
+}
+
+function statusItems(raw: unknown): History[] {
+  if (!isRecord(raw)) return [];
+  const id = asString(raw.id);
+  const at = typeof raw.created === 'number' ? raw.created : Date.parse(asString(raw.created) ?? '');
+  if (id === null || !Number.isFinite(at)) return [];
+  return asArray(raw.items)
+    .filter((i) => isRecord(i) && i.fieldId === 'status')
+    .map((i) => {
+      const item = i as Record<string, unknown>;
+      return { id, at, from: asString(item.from), to: asString(item.to) };
+    });
+}
+
+/** Status histories per issue ID, across every page. */
+export async function fetchStatusHistories(transport: JiraTransport, issueIds: readonly string[]): Promise<Map<string, History[]>> {
+  const out = new Map<string, History[]>();
+  for (let i = 0; i < issueIds.length; i += BULKFETCH_ISSUES) {
+    let nextPageToken: string | undefined;
+    let pages = 0;
+    do {
+      pages++;
+      const body = { issueIdsOrKeys: issueIds.slice(i, i + BULKFETCH_ISSUES), fieldIds: ['status'], ...(nextPageToken === undefined ? {} : { nextPageToken }) };
+      const page = await jiraJson(transport, { method: 'POST', path: '/rest/api/3/changelog/bulkfetch', body });
+      if (!isRecord(page)) throw new JiraError('bad_response', 200, '/rest/api/3/changelog/bulkfetch');
+      for (const log of asArray(page.issueChangeLogs)) {
+        if (!isRecord(log)) continue;
+        const issueId = asString(log.issueId);
+        if (issueId === null) continue;
+        out.set(issueId, [...(out.get(issueId) ?? []), ...asArray(log.changeHistories).flatMap(statusItems)]);
+      }
+      const next = asString(page.nextPageToken) ?? undefined;
+      nextPageToken = next === nextPageToken ? undefined : next;
+    } while (nextPageToken !== undefined && pages < BULKFETCH_MAX_PAGES);
+  }
+  return out;
+}
+
+/**
+ * The change records of one issue. The changelog has no history for the initial status, so a
+ * synthetic creation-time record carries it (M1-02 handoff): the oldest change's `from`, just before
+ * it (or at `created` when known); with no status change at all, the current status at creation.
+ */
+export function changeRecords(issue: ResolvedIssue, histories: readonly History[]): ChangeRecord[] {
+  const records: ChangeRecord[] = histories
+    .filter((h) => h.to !== null && parseStatusId(h.to) !== null)
+    .map((h) => ({ at: h.at, fieldId: STATUS_FIELD_ID, toId: h.to, changeId: h.id }));
+  const oldest = [...histories].sort((a, b) => a.at - b.at || (a.id < b.id ? -1 : 1))[0];
+  const initial = oldest === undefined ? issue.statusId : oldest.from;
+  const at = issue.createdAt ?? (oldest === undefined ? issue.resolvedAt : oldest.at - 1);
+  if (initial !== null && parseStatusId(initial) !== null) records.push({ at, fieldId: STATUS_FIELD_ID, toId: initial, changeId: '0' });
+  return records;
+}
