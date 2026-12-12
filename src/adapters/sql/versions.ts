@@ -1,0 +1,133 @@
+import { randomUUID } from 'node:crypto';
+import type { ProcedureId, ProjectId } from '../../domain/ids';
+import type { VersionSteps } from '../../domain/procedure/version';
+import { execute, query, SqlError, type ClientOptions } from './client';
+
+/**
+ * Versions and procedure ownership (ADR-0004). A version row is append-only and **is** the approval
+ * record: approving is exactly one guarded `INSERT … SELECT`, proven on Forge SQL by the recordings in
+ * fixtures/sql (1 row inserted; 0 rows on a stale `base_n`; a UNIQUE race raises ER_DUP_ENTRY). The
+ * current version is derived as max(n), never stored as a pointer. No transactions anywhere.
+ */
+
+export const SQL = {
+  /** Inserts v(base_n + 1) only while max(n) is still `base_n`; UNIQUE (procedure_id, n) backstops a race. */
+  approve:
+    'INSERT INTO version (id, procedure_id, n, steps_json, approved_by, approved_at, from_cases, run_id, base_n) SELECT ?, ?, COALESCE(MAX(n), 0) + 1, ?, ?, ?, ?, ?, ? FROM version WHERE procedure_id = ? HAVING COALESCE(MAX(n), 0) = ?',
+  latest:
+    'SELECT v.n, v.steps_json, v.approved_by, v.approved_at, v.from_cases, v.run_id, p.retired_at FROM version v JOIN work_procedure p ON p.id = v.procedure_id WHERE v.procedure_id = ? ORDER BY v.n DESC LIMIT 1',
+  list: 'SELECT n, steps_json, approved_by, approved_at, from_cases, run_id FROM version WHERE procedure_id = ? ORDER BY n DESC LIMIT 100',
+  maxN: 'SELECT MAX(n) AS n FROM version WHERE procedure_id = ?',
+  procedure:
+    'SELECT id, project_id, issue_type_id, owner_account_id, retired_at FROM work_procedure WHERE id = ? AND project_id = ?',
+  setOwner: 'UPDATE work_procedure SET owner_account_id = ? WHERE id = ?',
+  retire: 'UPDATE work_procedure SET retired_at = ? WHERE id = ?',
+  /** After an approval: un-retire only if the retirement came before it (best effort; reads never rely on it). */
+  unretire: 'UPDATE work_procedure SET retired_at = NULL WHERE id = ? AND retired_at IS NOT NULL AND retired_at < ?',
+} as const;
+
+export const STALE_DRAFT = 'STALE_DRAFT';
+
+export interface ApproveInput {
+  readonly procedureId: ProcedureId;
+  readonly baseN: number;
+  readonly steps: VersionSteps;
+  readonly approvedBy: string;
+  readonly approvedAt: number;
+}
+
+export type ApproveResult = { readonly ok: true; readonly n: number } | { readonly ok: false; readonly error: typeof STALE_DRAFT };
+
+/** One statement. Zero rows (a newer version exists) or a duplicate key (a race) is `STALE_DRAFT`. */
+export async function approveVersion(input: ApproveInput, client: ClientOptions = {}, newId: () => string = randomUUID): Promise<ApproveResult> {
+  const { procedureId, baseN, steps, approvedBy, approvedAt } = input;
+  try {
+    const { affectedRows } = await execute(
+      SQL.approve,
+      [newId(), procedureId, JSON.stringify(steps), approvedBy, approvedAt, steps.N, steps.runId, baseN, procedureId, baseN],
+      client,
+    );
+    return affectedRows === 1 ? { ok: true, n: baseN + 1 } : { ok: false, error: STALE_DRAFT };
+  } catch (err: unknown) {
+    if (err instanceof SqlError && err.code === 'ER_DUP_ENTRY') return { ok: false, error: STALE_DRAFT };
+    throw err;
+  }
+}
+
+export interface VersionRow {
+  readonly n: number;
+  readonly steps: VersionSteps;
+  readonly approvedBy: string;
+  readonly approvedAt: number;
+  readonly fromCases: number;
+  readonly runId: string | null;
+}
+
+interface VersionSql {
+  n: unknown;
+  steps_json: unknown;
+  approved_by: string;
+  approved_at: unknown;
+  from_cases: unknown;
+  run_id: string | null;
+}
+
+const toRow = (r: VersionSql): VersionRow => ({
+  n: Number(r.n),
+  steps: (typeof r.steps_json === 'string' ? JSON.parse(r.steps_json) : r.steps_json) as VersionSteps,
+  approvedBy: r.approved_by,
+  approvedAt: Number(r.approved_at),
+  fromCases: Number(r.from_cases),
+  runId: r.run_id,
+});
+
+/**
+ * The version agents follow: the newest one, unless the procedure was retired after it was approved.
+ * Re-approving clears a retirement by being newer than it, so no pointer is ever updated.
+ */
+export async function getCurrent(procedureId: ProcedureId, client: ClientOptions = {}): Promise<VersionRow | null> {
+  const [r] = await query<VersionSql & { retired_at: unknown }>(SQL.latest, [procedureId], client);
+  if (r === undefined) return null;
+  const retiredAt = r.retired_at === null || r.retired_at === undefined ? null : Number(r.retired_at);
+  return retiredAt !== null && retiredAt >= Number(r.approved_at) ? null : toRow(r);
+}
+
+/** Every version, newest first (at most 100). */
+export async function listVersions(procedureId: ProcedureId, client: ClientOptions = {}): Promise<VersionRow[]> {
+  return (await query<VersionSql>(SQL.list, [procedureId], client)).map(toRow);
+}
+
+/** max(n), or 0 before v1: the `baseN` a new draft approves against. */
+export async function maxVersion(procedureId: ProcedureId, client: ClientOptions = {}): Promise<number> {
+  const [r] = await query<{ n: unknown }>(SQL.maxN, [procedureId], client);
+  return r === undefined || r.n === null ? 0 : Number(r.n);
+}
+
+export interface ProcedureRow {
+  readonly id: ProcedureId;
+  readonly projectId: string;
+  readonly issueTypeId: string;
+  readonly ownerAccountId: string | null;
+  readonly retiredAt: number | null;
+}
+
+/** A procedure, found only inside `projectId` (the context project), retired or not. */
+export async function findProcedure(id: ProcedureId, projectId: ProjectId, client: ClientOptions = {}): Promise<ProcedureRow | null> {
+  const [r] = await query<{ id: string; project_id: unknown; issue_type_id: unknown; owner_account_id: string | null; retired_at: unknown }>(SQL.procedure, [id, projectId], client);
+  if (r === undefined) return null;
+  return { id: r.id as ProcedureId, projectId: String(r.project_id), issueTypeId: String(r.issue_type_id), ownerAccountId: r.owner_account_id, retiredAt: r.retired_at === null || r.retired_at === undefined ? null : Number(r.retired_at) };
+}
+
+/** A single-row update of the procedure's owner. */
+export async function setOwner(id: ProcedureId, accountId: string, client: ClientOptions = {}): Promise<boolean> {
+  return (await execute(SQL.setOwner, [accountId, id], client)).affectedRows === 1;
+}
+
+export async function retireProcedure(id: ProcedureId, at: number, client: ClientOptions = {}): Promise<boolean> {
+  return (await execute(SQL.retire, [at, id], client)).affectedRows === 1;
+}
+
+/** Best-effort tidy-up after an approval, for readers that filter on `retired_at IS NULL`. */
+export async function clearRetirement(id: ProcedureId, approvedAt: number, client: ClientOptions = {}): Promise<void> {
+  await execute(SQL.unretire, [id, approvedAt], client);
+}
