@@ -59,6 +59,17 @@ export interface RunStore {
   /** Records an attempt at `step` (one row per run and step) and returns the attempt number, 1-based. */
   startStep(runId: string, step: string, at: number): Promise<number>;
   finishStep(runId: string, step: string, finish: StepFinish): Promise<void>;
+  /** The outcome recorded for a step (`label`: `llm`, `deterministic` or `fallback:<reason>`), or null. */
+  stepOutcome(runId: string, step: string): Promise<string | null>;
+  /** Writes the cases' resolution-date range once (`run_range` PK `run_id`); false when it exists. */
+  writeRange(runId: string, range: ResolvedRange, at: number): Promise<boolean>;
+  getRange(runId: string): Promise<ResolvedRange | null>;
+}
+
+/** Earliest and latest resolution time of a run's cases, epoch ms. */
+export interface ResolvedRange {
+  readonly from: number;
+  readonly to: number;
 }
 
 export const stepId = (runId: string, step: string): string => `${runId}:${step}`;
@@ -100,6 +111,9 @@ export const SQL = {
     'INSERT INTO run_step (id, run_id, step, attempts, started_at) VALUES (?, ?, ?, 1, ?) ON DUPLICATE KEY UPDATE attempts = attempts + 1, started_at = VALUES(started_at)',
   selectStep: 'SELECT attempts FROM run_step WHERE id = ?',
   finishStep: 'UPDATE run_step SET finished_at = ?, outcome = ?, jira_calls = COALESCE(?, jira_calls), cases_n = COALESCE(?, cases_n) WHERE id = ?',
+  selectStepOutcome: 'SELECT outcome FROM run_step WHERE id = ?',
+  insertRange: 'INSERT IGNORE INTO run_range (run_id, resolved_from, resolved_to, created_at) VALUES (?, ?, ?, ?)',
+  selectRange: 'SELECT resolved_from, resolved_to FROM run_range WHERE run_id = ?',
   latestRuns:
     'SELECT p.issue_type_id, r.id, r.state FROM run r JOIN work_procedure p ON p.id = r.procedure_id WHERE p.project_id = ? ORDER BY r.created_at DESC LIMIT 500',
 } as const;
@@ -170,6 +184,17 @@ export function sqlRunStore(client: ClientOptions = {}): RunStore {
     },
     async finishStep(runId, step, f) {
       await execute(SQL.finishStep, [f.at, f.outcome, f.jiraCalls ?? null, f.casesN ?? null, stepId(runId, step)], client);
+    },
+    async stepOutcome(runId, step) {
+      const [row] = await query<{ outcome: unknown }>(SQL.selectStepOutcome, [stepId(runId, step)], client);
+      return row === undefined ? null : strOrNull(row.outcome);
+    },
+    async writeRange(runId, range, at) {
+      return (await execute(SQL.insertRange, [runId, range.from, range.to, at], client)).affectedRows > 0;
+    },
+    async getRange(runId) {
+      const [row] = await query<{ resolved_from: unknown; resolved_to: unknown }>(SQL.selectRange, [runId], client);
+      return row === undefined ? null : { from: num(row.resolved_from), to: num(row.resolved_to) };
     },
     async latestRuns(projectId) {
       const rows = await query<{ issue_type_id: string; id: string; state: RunState }>(SQL.latestRuns, [projectId], client);

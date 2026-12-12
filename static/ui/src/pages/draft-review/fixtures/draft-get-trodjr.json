@@ -1,0 +1,85 @@
+{
+ "runId": "run-1",
+ "state": "drafted",
+ "casesN": 60,
+ "errorCode": null,
+ "isSample": false,
+ "range": {
+  "from": 1797086587114,
+  "to": 1797086940917
+ },
+ "label": {
+  "source": "deterministic",
+  "fallback": null
+ },
+ "result": {
+  "kind": "draft",
+  "N": 60,
+  "steps": [
+   {
+    "key": "status:10032",
+    "activityId": "status:10032",
+    "name": "Backlog",
+    "llm": null,
+    "team": null,
+    "n": 60,
+    "N": 60,
+    "rework": 0,
+    "branch": false
+   },
+   {
+    "key": "status:10033",
+    "activityId": "status:10033",
+    "name": "Selected for Development",
+    "llm": null,
+    "team": null,
+    "n": 60,
+    "N": 60,
+    "rework": 0,
+    "branch": false
+   },
+   {
+    "key": "status:10002",
+    "activityId": "status:10002",
+    "name": "Done",
+    "llm": null,
+    "team": null,
+    "n": 60,
+    "N": 60,
+    "rework": 0,
+    "branch": false
+   },
+   {
+    "key": "status:3",
+    "activityId": "status:3",
+    "name": "In Progress",
+    "llm": null,
+    "team": null,
+    "n": 30,
+    "N": 60,
+    "rework": 0,
+    "branch": true
+   }
+  ],
+  "branches": [
+   {
+    "id": "branch:status:3",
+    "step": "status:3",
+    "stepName": "In Progress",
+    "from": [
+     "status:10033"
+    ],
+    "otherwise": {
+     "id": "branch:status:3:otherwise",
+     "n": 30,
+     "N": 60
+    },
+    "kind": "owner-decides",
+    "taken": 30,
+    "of": 60
+   }
+  ],
+  "rework": [],
+  "outliers": []
+ }
+}

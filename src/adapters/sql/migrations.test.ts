@@ -155,6 +155,7 @@ const EXPECTED: Readonly<Record<string, { columns: string[]; primaryKey: string;
     unique: [],
     indexes: [['run_id']],
   },
+  run_range: { columns: ['run_id', 'resolved_from', 'resolved_to', 'created_at'], primaryKey: 'run_id', unique: [], indexes: [] },
 };
 
 const RESERVED = ['procedure', 'check', 'order', 'key', 'index', 'group'];

@@ -3,7 +3,7 @@
  * run_result PK run_id, work_procedure UNIQUE (project_id, issue_type_id)). Counts every write.
  */
 import type { RunState } from '../../domain/run';
-import { stepId, type RunRow, type RunStore, type StepFinish, type TransitionExtra } from './runs';
+import { stepId, type ResolvedRange, type RunRow, type RunStore, type StepFinish, type TransitionExtra } from './runs';
 
 /** The row plus the columns the fake records for assertions (`run.collect_ms`, `mine_ms`, `label_ms`, `error_detail`). */
 type FakeRun = RunRow & { startedBy: string; collectMs?: number; mineMs?: number; labelMs?: number; errorDetail?: string };
@@ -14,12 +14,14 @@ export function memoryRunStore(): RunStore & {
   results: Map<string, string>;
   active: Map<string, string>;
   steps: Map<string, { attempts: number; startedAt: number } & Partial<StepFinish>>;
+  ranges: Map<string, ResolvedRange>;
 } {
   const procedures = new Map<string, { id: string; projectId: string; issueTypeId: string }>();
   const runs = new Map<string, FakeRun>();
   const results = new Map<string, string>();
   const active = new Map<string, string>();
   const steps = new Map<string, { attempts: number; startedAt: number } & Partial<StepFinish>>();
+  const ranges = new Map<string, ResolvedRange>();
   const writes: string[] = [];
   const log = (w: string) => writes.splice(writes.length, 0, w);
   let seq = 0;
@@ -29,6 +31,7 @@ export function memoryRunStore(): RunStore & {
     results,
     active,
     steps,
+    ranges,
     ensureProcedure(projectId, issueTypeId) {
       const k = `${projectId}/${issueTypeId}`;
       if (!procedures.has(k)) {
@@ -100,6 +103,14 @@ export function memoryRunStore(): RunStore & {
       log(`run_step:${step}:finish`);
       return Promise.resolve();
     },
+    stepOutcome: (runId, step) => Promise.resolve(steps.get(stepId(runId, step))?.outcome ?? null),
+    writeRange(runId, range) {
+      if (ranges.has(runId)) return Promise.resolve(false);
+      ranges.set(runId, range);
+      log('run_range');
+      return Promise.resolve(true);
+    },
+    getRange: (runId) => Promise.resolve(ranges.get(runId) ?? null),
     latestRuns(projectId) {
       const seen = new Set<string>();
       return Promise.resolve(

@@ -66,6 +66,9 @@ describe('discovery-collect on recorded fixtures', () => {
     expect(result.cases).toBe(60);
     expect(await store.getRun('run-1')).toMatchObject({ state: 'mining', step: 'collected', casesN: 60 });
     expect(store.steps.get('run-1:collect')).toMatchObject({ attempts: 1, outcome: 'collected', jiraCalls: 3, casesN: 60 });
+    // M2-07: the resolution-date range goes to run_range, never into run_result.
+    const times = log.map((c) => c.resolvedAt);
+    expect(store.ranges.get('run-1')).toEqual({ from: Math.min(...times), to: Math.max(...times) });
   });
 
   it('writes no raw events: the run_result has no per-event array', async () => {
@@ -85,6 +88,7 @@ describe('discovery-collect on recorded fixtures', () => {
     expect(await collectRun('run-1', deps(store))).toBe('collected');
     expect(await collectRun('run-1', deps(store))).toBe('noop');
     expect(store.writes.filter((w) => w === 'run_result')).toHaveLength(1);
+    expect(store.writes.filter((w) => w === 'run_range')).toHaveLength(1);
     expect(queue.pushed).toEqual([{ queue: LABEL_QUEUE, body: { runId: 'run-1' } }]);
     for (const p of queue.pushed) expect(Object.keys(p.body)).toEqual(['runId']);
   });

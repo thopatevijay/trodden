@@ -34,7 +34,7 @@ count as a badge, and the badge opens the cases behind it.
      snapshot count kept (ADR-0024). Inaccessible cases are counted but never listed.
 - **States:** closed; open; loading case summaries (rows show keys immediately, summaries as
   `@atlaskit/skeleton` lines; keys come with the draft, summaries are fetched as the viewer);
-  summaries failed (`evidence.summariesFailed`, keys still listed); zero cases (badge reads "0 of 31",
+  load failed (`evidence.error`, with Try again; keys and summaries come from one call, so there is no keys-only state); zero cases (badge reads "0 of 31",
   used by "written, never practised"; the popover says `evidence.zero`).
 - **Keyboard:** Tab to badge; Enter or Space opens; focus moves to the popover header; Tab walks the
   case links; Esc closes and returns focus to the badge.

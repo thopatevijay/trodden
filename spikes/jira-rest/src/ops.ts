@@ -228,5 +228,18 @@ const p9: Op = async (r) => {
   return { burst: n, elapsedMs: Date.now() - t };
 };
 
-export const USER_OPS: Record<string, Op> = { setup, noBrowse, teardownNoBrowse, p5granted, p5denied, p5limit, p6, p7 };
-export const APP_OPS: Record<string, Op> = { create, walk, unassign, p1, p1cap, p2, p3, p4, p8, p9 };
+// ---------- M2-07: evidence lookup (issue bulkfetch, summary only; reads) ----------
+// asUser on three TRODJR issues plus an ID that does not exist; asApp on the same plus TRODJR-57, so a
+// replay can model an issue the user is not shown while the app still finds it.
+const EVIDENCE = ['66483', '66482', '66481', '99999999'];
+const evidenceUser: Op = async (r) => {
+  await r.req('POST', '/rest/api/3/issue/bulkfetch', { issueIdsOrKeys: EVIDENCE, fields: ['summary'] });
+  return {};
+};
+const evidenceApp: Op = async (r) => {
+  await r.req('POST', '/rest/api/3/issue/bulkfetch', { issueIdsOrKeys: [...EVIDENCE.slice(0, 3), '66480', EVIDENCE[3]], fields: ['summary'] });
+  return {};
+};
+
+export const USER_OPS: Record<string, Op> = { setup, noBrowse, teardownNoBrowse, p5granted, p5denied, p5limit, p6, p7, evidence: evidenceUser };
+export const APP_OPS: Record<string, Op> = { create, walk, unassign, p1, p1cap, p2, p3, p4, p8, p9, evidence: evidenceApp };

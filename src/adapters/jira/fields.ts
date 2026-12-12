@@ -34,3 +34,19 @@ export function attributeValue(raw: unknown): string | number | null {
   if (isRecord(raw)) return asString(raw.id);
   return null;
 }
+
+/** Field ID → name, as the transport's principal, for the given IDs (ADR-0024: names only at read time). */
+export async function fieldNames(transport: JiraTransport, ids: readonly FieldId[]): Promise<Map<FieldId, string>> {
+  const out = new Map<FieldId, string>();
+  if (ids.length === 0) return out;
+  const path = '/rest/api/3/field';
+  const fields = await jiraJson(transport, { method: 'GET', path });
+  if (!Array.isArray(fields)) throw new JiraError('bad_response', 200, path);
+  for (const f of fields) {
+    if (!isRecord(f)) continue;
+    const id = parseFieldId(asString(f.id));
+    const name = asString(f.name);
+    if (id !== null && name !== null && ids.includes(id)) out.set(id, name.length > 120 ? `${name.slice(0, 119)}…` : name);
+  }
+  return out;
+}

@@ -186,6 +186,19 @@ export const MIGRATIONS: readonly Migration[] = [
       ')',
     ]),
   },
+  {
+    // The resolution-date range of a run's cases (M2-07 header). Kept out of run_result, which holds no
+    // timestamps; written once per run (PK run_id). Hidden for sample data (ADR-0021).
+    id: 'v010_run_range',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS run_range (',
+      'run_id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'resolved_from BIGINT NOT NULL,',
+      'resolved_to BIGINT NOT NULL,',
+      'created_at BIGINT NOT NULL',
+      ')',
+    ]),
+  },
 ];
 
 /** The subset of `MigrationRunner` this module uses; lets tests pass a fake. */

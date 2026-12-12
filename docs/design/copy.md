@@ -214,7 +214,7 @@ Defined in: `components.md`
 
 | Key | English |
 |---|---|
-| `error.runId` | Run {runId} |
+| `error.runId` | Run ID: {runId} |
 
 ## `accept.*`
 
@@ -648,3 +648,43 @@ Defined in: `screens/admin.md`
 | `skeleton.empty.body` | Choose a work type below and find its procedure. Trodden reads its resolved work and shows each step with the cases behind it. |
 
 In M1-03 the empty state for a project or Jira admin uses `skeleton.empty.body` with no `home.empty.create` action, because owner assignment arrives with `admin.md` (M2-08); each row offers `home.row.find` directly.
+
+## Draft review additions (M2-07)
+
+Keys the M2-07 build needed beyond the M0-09 catalogue. Same rules: ICU plurals, untrusted text is passed as a value, and every number is formatted in the viewer's locale.
+
+| Key | English |
+|---|---|
+| `draft.meta.range` | Resolved between {from} and {to} |
+| `draft.meta.labelLlm` | Wording by Claude Haiku |
+| `draft.meta.labelJira` | Wording from status names |
+| `draft.signal.guidance` | Try a work type with more resolved items, or ask an admin to load the sample workspace. |
+| `draft.noPath.title` | No common path yet |
+| `draft.noPath.body` | {variants, plural, one {# path} other {# different paths}} across {count, plural, one {# case} other {# cases}}, and none is followed by enough of them to be the procedure. |
+| `run.stage.collected` | Read {count, plural, one {# resolved item} other {# resolved items}} |
+| `path.rework` | Reopened in {count, plural, one {# case} other {# cases}} |
+| `path.branch.summary` | {condition} → {step} · {n, number} of {total, number} |
+| `path.branch.ownerDecidesCount` | {step} · {n, number} of {total, number} |
+| `path.branch.counter` | {count, plural, one {# counter-example} other {# counter-examples}} |
+| `cond.gt` | {field} > {value} |
+| `cond.gte` | {field} ≥ {value} |
+| `cond.lt` | {field} < {value} |
+| `cond.lte` | {field} ≤ {value} |
+| `cond.eq` | {field} = {value} |
+| `cond.in` | {field} is one of {values} |
+| `cond.and` | {a} and {b} |
+| `evidence.notVisible` | {count, plural, one {# case is} other {# cases are}} not visible to you |
+| `evidence.deleted` | {count, plural, one {# case was} other {# cases were}} deleted |
+| `evidence.stillCounted` | Still counted from when the procedure was found. |
+| `evidence.page` | Page {page, number} of {pages, number} |
+| `evidence.prev` | Previous |
+| `evidence.next` | Next |
+| `evidence.loading` | Loading cases… |
+| `evidence.error` | Couldn't load these cases. |
+| `evidence.counterTitle` | Counter-examples |
+| `evidence.matchedSkipped` | Matched the condition but skipped this step: {count, number} |
+| `evidence.tookUnmatched` | Took this step without matching: {count, number} |
+| `draft.meta.rangeOne` | Resolved on {date} |
+| `path.branch.when` (changed) | When {condition}. The condition is built from `cond.*` with locale-formatted values, so one key covers numeric, currency and categorical rules. |
+| `draft.meta.labelLlmSome` | Wording by Claude Haiku for {n, number} of {total, plural, one {# step} other {# steps}}. The rest show Jira names. |
+| `path.branch.otherCases` | Other cases |

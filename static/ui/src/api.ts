@@ -1,4 +1,6 @@
-/** Response shapes of the project-page resolvers (src/handlers/resolvers/projectPage.ts). */
+/** Response shapes of the project-page resolvers (src/handlers/resolvers/projectPage.ts, draft.ts). */
+import type { DraftGet, Evidence, EvidenceTarget } from './pages/draft-review/types';
+
 export type RunState = 'queued' | 'collecting' | 'mining' | 'labelling' | 'drafted' | 'failed';
 export type NotFound = { ok: false; error: 'not_found' };
 export type NotReady = { state: 'setting_up' } | { state: 'error'; reason: 'setup' | 'jira' };
@@ -11,13 +13,6 @@ export interface WorkTypeRow {
 export type ListWorkTypes = NotReady | NotFound | { state: 'ready'; canStart: boolean; workTypes: WorkTypeRow[] };
 export type StartDiscovery = NotReady | NotFound | { state: 'started'; runId: string; existing: boolean };
 
-export interface DraftView {
-  N: number;
-  steps: { key: string; name: string; n: number; N: number }[];
-  edges: { from: string; to: string; cases: number }[];
-}
-export type GetRun = NotFound | { state: RunState; casesN: number | null; errorCode: string | null; draft: DraftView | null };
-
 export type RunStatus = NotFound | { state: RunState; step: string | null; casesN: number | null; errorCode: string | null };
 
 export interface Api {
@@ -26,8 +21,12 @@ export interface Api {
   startDiscovery(issueTypeId: string): Promise<StartDiscovery>;
   /** `discovery.status`: polled every 2 s while a run is active. */
   status(runId: string): Promise<RunStatus>;
-  /** The draft read, once the run is `drafted`. */
-  getRun(runId: string): Promise<GetRun>;
+  /** `draft.get`: read once the run is terminal (M2-07). */
+  draft(runId: string): Promise<DraftGet | NotFound>;
+  /** `draft.evidence`: one page of the cases behind a count, as the viewer. */
+  evidence(runId: string, target: EvidenceTarget, page: number): Promise<Evidence | NotFound>;
+  /** Opens a work item in a new tab. */
+  openIssue(key: string): void;
 }
 
 export const isNotFound = (x: unknown): x is NotFound =>
