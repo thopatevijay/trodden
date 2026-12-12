@@ -307,7 +307,7 @@
   "admin.sample.empty.title": "Try Trodden on sample data",
   "admin.sample.empty.body": "Creates a project with about 50 resolved refund cases from a fictional process, with teams instead of people. It uses real Jira data on this site, and you can remove it later.",
   "admin.sample.load": "Load sample",
-  "admin.sample.seeding": "Creating sample cases: {done, number} of {total, number}",
+  "admin.sample.seeding": "Creating sample cases: {done, number} of {total, number} (50 resolved, 2 open)",
   "admin.sample.seedingNote": "You can leave this page. Creating continues.",
   "admin.sample.progressLabel": "Sample progress",
   "admin.sample.failed.title": "Creating the sample stopped",
@@ -334,7 +334,7 @@
   "admin.sample.removeConfirm.title": "Remove the sample?",
   "admin.sample.removeConfirm.body": "This deletes project {key}, its fields' sample values and its procedure. Other projects are not touched.",
   "admin.sample.removeConfirm.action": "Remove sample",
-  "admin.sample.removing": "Removing sample: {done, number} of {total, number}",
+  "admin.sample.removing": "Removing sample: {done, number} of {total, number} Jira objects deleted",
   "admin.sample.removed.title": "Sample removed",
   "admin.sample.removed.body": "Project {key} and the fields and statuses Trodden created for it are deleted. You can load the sample again.",
   "admin.sample.error.exists": "A sample already exists on this site. Reload to see it.",
@@ -345,5 +345,6 @@
   "admin.sample.live.finished": "The sample is ready.",
   "admin.sample.live.removed": "The sample is removed.",
   "admin.error.title": "Couldn't load settings",
-  "admin.error.body": "Jira didn't respond in time. Try again."
+  "admin.error.body": "Jira didn't respond in time. Try again.",
+  "admin.sample.failed.reasonStalledRemove": "Trodden stopped hearing from the job that removes the sample."
 }

@@ -369,3 +369,4 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 /* Admin page layout (M2-04): main column + health rail from 1024 px, one column below. */
 .page-admin > .admin-layout { max-width: 1200px; display: grid; gap: var(--ds-space-400, 32px); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1024px) { .page-admin > .admin-layout { grid-template-columns: minmax(0, 760px) 360px; } }
+.sample-section .confirm { margin-top: var(--ds-space-200, 16px); }

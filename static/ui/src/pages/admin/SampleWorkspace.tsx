@@ -207,7 +207,10 @@ function Ready({ status, api, busy, act, confirm, setConfirm }: StateProps) {
 function Failed({ status, api, busy, act, confirm, setConfirm }: StateProps) {
   if (status.state !== 'failed') return null;
   const removing = status.during === 'removing';
-  const reason = status.reason === 'foreign_items' ? t('admin.sample.failed.reasonForeign', { key: status.key }) : t(REASON_KEY[status.reason]);
+  const reason =
+    status.reason === 'foreign_items'
+      ? t('admin.sample.failed.reasonForeign', { key: status.key })
+      : t(removing && status.reason === 'stalled' ? 'admin.sample.failed.reasonStalledRemove' : REASON_KEY[status.reason]);
   return (
     <>
       <div className="message message-danger" role="alert">
@@ -289,10 +292,11 @@ function Section({ children, live }: { children: React.ReactNode; live: string }
   );
 }
 
+/** A page-level notice (setting up, not found, load error): its heading is an h2 under the page h1. */
 function Notice({ tone, title, body, role, children }: { tone: string; title: string; body: string; role?: 'status' | 'alert'; children?: React.ReactNode }) {
   return (
     <div className={`message message-${tone}`} role={role}>
-      <h3>{title}</h3>
+      <h2>{title}</h2>
       <p>{body}</p>
       {children}
     </div>
@@ -313,7 +317,7 @@ function PageBody({ load, slow, refresh, state }: { load: Load; slow: boolean; r
   if (load.kind === 'notFound') return <Notice tone="neutral" title={t('common.notFound.title')} body={t('common.notFound.body')} />;
   if (load.kind === 'error') {
     return (
-      <Notice tone="danger" role="alert" title={t('admin.error.title')} body={t('admin.error.body')}>
+      <Notice tone="danger" title={t('admin.error.title')} body={t('admin.error.body')}>
         <Buttons>
           <Btn label={t('common.retry')} onClick={refresh} />
         </Buttons>
