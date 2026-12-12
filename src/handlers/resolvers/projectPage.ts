@@ -1,7 +1,7 @@
 import { Queue } from '@forge/events';
 import { forgeTransport, JiraError, type JiraTransport } from '../../adapters/jira/http';
 import { projectWorkTypes, statusNames } from '../../adapters/jira/issueTypes';
-import { isProjectAdmin } from '../../adapters/permissions';
+import { isProjectAdmin, isSiteAdmin } from '../../adapters/permissions';
 import { ensureMigrated, type MigrationState } from '../../adapters/sql/migrate';
 import { newId, sqlRunStore, type RunStore } from '../../adapters/sql/runs';
 import { parseIssueTypeId, parseStatusId, type ProjectId } from '../../domain/ids';
@@ -22,7 +22,8 @@ export interface PageDeps {
   readonly userJira: JiraTransport;
   /** Jira as the app (status names; `statuses/search` as recorded by M0-03). */
   readonly appJira: JiraTransport;
-  readonly isAdmin: (projectId: ProjectId) => Promise<boolean>;
+  /** Whether the user may start discovery here: project admin or Jira admin (ADR-0011 amendment). */
+  readonly canStart: (projectId: ProjectId) => Promise<boolean>;
   readonly enqueue: (payload: CollectPayload) => Promise<void>;
   readonly migrated: () => Promise<MigrationState>;
   readonly now: () => number;
@@ -34,7 +35,7 @@ export function forgeDeps(): PageDeps {
     store: sqlRunStore(),
     userJira: forgeTransport('user'),
     appJira: forgeTransport('app'),
-    isAdmin: (projectId) => isProjectAdmin(projectId),
+    canStart: async (projectId) => (await isProjectAdmin(projectId)) || isSiteAdmin(),
     enqueue: async (payload) => {
       await queue.push({ body: { runId: payload.runId } });
     },
@@ -68,7 +69,7 @@ export async function listWorkTypes(ctx: ContextIds, deps: PageDeps): Promise<Li
   const notReady = await readiness(deps);
   if (notReady !== null) return notReady;
   try {
-    const [types, latest, canStart] = await Promise.all([projectWorkTypes(deps.userJira, ctx.projectId), deps.store.latestRuns(ctx.projectId), deps.isAdmin(ctx.projectId)]);
+    const [types, latest, canStart] = await Promise.all([projectWorkTypes(deps.userJira, ctx.projectId), deps.store.latestRuns(ctx.projectId), deps.canStart(ctx.projectId)]);
     const runs = new Map(latest.map((r) => [r.issueTypeId, { runId: r.runId, state: r.state }]));
     return { state: 'ready', canStart, workTypes: types.map((t) => ({ id: t.id, name: t.name, run: runs.get(t.id) ?? null })) };
   } catch (err: unknown) {
@@ -79,7 +80,7 @@ export async function listWorkTypes(ctx: ContextIds, deps: PageDeps): Promise<Li
 
 export type StartDiscovery = NotReady | { readonly state: 'started'; readonly runId: string; readonly existing: boolean };
 
-/** Project admins only (guarded): validates the selection, claims the one active run, pushes `{ runId }`. */
+/** Project or Jira admins only (guarded `discovery_starter`): validates the selection, claims the one active run, pushes `{ runId }`. */
 export async function startDiscovery(req: ResolverRequest, ctx: ContextIds, deps: PageDeps): Promise<StartDiscovery | NotFound> {
   if (ctx.projectId === undefined || ctx.accountId === null) return notFound();
   const issueTypeId = parseIssueTypeId(field(req.payload, 'issueTypeId'));

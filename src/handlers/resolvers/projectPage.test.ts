@@ -20,7 +20,7 @@ function deps(overrides: Partial<PageDeps> = {}) {
     store,
     userJira: replay(...TRODJR),
     appJira: replay(...TRODJR),
-    isAdmin: () => Promise.resolve(true),
+    canStart: () => Promise.resolve(true),
     enqueue: (p) => {
       sent.splice(sent.length, 0, p);
       return Promise.resolve();

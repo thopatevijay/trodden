@@ -17,6 +17,6 @@ export const RESOLVERS: Readonly<Record<string, GuardedResolver<unknown>>> = {
   ...settingsResolvers(),
   // Project page (M1-03): list work types and their latest run; start finding a procedure; poll a run.
   listWorkTypes: guarded('browse', (_req, ctx) => listWorkTypes(ctx, live())),
-  startDiscovery: guarded('project_admin', (req, ctx) => startDiscovery(req, ctx, live())),
+  startDiscovery: guarded('discovery_starter', (req, ctx) => startDiscovery(req, ctx, live())),
   getRun: guarded('browse', (req, ctx) => getRun(req, ctx, live())),
 };

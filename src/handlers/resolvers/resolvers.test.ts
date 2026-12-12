@@ -8,7 +8,7 @@ describe('resolver map', () => {
   it('has resolvers, and every exported resolver is wrapped by a guard', () => {
     expect(Object.keys(RESOLVERS).length).toBeGreaterThan(0);
     for (const [key, fn] of Object.entries(RESOLVERS)) {
-      expect(['browse', 'project_admin', 'site_admin'], key).toContain(fn[GUARD]);
+      expect(['browse', 'project_admin', 'site_admin', 'discovery_starter'], key).toContain(fn[GUARD]);
     }
   });
 
