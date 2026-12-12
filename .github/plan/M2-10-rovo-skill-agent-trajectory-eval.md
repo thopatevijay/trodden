@@ -5,7 +5,7 @@ labels: ["agent", "eval"]
 blocked_by: ["M2-09"]
 estimate: "5h"
 resources: ["DEV_SITE"]
-needs: []
+needs: ["P-01", "P-02", "P-05", "P-08", "P-11", "P-12", "P-14"]
 ---
 
 ## Context

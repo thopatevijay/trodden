@@ -5,7 +5,7 @@ labels: ["infra", "critical"]
 blocked_by: ["M0-00", "M0-07"]
 estimate: "3h"
 resources: ["DEPLOY"]
-needs: []
+needs: ["P-01", "P-02", "P-05", "P-07", "P-08", "P-10", "P-11", "P-12", "P-19", "P-20", "P-21", "P-25"]
 ---
 
 ## Context

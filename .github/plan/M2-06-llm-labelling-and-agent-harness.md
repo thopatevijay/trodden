@@ -5,7 +5,7 @@ labels: ["agent", "security", "frontend"]
 blocked_by: ["M0-04", "M2-03"]
 estimate: "5h"
 resources: ["LLM", "DEV_SITE"]
-needs: []
+needs: ["P-01", "P-02", "P-05", "P-08", "P-11", "P-12", "P-13", "P-22", "P-24"]
 ---
 
 ## Context

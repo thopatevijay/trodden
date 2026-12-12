@@ -5,7 +5,7 @@ labels: ["recon", "meta", "blocker-risk", "critical", "owner"]
 blocked_by: []
 estimate: "2h"
 resources: []
-needs: []
+needs: ["P-05", "P-07", "P-24", "P-25"]
 ---
 
 ## Context

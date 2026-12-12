@@ -5,7 +5,7 @@ labels: ["recon", "agent", "blocker-risk"]
 blocked_by: ["M0-00"]
 estimate: "4h"
 resources: ["DEV_SITE"]
-needs: []
+needs: ["P-01", "P-02", "P-04", "P-08", "P-09", "P-11", "P-12", "P-13", "P-14", "P-15", "P-16"]
 ---
 
 ## Context

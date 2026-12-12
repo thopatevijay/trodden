@@ -5,7 +5,7 @@ labels: ["eval"]
 blocked_by: ["M2-01", "M2-02"]
 estimate: "6h"
 resources: []
-needs: []
+needs: ["P-01", "P-07", "P-24"]
 ---
 
 ## Context

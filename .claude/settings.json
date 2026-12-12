@@ -22,6 +22,18 @@
       "Bash(source .env)",
       "Bash(printenv)",
       "Bash(env)"
+    ],
+    "allow": [
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr merge:*)",
+      "Bash(forge deploy -e development:*)",
+      "Bash(forge deploy --environment development:*)",
+      "Bash(forge install --upgrade:*)",
+      "Bash(gh workflow run deploy.yml:*)",
+      "Bash(gh run watch:*)",
+      "Bash(npm run eval:*)",
+      "Bash(TRODDEN_EVAL_LIVE=1 npm run eval:*)",
+      "Bash(npm run sample:*)"
     ]
   }
 }

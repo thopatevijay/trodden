@@ -50,7 +50,13 @@ Build to `docs/design/` specs. Every `frontend` ticket passes the `ui-reviewer` 
 Every claim in the README, the video and the Devpost text must be demonstrable or measured (`docs/evidence/`). No "agent adherence %". No "Rovo returns it first". Accuracy is quoted per noise level only.
 
 ## Standing approvals
-_Filled by M0-00 once the owner confirms them._ Until then, ask before merging, deploying to production, or seeding a site.
+Approved by the owner on issue #2 (M0-00), 2026-12-12. These run without asking; allow rules are in `.claude/settings.json`:
+1. **Merge green PRs**: squash-merge a ticket PR once CI is green and every AC is verified (`gh pr merge`)
+2. **Dev deploys**: `forge deploy -e development` and `forge install --upgrade` on the provisioned dev site
+3. **Production deploys until the 22 Dec freeze**: only through the deploy workflow (`gh workflow run deploy.yml`), never a local production deploy; nothing after the freeze without the owner
+4. **Sample + live evals**: seed, reset or remove the sample workspace on the dev site (`npm run sample:*` or the admin page), and run live-LLM evals (`TRODDEN_EVAL_LIVE=1 npm run eval:*`) within the daily cap and the $25 ceiling (`docs/budget.md`)
+
+Still owner-only: anything not listed above, including posting on forums, Devpost submission, making the repo public, purchases, and production deploys after the freeze.
 
 ## .env STRICT RULE
 Never read, print, cat, grep or echo `.env` or any secret value. Check presence only with `python3 scripts/check-prereqs.py`. Credential *locations* live in `.dev-refs.md`.

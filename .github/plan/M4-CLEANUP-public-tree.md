@@ -5,7 +5,7 @@ labels: ["docs", "owner", "infra"]
 blocked_by: ["M4-01", "M4-02", "M4-03", "M4-04", "M4-05", "M4-06"]
 estimate: "2h"
 resources: []
-needs: []
+needs: ["P-01", "P-30"]
 ---
 
 ## Context
