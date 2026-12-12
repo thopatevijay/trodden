@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { isNotFound, type AdminApi, type AdminHealth as Health, type HealthReady, type HealthRun } from '../api';
-import { Message, NotFoundPage } from '../components/Message';
+import { Message } from '../components/Message';
 import { StatusBadge } from '../components/StatusBadge';
 import { t, type MessageKey } from '../i18n/t';
 
@@ -130,7 +130,14 @@ function Sections({ health, api, when }: { health: HealthReady; api: AdminApi; w
 /** The admin page with its health panel. `timeZone` is the viewer's Jira time zone when known (ADR-0018). */
 export function AdminHealth({ api, timeZone }: { api: AdminApi; timeZone?: string }) {
   const { data, slow, retry } = useHealth(api);
-  if (data !== 'loading' && data !== 'failed' && isNotFound(data)) return <NotFoundPage />;
+  if (data !== 'loading' && data !== 'failed' && isNotFound(data)) {
+    return (
+      <main className="page">
+        <h1 className="page-title">{t('admin.title')}</h1>
+        <Message tone="neutral" title={t('common.notFound.title')} body={t('common.notFound.body')} />
+      </main>
+    );
+  }
   const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', ...(timeZone === undefined ? {} : { timeZone }) });
   let body;
   if (data === 'loading') {
