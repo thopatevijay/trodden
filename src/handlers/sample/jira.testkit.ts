@@ -1,0 +1,245 @@
+/**
+ * Test-only: a Jira site for the sample flows. Schema calls answer with M0-02's **recorded**
+ * responses (`fixtures/sample-schema/*.asUser.run1.json`, plus the post-teardown lookups in
+ * `T1.verify.json`); issue calls answer with the recorded A5 status codes and body shapes, kept
+ * stateful (IDs, statuses, labels, properties) so a seed run can be killed and resumed. The few
+ * calls M0-02 did not record are marked UNRECORDED below; their shapes follow the Jira v3 OpenAPI
+ * spec and the live run records them. Not imported by product code.
+ */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import type { AdminRequest, AdminResponse, AdminTransport } from '../../adapters/jira/admin';
+
+interface Recorded {
+  readonly method: string;
+  readonly path: string;
+  readonly status: number;
+  readonly body: unknown;
+}
+
+function calls(file: string): Recorded[] {
+  const raw = JSON.parse(readFileSync(join('fixtures/sample-schema', file), 'utf8')) as { calls?: Recorded[]; parts?: Record<string, { calls: Recorded[] }> };
+  return raw.calls ?? Object.values(raw.parts ?? {}).flatMap((p) => p.calls);
+}
+
+/** The first recorded call of a step whose method and path match. */
+export function recorded(file: string, method: string, path: RegExp, nth = 0): Recorded {
+  const hit = calls(file).filter((c) => c.method === method && path.test(c.path))[nth];
+  if (hit === undefined) throw new Error(`no recorded ${method} ${String(path)} in ${file}`);
+  return hit;
+}
+
+const res = (status: number, body: unknown = null, retryAfter: number | null = null): AdminResponse => ({ status, body, retryAfter });
+const rec = (r: Recorded): AdminResponse => res(r.status, structuredClone(r.body));
+
+export interface FakeIssue {
+  readonly id: string;
+  readonly projectId: string;
+  readonly issueTypeId: string;
+  statusId: string;
+  resolved: boolean;
+  labels: string[];
+  properties: Record<string, unknown>;
+  fields: Record<string, unknown>;
+  /** Every write in order: `team:<optionId>` or `status:<statusId>`. */
+  log: string[];
+}
+
+export interface FakeSite {
+  readonly transport: AdminTransport & { calls: AdminRequest[] };
+  readonly issues: Map<string, FakeIssue>;
+  readonly projects: Map<string, { id: string; key: string; name: string; properties: Record<string, unknown> }>;
+  readonly deleted: string[];
+  /** Throws or answers instead of the next matching call (kill, 429). */
+  failWhen: ((req: AdminRequest) => AdminResponse | Error | null) | null;
+  /** Status ID per transition ID, as the created workflow defines. */
+  transitions: Map<string, string>;
+  /** Status ID that resolves an issue. */
+  doneStatusId: string;
+  initialStatusId: string;
+}
+
+const body = (req: AdminRequest): Record<string, unknown> => (typeof req.body === 'object' && req.body !== null ? (req.body as Record<string, unknown>) : {});
+
+function schemaRoutes(req: AdminRequest): AdminResponse | null {
+  const { method: m, path: p } = req;
+  if (m === 'GET' && p.startsWith('/rest/api/3/field/search')) return rec(recorded('T1.verify.json', 'GET', /field\/search/));
+  if (m === 'POST' && p === '/rest/api/3/field') {
+    const name = String(body(req).name);
+    const nth = name === 'Amount' ? 0 : name === 'Account type' ? 1 : 2;
+    return rec(recorded('S2.asUser.run1.json', 'POST', /^\/rest\/api\/3\/field$/, nth));
+  }
+  const ctx = /^\/rest\/api\/3\/field\/(customfield_\d+)\/context$/.exec(p);
+  if (m === 'GET' && ctx !== null) return rec(recorded('S2.asUser.run1.json', 'GET', new RegExp(`field/${ctx[1]}/context$`)));
+  // UNRECORDED: GET options of a context (OpenAPI CustomFieldContextOption page): none yet.
+  if (m === 'GET' && /\/context\/\d+\/option$/.test(p)) return res(200, { isLast: true, startAt: 0, maxResults: 100, total: 0, values: [] });
+  if (m === 'POST' && /\/context\/\d+\/option$/.test(p)) {
+    // The recorded S2 response shape and status, with the option values this request asks for.
+    const r = recorded('S2.asUser.run1.json', 'POST', /context\/\d+\/option$/);
+    const base = 10500 + 10 * Number(/customfield_(\d+)/.exec(p)?.[1] ?? 0) % 1000;
+    const options = (body(req).options as { value: string }[]).map((o, i) => ({ disabled: false, id: String(base + i), value: o.value }));
+    return res(r.status, { options });
+  }
+  if (m === 'GET' && p.startsWith('/rest/api/3/issuetypescreenscheme/project')) return rec(recorded('S3.asUser.run1.json', 'GET', /issuetypescreenscheme\/project/));
+  if (m === 'GET' && p.startsWith('/rest/api/3/issuetypescreenscheme/mapping')) return rec(recorded('S3.asUser.run1.json', 'GET', /issuetypescreenscheme\/mapping/));
+  if (m === 'GET' && p.startsWith('/rest/api/3/screenscheme?id=')) return rec(recorded('S3.asUser.run1.json', 'GET', /screenscheme\?id=/));
+  if (m === 'GET' && /\/screens\/\d+\/tabs$/.test(p)) return rec(recorded('S3.asUser.run1.json', 'GET', /screens\/\d+\/tabs$/));
+  // UNRECORDED: GET fields of a screen tab (OpenAPI ScreenableField[]): the new project's tab holds none of ours.
+  if (m === 'GET' && /\/tabs\/\d+\/fields$/.test(p)) return res(200, [{ id: 'summary', name: 'Summary' }]);
+  if (m === 'POST' && /\/tabs\/\d+\/fields$/.test(p)) return rec(recorded('S3.asUser.run1.json', 'POST', /tabs\/\d+\/fields$/));
+  return null;
+}
+
+function workflowRoutes(req: AdminRequest): AdminResponse | null {
+  const { method: m, path: p } = req;
+  if (m === 'GET' && p === '/rest/api/3/issuetype') return rec(recorded('T1.asUser.run1.json', 'GET', /^\/rest\/api\/3\/issuetype$/));
+  if (m === 'POST' && p === '/rest/api/3/issuetype') return rec(recorded('S4.asUser.run1.json', 'POST', /issuetype$/));
+  if (m === 'GET' && p.startsWith('/rest/api/3/issuetypescheme/project')) return rec(recorded('S4.asUser.run1.json', 'GET', /issuetypescheme\/project/));
+  // UNRECORDED: GET issue type scheme mapping (OpenAPI IssueTypeSchemeMapping page): only the default Task.
+  if (m === 'GET' && p.startsWith('/rest/api/3/issuetypescheme/mapping')) return res(200, { isLast: true, startAt: 0, maxResults: 50, total: 1, values: [{ issueTypeSchemeId: '11042', issueTypeId: '10002' }] });
+  if (m === 'PUT' && /issuetypescheme\/\d+\/issuetype$/.test(p)) return rec(recorded('S4.asUser.run1.json', 'PUT', /issuetypescheme/));
+  if (m === 'GET' && p.startsWith('/rest/api/3/statuses/search')) return rec(recorded('T1.verify.json', 'GET', /statuses\/search/));
+  if (m === 'POST' && p === '/rest/api/3/statuses') {
+    const want = (body(req).statuses as { name: string; statusCategory: string }[]).map((s, i) => ({ id: String(10303 + i), name: s.name, statusCategory: s.statusCategory, scope: { type: 'GLOBAL' }, description: '' }));
+    const r = recorded('A1.asUser.run1.json', 'POST', /statuses$/, 1);
+    return res(r.status, want);
+  }
+  if (m === 'GET' && p === '/rest/api/3/resolution') return rec(recorded('A2.asUser.run1.json', 'GET', /resolution/));
+  if (m === 'GET' && p.startsWith('/rest/api/3/workflows/search')) return rec(recorded('T1.verify.json', 'GET', /workflows\/search/));
+  if (m === 'POST' && p === '/rest/api/3/workflows/create') return rec(recorded('A2.asUser.run1.json', 'POST', /workflows\/create/));
+  if (m === 'GET' && p.startsWith('/rest/api/3/workflowscheme?')) return rec(recorded('T1.verify.json', 'GET', /workflowscheme\?/));
+  if (m === 'POST' && p === '/rest/api/3/workflowscheme') return rec(recorded('A3.asUser.run1.json', 'POST', /workflowscheme$/));
+  if (m === 'PUT' && p === '/rest/api/3/workflowscheme/project') return rec(recorded('A4.asUser.run1.json', 'PUT', /workflowscheme\/project/));
+  return null;
+}
+
+function seedIndexOf(i: FakeIssue): unknown {
+  return i.properties['trodden.seed'];
+}
+
+/** Matches the two JQLs the sample uses: all labelled issues, or the untagged ones. */
+function search(site: FakeSite, req: AdminRequest): AdminResponse {
+  const jql = String(body(req).jql);
+  const projectId = /project = (\d+)/.exec(jql)?.[1] ?? '';
+  if (!site.projects.has(projectId)) return res(400, { errorMessages: ['project does not exist'] });
+  const all = [...site.issues.values()].filter((i) => i.projectId === projectId);
+  const untagged = jql.includes('labels IS EMPTY');
+  const hits = untagged ? all.filter((i) => !i.labels.includes('trodden-sample')) : all.filter((i) => i.labels.includes('trodden-sample'));
+  // UNRECORDED: `properties` in an enhanced search response (OpenAPI IssueBean.properties).
+  return res(200, {
+    issues: hits.map((i) => ({ id: i.id, fields: { status: { id: i.statusId }, resolution: i.resolved ? { id: '10000', name: 'Done' } : null }, properties: { 'trodden.seed': seedIndexOf(i) } })),
+    isLast: true,
+  });
+}
+
+function projectRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
+  const { method: m, path: p } = req;
+  const byKey = /^\/rest\/api\/3\/project\/([A-Z][A-Z0-9]+)$/.exec(p);
+  if (m === 'GET' && byKey !== null) {
+    const taken = [...site.projects.values()].some((x) => x.key === byKey[1]);
+    return taken ? res(200, { id: '1', key: byKey[1] }) : rec(recorded('S1.asUser.run1.json', 'GET', /project\//));
+  }
+  if (m === 'POST' && p === '/rest/api/3/project') {
+    const r = recorded('S1.asUser.run1.json', 'POST', /project$/);
+    // Jira never reuses a project ID: count every project ever created.
+    const id = String(10202 + site.transport.calls.filter((c) => c.method === 'POST' && c.path === '/rest/api/3/project').length - 1);
+    const b = body(req);
+    site.projects.set(id, { id, key: String(b.key), name: String(b.name), properties: {} });
+    return res(r.status, { ...(r.body as object), id: Number(id), key: b.key });
+  }
+  const prop = /^\/rest\/api\/3\/project\/(\d+)\/properties\/([\w.]+)$/.exec(p);
+  if (prop !== null) {
+    const project = site.projects.get(prop[1] ?? '');
+    // UNRECORDED: project entity properties (OpenAPI EntityProperty).
+    if (project === undefined) return res(404, { errorMessages: ['No project'] });
+    if (m === 'PUT') {
+      project.properties[prop[2] ?? ''] = structuredClone(req.body);
+      return res(200, null);
+    }
+    const value = project.properties[prop[2] ?? ''];
+    return value === undefined ? res(404, null) : res(200, { key: prop[2], value });
+  }
+  if (m === 'GET' && p.startsWith('/rest/api/3/project/search')) {
+    const r = recorded('T1.asUser.run1.json', 'GET', /project\/search/);
+    return res(r.status, { isLast: true, values: [...site.projects.values()].map((x) => ({ id: x.id, key: x.key, name: x.name, properties: x.properties })) });
+  }
+  const assoc = /^\/rest\/api\/3\/workflowscheme\/project\?projectId=(\d+)$/.exec(p);
+  // UNRECORDED: GET workflow scheme associations (OpenAPI WorkflowSchemeAssociations): after A4, the scheme from A3.
+  if (m === 'GET' && assoc !== null) {
+    const assigned = site.transport.calls.some((c) => c.method === 'PUT' && c.path === '/rest/api/3/workflowscheme/project');
+    return res(200, { values: [{ projectIds: [assoc[1]], workflowScheme: { id: assigned ? 10204 : 10000 } }] });
+  }
+  return null;
+}
+
+function issueRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
+  const { method: m, path: p } = req;
+  if (m === 'POST' && p === '/rest/api/3/issue') {
+    const b = body(req) as { fields: Record<string, unknown>; properties: { key: string; value: unknown }[] };
+    const r = recorded('A5.asUser.run1.json', 'POST', /issue$/);
+    const id = String(66400 + site.issues.size);
+    const f = b.fields as { project: { id: string }; issuetype: { id: string }; labels: string[] };
+    site.issues.set(id, { id, projectId: f.project.id, issueTypeId: f.issuetype.id, statusId: site.initialStatusId, resolved: false, labels: f.labels, properties: Object.fromEntries(b.properties.map((x) => [x.key, x.value])), fields: b.fields, log: [] });
+    return res(r.status, { id, key: `TROD-${site.issues.size}` });
+  }
+  const one = /^\/rest\/api\/3\/issue\/(\d+)(\/transitions)?(\?fields=status)?$/.exec(p);
+  const issue = one === null ? undefined : site.issues.get(one[1] ?? '');
+  if (one === null) return null;
+  if (issue === undefined) return res(404, { errorMessages: ['Issue does not exist'] });
+  if (m === 'PUT') {
+    const fields = body(req).fields as Record<string, { id: string }>;
+    for (const v of Object.values(fields)) issue.log.push(`team:${v.id}`);
+    return rec(recorded('A5.asUser.run1.json', 'PUT', /issue\//));
+  }
+  if (m === 'POST' && one[2] !== undefined) {
+    const to = site.transitions.get(String((body(req).transition as { id: string }).id));
+    if (to === undefined || to === issue.statusId) return res(400, { errorMessages: ['Transition is not valid'] });
+    issue.statusId = to;
+    issue.resolved = to === site.doneStatusId;
+    issue.log.push(`status:${to}`);
+    return rec(recorded('A5.asUser.run1.json', 'POST', /transitions$/, 1));
+  }
+  // UNRECORDED in M0-02: GET issue?fields=status (OpenAPI IssueBean).
+  if (m === 'GET') return res(200, { id: issue.id, fields: { status: { id: issue.statusId } } });
+  return null;
+}
+
+function deleteRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
+  if (req.method !== 'DELETE') return null;
+  site.deleted.push(req.path);
+  const project = /^\/rest\/api\/3\/project\/(\d+)\?enableUndo=false$/.exec(req.path);
+  if (project !== null) {
+    if (!site.projects.delete(project[1] ?? '')) return res(404, null);
+    for (const [id, i] of site.issues) if (i.projectId === project[1]) site.issues.delete(id);
+    return rec(recorded('T1.asUser.run1.json', 'DELETE', /project\/\d+\?enableUndo=false/));
+  }
+  if (req.path.startsWith('/rest/api/3/field/')) return rec(recorded('T1.asUser.run1.json', 'DELETE', /field\/customfield/));
+  return rec(recorded('T1.asUser.run1.json', 'DELETE', /workflowscheme\/\d+/));
+}
+
+export function fakeSite(): FakeSite {
+  const site = {
+    issues: new Map<string, FakeIssue>(),
+    projects: new Map(),
+    deleted: [] as string[],
+    failWhen: null,
+    // The A2 recording: transitions 11, 21 … 61 into statuses 10303 … 10308.
+    transitions: new Map(['11', '21', '31', '41', '51', '61'].map((t, i) => [t, String(10303 + i)])),
+    doneStatusId: '10308',
+    initialStatusId: '10303',
+  } as unknown as FakeSite;
+  const calls: AdminRequest[] = [];
+  const fn = (req: AdminRequest): Promise<AdminResponse> => {
+    calls.splice(calls.length, 0, req);
+    const injected = site.failWhen?.(req) ?? null;
+    if (injected instanceof Error) return Promise.reject(injected);
+    if (injected !== null) return Promise.resolve(injected);
+    if (req.method === 'POST' && req.path === '/rest/api/3/search/jql') return Promise.resolve(search(site, req));
+    const hit = deleteRoutes(site, req) ?? projectRoutes(site, req) ?? issueRoutes(site, req) ?? schemaRoutes(req) ?? workflowRoutes(req);
+    return hit === null ? Promise.reject(new Error(`no route for ${req.method} ${req.path}`)) : Promise.resolve(hit);
+  };
+  Object.assign(site, { transport: Object.assign(fn, { calls }) });
+  return site;
+}
+
+export { res as response };
