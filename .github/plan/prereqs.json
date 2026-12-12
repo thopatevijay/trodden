@@ -626,5 +626,20 @@
   "lands_in": "Atlassian developer console (Developer Space)",
   "required": true,
   "verify": "out=$(forge developer-spaces list --non-interactive 2>&1) && ! printf '%s' \"$out\" | grep -q 'not currently a member'"
+ },
+ {
+  "id": "P-32",
+  "what": "M0-01 organiser questions posted (Devpost posts A-C, Developer Community post D) and their URLs recorded [mid-ticket owner step after the drafts; worker drafts only] [not required: owner decided not to post, 2026-12-12; AC 5 of M0-01 waived on #3]",
+  "kind": "console",
+  "needed_by": [
+   "M0-01"
+  ],
+  "who": "owner",
+  "how": "Paste the four drafts from docs/outreach/organiser-questions.md (A: reply on ft-46161; B: new Devpost topic; C: reply on ft-46144; D: Developer Community post, tag codegeist-2026); fill its 'Posted' table; add an 'Organiser questions' row with the four URLs to .dev-refs.md",
+  "lands_in": ".dev-refs.md 'Organiser questions' row + draft 'Posted' table (both gitignored)",
+  "required": false,
+  "status": "waived",
+  "verify": "grep -qE '^\\| Organiser questions \\|.*https://' .dev-refs.md && ! grep -q '| not posted |' docs/outreach/organiser-questions.md",
+  "note": "owner decided not to post, 2026-12-12 (https://github.com/thopatevijay/trodden/issues/3#issuecomment-7655209097)"
  }
 ]
