@@ -213,3 +213,8 @@ body { margin: 0; background: var(--ds-surface, #FFFFFF); color: var(--ds-text, 
 .draft-meta .honesty { max-width: 60ch; text-wrap: pretty; }
 .stages { align-items: flex-start; }
 @media (max-width: 767px) { .stages { flex-direction: column; } .stage { min-width: 0; } }
+/* Review round 2 (M2-07): one baseline for every stage. */
+.stage, .stage-done, .stage-current { border-top-width: 4px; font-weight: var(--ds-font-weight-regular, 400); }
+.stage-current { font-weight: var(--ds-font-weight-semibold, 600); }
+@media (max-width: 767px) { .stage { width: 100%; } }
+.branch-split > .branch-body { margin: 0 0 var(--ds-space-100, 8px); }

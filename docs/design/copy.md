@@ -686,3 +686,5 @@ Keys the M2-07 build needed beyond the M0-09 catalogue. Same rules: ICU plurals,
 | `evidence.tookUnmatched` | Took this step without matching: {count, number} |
 | `draft.meta.rangeOne` | Resolved on {date} |
 | `path.branch.when` (changed) | When {condition}. The condition is built from `cond.*` with locale-formatted values, so one key covers numeric, currency and categorical rules. |
+| `draft.meta.labelLlmSome` | Wording by Claude Haiku for {n, number} of {total, plural, one {# step} other {# steps}}. The rest show Jira names. |
+| `path.branch.otherCases` | Other cases |

@@ -110,7 +110,7 @@ export function ruleText(conditions: readonly ConditionRow[], locale: string): s
 
 function branchVM(b: BranchRow, steps: readonly StepRow[], locale: string): BranchVM {
   const llm = steps.find((s) => s.key === b.step)?.llm ?? null;
-  const otherwise = { heading: t('path.branch.otherwise'), badge: badge(b.otherwise.n, b.otherwise.N, { ruleId: b.otherwise.id }, 'evidence.title') };
+  const otherwise = { heading: t(b.kind === 'rule' ? 'path.branch.otherwise' : 'path.branch.otherCases'), badge: badge(b.otherwise.n, b.otherwise.N, { ruleId: b.otherwise.id }, 'evidence.title') };
   const base = { id: b.id, stepName: b.stepName, stepLlm: llm, otherwise };
   if (b.kind === 'owner-decides') {
     return {
@@ -172,13 +172,23 @@ function dateRange(p: DraftGet, locale: string): string | null {
 
 const FALLBACK: Readonly<Record<'unavailable' | 'cap' | 'paused', MessageKey>> = { unavailable: 'draft.llm.reason.unavailable', cap: 'draft.llm.reason.cap', paused: 'draft.llm.reason.paused' };
 
+/**
+ * The run's wording source, true for a mixed run: when the LLM worded only some steps, the header
+ * says how many, and each step's chip says its own source (spec state "Partial").
+ */
+function labelSourceText(p: DraftGet, r: DraftOnly): string {
+  const worded = r.steps.filter((s) => s.llm !== null).length;
+  if (p.label?.source !== 'llm' || worded === 0) return t('draft.meta.labelJira');
+  return worded === r.steps.length ? t('draft.meta.labelLlm') : t('draft.meta.labelLlmSome', { n: worded, total: r.steps.length });
+}
+
 export function draftView(p: DraftGet, r: DraftOnly, locale: string): DraftVM {
   const fallback = p.label?.fallback ?? null;
   return {
     N: r.N,
     found: t('draft.meta.found', { count: r.N }),
     range: dateRange(p, locale),
-    labelSource: t(p.label?.source === 'llm' ? 'draft.meta.labelLlm' : 'draft.meta.labelJira'),
+    labelSource: labelSourceText(p, r),
     fallback: fallback === null ? null : { title: t('draft.llm.title'), body: t(FALLBACK[fallback]), counts: t('draft.llm.counts') },
     sample: p.isSample,
     rows: stepRows(r, locale),

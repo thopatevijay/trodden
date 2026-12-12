@@ -4,7 +4,7 @@
  * the production build (vite.config.ts builds index.html only) and never deployed.
  *
  * Home states: loading, settingUp, error, notFound, empty, emptyReadOnly, list, running, failed.
- * Draft review (`state=draft-…`): draft-refund, draft-trodjr, draft-sample, draft-fallback,
+ * Draft review (`state=draft-…`): draft-refund, draft-partial, draft-trodjr, draft-sample, draft-fallback,
  * draft-readonly, draft-running, draft-mining, draft-failed, draft-signal, draft-empty, draft-nopath,
  * draft-loading, draft-error, draft-evidence-error.
  */
@@ -50,7 +50,12 @@ const REFUND = refund as DraftGet;
 const TRODJR = trodjr as DraftGet;
 const failed = (result: DraftGet['result'], errorCode: string): DraftGet => ({ ...TRODJR, state: 'failed', errorCode, result });
 const drafts: Record<string, DraftGet> = {
-  'draft-refund': REFUND,
+  'draft-refund': { ...REFUND, range: { from: Date.UTC(2026, 9, 1), to: Date.UTC(2026, 11, 10) } },
+  'draft-partial': {
+    ...REFUND,
+    range: { from: Date.UTC(2026, 9, 1), to: Date.UTC(2026, 11, 10) },
+    result: REFUND.result?.kind === 'draft' ? { ...REFUND.result, steps: REFUND.result.steps.map((st, i) => (i === 1 ? { ...st, llm: null } : st)) } : REFUND.result,
+  },
   'draft-trodjr': TRODJR,
   'draft-readonly': REFUND,
   'draft-sample': { ...REFUND, isSample: true, range: null },

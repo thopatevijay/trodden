@@ -16,6 +16,7 @@ export function BranchView({ api, runId, runN, branches }: { api: Api; runId: st
       {branches.map((b) => (
         <div key={b.id} className="branch-split">
           {b.source !== null && <p className="branch-source">{b.source}</p>}
+          {b.body !== null && <p className="branch-body">{b.body}</p>}
           <div role="group" aria-label={b.heading} className={`branch-arm branch-${b.kind}`}>
             <div className="branch-head">
               <span className="branch-condition" dir="auto">{b.heading}</span>
@@ -24,7 +25,6 @@ export function BranchView({ api, runId, runN, branches }: { api: Api; runId: st
             <div className="branch-step">
               <StepLabel name={b.stepName} llm={b.stepLlm} />
             </div>
-            {b.body !== null && <p className="branch-body">{b.body}</p>}
             {b.counter !== null && <p className="muted">{b.counter}</p>}
           </div>
           <div role="group" aria-label={b.otherwise.heading} className="branch-arm branch-otherwise">

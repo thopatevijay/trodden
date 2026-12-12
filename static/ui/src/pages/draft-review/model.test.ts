@@ -24,7 +24,7 @@ describe('view model on the recorded TRODJR run_result (M2-03 pipeline)', () => 
       [3, 'Done', '60 of 60'],
     ]);
     expect(v.rows.map((r) => r.splits.map((b) => b.summary))).toEqual([[], ['In Progress · 30 of 60'], []]);
-    expect(v.rows[1]?.splits[0]?.otherwise).toMatchObject({ heading: 'Otherwise', badge: { n: 30, N: 60, target: { ruleId: 'branch:status:3:otherwise' } } });
+    expect(v.rows[1]?.splits[0]?.otherwise).toMatchObject({ heading: 'Other cases', badge: { n: 30, N: 60, target: { ruleId: 'branch:status:3:otherwise' } } });
     const [split] = v.rows[1]?.splits ?? [];
     expect(split).toMatchObject({ kind: 'owner-decides', heading: 'Owner decides', badge: { n: 30, N: 60, target: { ruleId: 'branch:status:3' } } });
     expect(split?.body).toContain('No single field explains this split');
@@ -56,6 +56,14 @@ describe('view model on the refund run_result (M2-02 rule, L2-recorded wording)'
     expect(v.rework.map((e) => [e.text, e.badge.text, e.badge.target])).toEqual([['Sent back to Triage and redone', '4 of 50', { ruleId: 'rework:status:10004>status:10002' }]]);
     expect(v.outliers.map((e) => [e.text, e.badge.text])).toEqual([['Open then Triage then Legal check then Refund issued', '1 of 50']]);
     expect(v.rows.find((r) => r.name === 'Triage')?.rework).toBe('Reopened in 4 cases');
+  });
+
+  it('partial wording: the header counts the worded steps; each step keeps its own source', () => {
+    const r = REFUND.result;
+    if (r?.kind !== 'draft') throw new Error('fixture');
+    const v = view({ ...REFUND, result: { ...r, steps: r.steps.map((s, i) => (i === 1 ? { ...s, llm: null } : s)) } });
+    expect(v.labelSource).toBe('Wording by Claude Haiku for 3 of 4 steps. The rest show Jira names.');
+    expect(v.rows.map((x) => x.llm)).toEqual(['Case opened', null, 'Refund issued to customer']);
   });
 
   it('gives the label pair (Jira name and suggested wording) with labelSource', () => {

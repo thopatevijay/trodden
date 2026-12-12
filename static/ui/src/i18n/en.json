@@ -191,5 +191,7 @@
   "path.branch.otherwise": "Otherwise",
   "path.branch.ruleSource": "Rule from the {field} field, found in the event log",
   "outliers.item": "{from} then {to}",
-  "draft.meta.rangeOne": "Resolved on {date}"
+  "draft.meta.rangeOne": "Resolved on {date}",
+  "draft.meta.labelLlmSome": "Wording by Claude Haiku for {n, number} of {total, plural, one {# step} other {# steps}}. The rest show Jira names.",
+  "path.branch.otherCases": "Other cases"
 }

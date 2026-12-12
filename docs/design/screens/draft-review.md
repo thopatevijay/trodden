@@ -118,7 +118,7 @@ run-progress bar, per-item accept control, empty-state block, error block, versi
 | **SOP: comparing** | mapping in progress | Button `isLoading`; groups show skeleton lines and `sop.comparing`. |
 | **SOP: compared** | mapping done | Three groups, each with a count in its heading: practised-not-written (`sop.gap.practised.*`), written-never-practised (`sop.gap.written.*`), couldn't match (`sop.gap.unmatched.*`). Every mapped sentence shows `labelSource.sop` and a per-item control (`sop.match.confirm` / `sop.match.reject`). Written-never-practised items offer `sop.written.add` / `sop.written.leave`. The pasted text collapses to `sop.paste.collapsed` with `sop.paste.replace`. |
 | **SOP: couldn't compare** | LLM unavailable for mapping | Error block `sop.error.llmTitle`, `sop.error.llmBody`, action `common.retry`. Text is saved. |
-| **Partial** | some steps got suggested wording and some did not; or case summaries failed in a popover | Mixed chips (each step honest about its own source). Popover shows `evidence.summariesFailed`. No page-level message. |
+| **Partial** | some steps got suggested wording and some did not | Mixed chips (each step honest about its own source); the header says how many steps were worded (`draft.meta.labelLlmSome`). No page-level message. Case keys and summaries come from one Jira call, so a popover either lists both or shows `evidence.error` (M2-07). |
 | **Error** | the draft fails to load | Error block `draft.error.title`, `draft.error.body`, `common.retry`. |
 | **Success** | draft loaded | Layout above. Approve bar enabled for owner/admin. |
 | **Read-only viewer** | viewer is not owner or admin | No approve bar, no row actions, no per-item controls. Information message `draft.readOnly`. |
