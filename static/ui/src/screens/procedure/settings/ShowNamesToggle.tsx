@@ -1,3 +1,5 @@
+import Button from '@atlaskit/button/new';
+import SectionMessage from '@atlaskit/section-message';
 import Toggle from '@atlaskit/toggle';
 import { token } from '@atlaskit/tokens';
 import { useCallback, useEffect, useId, useState } from 'react';
@@ -5,8 +7,8 @@ import en from '../../../i18n/en.json';
 
 /**
  * "Show people's names" for one procedure (ADR-0026). Off by default; the owner or a project admin
- * can change it, everyone else sees it read-only. The server re-checks who may change it
- * (`settings.setShowNames`), so `canEdit` only shapes the UI.
+ * can change it, everyone else sees the current value read-only. The server re-checks who may
+ * change it (`settings.setShowNames`), so `canEdit` only shapes the UI.
  */
 
 export type ShowNamesResponse = { ok: true; showNames: boolean } | { ok: false; error: string };
@@ -34,7 +36,14 @@ export interface ShowNamesToggleProps {
   readonly api?: ShowNamesApi;
 }
 
-const help = { color: token('color.text.subtle', '#505258'), font: token('font.body.small', 'normal 400 12px/16px sans-serif'), margin: 0 };
+/** Targets are ≥ 44 px; below 480 px of container width, buttons span the row (docs/design README §3.9). */
+const CSS = `
+.trodden-names{container-type:inline-size;max-width:760px}
+.trodden-names .trodden-names-action button{min-height:44px}
+@container (max-width:480px){.trodden-names .trodden-names-action button{width:100%}}
+`;
+
+const small = { font: token('font.body.small', 'normal 400 12px/16px sans-serif'), color: token('color.text.subtle', '#505258'), margin: 0 };
 
 export function ShowNamesToggle({ procedureId, canEdit, api = bridgeApi }: ShowNamesToggleProps) {
   const id = useId();
@@ -51,47 +60,62 @@ export function ShowNamesToggle({ procedureId, canEdit, api = bridgeApi }: ShowN
 
   useEffect(load, [load]);
 
+  let body: JSX.Element;
   if (state.kind === 'loading') {
-    return (
-      <p aria-busy="true" style={help}>
+    body = (
+      <p aria-busy="true" style={small}>
         {en['procedure.settings.names.loading']}
       </p>
     );
-  }
-  if (state.kind === 'error') {
-    return (
-      <div role="alert" style={{ display: 'flex', gap: token('space.100', '8px'), alignItems: 'center' }}>
-        <p style={{ ...help, color: token('color.text.danger', '#AE2E24') }}>{en['procedure.settings.names.loadError']}</p>
-        <button type="button" onClick={load} style={{ minHeight: '44px', padding: `0 ${token('space.150', '12px')}` }}>
-          {en['common.retry']}
-        </button>
+  } else if (state.kind === 'error') {
+    body = (
+      <SectionMessage appearance="error" title={en['procedure.settings.names.loadError']}>
+        <div className="trodden-names-action" style={{ marginTop: token('space.100', '8px') }}>
+          <Button onClick={load}>{en['common.retry']}</Button>
+        </div>
+      </SectionMessage>
+    );
+  } else {
+    const onChange = () => {
+      const next = !state.showNames;
+      setState({ ...state, showNames: next, saving: true, saveError: false, saved: false });
+      api.set(procedureId, next).then(
+        (r) => setState(r.ok ? { kind: 'ready', showNames: r.showNames, saving: false, saveError: false, saved: true } : { ...state, saving: false, saveError: true, saved: false }),
+        () => setState({ ...state, saving: false, saveError: true, saved: false }),
+      );
+    };
+    body = (
+      <div style={{ display: 'grid', gap: token('space.050', '4px') }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: token('space.200', '16px'), minHeight: '44px' }}>
+          <label htmlFor={id} style={{ font: token('font.body', 'normal 400 14px/20px sans-serif'), color: token('color.text', '#172B4D'), cursor: canEdit ? 'pointer' : 'default', flex: '0 1 auto', padding: `${token('space.150', '12px')} 0` }}>
+            {en['procedure.settings.names.label']}
+          </label>
+          <Toggle id={id} size="large" isChecked={state.showNames} isDisabled={!canEdit || state.saving} onChange={onChange} descriptionId={helpId} />
+        </div>
+        <div id={helpId} style={{ display: 'grid', gap: token('space.050', '4px') }}>
+          <p style={{ ...small, color: token('color.text', '#172B4D') }}>
+            {state.showNames ? en['procedure.settings.names.currentOn'] : en['procedure.settings.names.currentOff']}
+          </p>
+          <p style={small}>{en['procedure.settings.names.help']}</p>
+          {canEdit ? null : <p style={small}>{en['procedure.settings.names.readOnly']}</p>}
+        </div>
+        <div aria-live="polite">
+          {state.saveError ? (
+            <SectionMessage appearance="error" title={en['procedure.settings.names.saveError']}>
+              <span />
+            </SectionMessage>
+          ) : state.saved ? (
+            <p style={{ ...small, color: token('color.text.success', '#4C6B1F') }}>{en['procedure.settings.names.saved']}</p>
+          ) : null}
+        </div>
       </div>
     );
   }
-
-  const onChange = () => {
-    const next = !state.showNames;
-    setState({ ...state, showNames: next, saving: true, saveError: false, saved: false });
-    api.set(procedureId, next).then(
-      (r) => setState(r.ok ? { kind: 'ready', showNames: r.showNames, saving: false, saveError: false, saved: true } : { ...state, saving: false, saveError: true, saved: false }),
-      () => setState({ ...state, saving: false, saveError: true, saved: false }),
-    );
-  };
 
   return (
-    <div style={{ display: 'grid', gap: token('space.050', '4px') }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: token('space.200', '16px'), minHeight: '44px' }}>
-        <label htmlFor={id} style={{ font: token('font.body', 'normal 400 14px/20px sans-serif'), color: token('color.text', '#172B4D') }}>
-          {en['procedure.settings.names.label']}
-        </label>
-        <Toggle id={id} isChecked={state.showNames} isDisabled={!canEdit || state.saving} onChange={onChange} descriptionId={helpId} />
-      </div>
-      <p id={helpId} style={help}>
-        {canEdit ? en['procedure.settings.names.help'] : `${en['procedure.settings.names.help']} ${en['procedure.settings.names.readOnly']}`}
-      </p>
-      <p aria-live="polite" style={{ ...help, color: state.saveError ? token('color.text.danger', '#AE2E24') : help.color }}>
-        {state.saveError ? en['procedure.settings.names.saveError'] : state.saved ? en['procedure.settings.names.saved'] : ''}
-      </p>
+    <div className="trodden-names">
+      <style>{CSS}</style>
+      {body}
     </div>
   );
 }

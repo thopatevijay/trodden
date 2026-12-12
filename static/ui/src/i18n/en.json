@@ -8,5 +8,7 @@
   "procedure.settings.names.loadError": "Couldn't load this setting.",
   "procedure.settings.names.saveError": "Couldn't save. The setting is unchanged.",
   "procedure.settings.names.saved": "Saved",
-  "common.retry": "Try again"
+  "common.retry": "Try again",
+  "procedure.settings.names.currentOff": "Currently off: roles and teams are shown.",
+  "procedure.settings.names.currentOn": "Currently on: people's names are shown on this procedure."
 }

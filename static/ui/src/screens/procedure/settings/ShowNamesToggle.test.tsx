@@ -48,6 +48,7 @@ describe('ShowNamesToggle (ADR-0026)', () => {
     expect(toggleEl().checked).toBe(false);
     expect(toggleEl().disabled).toBe(false);
     expect(screen.getByText(en['procedure.settings.names.help'])).toBeTruthy();
+    expect(screen.getByText(en['procedure.settings.names.currentOff'])).toBeTruthy();
     await expectAccessible(container);
   });
 
@@ -59,6 +60,7 @@ describe('ShowNamesToggle (ADR-0026)', () => {
     expect(toggle.checked).toBe(true);
     expect(toggle.disabled).toBe(true);
     expect(container.textContent).toContain(en['procedure.settings.names.readOnly']);
+    expect(container.textContent).toContain(en['procedure.settings.names.currentOn']);
     await expectAccessible(container);
   });
 
@@ -99,7 +101,7 @@ describe('ShowNamesToggle (ADR-0026)', () => {
     const { api, calls } = controlledApi('reject');
     const { container } = render(<ShowNamesToggle procedureId="proc-1" canEdit api={api} />);
     await flush();
-    expect(screen.getByRole('alert').textContent).toContain(en['procedure.settings.names.loadError']);
+    expect(screen.getByText(en['procedure.settings.names.loadError'])).toBeTruthy();
     await expectAccessible(container);
     fireEvent.click(screen.getByRole('button', { name: en['common.retry'] }));
     await flush();
