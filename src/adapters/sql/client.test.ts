@@ -1,7 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('@forge/sql', () => ({ sql: {}, migrationRunner: {} }));
-const { execute, query, SqlError } = await import('./client');
+const { codeOf, execute, query, SqlError } = await import('./client');
 
 type Rows = { rows: unknown };
 const driver = (result: () => Promise<Rows>) => {
@@ -34,6 +35,16 @@ describe('sql client', () => {
   it('returns affected rows for writes, 0 when a guarded write did nothing', async () => {
     expect(await execute('INSERT INTO run_active SELECT ?', ['p1'], { driver: driver(() => Promise.resolve({ rows: { affectedRows: 1 } })) })).toEqual({ affectedRows: 1 });
     expect(await execute('INSERT INTO run_active SELECT ?', ['p1'], { driver: driver(() => Promise.resolve({ rows: { affectedRows: 0 } })) })).toEqual({ affectedRows: 0 });
+  });
+
+  it('maps the recorded Forge SQL duplicate-key error to ER_DUP_ENTRY (context.debug.code, not the generic code)', async () => {
+    const rec = JSON.parse(readFileSync('fixtures/sql/M2-08-duplicate-key-error.json', 'utf8')) as { error: Record<string, unknown> };
+    expect(rec.error.code).toBe('SQL_EXECUTION_ERROR');
+    const failing = driver(() => Promise.reject(Object.assign(new Error(String(rec.error.message)), rec.error)));
+    const err = await execute('INSERT INTO version (id) VALUES (?)', ['v-1'], { driver: failing }).catch((e: unknown) => e);
+    expect(err).toMatchObject({ code: 'ER_DUP_ENTRY' });
+    expect(codeOf({ code: 'SQL_EXECUTION_ERROR' })).toBe('SQL_EXECUTION_ERROR');
+    expect(codeOf(new Error('x'))).toBe('UNKNOWN');
   });
 
   it('wraps errors as SqlError with the code and statement, never the bound values', async () => {
