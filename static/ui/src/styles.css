@@ -305,3 +305,4 @@ body { margin: 0; background: var(--ds-surface, #FFFFFF); color: var(--ds-text, 
   .diff td { display: block; border: none; padding: var(--ds-space-025, 2px) 0; }
   .diff td::before { content: attr(data-label) ": "; color: var(--ds-text-subtle, #44546F); font-weight: var(--ds-font-weight-semibold, 600); }
 }
+@media (max-width: 767px) { .with-approve-bar { padding-bottom: 152px; scroll-padding-bottom: 152px; } }
