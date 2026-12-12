@@ -74,27 +74,78 @@ describe('admin checks', () => {
 });
 
 /**
- * Replays M0-03's recorded `POST /rest/api/3/permissions/check` responses (granted and denied).
- * Expected shape per file: `{ request: { body }, response: { status, body } }`. Never hand-written:
- * until M0-03 records them, this fails (BL-01; blocker comment on M0-03).
+ * Replays M0-03's recorded `POST /rest/api/3/permissions/check` responses, made as the user on the dev
+ * site (`fixtures/jira/`, see its README): granted, denied, and 1,001 projects (400). Never hand-written.
  */
+interface Recorded {
+  readonly request: { readonly path?: string; readonly body: { readonly projectPermissions?: readonly { readonly permissions: readonly string[]; readonly projects: readonly number[] }[] } };
+  readonly response?: { readonly status: number; readonly body: unknown };
+  readonly status?: number;
+  readonly body?: unknown;
+}
+
 describe('recorded permissions/check fixtures (M0-03)', () => {
   const dir = 'fixtures/jira';
-  const files = existsSync(dir) ? readdirSync(dir).filter((f) => /permission/i.test(f) && f.endsWith('.json')) : [];
+  const load = (f: string) => JSON.parse(readFileSync(join(dir, f), 'utf8')) as Recorded;
+  const files = existsSync(dir)
+    ? readdirSync(dir).filter((f) => f.endsWith('.json') && load(f).request.path === '/rest/api/3/permissions/check')
+    : [];
+  const answer = (fx: Recorded) => fx.response ?? { status: fx.status ?? 0, body: fx.body };
+  const asked = (fx: Recorded, permission: string) =>
+    (fx.request.body.projectPermissions ?? []).filter((p) => p.permissions.includes(permission)).flatMap((p) => p.projects.map(String)) as ProjectId[];
+  const granted = (fx: Recorded, permission: string): Set<string> => {
+    const body = answer(fx).body as { projectPermissions?: { permission: string; projects?: number[] }[] };
+    return new Set((body.projectPermissions ?? []).filter((p) => p.permission === permission).flatMap((p) => (p.projects ?? []).map(String)));
+  };
 
-  it('exist, granted and denied', () => {
-    expect(files.length, 'M0-03 has not recorded fixtures/jira/*permission*.json yet').toBeGreaterThan(0);
+  it('exist: granted, denied and the over-limit answer', () => {
+    expect(files).toEqual(expect.arrayContaining(['permissions-check-granted.json', 'permissions-check-denied.json', 'P5-permissions-check-over-1000.json']));
+  });
+
+  it('granted: canBrowse maps the recorded answer with one call (10016 and 10214 yes, 10215 no)', async () => {
+    const fx = load('permissions-check-granted.json');
+    const t = transport(answer(fx).status, () => answer(fx).body);
+    const allowed = await canBrowse(asked(fx, 'BROWSE_PROJECTS'), { transport: t.fn });
+    expect(t.fn).toHaveBeenCalledTimes(1);
+    expect([...allowed].sort()).toEqual(['10016', '10214']);
+    expect(await isProjectAdmin('10214' as ProjectId, { transport: transport(answer(fx).status, () => answer(fx).body).fn })).toBe(false);
+  });
+
+  it('denied: no project is browsable and no project is administered', async () => {
+    const fx = load('permissions-check-denied.json');
+    expect((await canBrowse(asked(fx, 'BROWSE_PROJECTS'), { transport: transport(answer(fx).status, () => answer(fx).body).fn })).size).toBe(0);
+    expect(await isProjectAdmin('10215' as ProjectId, { transport: transport(answer(fx).status, () => answer(fx).body).fn })).toBe(false);
+  });
+
+  it('over 1,000 projects: the recorded 400 fails closed, and canBrowse never sends more than 1,000', async () => {
+    const fx = load('P5-permissions-check-over-1000.json');
+    expect(answer(fx).status).toBe(400);
+    expect(asked(fx, 'BROWSE_PROJECTS')).toHaveLength(MAX_PROJECTS_PER_CALL + 1);
+    const log = vi.fn();
+    expect((await canBrowse(['10000' as ProjectId], { transport: transport(400, () => answer(fx).body).fn, log })).size).toBe(0);
+    expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toMatchObject({ code: 'HTTP_400' });
   });
 
   for (const file of files) {
-    it(`${file}: canBrowse maps the recorded answer`, async () => {
-      const fx = JSON.parse(readFileSync(join(dir, file), 'utf8')) as { request: { body: { projectPermissions?: { projects: number[] }[] } }; response: { status: number; body: { projectPermissions?: { permission: string; projects?: number[] }[] } } };
-      const asked = (fx.request.body.projectPermissions?.[0]?.projects ?? []).map(String) as ProjectId[];
-      const granted = new Set((fx.response.body.projectPermissions ?? []).filter((p) => p.permission === 'BROWSE_PROJECTS').flatMap((p) => (p.projects ?? []).map(String)));
-      const t = transport(fx.response.status, () => fx.response.body);
-      const allowed = await canBrowse(asked, { transport: t.fn, ...quiet });
-      expect(t.fn).toHaveBeenCalledTimes(1);
-      expect([...allowed].sort()).toEqual(asked.filter((p) => fx.response.status === 200 && granted.has(p)).sort());
+    it(`${file}: canBrowse grants exactly the recorded BROWSE_PROJECTS among the projects asked`, async () => {
+      const fx = load(file);
+      const ids = asked(fx, 'BROWSE_PROJECTS');
+      const ok = answer(fx).status === 200 ? granted(fx, 'BROWSE_PROJECTS') : new Set<string>();
+      const allowed = await canBrowse(ids.slice(0, MAX_PROJECTS_PER_CALL), { transport: transport(answer(fx).status, () => answer(fx).body).fn, ...quiet });
+      expect([...allowed].sort()).toEqual(ids.slice(0, MAX_PROJECTS_PER_CALL).filter((p) => ok.has(p)).sort());
     });
   }
+});
+
+describe('visibility comes only from permissions/check (BL-01 7653764699)', () => {
+  it('GET /project/{key} answers 200 to a site admin without Browse, so no guard or adapter calls it', () => {
+    const p7 = JSON.parse(readFileSync('fixtures/jira/P7-project-without-browse-as-site-admin.json', 'utf8')) as { status?: number; response?: { status: number } };
+    expect(p7.response?.status ?? p7.status).toBe(200);
+    for (const file of ['src/adapters/permissions/index.ts', 'src/handlers/guard.ts']) {
+      const src = readFileSync(file, 'utf8');
+      expect(src, file).not.toMatch(/\/rest\/api\/[23]\/project\b/);
+      expect(src, file).not.toMatch(/mypermissions/);
+    }
+    expect(readFileSync('src/adapters/permissions/index.ts', 'utf8')).toContain('/rest/api/3/permissions/check');
+  });
 });

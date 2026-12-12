@@ -10,8 +10,8 @@ import type { ProjectId } from '../../domain/ids';
 export const PERMISSIONS_CHECK_PATH = '/rest/api/3/permissions/check';
 export const DEFAULT_PERMISSION_TIMEOUT_MS = 5_000;
 /**
- * Projects per bulk call. Jira documents no lower limit for `projectPermissions[].projects`; the
- * chunk size keeps request bodies bounded. Re-check against M0-03's recording (BL-01).
+ * Projects per bulk call: Jira answers 400 "Cannot check more than 1000 projects at a time" to 1,001
+ * (`fixtures/jira/P5-permissions-check-over-1000.json`, recorded by M0-03).
  */
 export const MAX_PROJECTS_PER_CALL = 1_000;
 
