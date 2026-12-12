@@ -5,7 +5,7 @@ import en from './en.json';
 import { t } from './t';
 
 const ROOT = 'static/ui/src';
-const sources = ['pages', 'components'].flatMap((d) => readdirSync(join(ROOT, d)).filter((f) => f.endsWith('.tsx')).map((f) => join(ROOT, d, f)));
+const sources = ['pages', 'components'].flatMap((d) => readdirSync(join(ROOT, d)).filter((f) => f.endsWith('.tsx') && !f.endsWith('.test.tsx')).map((f) => join(ROOT, d, f)));
 
 describe('UI strings', () => {
   it('has no hard-coded user-facing literals in pages or components', () => {

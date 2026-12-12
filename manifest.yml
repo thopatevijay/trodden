@@ -53,6 +53,14 @@ modules:
       resource: main
       resolver:
         function: resolver
+  # Admin page (M1-04 health panel; M2-04 adds the sample workspace to the same page). Site admins only,
+  # checked server-side on every call (ADR-0011).
+  jira:adminPage:
+    - key: trodden-admin-page
+      title: Trodden
+      resource: main
+      resolver:
+        function: resolver
   sql:
     - key: main
       engine: mysql

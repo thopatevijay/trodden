@@ -4,8 +4,12 @@ import './styles.css';
 import { view } from '@forge/bridge';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { bridgeApi } from './bridgeApi';
+import { bridgeAdminApi, bridgeApi } from './bridgeApi';
+import { AdminHealth } from './pages/AdminHealth';
 import { ProjectPage } from './pages/ProjectPage';
+
+/** The admin page module key (manifest `jira:adminPage`); every other module renders the project page. */
+const ADMIN_MODULE = 'trodden-admin-page';
 
 // Token themes ship as a bundled stylesheet (vite.config.ts), so no inline <style> is needed under the
 // Forge CSP. The colour mode follows the system until Jira's theme is applied by view.theme.enable().
@@ -16,8 +20,13 @@ view.theme.enable().catch(() => undefined);
 
 const container = document.getElementById('root');
 if (!container) throw new Error('root element missing');
-createRoot(container).render(
-  <StrictMode>
-    <ProjectPage api={bridgeApi} />
-  </StrictMode>,
-);
+const root = createRoot(container);
+void view
+  .getContext()
+  .then(
+    (ctx) => ({ admin: ctx.moduleKey === ADMIN_MODULE, timeZone: typeof ctx.timezone === 'string' ? ctx.timezone : undefined }),
+    () => ({ admin: false, timeZone: undefined }),
+  )
+  .then(({ admin, timeZone }) =>
+    root.render(<StrictMode>{admin ? <AdminHealth api={bridgeAdminApi} {...(timeZone === undefined ? {} : { timeZone })} /> : <ProjectPage api={bridgeApi} />}</StrictMode>),
+  );

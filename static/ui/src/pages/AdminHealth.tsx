@@ -1,0 +1,160 @@
+import { useCallback, useEffect, useState } from 'react';
+import { isNotFound, type AdminApi, type AdminHealth as Health, type HealthReady, type HealthRun } from '../api';
+import { Message, NotFoundPage } from '../components/Message';
+import { StatusBadge } from '../components/StatusBadge';
+import { t, type MessageKey } from '../i18n/t';
+
+/** Health panel of the admin page (docs/design/screens/admin.md, M1-04). Site admins only (server-side). */
+const SLOW_MS = 2_000;
+const SETUP_POLL_MS = 2_000;
+
+const CODES: Readonly<Record<string, MessageKey>> = {
+  rate_limited: 'admin.health.code.rate_limited',
+  jira_error: 'admin.health.code.jira_error',
+  no_resolved_items: 'admin.health.code.no_resolved_items',
+  invalid_draft: 'admin.health.code.invalid_draft',
+  bad_run: 'admin.health.code.bad_run',
+  internal: 'admin.health.code.internal',
+};
+const reason = (code: string): string => {
+  const key = CODES[code];
+  return key === undefined ? t('admin.health.code.other', { code }) : t(key);
+};
+
+const usd = new Intl.NumberFormat('en', { style: 'currency', currency: 'USD', maximumFractionDigits: 2, minimumFractionDigits: 2 });
+
+function useHealth(api: AdminApi) {
+  const [data, setData] = useState<Health | 'loading' | 'failed'>('loading');
+  const [slow, setSlow] = useState(false);
+  const load = useCallback(() => {
+    api.adminHealth().then(setData, () => setData('failed'));
+  }, [api]);
+  useEffect(() => {
+    load();
+    const timer = setTimeout(() => setSlow(true), SLOW_MS);
+    return () => clearTimeout(timer);
+  }, [load]);
+  const settingUp = data !== 'loading' && data !== 'failed' && !isNotFound(data) && data.state === 'setting_up';
+  useEffect(() => {
+    if (!settingUp) return undefined;
+    const timer = setTimeout(load, SETUP_POLL_MS);
+    return () => clearTimeout(timer);
+  }, [settingUp, data, load]);
+  const retry = () => {
+    setData('loading');
+    load();
+  };
+  return { data, slow, retry };
+}
+
+function RunItem({ run, when }: { run: HealthRun; when: Intl.DateTimeFormat }) {
+  const facts = [
+    run.casesN === null ? null : t('admin.health.runs.cases', { count: run.casesN }),
+    run.collectMs === null ? null : t('admin.health.runs.collectMs', { ms: run.collectMs }),
+    run.mineMs === null ? null : t('admin.health.runs.mineMs', { ms: run.mineMs }),
+    run.labelMs === null ? null : t('admin.health.runs.labelMs', { ms: run.labelMs }),
+    run.tokens > 0 ? t('admin.health.runs.tokens', { count: run.tokens }) : null,
+  ].filter((f): f is string => f !== null);
+  return (
+    <li className="health-run">
+      <span className="health-run-head">
+        <span className="row-name">{run.workType.name ?? t('admin.health.runs.unknownType', { id: run.workType.id })}</span>
+        <StatusBadge run={run.state} />
+      </span>
+      {run.state === 'failed' && run.errorCode !== null && <span className="health-reason">{reason(run.errorCode)}</span>}
+      {facts.length > 0 && <span className="health-facts">{facts.join(' · ')}</span>}
+      <span className="row-meta">{t('admin.health.runs.started', { time: when.format(run.createdAt) })}</span>
+    </li>
+  );
+}
+
+function Sections({ health, api, when }: { health: HealthReady; api: AdminApi; when: Intl.DateTimeFormat }) {
+  const { runs, failures, spend, pending } = health;
+  return (
+    <>
+      <section className="health-section" aria-labelledby="health-runs">
+        <h3 id="health-runs">{t('admin.health.runs')}</h3>
+        {runs.length === 0 ? (
+          <div className="message message-neutral">
+            <p className="health-empty-title">{t('admin.health.runs.empty')}</p>
+            <p>{t('admin.health.runs.emptyBody')}</p>
+          </div>
+        ) : (
+          <ul className="health-list">{runs.map((r) => <RunItem key={r.runId} run={r} when={when} />)}</ul>
+        )}
+      </section>
+      <section className="health-section" aria-labelledby="health-failures">
+        <h3 id="health-failures">{t('admin.health.failures.title')}</h3>
+        {failures.total === 0 ? (
+          <p>{t('admin.health.failures.none')}</p>
+        ) : (
+          <>
+            <p className="health-value">{t('admin.health.failures.total', { count: failures.total })}</p>
+            <ul className="health-codes">
+              {failures.byCode.map((f) => (
+                <li key={f.code}>
+                  <span>{reason(f.code)}</span>
+                  <span className="count">{t('admin.health.failures.item', { count: f.count })}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+      <section className="health-section" aria-labelledby="health-spend">
+        <h3 id="health-spend">{t('admin.health.spend')}</h3>
+        {spend === null ? (
+          <p>{t('admin.health.spendNone')}</p>
+        ) : (
+          <>
+            <p className="health-value">{t('admin.health.spendValue', { used: spend.tokensIn + spend.tokensOut })}</p>
+            <p className="row-meta">{t('admin.health.spendCost', { cost: usd.format(spend.costUsd) })} · {t('admin.health.spendDay', { day: spend.day })}</p>
+          </>
+        )}
+      </section>
+      <section className="health-section" aria-labelledby="health-pending">
+        <h3 id="health-pending">{t('admin.health.pending')}</h3>
+        <p className="health-value">{pending === 0 ? t('admin.health.pendingNone') : t('admin.health.pendingValue', { count: pending })}</p>
+      </section>
+      <section className="health-section" aria-labelledby="health-console">
+        <h3 id="health-console">{t('admin.health.console')}</h3>
+        <p>{t('admin.health.consoleBody')}</p>
+        <p>
+          <button type="button" className="button" onClick={() => api.open(health.consoleUrl)}>{t('admin.health.consoleLink')}</button>
+        </p>
+      </section>
+    </>
+  );
+}
+
+/** The admin page with its health panel. `timeZone` is the viewer's Jira time zone when known (ADR-0018). */
+export function AdminHealth({ api, timeZone }: { api: AdminApi; timeZone?: string }) {
+  const { data, slow, retry } = useHealth(api);
+  if (data !== 'loading' && data !== 'failed' && isNotFound(data)) return <NotFoundPage />;
+  const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', ...(timeZone === undefined ? {} : { timeZone }) });
+  let body;
+  if (data === 'loading') {
+    body = (
+      <div aria-busy="true">
+        <div className="skeleton" /><div className="skeleton" />
+        {slow && <p className="muted" role="status">{t('common.loading.slow')}</p>}
+      </div>
+    );
+  } else if (data === 'failed' || data.state === 'error') {
+    body = <Message level={3} tone="danger" title={t('admin.health.error')} body={t('admin.health.errorBody')} action={{ label: t('common.retry'), onClick: retry }} />;
+  } else if (data.state === 'setting_up') {
+    body = <Message level={3} tone="information" title={t('common.settingUp')} body={t('common.settingUp.body')} />;
+  } else {
+    body = <Sections health={data} api={api} when={when} />;
+  }
+  return (
+    <main className="page">
+      <h1 className="page-title">{t('admin.title')}</h1>
+      <section className="health" aria-labelledby="health-title">
+        <h2 id="health-title" className="section-heading">{t('admin.health.title')}</h2>
+        <p className="lead">{t('admin.health.lead')}</p>
+        {body}
+      </section>
+    </main>
+  );
+}
