@@ -72,6 +72,18 @@ def frequency_filter(edges: dict[Edge, int], theta: float) -> set[Edge]:
     return {e for e, n in edges.items() if n >= max(2, theta * out[e[0]])}
 
 
+def reachable_only(edges: set[Edge]) -> set[Edge]:
+    """ADR-0007 amendment: keep only edges whose source is reachable from start over kept edges."""
+    seen, frontier = {START}, [START]
+    while frontier:
+        node = frontier.pop()
+        for a, b in edges:
+            if a == node and b not in seen:
+                seen.add(b)
+                frontier.append(b)
+    return {e for e in edges if e[0] in seen}
+
+
 def compare(ours: set[Edge], theirs: set[Edge]) -> dict[str, Any]:
     both = ours & theirs
     return {
@@ -126,7 +138,8 @@ def model_summary(net: Any, df: pd.DataFrame, im: Any, fm: Any) -> dict[str, Any
 
 
 def side(df: pd.DataFrame, ours: dict[str, Any], ours_edges: set[Edge], net: tuple[Any, Any, Any]) -> dict[str, Any]:
-    kept = frequency_filter(pm4py_dfg(df), ours["theta"])
+    frequent = frequency_filter(pm4py_dfg(df), ours["theta"])
+    kept = reachable_only(frequent)
     top = top_variant(df)
     hm = pm4py.discover_petri_net_heuristics(df)
     im = pm4py.discover_petri_net_inductive(df)
@@ -135,6 +148,7 @@ def side(df: pd.DataFrame, ours: dict[str, Any], ours_edges: set[Edge], net: tup
         "events": int(len(df)),
         "activities": int(df["concept:name"].nunique()),
         "edges": compare(ours_edges, kept),
+        "edgesFrequencyOnly": compare(ours_edges, frequent),
         "topVariant": {**top, "equalsSpine": top["trace"] == ours["spine"], "editDistance": edit_distance(ours["spine"], top["trace"])},
         "fitnessOurGraph": replay(df, *net),
         "reference": {"heuristicsMiner": model_summary(hm[0], df, hm[1], hm[2]), "inductiveMiner": model_summary(im[0], df, im[1], im[2])},
@@ -159,7 +173,7 @@ def main() -> int:
     result = {
         "dataset": dataset,
         "versions": {"pm4py": pm4py.__version__, "pandas": pd.__version__},
-        "filter": {"rule": "keep edge if weight >= max(2, theta x source outgoing weight)", "theta": ours["theta"]},
+        "filter": {"rule": "keep edge if weight >= max(2, theta x source outgoing weight), then only edges whose source is reachable from start over kept edges (ADR-0007 amendment)", "theta": ours["theta"]},
         "fitnessMethod": "pm4py token-based replay of our kept directly-follows graph (spine + branches), "
         "converted to a Petri net with pm4py's DFG converter (activity-defines-place)",
         "ours": {

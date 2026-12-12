@@ -44,8 +44,11 @@ statuses.
 
    On each log it computes:
    - `pm4py.discover_dfg`, with start and end as edges, filtered by **our rule**: keep an edge seen
-     ≥ max(2, θ × the source's outgoing weight). pm4py weights are occurrences. On the first-pass
-     log an edge occurs at most once per case, so occurrences = distinct cases, as in our miner.
+     ≥ max(2, θ × the source's outgoing weight), then keep only edges whose source is reachable from
+     start over kept edges (the ADR-0007 amendment, BL-01). pm4py weights are occurrences. On the
+     first-pass log an edge occurs at most once per case, so occurrences = distinct cases, as in our
+     miner. The JSON also reports the comparison against the frequency step alone
+     (`edgesFrequencyOnly`).
    - the most frequent variant (`pm4py.get_variants`)
    - **fitness**: token-based replay (`pm4py.fitness_token_based_replay`) of **our kept graph**
      (spine plus branches), converted to a Petri net with pm4py's DFG converter (activity-defines-place)
@@ -55,10 +58,11 @@ statuses.
 
 | Metric | first-pass log (like for like) | raw log |
 |---|---|---|
-| Our kept edges / pm4py filtered edges / common | 11 / 11 / 11 | 11 / 10 / 9 |
-| Edge **precision** (ours ∩ pm4py / ours) | **1.0** | 0.8182 |
-| Edge **recall** (ours ∩ pm4py / pm4py) | **1.0** | 0.9 |
-| Edge **Jaccard** | **1.0** | 0.75 |
+| Our kept edges / pm4py filtered edges / common | 8 / 8 / 8 | 8 / 8 / 7 |
+| Edge **precision** (ours ∩ pm4py / ours) | **1.0** | 0.875 |
+| Edge **recall** (ours ∩ pm4py / pm4py) | **1.0** | 0.875 |
+| Edge **Jaccard** | **1.0** | 0.7778 |
+| Edge Jaccard against pm4py's frequency step alone (no reachability step) | 0.7273 | 0.6364 |
 | pm4py top variant | Open → Resolved (310 cases) | Open → Resolved (308 cases) |
 | Our spine | Open → Resolved | Open → Resolved |
 | Spine = top variant; edit distance | **yes; 0** | yes; 0 |
@@ -67,25 +71,23 @@ statuses.
 | Reference: inductive miner (log fitness / fitting traces) | 1.0 / 1.0 | 1.0 / 1.0 |
 | Reference: heuristics miner (log fitness / fitting traces) | 0.9159 / 0.6248 | 0.9214 / 0.6264 |
 
-Our miner kept 11 edges and dropped 3. It found spine Open → Resolved (`status:1` → `status:5`),
+Our miner kept 8 edges and dropped 6: 3 under the frequency threshold and 3 out of Reopened,
+which no kept edge reaches. It found spine Open → Resolved (`status:1` → `status:5`),
 branch activities In Progress and Closed, and two rework loops: In Progress → Open (5 cases) and
 Reopened → Resolved (5 cases).
 
 ## Where we differ, and why
 
 - **First-pass log: no differences.** pm4py's DFG and our directly-follows graph keep exactly the
-  same 11 edges under the same filter, and our spine is pm4py's most frequent variant. This verifies
+  same 8 edges under the same filter, and our spine is pm4py's most frequent variant. This verifies
   our graph construction, edge counting, frequency filter and spine choice against an independent
   implementation. It does not verify the rework collapse itself, because both sides read the same
   collapsed traces.
-- **Raw log: 3 edges differ, all from the rework collapse (ADR-0027).**
+- **Raw log: 2 edges differ, both from the rework collapse (ADR-0027).**
   - `In Progress → Open` is only in pm4py. Work that was started and then put back is, for us, a
     rework loop on the earlier step (5 cases), not a step in the procedure.
   - `In Progress → Closed` is only ours. After the loop above is collapsed, those cases continue from
     In Progress straight to Closed.
-  - `Reopened → end` is only ours. A trace Open → Resolved → Reopened → Resolved collapses to
-    Open → Resolved → Reopened, with a Reopened → Resolved rework loop, so the first-pass trace ends
-    at Reopened.
 - **Fitness.** Our graph gets a log fitness of 0.9907 on the first-pass log. The shortfall comes
   from the 3 edges the filter dropped: Resolved → Closed (19 cases), Resolved → Reopened (8) and
   Closed → Reopened (2). 29 first-pass traces use at least one of them. pm4py counts 24 traces as not
@@ -93,10 +95,11 @@ Reopened → Resolved (5 cases).
   than the graph itself. Dropping rare edges is the point of the filter, so fitness below 1.0 is
   expected. The inductive miner reaches 1.0 because it guarantees fitness, at the cost of a more
   permissive model (6 silent transitions).
-- **One quirk worth knowing** (logged to BL-01, owner M2-01): because Resolved → Reopened is
-  dropped, Reopened has no kept in-edge, yet its out-edges (Reopened → Resolved, → Closed, → end)
-  are kept. Reopened is therefore not a branch candidate, and those kept edges hang off an
-  unreachable node.
+- **Unreachable edges (fixed).** The first version of this check found that our miner kept
+  Reopened's out-edges (to Resolved, Closed and end) even though both edges into Reopened had been
+  dropped, so they hung off a node no path reaches. ADR-0007 now drops such edges after the
+  frequency step (BL-01). pm4py's DFG has no such step, which is why the frequency-only Jaccard is
+  lower. Fitness did not change, because no complete path ever used those edges.
 
 ## Limitations
 
