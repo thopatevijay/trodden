@@ -1,0 +1,84 @@
+{
+ "body": {
+  "expand": "names,schema",
+  "issueErrors": [],
+  "issues": [
+   {
+    "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+    "fields": {
+     "summary": "TRODJR spike case 58"
+    },
+    "id": "66481",
+    "key": "TRODJR-58",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66481"
+   },
+   {
+    "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+    "fields": {
+     "summary": "TRODJR spike case 59"
+    },
+    "id": "66482",
+    "key": "TRODJR-59",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66482"
+   },
+   {
+    "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+    "fields": {
+     "summary": "TRODJR spike case 60"
+    },
+    "id": "66483",
+    "key": "TRODJR-60",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66483"
+   }
+  ]
+ },
+ "headers": {
+  "atl-paas-sp-origin-region": "us-east-1",
+  "atl-request-id": "d5de8b71-04b6-40f8-a52e-93f593d4d075",
+  "atl-traceid": "a6ad16256a5940a38877fcc44b32679e",
+  "cache-control": "no-cache, no-store, no-transform",
+  "connection": "keep-alive",
+  "content-encoding": "br",
+  "content-type": "application/json;charset=UTF-8",
+  "date": "Sat, 12 Dec 2026 17:16:34 GMT",
+  "forge-proxy-upstream-latency": "192",
+  "ratelimit": "\"jira-burst-based\";r=199;t=1",
+  "ratelimit-policy": "\"jira-burst-based\";q=100;w=1",
+  "server": "envoy",
+  "server-timing": "cdn-upstream-layer;desc=\"EDGE\",cdn-upstream-dns;dur=0,cdn-upstream-connect;dur=0,cdn-upstream-fbl;dur=175,atl-edge;dur=174,atl-edge-internal;dur=4,atl-edge-upstream;dur=170,atl-edge-pop;desc=\"aws-us-east-1\",cdn-cache-miss,cdn-pop;desc=\"IAD61-P11\",cdn-rid;desc=\"FpnYdsxASVQpJTaLI0ZAP78-9Wai4Lyv9xx33v0z4J7fw-b3FeMzFw==\",cdn-downstream-fbl;dur=180",
+  "strict-transport-security": "max-age=63072000; preload",
+  "timing-allow-origin": "*",
+  "transfer-encoding": "chunked",
+  "vary": "Accept-Encoding",
+  "via": "1.1 f4f653453255d3978688a6c5c61be2d6.cloudfront.net (CloudFront)",
+  "x-aaccountid": "acc-02",
+  "x-amz-cf-id": "FpnYdsxASVQpJTaLI0ZAP78-9Wai4Lyv9xx33v0z4J7fw-b3FeMzFw==",
+  "x-amz-cf-pop": "IAD61-P11",
+  "x-arequestid": "27a05cb50caafb48ba5ba7afa482c8fd",
+  "x-cache": "Miss from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-envoy-upstream-service-time": "233",
+  "x-frame-options": "SameOrigin",
+  "x-ratelimit-limit": "200",
+  "x-ratelimit-remaining": "199",
+  "x-trace-id": "a6ad16256a5940a38877fcc44b32679e",
+  "x-xss-protection": "1; mode=block"
+ },
+ "recorded": "2026-12-12",
+ "request": {
+  "body": {
+   "fields": [
+    "summary"
+   ],
+   "issueIdsOrKeys": [
+    "66483",
+    "66482",
+    "66481",
+    "99999999"
+   ]
+  },
+  "method": "POST",
+  "path": "/rest/api/3/issue/bulkfetch"
+ },
+ "status": 200
+}
