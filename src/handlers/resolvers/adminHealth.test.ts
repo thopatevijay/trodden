@@ -8,7 +8,7 @@ import type { RecentRun } from '../../adapters/sql/runs';
 import { GUARD } from '../guard';
 import { adminHealth, APP_ID, CONSOLE_URL, FAILURE_WINDOW_MS, type HealthDeps } from './adminHealth';
 
-const stub = vi.hoisted(() => ({ siteAdmin: false, deps: null }));
+const stub = vi.hoisted((): { siteAdmin: boolean; deps: unknown } => ({ siteAdmin: false, deps: null }));
 
 vi.mock('@forge/api', () => ({ default: { asUser: () => ({ requestJira: () => Promise.reject(new Error('no live calls')) }) }, route: () => '', assumeTrustedRoute: (p: string) => p }));
 vi.mock('@forge/sql', () => ({ sql: {}, migrationRunner: {} }));
