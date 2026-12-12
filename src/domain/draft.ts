@@ -4,6 +4,7 @@
  * is derived from its activity ID, never from a label.
  */
 import type { ActivityId, Brand, IssueId, ProcedureId, RunId } from './ids';
+import type { BranchRule } from './rules/decision-rules';
 
 export type StepKey = Brand<'StepKey'>;
 
@@ -50,8 +51,8 @@ export interface Draft {
   readonly N: number;
   readonly steps: readonly Step[];
   readonly edges: readonly Edge[];
-  /** Decision branches: filled by M2-02. */
-  readonly branches: readonly [];
-  /** Exception paths: filled by M2-02. */
+  /** One condition or "owner decides" per branch step (M2-02, ADR-0028). */
+  readonly branches: readonly BranchRule[];
+  /** Exception paths: not produced yet. */
   readonly exceptions: readonly [];
 }
