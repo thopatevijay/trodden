@@ -1,0 +1,46 @@
+# Throwaway M0-04 spike: Forge LLM probes (ADR-0008, ADR-0013, ADR-0017). Not product code; never deploy to production.
+modules:
+  llm:
+    - key: llm
+      model:
+        - claude
+  consumer:
+    - key: probe-consumer
+      queue: probes
+      function: consumer
+  webtrigger:
+    - key: push-wt
+      function: push
+      response:
+        type: dynamic
+    - key: result-wt
+      function: result
+      response:
+        type: dynamic
+  jira:adminPage:
+    - key: trodden-spike-llm-admin
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Trodden spike - LLM
+  function:
+    - key: consumer
+      handler: index.consumerHandler
+      timeoutSeconds: 900
+    - key: push
+      handler: index.push
+    - key: result
+      handler: index.result
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.tsx
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/04b403ef-7088-493e-a4be-a8d2e5f1a4d5
+permissions:
+  scopes:
+    - storage:app
