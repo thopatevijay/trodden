@@ -3,7 +3,7 @@
  * the same key, so a retried write is a no-op on the UNIQUE `audit.idem_key` (VARCHAR(191)).
  */
 
-export const AUDIT_KINDS = ['approval', 'drift_decision', 'publication', 'agent_read'] as const;
+export const AUDIT_KINDS = ['approval', 'drift_decision', 'publication', 'agent_read', 'owner', 'retire'] as const;
 export type AuditKind = (typeof AUDIT_KINDS)[number];
 
 /** `audit.idem_key` is VARCHAR(191). */
@@ -38,4 +38,14 @@ export function driftDecisionKey(alertId: string): string {
 /** One publication per procedure version. */
 export function publicationKey(procedureId: string, versionN: number): string {
   return key('publication', procedureId, versionN);
+}
+
+/** One owner assignment per procedure, account and minute (M2-08: `owner:<procedureId>:<accountId>:<minute>`). */
+export function ownerKey(procedureId: string, accountId: string, bucket: number): string {
+  return key('owner', procedureId, accountId, bucket);
+}
+
+/** One retirement per procedure and minute (M2-08). */
+export function retireKey(procedureId: string, bucket: number): string {
+  return key('retire', procedureId, bucket);
 }

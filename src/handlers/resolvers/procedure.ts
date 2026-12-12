@@ -1,0 +1,286 @@
+import { fieldNames } from '../../adapters/jira/fields';
+import { forgeTransport, type JiraTransport } from '../../adapters/jira/http';
+import { statusNames } from '../../adapters/jira/issueTypes';
+import { searchAssignable } from '../../adapters/jira/userSearch';
+import { lookupNames } from '../../adapters/jira/users';
+import { forgeKvs, getProcedureSettings } from '../../adapters/kvs/store';
+import { appendAudit, type AuditDeps } from '../../adapters/sql/audit';
+import type { ClientOptions } from '../../adapters/sql/client';
+import { sqlRunStore, type RunStore } from '../../adapters/sql/runs';
+import { approveVersion, clearRetirement, findProcedure, getCurrent, listVersions, maxVersion, retireProcedure, setOwner, STALE_DRAFT, type ProcedureRow, type VersionRow } from '../../adapters/sql/versions';
+import { approvalKey, minuteBucket, ownerKey, retireKey } from '../../domain/audit';
+import type { Draft } from '../../domain/draft';
+import { parseAccountId, parseProcedureId, parseStatusId, type FieldId, type ProcedureId, type ProjectId } from '../../domain/ids';
+import { diff, type DiffRow, type StepSide } from '../../domain/procedure/diff';
+import { buildVersionSteps, parseEdits, type EditError, type VersionSteps } from '../../domain/procedure/version';
+import { displayActor, type ActorDisplay, type DisplaySettings } from '../../domain/privacy/display';
+import { isCompound, toPlain } from '../../domain/rules/condition';
+import type { RunResultV2 } from '../consumers/pipeline';
+import type { ContextIds, ResolverRequest } from '../context';
+import { notFound, userPermissions, type NotFound, type Permissions } from '../guard';
+import { field } from './projectPage';
+
+/**
+ * Approval and versioning (M2-08, ADR-0004, ADR-0011, ADR-0013). IDs come from the context; the
+ * payload carries only selectors (`runId`, `procedureId`) checked inside the context project, the
+ * base version, the owner's edits and a chosen account ID. Only a project admin assigns owners; only
+ * the owner or a project admin approves or retires. No access answers "not found" (forbidden ===
+ * missing), and never names the owner.
+ */
+
+export interface ProcedureDeps {
+  readonly client: ClientOptions;
+  readonly store: RunStore;
+  readonly perms: () => Permissions;
+  /** Jira as the calling user: names, and the owner picker's user search. */
+  readonly userJira: JiraTransport;
+  readonly settings: (procedureId: string) => Promise<DisplaySettings>;
+  /** Display names as the user; called only when "Show names" is on. */
+  readonly names: (accountIds: readonly string[]) => Promise<Map<string, string>>;
+  readonly audit?: AuditDeps;
+  readonly now: () => number;
+  readonly newId?: () => string;
+}
+
+export function forgeProcedureDeps(): ProcedureDeps {
+  return {
+    client: {},
+    store: sqlRunStore(),
+    perms: userPermissions,
+    userJira: forgeTransport('user'),
+    settings: (id) => getProcedureSettings(id as ProcedureId, forgeKvs),
+    names: (ids) => lookupNames(ids),
+    now: Date.now,
+  };
+}
+
+interface Roles {
+  readonly isOwner: boolean;
+  readonly isAdmin: boolean;
+}
+
+async function rolesOf(p: ProcedureRow, ctx: ContextIds, deps: ProcedureDeps): Promise<Roles> {
+  const isOwner = ctx.accountId !== null && p.ownerAccountId === ctx.accountId;
+  const isAdmin = ctx.projectId !== undefined && (await deps.perms().isProjectAdmin(ctx.projectId));
+  return { isOwner, isAdmin };
+}
+
+/** The procedure named by `procedureId`, inside the context project. */
+async function byProcedureId(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps): Promise<ProcedureRow | null> {
+  const id = parseProcedureId(field(req.payload, 'procedureId'));
+  return id === null || ctx.projectId === undefined ? null : findProcedure(id, ctx.projectId, deps.client);
+}
+
+/** The run named by `runId`, its procedure, and its stored draft, inside the context project. */
+async function byRun(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps) {
+  const runId = field(req.payload, 'runId');
+  if (ctx.projectId === undefined || typeof runId !== 'string' || runId.length === 0 || runId.length > 64) return null;
+  const run = await deps.store.getRun(runId);
+  if (run === null || run.projectId !== ctx.projectId) return null;
+  const procedure = await findProcedure(run.procedureId as ProcedureId, ctx.projectId, deps.client);
+  const json = run.state === 'drafted' ? await deps.store.getResult(runId) : null;
+  const stored = json === null ? null : (JSON.parse(json) as RunResultV2 | { version: 1; draft: Draft });
+  const draft = stored === null ? null : stored.version === 1 ? stored.draft : stored.kind === 'draft' ? stored.draft : null;
+  const exceptions = stored !== null && stored.version === 2 && stored.kind === 'draft' ? stored.mining.reworkLoops.length : 0;
+  return procedure === null ? null : { run, procedure, draft, exceptions };
+}
+
+async function actorOf(accountId: string, role: 'owner' | 'admin', p: ProcedureRow, ctx: ContextIds, deps: ProcedureDeps): Promise<ActorDisplay> {
+  const settings = await deps.settings(p.id);
+  const name = settings.showNames ? ((await deps.names([accountId]).catch(() => new Map<string, string>())).get(accountId) ?? null) : null;
+  return displayActor({ accountId, role, name }, settings, ctx.accountId);
+}
+
+// ---------------------------------------------------------------------------------------------------
+// procedure.get
+
+export interface ProcedureView {
+  readonly procedureId: string;
+  /** The current max(n): the base a new approval must name. */
+  readonly baseN: number;
+  readonly current: number | null;
+  readonly retired: boolean;
+  readonly owner: ActorDisplay | null;
+  readonly viewer: { readonly canApprove: boolean; readonly canAssign: boolean; readonly role: 'owner' | 'admin' | 'user' };
+}
+
+export async function getProcedure(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps): Promise<ProcedureView | NotFound> {
+  const found = await byRun(req, ctx, deps);
+  if (found === null) return notFound();
+  const p = found.procedure;
+  const [roles, baseN, current] = await Promise.all([rolesOf(p, ctx, deps), maxVersion(p.id, deps.client), getCurrent(p.id, deps.client)]);
+  const owner = p.ownerAccountId === null ? null : await actorOf(p.ownerAccountId, 'owner', p, ctx, deps);
+  const role = roles.isOwner ? 'owner' : roles.isAdmin ? 'admin' : 'user';
+  return { procedureId: p.id, baseN, current: current?.n ?? null, retired: baseN > 0 && current === null, owner, viewer: { canApprove: roles.isOwner || roles.isAdmin, canAssign: roles.isAdmin, role } };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// procedure.preview and procedure.approve
+
+export type BadRequest = { readonly ok: false; readonly error: 'bad_request'; readonly reason: EditError | 'bad_base' };
+
+export interface ApprovePreview {
+  readonly ok: true;
+  readonly next: number;
+  readonly baseN: number;
+  readonly N: number;
+  readonly counts: { readonly steps: number; readonly splits: number; readonly exceptions: number; readonly rejected: number };
+  readonly wording: { readonly llm: number; readonly owner: number; readonly jira: number };
+  /** Changes from the current version, by step; empty for v1. */
+  readonly changes: readonly DiffView[];
+  readonly steps: readonly { readonly key: string; readonly label: string; readonly n: number; readonly N: number }[];
+}
+
+async function versionFrom(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps) {
+  const found = await byRun(req, ctx, deps);
+  if (found === null || found.draft === null) return null;
+  const edits = parseEdits(field(req.payload, 'edits'), found.draft.steps.map((s) => s.key));
+  if (!edits.ok) return { found, error: edits.error };
+  const built = buildVersionSteps(found.draft, edits.edits);
+  return built.ok ? { found, steps: built.steps } : { found, error: built.error };
+}
+
+export async function previewApproval(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps): Promise<ApprovePreview | BadRequest | NotFound> {
+  const v = await versionFrom(req, ctx, deps);
+  if (v === null) return notFound();
+  const roles = await rolesOf(v.found.procedure, ctx, deps);
+  if (!roles.isOwner && !roles.isAdmin) return notFound();
+  if (!('steps' in v) || v.steps === undefined) return { ok: false, error: 'bad_request', reason: v.error ?? 'bad_edits' };
+  const p = v.found.procedure;
+  const [baseN, current] = await Promise.all([maxVersion(p.id, deps.client), getCurrent(p.id, deps.client)]);
+  const names = await nameMaps([v.steps, ...(current === null ? [] : [current.steps])], p, deps);
+  const s = v.steps;
+  return {
+    ok: true,
+    next: baseN + 1,
+    baseN,
+    N: s.N,
+    counts: { steps: s.steps.length, splits: s.branches.length, exceptions: v.found.exceptions, rejected: s.rejected.length },
+    wording: { llm: s.steps.filter((x) => x.label.source === 'llm').length, owner: s.steps.filter((x) => x.label.source === 'owner').length, jira: s.steps.filter((x) => x.label.source === 'deterministic').length },
+    changes: current === null ? [] : diff(current.steps, s).map((r) => diffView(r, names)),
+    steps: s.steps.map((x) => ({ key: x.key, label: x.label.owner ?? x.label.llm ?? names.status(x.activityId), n: x.support.n, N: x.support.N })),
+  };
+}
+
+export type ApproveOutcome = { readonly ok: true; readonly n: number } | { readonly ok: false; readonly error: typeof STALE_DRAFT; readonly current: number } | BadRequest;
+
+export async function approve(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps): Promise<ApproveOutcome | NotFound> {
+  const v = await versionFrom(req, ctx, deps);
+  if (v === null || ctx.accountId === null) return notFound();
+  const p = v.found.procedure;
+  const roles = await rolesOf(p, ctx, deps);
+  if (!roles.isOwner && !roles.isAdmin) return notFound();
+  const baseN = field(req.payload, 'baseN');
+  if (typeof baseN !== 'number' || !Number.isInteger(baseN) || baseN < 0) return { ok: false, error: 'bad_request', reason: 'bad_base' };
+  if (!('steps' in v) || v.steps === undefined) return { ok: false, error: 'bad_request', reason: v.error ?? 'bad_edits' };
+  const at = deps.now();
+  const res = await approveVersion({ procedureId: p.id, baseN, steps: v.steps, approvedBy: ctx.accountId, approvedAt: at }, deps.client, deps.newId);
+  if (!res.ok) return { ok: false, error: STALE_DRAFT, current: await maxVersion(p.id, deps.client) };
+  // The version row is the approval; the audit row is its twin (idempotent), then a best-effort un-retire.
+  await appendAudit({ kind: 'approval', idemKey: approvalKey(p.id, res.n), actorAccountId: ctx.accountId, procedureId: p.id, versionN: res.n, data: { runId: v.steps.runId, baseN, fromCases: v.steps.N, role: roles.isOwner ? 'owner' : 'admin' } }, { ...deps.client, ...deps.audit });
+  await clearRetirement(p.id, at, deps.client).catch(() => undefined);
+  return { ok: true, n: res.n };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// procedure.assignOwner and procedure.retire
+
+export async function assignOwner(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps): Promise<{ readonly ok: true } | BadRequest | NotFound> {
+  const p = await byProcedureId(req, ctx, deps);
+  if (p === null || ctx.accountId === null || ctx.projectId === undefined) return notFound();
+  if (!(await deps.perms().isProjectAdmin(ctx.projectId))) return notFound();
+  const accountId = parseAccountId(field(req.payload, 'accountId'));
+  if (accountId === null) return { ok: false, error: 'bad_request', reason: 'bad_edits' };
+  await setOwner(p.id, accountId, deps.client);
+  await appendAudit({ kind: 'owner', idemKey: ownerKey(p.id, accountId, minuteBucket(deps.now())), actorAccountId: ctx.accountId, procedureId: p.id, data: { owner: accountId } }, { ...deps.client, ...deps.audit });
+  return { ok: true };
+}
+
+export async function retire(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps): Promise<{ readonly ok: true } | NotFound> {
+  const p = await byProcedureId(req, ctx, deps);
+  if (p === null || ctx.accountId === null) return notFound();
+  const roles = await rolesOf(p, ctx, deps);
+  if (!roles.isOwner && !roles.isAdmin) return notFound();
+  const at = deps.now();
+  await retireProcedure(p.id, at, deps.client);
+  await appendAudit({ kind: 'retire', idemKey: retireKey(p.id, minuteBucket(at)), actorAccountId: ctx.accountId, procedureId: p.id, data: { role: roles.isOwner ? 'owner' : 'admin' } }, { ...deps.client, ...deps.audit });
+  return { ok: true };
+}
+
+export async function searchUsers(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps) {
+  if (ctx.projectId === undefined || !(await deps.perms().isProjectAdmin(ctx.projectId))) return notFound();
+  const q = field(req.payload, 'query');
+  return { ok: true as const, users: await searchAssignable(deps.userJira, ctx.projectId, typeof q === 'string' ? q : '') };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// procedure.versions (history and diff)
+
+interface Names {
+  readonly status: (activityId: string) => string;
+  readonly fields: Record<string, string>;
+}
+
+async function nameMaps(versions: readonly VersionSteps[], p: ProcedureRow, deps: ProcedureDeps): Promise<Names> {
+  const fieldIds = [...new Set(versions.flatMap((v) => v.branches.flatMap((b) => (b.kind !== 'rule' ? [] : isCompound(b.rule) ? b.rule.all.map((c) => c.fieldId) : [b.rule.fieldId]))))] as FieldId[];
+  const [statuses, fields] = await Promise.all([
+    statusNames(deps.userJira, p.projectId as ProjectId).catch(() => new Map<string, string>()),
+    fieldNames(deps.userJira, fieldIds).catch(() => new Map<FieldId, string>()),
+  ]);
+  const status = (activityId: string): string => {
+    const id = parseStatusId(activityId.replace(/^status:/, ''));
+    return (id === null ? undefined : statuses.get(id)) ?? activityId;
+  };
+  return { status, fields: Object.fromEntries(fields) };
+}
+
+export interface SideView {
+  readonly position: number;
+  readonly label: string;
+  readonly team: string | null;
+  readonly n: number;
+  readonly N: number;
+  /** `toPlain` of the rule, "owner-decides", or null when the step is not a branch. */
+  readonly rule: string | null;
+}
+export interface DiffView {
+  readonly kind: DiffRow['kind'];
+  readonly key: string;
+  /** The Jira name of the step, resolved now. */
+  readonly step: string;
+  readonly before: SideView | null;
+  readonly after: SideView | null;
+}
+
+function sideView(s: StepSide | null, name: string, names: Names): SideView | null {
+  if (s === null) return null;
+  const rule = s.rule === null ? null : s.rule.kind === 'owner-decides' ? 'owner-decides' : toPlain(s.rule.rule, names.fields);
+  return { position: s.position, label: s.label ?? name, team: s.team, n: s.support.n, N: s.support.N, rule };
+}
+
+function diffView(r: DiffRow, names: Names): DiffView {
+  const name = names.status(r.key);
+  return { kind: r.kind, key: r.key, step: name, before: sideView(r.before, name, names), after: sideView(r.after, name, names) };
+}
+
+export interface VersionsView {
+  readonly versions: readonly { readonly n: number; readonly approvedAt: number; readonly fromCases: number; readonly approver: ActorDisplay; readonly current: boolean }[];
+  readonly diff: { readonly from: number; readonly to: number; readonly rows: readonly DiffView[] } | null;
+}
+
+function pick(list: readonly VersionRow[], n: unknown): VersionRow | undefined {
+  return typeof n === 'number' ? list.find((v) => v.n === n) : undefined;
+}
+
+export async function versions(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps): Promise<VersionsView | NotFound> {
+  const p = await byProcedureId(req, ctx, deps);
+  if (p === null) return notFound();
+  const [list, current] = await Promise.all([listVersions(p.id, deps.client), getCurrent(p.id, deps.client)]);
+  const approver = (v: VersionRow) => actorOf(v.approvedBy, v.approvedBy === p.ownerAccountId ? 'owner' : 'admin', p, ctx, deps);
+  const rows = await Promise.all(list.map(async (v) => ({ n: v.n, approvedAt: v.approvedAt, fromCases: v.fromCases, approver: await approver(v), current: current?.n === v.n })));
+  const to = pick(list, field(req.payload, 'to')) ?? list[0];
+  const from = pick(list, field(req.payload, 'from')) ?? list.find((v) => to !== undefined && v.n < to.n);
+  if (to === undefined || from === undefined) return { versions: rows, diff: null };
+  const names = await nameMaps([from.steps, to.steps], p, deps);
+  return { versions: rows, diff: { from: from.n, to: to.n, rows: diff(from.steps, to.steps).map((r) => diffView(r, names)) } };
+}

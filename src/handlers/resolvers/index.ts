@@ -4,6 +4,7 @@ import { adminHealth, forgeHealthDeps, type HealthDeps } from './adminHealth';
 import { settingsResolvers } from './settings';
 import { start, status } from './discovery';
 import { forgeDraftDeps, getDraft, getEvidence, type DraftDeps } from './draft';
+import { approve, assignOwner, forgeProcedureDeps, getProcedure, previewApproval, retire, searchUsers, versions, type ProcedureDeps } from './procedure';
 import { forgeDeps, listWorkTypes, type PageDeps } from './projectPage';
 
 /** Built on first use, so a module import does nothing with Forge. */
@@ -13,6 +14,8 @@ let healthDeps: HealthDeps | null = null;
 const liveHealth = (): HealthDeps => (healthDeps ??= forgeHealthDeps());
 let draftDeps: DraftDeps | null = null;
 const liveDraft = (): DraftDeps => (draftDeps ??= forgeDraftDeps());
+let procDeps: ProcedureDeps | null = null;
+const liveProc = (): ProcedureDeps => (procDeps ??= forgeProcedureDeps());
 
 /**
  * Every resolver the app defines, each wrapped by a guard (ADR-0011). `handlers/index.ts` registers
@@ -29,6 +32,15 @@ export const RESOLVERS: Readonly<Record<string, GuardedResolver<unknown>>> = ins
   // Draft review (M2-07): the run's draft with names resolved as the viewer, and per-target evidence.
   'draft.get': guarded('browse', (req, ctx) => getDraft(req, ctx, liveDraft())),
   'draft.evidence': guarded('browse', (req, ctx) => getEvidence(req, ctx, liveDraft())),
+  // Approval and versioning (M2-08). Owner or project admin is checked inside (the owner is a row, not
+  // a Jira permission); owner assignment and user search are project admin only.
+  'procedure.get': guarded('browse', (req, ctx) => getProcedure(req, ctx, liveProc())),
+  'procedure.preview': guarded('browse', (req, ctx) => previewApproval(req, ctx, liveProc())),
+  'procedure.approve': guarded('browse', (req, ctx) => approve(req, ctx, liveProc())),
+  'procedure.retire': guarded('browse', (req, ctx) => retire(req, ctx, liveProc())),
+  'procedure.versions': guarded('browse', (req, ctx) => versions(req, ctx, liveProc())),
+  'procedure.assignOwner': guarded('project_admin', (req, ctx) => assignOwner(req, ctx, liveProc())),
+  'procedure.searchUsers': guarded('project_admin', (req, ctx) => searchUsers(req, ctx, liveProc())),
   // Discovery pipeline (M2-03): start a run (one active run per procedure) and poll its status.
   'discovery.start': guarded('discovery_starter', (req, ctx) => start(req, ctx, live())),
   'discovery.status': guarded('browse', (req, ctx) => status(req, ctx, live())),
