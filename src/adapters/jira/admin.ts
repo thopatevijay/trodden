@@ -1,0 +1,457 @@
+import api, { assumeTrustedRoute } from '@forge/api';
+
+/**
+ * Jira administration for the sample workspace (ADR-0021, M2-04): project, fields, screens, work
+ * type, statuses, workflow and scheme, following M0-02's measured call sequence
+ * (`docs/evidence/sample-schema-plan.md`, replayed from `fixtures/sample-schema/`).
+ *
+ * None of these calls is idempotent in Jira (BL-01 7653265516), so every `ensure…` looks the object
+ * up first and creates only what is missing, reporting `created` so the caller records it. Paths are
+ * built from checked IDs and URI-encoded names only. Errors carry a code, the status and the path,
+ * never a response body (ADR-0012).
+ */
+
+export type AdminMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
+
+export interface AdminRequest {
+  readonly method: AdminMethod;
+  readonly path: string;
+  readonly body?: unknown;
+}
+
+export interface AdminResponse {
+  readonly status: number;
+  /** Seconds from `Retry-After` on a 429, else `null`. */
+  readonly retryAfter: number | null;
+  readonly body: unknown;
+}
+
+/** One HTTP call to Jira. Tests replay `fixtures/sample-schema/`. */
+export type AdminTransport = (req: AdminRequest) => Promise<AdminResponse>;
+
+export type AdminErrorCode = 'rate_limited' | 'forbidden' | 'not_found' | 'jira_error' | 'timeout' | 'bad_response';
+
+export class AdminError extends Error {
+  constructor(
+    readonly code: AdminErrorCode,
+    readonly status: number | null,
+    readonly path: string,
+    readonly retryAfter: number | null = null,
+  ) {
+    super(`Jira ${code}${status === null ? '' : ` (${status})`}: ${path.split('?')[0] ?? path}`);
+    this.name = 'AdminError';
+  }
+}
+
+export const ADMIN_TIMEOUT_MS = 10_000;
+
+function retryAfterOf(value: string | null): number | null {
+  const n = value === null ? Number.NaN : Number(value);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+/** The real transport: as the clicking admin (resolvers) or as the app (queue consumers). */
+export function forgeAdminTransport(as: 'user' | 'app', timeoutMs = ADMIN_TIMEOUT_MS): AdminTransport {
+  return async (req) => {
+    const client = as === 'user' ? api.asUser() : api.asApp();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new AdminError('timeout', null, req.path)), timeoutMs);
+    });
+    try {
+      const call = client.requestJira(assumeTrustedRoute(req.path), {
+        method: req.method,
+        headers: { Accept: 'application/json', ...(req.body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+        ...(req.body === undefined ? {} : { body: JSON.stringify(req.body) }),
+      });
+      const res = await Promise.race([call, timeout]);
+      const text = await Promise.race([res.text(), timeout]);
+      let body: unknown = null;
+      try {
+        body = text === '' ? null : JSON.parse(text);
+      } catch {
+        body = null;
+      }
+      return { status: res.status, retryAfter: retryAfterOf(res.headers.get('retry-after')), body };
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+}
+
+function codeFor(status: number): AdminErrorCode {
+  if (status === 429) return 'rate_limited';
+  if (status === 404) return 'not_found';
+  if (status === 401 || status === 403) return 'forbidden';
+  return 'jira_error';
+}
+
+/** Calls Jira; returns the response when its status is one of `accept` (default: any 2xx), else throws. */
+export async function send(t: AdminTransport, req: AdminRequest, accept: readonly number[] = []): Promise<AdminResponse> {
+  let res: AdminResponse;
+  try {
+    res = await t(req);
+  } catch (err: unknown) {
+    throw err instanceof AdminError ? err : new AdminError('jira_error', null, req.path);
+  }
+  if ((res.status >= 200 && res.status < 300) || accept.includes(res.status)) return res;
+  throw new AdminError(codeFor(res.status), res.status, req.path, res.retryAfter);
+}
+
+export const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+export const asArray = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+export const idOf = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : typeof v === 'number' ? String(v) : null);
+const valuesOf = (body: unknown): Record<string, unknown>[] => asArray(isRecord(body) ? body.values : body).filter(isRecord);
+const sameName = (a: unknown, b: string): boolean => typeof a === 'string' && a.trim().toLowerCase() === b.trim().toLowerCase();
+const q = encodeURIComponent;
+
+/** Every object the sample creates carries this in its description, so a reinstall can recognise it. */
+export const SAMPLE_TAG = 'Created by Trodden for its sample workspace (trodden-sample). Fictional data.';
+const CF = 'com.atlassian.jira.plugin.system.customfieldtypes:';
+
+// ---- project ----------------------------------------------------------------------------------------
+
+/** The first key Jira reports as free (`GET /project/{key}` 404), or `null` when all are taken. */
+export async function findFreeKey(t: AdminTransport, candidates: readonly string[]): Promise<string | null> {
+  for (const key of candidates) {
+    const res = await send(t, { method: 'GET', path: `/rest/api/3/project/${q(key)}` }, [404]);
+    if (res.status === 404) return key;
+  }
+  return null;
+}
+
+export const sampleProjectName = (key: string): string => `Trodden sample: refunds (${key})`;
+export const SAMPLE_PROJECT_QUERY = 'Trodden sample';
+
+/** A company-managed business project, led by the clicking admin (M0-02 S1). */
+export async function createProject(t: AdminTransport, key: string, leadAccountId: string): Promise<string> {
+  const res = await send(t, {
+    method: 'POST',
+    path: '/rest/api/3/project',
+    body: {
+      key,
+      name: sampleProjectName(key),
+      projectTypeKey: 'business',
+      projectTemplateKey: 'com.atlassian.jira-core-project-templates:jira-core-simplified-task-tracking',
+      leadAccountId,
+      description: SAMPLE_TAG,
+    },
+  });
+  const id = isRecord(res.body) ? idOf(res.body.id) : null;
+  if (id === null) throw new AdminError('bad_response', res.status, '/rest/api/3/project');
+  return id;
+}
+
+export async function setProjectProperty(t: AdminTransport, projectId: string, key: string, value: unknown): Promise<void> {
+  await send(t, { method: 'PUT', path: `/rest/api/3/project/${q(projectId)}/properties/${q(key)}`, body: value });
+}
+
+/** The property value, or `null` when the project or the property is gone. */
+export async function getProjectProperty(t: AdminTransport, projectId: string, key: string): Promise<unknown> {
+  const res = await send(t, { method: 'GET', path: `/rest/api/3/project/${q(projectId)}/properties/${q(key)}` }, [404]);
+  return res.status === 404 || !isRecord(res.body) ? null : (res.body.value ?? null);
+}
+
+export interface TaggedProject {
+  readonly projectId: string;
+  readonly key: string;
+  readonly property: unknown;
+}
+
+/** Projects named like a sample that carry the `property` tag: a previous install's samples. */
+export async function findTaggedProjects(t: AdminTransport, property: string): Promise<TaggedProject[]> {
+  const res = await send(t, { method: 'GET', path: `/rest/api/3/project/search?query=${q(SAMPLE_PROJECT_QUERY)}&maxResults=50&properties=${q(property)}` });
+  const out: TaggedProject[] = [];
+  for (const p of valuesOf(res.body)) {
+    const projectId = idOf(p.id);
+    const key = typeof p.key === 'string' ? p.key : null;
+    if (projectId === null || key === null || p.name !== sampleProjectName(key)) continue;
+    const listed = isRecord(p.properties) ? p.properties[property] : undefined;
+    const value = listed !== undefined ? listed : await getProjectProperty(t, projectId, property);
+    if (value !== null && value !== undefined) out.push({ projectId, key, property: value });
+  }
+  return out;
+}
+
+// ---- fields -------------------------------------------------------------------------------------------
+
+export interface FieldSpec {
+  readonly name: string;
+  readonly kind: 'number' | 'select';
+  readonly options: readonly string[];
+}
+
+export interface EnsuredField {
+  readonly id: string;
+  readonly options: Record<string, string>;
+  readonly created: boolean;
+}
+
+/** A tagged field of the same name and type left by an earlier sample (never one a sample removed). */
+async function findField(t: AdminTransport, spec: FieldSpec, exclude: ReadonlySet<string>): Promise<string | null> {
+  const type = CF + (spec.kind === 'number' ? 'float' : 'select');
+  const res = await send(t, { method: 'GET', path: `/rest/api/3/field/search?type=custom&query=${q(spec.name)}&maxResults=50` });
+  const hit = valuesOf(res.body).find((f) => {
+    const id = idOf(f.id);
+    const custom = isRecord(f.schema) ? f.schema.custom : null;
+    return id !== null && !exclude.has(id) && sameName(f.name, spec.name) && custom === type && typeof f.description === 'string' && f.description.includes('trodden-sample');
+  });
+  return hit === undefined ? null : idOf(hit.id);
+}
+
+async function createField(t: AdminTransport, spec: FieldSpec): Promise<string> {
+  const number = spec.kind === 'number';
+  const res = await send(t, {
+    method: 'POST',
+    path: '/rest/api/3/field',
+    body: { name: spec.name, description: SAMPLE_TAG, type: CF + (number ? 'float' : 'select'), searcherKey: CF + (number ? 'exactnumber' : 'multiselectsearcher') },
+  });
+  const id = isRecord(res.body) ? idOf(res.body.id) : null;
+  if (id === null) throw new AdminError('bad_response', res.status, '/rest/api/3/field');
+  return id;
+}
+
+/** Option value → ID on the field's default context, adding the missing options. */
+async function ensureOptions(t: AdminTransport, fieldId: string, wanted: readonly string[]): Promise<Record<string, string>> {
+  const ctx = await send(t, { method: 'GET', path: `/rest/api/3/field/${q(fieldId)}/context` });
+  const contextId = idOf(valuesOf(ctx.body)[0]?.id);
+  if (contextId === null) throw new AdminError('bad_response', ctx.status, `/rest/api/3/field/${fieldId}/context`);
+  const path = `/rest/api/3/field/${q(fieldId)}/context/${q(contextId)}/option`;
+  const options: Record<string, string> = {};
+  const existing = await send(t, { method: 'GET', path }, [404]);
+  for (const o of valuesOf(existing.body)) if (typeof o.value === 'string' && idOf(o.id) !== null) options[o.value] = idOf(o.id) as string;
+  const missing = wanted.filter((w) => options[w] === undefined);
+  if (missing.length > 0) {
+    const made = await send(t, { method: 'POST', path, body: { options: missing.map((value) => ({ value })) } });
+    for (const o of asArray(isRecord(made.body) ? made.body.options : null).filter(isRecord)) {
+      if (typeof o.value === 'string' && idOf(o.id) !== null) options[o.value] = idOf(o.id) as string;
+    }
+  }
+  if (wanted.some((w) => options[w] === undefined)) throw new AdminError('bad_response', null, path);
+  return options;
+}
+
+/** A global custom field (M0-02 S2), reused when a tagged one exists; options ensured for selects. */
+export async function ensureField(t: AdminTransport, spec: FieldSpec, exclude: ReadonlySet<string> = new Set()): Promise<EnsuredField> {
+  const found = await findField(t, spec, exclude);
+  const id = found ?? (await createField(t, spec));
+  const options = spec.kind === 'select' ? await ensureOptions(t, id, spec.options) : {};
+  return { id, options, created: found === null };
+}
+
+// ---- screens and work types ---------------------------------------------------------------------------
+
+export interface ProjectSchemes {
+  readonly issueTypeScreenSchemeId: string | null;
+  readonly screenSchemeIds: string[];
+  readonly screenIds: string[];
+}
+
+const ownedBy = (name: unknown, key: string): boolean => typeof name === 'string' && name.startsWith(`${key}:`);
+
+/** The project's own screen schemes and screens (M0-02 S3): named `<KEY>: …` by the template. */
+export async function projectScreens(t: AdminTransport, projectId: string, key: string): Promise<ProjectSchemes> {
+  const itss = await send(t, { method: 'GET', path: `/rest/api/3/issuetypescreenscheme/project?projectId=${q(projectId)}` });
+  const scheme = valuesOf(itss.body)[0]?.issueTypeScreenScheme;
+  const itssId = isRecord(scheme) ? idOf(scheme.id) : null;
+  if (itssId === null) throw new AdminError('bad_response', itss.status, '/rest/api/3/issuetypescreenscheme/project');
+  const map = await send(t, { method: 'GET', path: `/rest/api/3/issuetypescreenscheme/mapping?issueTypeScreenSchemeId=${q(itssId)}` });
+  const ssIds = [...new Set(valuesOf(map.body).map((m) => idOf(m.screenSchemeId)).filter((x): x is string => x !== null))];
+  const ss = await send(t, { method: 'GET', path: `/rest/api/3/screenscheme?${ssIds.map((i) => `id=${q(i)}`).join('&')}` });
+  const screenIds = new Set<string>();
+  const ownSchemes: string[] = [];
+  for (const s of valuesOf(ss.body)) {
+    if (ownedBy(s.name, key) && idOf(s.id) !== null) ownSchemes.push(idOf(s.id) as string);
+    for (const id of Object.values(isRecord(s.screens) ? s.screens : {})) if (idOf(id) !== null) screenIds.add(idOf(id) as string);
+  }
+  const own = isRecord(scheme) && ownedBy(scheme.name, key);
+  return { issueTypeScreenSchemeId: own ? itssId : null, screenSchemeIds: ownSchemes, screenIds: [...screenIds] };
+}
+
+/** Adds the fields to the first tab of each screen; a field already there is fine (resume). */
+export async function addFieldsToScreens(t: AdminTransport, screenIds: readonly string[], fieldIds: readonly string[]): Promise<void> {
+  for (const screen of screenIds) {
+    const tabs = await send(t, { method: 'GET', path: `/rest/api/3/screens/${q(screen)}/tabs` });
+    const tab = idOf(asArray(tabs.body).filter(isRecord)[0]?.id);
+    if (tab === null) throw new AdminError('bad_response', tabs.status, `/rest/api/3/screens/${screen}/tabs`);
+    const present = await send(t, { method: 'GET', path: `/rest/api/3/screens/${q(screen)}/tabs/${q(tab)}/fields` });
+    const have = new Set(asArray(present.body).filter(isRecord).map((f) => idOf(f.id)));
+    for (const fieldId of fieldIds) {
+      if (!have.has(fieldId)) await send(t, { method: 'POST', path: `/rest/api/3/screens/${q(screen)}/tabs/${q(tab)}/fields`, body: { fieldId } });
+    }
+  }
+}
+
+export interface EnsuredIssueType {
+  readonly id: string;
+  readonly created: boolean;
+}
+
+/** A standard work type by name, reused when it exists (a second POST is 409, M0-02). */
+export async function ensureIssueType(t: AdminTransport, name: string): Promise<EnsuredIssueType> {
+  const all = await send(t, { method: 'GET', path: '/rest/api/3/issuetype' });
+  const hit = asArray(all.body)
+    .filter(isRecord)
+    .find((it) => sameName(it.name, name) && it.subtask !== true && !isRecord(it.scope));
+  const existing = hit === undefined ? null : idOf(hit.id);
+  if (existing !== null) return { id: existing, created: false };
+  const res = await send(t, { method: 'POST', path: '/rest/api/3/issuetype', body: { name, description: SAMPLE_TAG, type: 'standard' } });
+  const id = isRecord(res.body) ? idOf(res.body.id) : null;
+  if (id === null) throw new AdminError('bad_response', res.status, '/rest/api/3/issuetype');
+  return { id, created: true };
+}
+
+export interface ProjectIssueTypeScheme {
+  readonly schemeId: string;
+  readonly defaultIssueTypeId: string;
+  readonly own: boolean;
+}
+
+/** Adds the work type to the project's issue type scheme (M0-02 S4); returns the scheme's default (Task). */
+export async function addIssueTypeToProject(t: AdminTransport, projectId: string, key: string, issueTypeId: string): Promise<ProjectIssueTypeScheme> {
+  const res = await send(t, { method: 'GET', path: `/rest/api/3/issuetypescheme/project?projectId=${q(projectId)}` });
+  const scheme = valuesOf(res.body)[0]?.issueTypeScheme;
+  const schemeId = isRecord(scheme) ? idOf(scheme.id) : null;
+  const defaultIssueTypeId = isRecord(scheme) ? idOf(scheme.defaultIssueTypeId) : null;
+  if (schemeId === null || defaultIssueTypeId === null) throw new AdminError('bad_response', res.status, '/rest/api/3/issuetypescheme/project');
+  const mapping = await send(t, { method: 'GET', path: `/rest/api/3/issuetypescheme/mapping?issueTypeSchemeId=${q(schemeId)}` });
+  const present = valuesOf(mapping.body).some((m) => idOf(m.issueTypeId) === issueTypeId);
+  if (!present) await send(t, { method: 'PUT', path: `/rest/api/3/issuetypescheme/${q(schemeId)}/issuetype`, body: { issueTypeIds: [issueTypeId] } });
+  return { schemeId, defaultIssueTypeId, own: isRecord(scheme) && ownedBy(scheme.name, key) };
+}
+
+// ---- statuses, workflow, scheme -------------------------------------------------------------------------
+
+export interface StatusSpec {
+  readonly name: string;
+  readonly category: 'TODO' | 'IN_PROGRESS' | 'DONE';
+}
+
+export interface EnsuredStatus {
+  readonly id: string;
+  readonly category: string;
+  readonly created: boolean;
+}
+
+/** Global statuses by name (project scope is 400 on business projects, M0-02 A1); existing ones reused. */
+export async function ensureStatuses(t: AdminTransport, specs: readonly StatusSpec[]): Promise<EnsuredStatus[]> {
+  const found = await Promise.all(
+    specs.map(async (s) => {
+      const res = await send(t, { method: 'GET', path: `/rest/api/3/statuses/search?searchString=${q(s.name)}&maxResults=50` });
+      const hit = valuesOf(res.body).find((v) => sameName(v.name, s.name));
+      return hit === undefined || idOf(hit.id) === null ? null : { id: idOf(hit.id) as string, category: typeof hit.statusCategory === 'string' ? hit.statusCategory : s.category, created: false };
+    }),
+  );
+  const missing = specs.filter((_, i) => found[i] === null);
+  const made = new Map<string, EnsuredStatus>();
+  if (missing.length > 0) {
+    const res = await send(t, {
+      method: 'POST',
+      path: '/rest/api/3/statuses',
+      body: { scope: { type: 'GLOBAL' }, statuses: missing.map((s) => ({ name: s.name, statusCategory: s.category, description: SAMPLE_TAG })) },
+    });
+    for (const v of asArray(res.body).filter(isRecord)) {
+      if (typeof v.name === 'string' && idOf(v.id) !== null) made.set(v.name.toLowerCase(), { id: idOf(v.id) as string, category: typeof v.statusCategory === 'string' ? v.statusCategory : 'IN_PROGRESS', created: true });
+    }
+  }
+  return specs.map((s, i) => {
+    const hit = found[i] ?? made.get(s.name.toLowerCase());
+    if (hit === undefined || hit === null) throw new AdminError('bad_response', null, '/rest/api/3/statuses');
+    return hit;
+  });
+}
+
+/** The ID of the "Done" resolution (or the first one), set by the transition into Done. */
+export async function doneResolutionId(t: AdminTransport): Promise<string | null> {
+  const res = await send(t, { method: 'GET', path: '/rest/api/3/resolution' });
+  const all = asArray(res.body).filter(isRecord);
+  const hit = all.find((r) => sameName(r.name, 'Done')) ?? all[0];
+  return hit === undefined ? null : idOf(hit.id);
+}
+
+export interface WorkflowStatus {
+  readonly id: string;
+  readonly name: string;
+  readonly category: string;
+  /** The global transition into this status (fixed ID, so seeding needs no lookup). */
+  readonly transitionId: string;
+  readonly resolves: boolean;
+}
+
+export interface EnsuredWorkflow {
+  readonly id: string;
+  readonly created: boolean;
+}
+
+function workflowBody(name: string, statuses: readonly WorkflowStatus[], resolutionId: string | null): unknown {
+  const ref = (i: number): string => `s${i}`;
+  const transitions = [
+    { id: '1', name: 'Create', type: 'INITIAL', toStatusReference: ref(0), links: [], actions: [], validators: [], triggers: [], properties: {} },
+    ...statuses.map((s, i) => ({
+      id: s.transitionId,
+      name: s.name,
+      type: 'GLOBAL',
+      toStatusReference: ref(i),
+      links: [],
+      validators: [],
+      triggers: [],
+      properties: {},
+      actions: s.resolves && resolutionId !== null ? [{ ruleKey: 'system:update-field', parameters: { field: 'resolution', value: resolutionId } }] : [],
+    })),
+  ];
+  return {
+    scope: { type: 'GLOBAL' },
+    statuses: statuses.map((s, i) => ({ id: s.id, statusReference: ref(i), name: s.name, statusCategory: s.category })),
+    workflows: [{ name, description: SAMPLE_TAG, statuses: statuses.map((_, i) => ({ statusReference: ref(i), properties: {} })), transitions }],
+  };
+}
+
+/** The sample workflow (M0-02 A2): global transitions, the one into Done sets the resolution. */
+export async function ensureWorkflow(t: AdminTransport, name: string, statuses: readonly WorkflowStatus[], resolutionId: string | null): Promise<EnsuredWorkflow> {
+  const found = await send(t, { method: 'GET', path: `/rest/api/3/workflows/search?queryString=${q(name)}&maxResults=50` });
+  const hit = valuesOf(found.body).find((w) => sameName(w.name, name));
+  if (hit !== undefined && idOf(hit.id) !== null) return { id: idOf(hit.id) as string, created: false };
+  const res = await send(t, { method: 'POST', path: '/rest/api/3/workflows/create', body: workflowBody(name, statuses, resolutionId) });
+  const made = asArray(isRecord(res.body) ? res.body.workflows : null).filter(isRecord)[0];
+  const id = made === undefined ? null : idOf(made.id);
+  if (id === null) throw new AdminError('bad_response', res.status, '/rest/api/3/workflows/create');
+  return { id, created: true };
+}
+
+/** A workflow scheme by exact name (paged list), else created (M0-02 A3; a second POST is 400). */
+export async function ensureWorkflowScheme(t: AdminTransport, name: string, workflowName: string, issueTypeId: string): Promise<{ id: string; created: boolean }> {
+  for (let startAt = 0, page = 0; page < 20; page++) {
+    const res = await send(t, { method: 'GET', path: `/rest/api/3/workflowscheme?startAt=${startAt}&maxResults=50` });
+    const values = valuesOf(res.body);
+    const hit = values.find((s) => sameName(s.name, name));
+    if (hit !== undefined && idOf(hit.id) !== null) return { id: idOf(hit.id) as string, created: false };
+    if (!isRecord(res.body) || res.body.isLast !== false || values.length === 0) break;
+    startAt += values.length;
+  }
+  const res = await send(t, {
+    method: 'POST',
+    path: '/rest/api/3/workflowscheme',
+    body: { name, description: SAMPLE_TAG, defaultWorkflow: workflowName, issueTypeMappings: { [issueTypeId]: workflowName } },
+  });
+  const id = isRecord(res.body) ? idOf(res.body.id) : null;
+  if (id === null) throw new AdminError('bad_response', res.status, '/rest/api/3/workflowscheme');
+  return { id, created: true };
+}
+
+/**
+ * Assigns the scheme (M0-02 A4) and reads the assignment back: the PUT answers 204 even without a
+ * scheme ID (BL-01 7653265516), so success is only what the read-back shows.
+ */
+export async function assignWorkflowScheme(t: AdminTransport, projectId: string, schemeId: string): Promise<void> {
+  if (!/^[0-9]{1,18}$/.test(schemeId)) throw new AdminError('bad_response', null, '/rest/api/3/workflowscheme/project');
+  const path = `/rest/api/3/workflowscheme/project?projectId=${q(projectId)}`;
+  const current = await send(t, { method: 'GET', path });
+  const assigned = (body: unknown): string | null => {
+    const first = valuesOf(body)[0];
+    return isRecord(first) && isRecord(first.workflowScheme) ? idOf(first.workflowScheme.id) : null;
+  };
+  if (assigned(current.body) === schemeId) return;
+  await send(t, { method: 'PUT', path: '/rest/api/3/workflowscheme/project', body: { projectId, workflowSchemeId: schemeId } });
+  const after = await send(t, { method: 'GET', path });
+  if (assigned(after.body) !== schemeId) throw new AdminError('jira_error', after.status, '/rest/api/3/workflowscheme/project');
+}

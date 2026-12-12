@@ -86,13 +86,15 @@ export interface NewSample {
   readonly schemaJson: string | null;
   readonly createdBy: string;
   readonly now: number;
+  /** Cases already done (adopt); default 0. */
+  readonly seedIndex?: number;
 }
 
 /** Inserts the row once; a second insert for the same project does nothing (`false`). */
 export async function insertSample(s: NewSample, o: ClientOptions = {}): Promise<boolean> {
   const { affectedRows } = await execute(
-    'INSERT IGNORE INTO sample (project_id, project_key, state, seed_index, total, ground_truth, generation, schema_json, error_code, created_by, created_at, updated_at) VALUES (?, ?, ?, 0, ?, ?, 1, ?, NULL, ?, ?, ?)',
-    [s.projectId, s.projectKey, s.state, s.total, s.groundTruth, s.schemaJson, s.createdBy, s.now, s.now],
+    'INSERT IGNORE INTO sample (project_id, project_key, state, seed_index, total, ground_truth, generation, schema_json, error_code, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 1, ?, NULL, ?, ?, ?)',
+    [s.projectId, s.projectKey, s.state, s.seedIndex ?? 0, s.total, s.groundTruth, s.schemaJson, s.createdBy, s.now, s.now],
     o,
   );
   return affectedRows > 0;
@@ -135,7 +137,7 @@ export async function listCases(projectId: string, o: ClientOptions = {}): Promi
   const rows = await query<Raw>('SELECT seed_index, issue_id, steps_done, claimed_gen, done_at FROM sample_case WHERE project_id = ? ORDER BY seed_index', [projectId], o);
   return rows.map((r) => ({
     seedIndex: num(r.seed_index),
-    issueId: r.issue_id === null || r.issue_id === undefined ? null : String(r.issue_id),
+    issueId: strOrNull(r.issue_id),
     stepsDone: num(r.steps_done),
     claimedGen: num(r.claimed_gen),
     done: r.done_at !== null && r.done_at !== undefined,
