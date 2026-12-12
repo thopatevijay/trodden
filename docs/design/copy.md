@@ -634,3 +634,14 @@ Defined in: `screens/admin.md`
 | `admin.twg.step3` | Come back here and press Retry under Pending publications. |
 | `admin.error.title` | Couldn't load settings |
 | `admin.error.body` | Jira didn't respond in time. Try again. |
+
+## Walking skeleton (M1-03; replaced by the draft review screen in M2-07)
+
+| Key | English |
+|---|---|
+| `run.stage.collectingStart` | Reading resolved work |
+| `skeleton.steps.title` | Steps |
+| `skeleton.edges.title` | Transitions |
+| `skeleton.edges.row` | {from} then {to} |
+| `skeleton.edges.cases` | {count, plural, one {# case} other {# cases}} |
+| `skeleton.noAction` | A project admin can find the procedure. |
