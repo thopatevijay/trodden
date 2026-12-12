@@ -1,0 +1,611 @@
+[
+ {
+  "id": "P-01",
+  "what": "Node >= 24.22.1 (npm 11)",
+  "kind": "tool",
+  "needed_by": [
+   "M0-02",
+   "M0-03",
+   "M0-04",
+   "M0-05",
+   "M0-06",
+   "M0-07",
+   "M0-08",
+   "M0-GATE",
+   "M1-01",
+   "M1-02",
+   "M1-03",
+   "M1-04",
+   "M1-05",
+   "M1-GATE",
+   "M2-01",
+   "M2-02",
+   "M2-03",
+   "M2-04",
+   "M2-05",
+   "M2-06",
+   "M2-07",
+   "M2-08",
+   "M2-09",
+   "M2-10",
+   "M2-11",
+   "M2-12",
+   "M2-GATE",
+   "M3-01",
+   "M3-02",
+   "M3-03",
+   "M3-04",
+   "M3-05",
+   "M3-06",
+   "M3-07",
+   "M3-08",
+   "M3-09",
+   "M3-10",
+   "M3-11",
+   "M3-GATE",
+   "M4-CLEANUP",
+   "M4-GATE"
+  ],
+  "who": "owner",
+  "how": "nvm install 24.22.1 (present: 24.22.1)",
+  "lands_in": "local",
+  "required": true,
+  "verify": "node -e 'const v=process.versions.node.split(\".\").map(Number);process.exit(v[0]===24&&(v[1]>22||(v[1]===22&&v[2]>=1))?0:1)'"
+ },
+ {
+  "id": "P-02",
+  "what": "Forge CLI @forge/cli 16.1.0",
+  "kind": "tool",
+  "needed_by": [
+   "M0-02",
+   "M0-03",
+   "M0-04",
+   "M0-05",
+   "M0-06",
+   "M0-08",
+   "M0-GATE",
+   "M1-03",
+   "M1-GATE",
+   "M2-03",
+   "M2-04",
+   "M2-06",
+   "M2-10",
+   "M2-11",
+   "M2-GATE",
+   "M3-01",
+   "M3-05",
+   "M3-06",
+   "M3-08",
+   "M3-11",
+   "M3-GATE",
+   "M4-05"
+  ],
+  "who": "owner",
+  "how": "npm i -g @forge/cli@16.1.0",
+  "lands_in": "global npm",
+  "required": true,
+  "verify": "forge --version 2>/dev/null | grep -q '16\\.1\\.0'"
+ },
+ {
+  "id": "P-03",
+  "what": "gitleaks 8.30.1",
+  "kind": "tool",
+  "needed_by": [
+   "M0-07"
+  ],
+  "who": "owner",
+  "how": "brew install gitleaks (present: 8.30.1)",
+  "lands_in": "local",
+  "required": true,
+  "verify": "gitleaks version 2>/dev/null | grep -q '8\\.30'"
+ },
+ {
+  "id": "P-04",
+  "what": "jq",
+  "kind": "tool",
+  "needed_by": [
+   "M0-02",
+   "M0-03",
+   "M0-04",
+   "M0-05",
+   "M0-06",
+   "M0-07",
+   "M0-GATE",
+   "M3-10"
+  ],
+  "who": "owner",
+  "how": "brew install jq (present: 1.8.2)",
+  "lands_in": "local",
+  "required": true,
+  "verify": "command -v jq"
+ },
+ {
+  "id": "P-05",
+  "what": "python3 with venv/pip (pm4py offline venv may need Python 3.12/3.13 if 3.15 lacks wheels)",
+  "kind": "tool",
+  "needed_by": [
+   "M0-00",
+   "M0-08",
+   "M0-GATE",
+   "M1-03",
+   "M1-GATE",
+   "M2-03",
+   "M2-04",
+   "M2-06",
+   "M2-10",
+   "M2-11",
+   "M2-GATE",
+   "M3-05",
+   "M3-06",
+   "M3-10",
+   "M3-11",
+   "M3-GATE"
+  ],
+  "who": "owner",
+  "how": "present: 3.15.2; for M3-10: python3.13 -m venv \"$TMPDIR/pm4py-venv\" if pm4py wheels are missing",
+  "lands_in": "local",
+  "required": true,
+  "verify": "python3 -c 'import venv, ensurepip'"
+ },
+ {
+  "id": "P-06",
+  "what": "ffmpeg / ffprobe",
+  "kind": "tool",
+  "needed_by": [
+   "M4-03"
+  ],
+  "who": "owner",
+  "how": "brew install ffmpeg (present: 9.0.2)",
+  "lands_in": "local",
+  "required": true,
+  "verify": "command -v ffprobe"
+ },
+ {
+  "id": "P-07",
+  "what": "gh logged in as thopatevijay with repo + workflow scopes and ADMIN on the repo",
+  "kind": "credential",
+  "needed_by": [
+   "M0-00",
+   "M0-07",
+   "M0-08",
+   "M0-GATE",
+   "M1-03",
+   "M1-GATE",
+   "M2-05",
+   "M2-GATE",
+   "M3-09",
+   "M3-GATE",
+   "M4-06",
+   "M4-GATE",
+   "M4-SUBMIT"
+  ],
+  "who": "owner",
+  "how": "gh auth refresh -h github.com -s workflow (only if missing)",
+  "lands_in": "gh keyring",
+  "required": true,
+  "verify": "gh auth status 2>&1 | grep -q workflow && gh repo view thopatevijay/trodden --json viewerPermission -q .viewerPermission | grep -qx ADMIN"
+ },
+ {
+  "id": "P-08",
+  "what": "Chrome with Claude in Chrome, logged in to the dev site as site admin",
+  "kind": "tool",
+  "needed_by": [
+   "M0-02",
+   "M0-03",
+   "M0-04",
+   "M0-05",
+   "M0-06",
+   "M0-08",
+   "M1-03",
+   "M1-GATE",
+   "M2-03",
+   "M2-04",
+   "M2-06",
+   "M2-10",
+   "M2-GATE",
+   "M3-05",
+   "M3-06",
+   "M3-GATE",
+   "M4-01",
+   "M4-03",
+   "M4-GATE"
+  ],
+  "who": "owner",
+  "how": "Connect the Claude in Chrome extension; log in to https://<FORGE_DEV_SITE> as the account that provisioned it",
+  "lands_in": "owner's browser",
+  "required": true,
+  "status": "pending"
+ },
+ {
+  "id": "P-09",
+  "what": "MCP Inspector available via npx",
+  "kind": "tool",
+  "needed_by": [
+   "M0-05"
+  ],
+  "who": "claude",
+  "how": "npx @modelcontextprotocol/inspector@<version pinned on the day>",
+  "lands_in": "npx cache",
+  "required": false,
+  "verify": "npm view @modelcontextprotocol/inspector version"
+ },
+ {
+  "id": "P-10",
+  "what": "Atlassian API token for the owner's account",
+  "kind": "credential",
+  "needed_by": [
+   "M0-08",
+   "M3-11"
+  ],
+  "who": "owner",
+  "how": "id.atlassian.com → Security → Create and manage API tokens → Create API token (name: trodden-forge)",
+  "lands_in": ".env FORGE_EMAIL, FORGE_API_TOKEN",
+  "required": true,
+  "verify": "[ -n \"${FORGE_EMAIL:+set}\" ] && [ -n \"${FORGE_API_TOKEN:+set}\" ]"
+ },
+ {
+  "id": "P-11",
+  "what": "Forge CLI authenticated",
+  "kind": "credential",
+  "needed_by": [
+   "M0-02",
+   "M0-03",
+   "M0-04",
+   "M0-05",
+   "M0-06",
+   "M0-08",
+   "M0-GATE",
+   "M1-03",
+   "M1-GATE",
+   "M2-03",
+   "M2-04",
+   "M2-06",
+   "M2-10",
+   "M2-11",
+   "M2-GATE",
+   "M3-01",
+   "M3-05",
+   "M3-06",
+   "M3-08",
+   "M3-11",
+   "M3-GATE",
+   "M4-05"
+  ],
+  "who": "owner",
+  "how": "forge login (paste the API token from P-10); or rely on FORGE_EMAIL/FORGE_API_TOKEN from .env",
+  "lands_in": "Forge CLI credential store",
+  "required": true,
+  "verify": "forge whoami"
+ },
+ {
+  "id": "P-12",
+  "what": "Rovo-enabled dev site provisioned (one per account, 90 days)",
+  "kind": "account",
+  "needed_by": [
+   "M0-02",
+   "M0-03",
+   "M0-04",
+   "M0-05",
+   "M0-06",
+   "M0-08",
+   "M0-GATE",
+   "M1-03",
+   "M1-GATE",
+   "M2-03",
+   "M2-04",
+   "M2-06",
+   "M2-10",
+   "M2-11",
+   "M2-GATE",
+   "M3-01",
+   "M3-05",
+   "M3-06",
+   "M3-08",
+   "M3-11",
+   "M3-GATE",
+   "M4-03",
+   "M4-GATE"
+  ],
+  "who": "owner",
+  "how": "forge site provision (organiser: use this, not a Cloud trial); then put the hostname in .env",
+  "lands_in": "dev site; .env FORGE_DEV_SITE",
+  "required": true,
+  "verify": "[ -n \"${FORGE_DEV_SITE:+set}\" ]"
+ },
+ {
+  "id": "P-13",
+  "what": "Owner is site admin with Administer Jira on the dev site",
+  "kind": "console",
+  "needed_by": [
+   "M0-02",
+   "M0-03",
+   "M0-05",
+   "M0-06",
+   "M1-GATE",
+   "M2-04",
+   "M2-06",
+   "M2-11",
+   "M2-GATE",
+   "M3-05",
+   "M3-06",
+   "M3-11",
+   "M3-GATE",
+   "M4-GATE"
+  ],
+  "who": "owner",
+  "how": "Default for the account that provisioned the site; otherwise admin.atlassian.com → Directory → Groups → add yourself to site-admins / jira-admins",
+  "lands_in": "dev site",
+  "required": true,
+  "status": "pending"
+ },
+ {
+  "id": "P-14",
+  "what": "Rovo enabled on the dev site (Rovo Chat and search work)",
+  "kind": "console",
+  "needed_by": [
+   "M0-05",
+   "M0-06",
+   "M2-10",
+   "M2-11",
+   "M2-GATE",
+   "M3-06",
+   "M3-GATE",
+   "M4-03",
+   "M4-GATE"
+  ],
+  "who": "owner",
+  "how": "Comes with forge site provision; confirm Rovo Chat opens in Jira",
+  "lands_in": "dev site",
+  "required": true,
+  "status": "pending"
+ },
+ {
+  "id": "P-15",
+  "what": "rovo:mcp tools exposed for EACH installation (repeat after every fresh install, incl. M2/M3/M4 gates)",
+  "kind": "console",
+  "needed_by": [
+   "M0-05",
+   "M2-11",
+   "M2-GATE",
+   "M3-GATE",
+   "M4-03",
+   "M4-GATE"
+  ],
+  "who": "owner",
+  "how": "Atlassian Administration → Apps → Sites → <site> → Connected apps → <app> → Expose tools",
+  "lands_in": "dev site install",
+  "required": true,
+  "status": "pending"
+ },
+ {
+  "id": "P-16",
+  "what": "MCP client OAuth 2.1 login (Claude Desktop or Claude Code → https://mcp.atlassian.com/forge/<appId>)",
+  "kind": "credential",
+  "needed_by": [
+   "M0-05",
+   "M2-11",
+   "M2-GATE",
+   "M3-GATE",
+   "M4-03",
+   "M4-GATE"
+  ],
+  "who": "owner",
+  "how": "Add the MCP server URL in the client, complete OAuth consent once per app ID",
+  "lands_in": "MCP client token store",
+  "required": true,
+  "status": "pending"
+ },
+ {
+  "id": "P-17",
+  "what": "Teamwork Graph connection for EACH installation (repeat after fresh installs; 'Not connected' is acceptable at gates)",
+  "kind": "console",
+  "needed_by": [
+   "M0-06",
+   "M3-06"
+  ],
+  "who": "owner",
+  "how": "Atlassian Administration → Apps → Sites → <site> → Connected apps → <app> → Connections → Connect",
+  "lands_in": "dev site",
+  "required": false,
+  "status": "pending"
+ },
+ {
+  "id": "P-18",
+  "what": "Test principals: a group you are in, a group you are not in, optionally a second user without BROWSE",
+  "kind": "account",
+  "needed_by": [
+   "M0-06"
+  ],
+  "who": "owner",
+  "how": "admin.atlassian.com → Directory → Groups → Create group; invite a second user if available",
+  "lands_in": "dev site directory",
+  "required": false,
+  "status": "pending"
+ },
+ {
+  "id": "P-19",
+  "what": "GitHub Actions secrets FORGE_EMAIL and FORGE_API_TOKEN",
+  "kind": "credential",
+  "needed_by": [
+   "M0-08",
+   "M1-03",
+   "M4-06"
+  ],
+  "who": "owner",
+  "how": "gh secret set FORGE_EMAIL -R thopatevijay/trodden; gh secret set FORGE_API_TOKEN -R thopatevijay/trodden (type the values at the prompt)",
+  "lands_in": "GitHub Actions secrets",
+  "required": true,
+  "verify": "gh secret list -R thopatevijay/trodden | grep -q '^FORGE_EMAIL' && gh secret list -R thopatevijay/trodden | grep -q '^FORGE_API_TOKEN'"
+ },
+ {
+  "id": "P-20",
+  "what": "FORGE_DEV_SITE as an Actions variable",
+  "kind": "credential",
+  "needed_by": [
+   "M0-08"
+  ],
+  "who": "owner",
+  "how": "gh variable set FORGE_DEV_SITE -R thopatevijay/trodden (hostname is not secret)",
+  "lands_in": "GitHub Actions variable",
+  "required": true,
+  "verify": "gh variable list -R thopatevijay/trodden | grep -q '^FORGE_DEV_SITE' || gh secret list -R thopatevijay/trodden | grep -q '^FORGE_DEV_SITE'"
+ },
+ {
+  "id": "P-21",
+  "what": "GitHub environment 'production' (required reviewer = owner, or the confirm-input fallback on a Free private repo) and repo variable DEPLOY_FREEZE",
+  "kind": "console",
+  "needed_by": [
+   "M0-08",
+   "M1-03",
+   "M4-06"
+  ],
+  "who": "owner",
+  "how": "github.com/thopatevijay/trodden → Settings → Environments → New environment 'production' → Required reviewers: thopatevijay; gh variable set DEPLOY_FREEZE -R thopatevijay/trodden --body off",
+  "lands_in": "GitHub repo settings",
+  "required": true,
+  "verify": "gh api repos/thopatevijay/trodden/environments/production >/dev/null"
+ },
+ {
+  "id": "P-22",
+  "what": "Forge LLM billing set up on the developer account (developer is billed for every site)",
+  "kind": "purchase",
+  "needed_by": [
+   "M0-04",
+   "M2-06",
+   "M2-GATE",
+   "M3-01",
+   "M3-08",
+   "M3-GATE",
+   "M4-03"
+  ],
+  "who": "owner",
+  "how": "developer.atlassian.com/console → your app → usage / billing (M0-04 records the exact path)",
+  "lands_in": "Atlassian developer billing",
+  "required": true,
+  "status": "pending"
+ },
+ {
+  "id": "P-23",
+  "what": "Production installation link created ('Start sharing your app')",
+  "kind": "console",
+  "needed_by": [
+   "M1-03",
+   "M4-01",
+   "M4-02",
+   "M4-GATE"
+  ],
+  "who": "owner",
+  "how": "developer.atlassian.com/console → <app> → Distribution → Start sharing your app → fill the sharing form (M0-08)",
+  "lands_in": ".dev-refs.md, then JUDGES.md",
+  "required": true,
+  "verify": "grep -qi 'installation link' .dev-refs.md && ! grep -qi 'installation link.*filled by' .dev-refs.md"
+ },
+ {
+  "id": "P-24",
+  "what": "Budget ceiling approved: ≤ $25 Forge LLM for build + judging; daily per-install token cap; TRODDEN_EVAL_LIVE off by default",
+  "kind": "decision",
+  "needed_by": [
+   "M0-00",
+   "M2-05",
+   "M2-06",
+   "M3-01",
+   "M3-08"
+  ],
+  "who": "owner",
+  "how": "Approved on the M0-00 issue (2026-12-12)",
+  "lands_in": "docs/budget.md",
+  "required": true,
+  "status": "done"
+ },
+ {
+  "id": "P-25",
+  "what": "Standing approvals decided",
+  "kind": "decision",
+  "needed_by": [
+   "M0-00",
+   "M0-08",
+   "M0-GATE",
+   "M1-03",
+   "M4-05",
+   "M4-06"
+  ],
+  "who": "owner",
+  "how": "Approved on the M0-00 issue (2026-12-12): merge green PRs; dev deploys; prod deploys via workflow until 22 Dec freeze; sample seed/reset + live evals within cap",
+  "lands_in": ".claude/settings.json allow rules + CLAUDE.md",
+  "required": true,
+  "status": "done"
+ },
+ {
+  "id": "P-26",
+  "what": "Devpost registration, Atlassian Developer Community account",
+  "kind": "account",
+  "needed_by": [
+   "M0-01",
+   "M4-01",
+   "M4-04",
+   "M4-SUBMIT"
+  ],
+  "who": "owner",
+  "how": "codegeist2026.devpost.com → Join hackathon; community.developer.atlassian.com → Sign up",
+  "lands_in": "external",
+  "required": true,
+  "status": "pending"
+ },
+ {
+  "id": "P-27",
+  "what": "YouTube channel able to publish a public video",
+  "kind": "account",
+  "needed_by": [
+   "M4-03",
+   "M4-GATE",
+   "M4-SUBMIT"
+  ],
+  "who": "owner",
+  "how": "studio.youtube.com → create a channel if you have none; uploads must be Public",
+  "lands_in": "owner's channel",
+  "required": true,
+  "status": "pending"
+ },
+ {
+  "id": "P-28",
+  "what": "Voice-over decision: owner records, or approves an AI voice-over (an AI TTS key would then need a .env name)",
+  "kind": "decision",
+  "needed_by": [
+   "M4-03",
+   "M4-04"
+  ],
+  "who": "owner",
+  "how": "Decide before M4-03; if AI, add the key name to .env.example",
+  "lands_in": "decision",
+  "required": true,
+  "status": "pending"
+ },
+ {
+  "id": "P-29",
+  "what": "Marketplace bonus yes/no (by ~15 Dec); if yes: vendor account + a second app ID",
+  "kind": "decision",
+  "needed_by": [
+   "M4-04",
+   "M4-05"
+  ],
+  "who": "owner",
+  "how": "Decide on issue M4-05; if yes: Atlassian Marketplace → Partner profile → create vendor",
+  "lands_in": "decision",
+  "required": true,
+  "status": "pending"
+ },
+ {
+  "id": "P-30",
+  "what": "Repo visibility at submission and the M4-CLEANUP keep-public list",
+  "kind": "decision",
+  "needed_by": [
+   "M4-CLEANUP",
+   "M4-SUBMIT"
+  ],
+  "who": "owner",
+  "how": "gh repo edit thopatevijay/trodden --visibility public --accept-visibility-change-consequences, only with your explicit OK",
+  "lands_in": "GitHub",
+  "required": false,
+  "status": "pending"
+ }
+]
