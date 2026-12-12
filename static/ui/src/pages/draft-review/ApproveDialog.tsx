@@ -19,6 +19,8 @@ export interface ApproveDialogProps {
   readonly onClose: () => void;
   readonly onApproved: (n: number) => void;
   readonly onReload: () => void;
+  /** Opens the full history (approve.changes.more). */
+  readonly onHistory?: () => void;
 }
 
 type State =
@@ -48,7 +50,7 @@ function usePreview(api: Api, runId: string, edits: ReviewEdits, setState: (s: S
   }, [api, runId, edits, setState]);
 }
 
-function Summary({ p, role }: { p: ApprovePreview; role: 'owner' | 'admin' }) {
+function Summary({ p, role, onHistory }: { p: ApprovePreview; role: 'owner' | 'admin'; onHistory?: (() => void) | undefined }) {
   const leftOut = p.counts.rejected > 0 ? t('approve.leftOut.excluded', { count: p.counts.rejected }) : t('approve.leftOut.none');
   return (
     <>
@@ -56,16 +58,21 @@ function Summary({ p, role }: { p: ApprovePreview; role: 'owner' | 'admin' }) {
         <section>
           <h3>{t('approve.section.changes', { previous: p.baseN })}</h3>
           <DiffRows rows={p.changes.slice(0, 5)} from={p.baseN} to={p.next} />
+          {onHistory !== undefined && <p><button type="button" className="link-button" onClick={onHistory}>{t('approve.changes.more')}</button></p>}
         </section>
       )}
       <section>
         <h3>{t('approve.section.what')}</h3>
         <p id="approve-what">{t('approve.what.summary', { steps: p.counts.steps, splits: p.counts.splits, exceptions: p.counts.exceptions })}</p>
         <div className="approve-steps" tabIndex={0} role="region" aria-label={t('approve.section.what')}>
-        <ol>
+        <ol className="approve-step-list">
           {p.steps.map((s) => (
-            <li key={s.key}>
-              <span dir="auto">{s.label}</span>
+            <li key={s.key} className={s.number === null ? 'approve-step approve-step-branch' : 'approve-step'}>
+              <span className="approve-step-label">
+                <span className="step-number" aria-hidden="true">{s.number ?? ''}</span>
+                <span dir="auto">{s.label}</span>
+                {s.number === null && <span className="lozenge lozenge-jira">{t('path.branch.title')}</span>}
+              </span>
               <span className="count">{t('evidence.badgeLong', { n: s.n, total: s.N })}</span>
             </li>
           ))}
@@ -107,7 +114,7 @@ function Alert({ tone, title, body }: { tone: 'warning' | 'danger'; title: strin
   );
 }
 
-function Body({ state, role }: { state: State; role: 'owner' | 'admin' }) {
+function Body({ state, role, onHistory }: { state: State; role: 'owner' | 'admin'; onHistory?: (() => void) | undefined }) {
   switch (state.kind) {
     case 'loading':
       return (
@@ -126,15 +133,15 @@ function Body({ state, role }: { state: State; role: 'owner' | 'admin' }) {
       return (
         <>
           <Alert tone="danger" title={t('approve.error.title')} body={t('approve.error.body')} />
-          {state.preview !== null && <Summary p={state.preview} role={role} />}
+          {state.preview !== null && <Summary p={state.preview} role={role} onHistory={onHistory} />}
         </>
       );
     default:
-      return <Summary p={state.preview} role={role} />;
+      return <Summary p={state.preview} role={role} onHistory={onHistory} />;
   }
 }
 
-export function ApproveDialog({ api, runId, edits, role, onClose, onApproved, onReload }: ApproveDialogProps) {
+export function ApproveDialog({ api, runId, edits, role, onClose, onApproved, onReload, onHistory }: ApproveDialogProps) {
   const titleId = useId();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const body = useRef<HTMLDivElement>(null);
@@ -161,7 +168,7 @@ export function ApproveDialog({ api, runId, edits, role, onClose, onApproved, on
       <div className="dialog approve-dialog" role="dialog" aria-modal="true" aria-labelledby={titleId} aria-describedby="approve-what" onKeyDown={(e) => trapKeys(e, submitting ? null : onClose)}>
         <h2 id={titleId} className="dialog-title">{t('approve.title', { version: next })}</h2>
         <div className="dialog-body" ref={body} tabIndex={-1}>
-          <Body state={state} role={role} />
+          <Body state={state} role={role} onHistory={onHistory} />
         </div>
         <div className="dialog-footer">
           {state.kind === 'conflict' ? (

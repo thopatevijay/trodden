@@ -701,7 +701,7 @@ Keys the M2-07 build needed beyond the M0-09 catalogue. Same rules: ICU plurals,
 | `diff.reordered` | Moved |
 | `diff.side` | {label} · {n, number} of {total, number} |
 | `diff.ownerDecides` | Owner decides |
-| `path.wordingAria` | Wording for step {number} |
+| `path.wordingAria` | Wording for {label} |
 | `path.wordingSave` | Save wording |
 | `path.wordingError` | Use one line of up to 80 characters. |
 | `owner.label` | Owner: {owner} |
@@ -721,3 +721,5 @@ Keys the M2-07 build needed beyond the M0-09 catalogue. Same rules: ICU plurals,
 | `draft.edits` | {count, plural, one {# change} other {# changes}} since the draft |
 | `history.detail.approved` (changed) | Approved by {role} on {date} at {time}. Date and time are formatted with Intl in the viewer's time zone. |
 | `history.version.label` | v{version} |
+| `path.actions` | Actions |
+| `draft.approved.readOnly` | This draft is approved as v{version}. Approved versions can't be edited; find the procedure again to start a new version. |

@@ -21,10 +21,10 @@ const REFUND = refund as DraftGet;
 const NF = { ok: false, error: 'not_found' } as const;
 
 function proc(role: 'owner' | 'admin' | 'user', baseN = 0): ProcedureView {
-  return { procedureId: 'proc-1', baseN, current: baseN === 0 ? null : baseN, retired: false, owner: role === 'owner' ? { kind: 'you' } : { kind: 'role', role: 'owner' }, viewer: { canApprove: role !== 'user', canAssign: role === 'admin', role } };
+  return { procedureId: 'proc-1', baseN, current: baseN === 0 ? null : baseN, currentRunId: null, retired: false, owner: role === 'owner' ? { kind: 'you' } : { kind: 'role', role: 'owner' }, viewer: { canApprove: role !== 'user', canAssign: role === 'admin', role } };
 }
 
-const PREVIEW: ApprovePreview = { ok: true, next: 1, baseN: 0, N: 50, counts: { steps: 4, splits: 1, exceptions: 1, rejected: 0 }, wording: { llm: 3, owner: 1, jira: 0 }, changes: [], steps: [{ key: 'status:10001', label: 'Case opened', n: 50, N: 50 }] };
+const PREVIEW: ApprovePreview = { ok: true, next: 1, baseN: 0, N: 50, counts: { steps: 4, splits: 1, exceptions: 1, rejected: 0 }, wording: { llm: 3, owner: 1, jira: 0 }, changes: [], steps: [{ key: 'status:10001', label: 'Case opened', number: 1, n: 50, N: 50 }] };
 const VERSIONS: VersionsView = {
   versions: [
     { n: 2, approvedAt: Date.UTC(2026, 11, 12, 15, 4), fromCases: 56, approver: { kind: 'role', role: 'owner' }, current: true },
@@ -75,13 +75,15 @@ describe('review edits and approve', () => {
     const { container } = renderReview(api);
     const bar = await screen.findByRole('region', { name: en['draft.approveBarAria'] });
     const triage = within(screen.getByRole('list', { name: en['path.listAria'] })).getAllByRole('listitem')[1] as HTMLElement;
-    fireEvent.click(within(triage).getAllByRole('button', { name: en['path.action.editWording'] })[0] as HTMLElement);
-    const input = within(triage).getByRole('textbox');
+    fireEvent.click(within(triage).getByRole('button', { name: 'Actions for step 2: Triage of case' }));
+    fireEvent.click(within(triage).getByRole('button', { name: en['path.action.editWording'] }));
+    const input = within(triage).getByRole('textbox', { name: 'Wording for Triage of case' });
     fireEvent.change(input, { target: { value: '  Check refund policy ' } });
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(within(triage).getByText('Check refund policy')).toBeTruthy();
     expect(within(triage).getByText(en['labelSource.owner'])).toBeTruthy();
-    fireEvent.click(screen.getAllByRole('button', { name: en['path.action.exclude'] })[2] as HTMLElement);
+    fireEvent.click(screen.getByRole('button', { name: 'Actions for step 3: Refund issued to customer' }));
+    fireEvent.click(screen.getByRole('button', { name: en['path.action.exclude'] }));
     expect(screen.getByText(en['path.excluded'])).toBeTruthy();
     expect(within(bar).getByText('2 changes since the draft')).toBeTruthy();
     fireEvent.click(within(bar).getByRole('button', { name: 'Approve v1' }));
@@ -92,9 +94,19 @@ describe('review edits and approve', () => {
     await expectAccessible(container);
     fireEvent.click(within(dialog).getByRole('button', { name: 'Approve v1' }));
     await screen.findByText('v1 approved');
-    expect(calls.approve).toEqual([{ baseN: 0, edits: { wording: { 'status:10002': 'Check refund policy' }, rejected: ['status:10003'] } }]);
+    expect(calls.approve).toEqual([{ baseN: 0, edits: { wording: { 'status:10002': 'Check refund policy' }, rejected: ['status:10004'] } }]);
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByText('Approved v1')).toBeTruthy();
+    // The approved run is read-only: no approve bar and no row actions.
+    expect(screen.queryByRole('region', { name: en['draft.approveBarAria'] })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Actions for step/ })).toBeNull();
+    expect(screen.getByText(/This draft is approved as v1/)).toBeTruthy();
+  });
+
+  it('opening the run a current version was approved from is read-only', async () => {
+    renderReview(fakeApi({ procedure: () => Promise.resolve({ ...proc('owner', 1), currentRunId: 'run-1' }) }).api);
+    expect(await screen.findByText(/This draft is approved as v1/)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: en['draft.approveBarAria'] })).toBeNull();
   });
 
   it('wording over 80 characters or with a control character is not saved; Esc cancels', async () => {
@@ -102,8 +114,8 @@ describe('review edits and approve', () => {
     expect(cleanWording('a\nb')).toBeNull();
     expect(cleanWording('  ok  ')).toBe('ok');
     renderReview(fakeApi().api);
-    const first = (await screen.findAllByRole('button', { name: en['path.action.editWording'] }))[0] as HTMLElement;
-    fireEvent.click(first);
+    fireEvent.click(await screen.findByRole('button', { name: 'Actions for step 1: Case opened' }));
+    fireEvent.click(screen.getByRole('button', { name: en['path.action.editWording'] }));
     const input = screen.getByRole('textbox');
     expect(input.getAttribute('maxlength')).toBe('80');
     fireEvent.change(input, { target: { value: '   ' } });
@@ -146,7 +158,7 @@ describe('review edits and approve', () => {
   it('a viewer who is neither owner nor admin sees no actions and no approve bar (the server still enforces)', async () => {
     renderReview(fakeApi({ procedure: () => Promise.resolve(proc('user')) }).api);
     expect(await screen.findByText(en['draft.readOnly'])).toBeTruthy();
-    expect(screen.queryByRole('button', { name: en['path.action.editWording'] })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Actions for step/ })).toBeNull();
     expect(screen.queryByRole('region', { name: en['draft.approveBarAria'] })).toBeNull();
     expect(screen.queryByRole('button', { name: en['admin.owners.change'] })).toBeNull();
   });
@@ -154,7 +166,7 @@ describe('review edits and approve', () => {
 
 describe('version history', () => {
   it('lists versions with roles, dates in the viewer time zone and case counts, and the diff of the last two', async () => {
-    const { container } = render(<VersionHistory api={fakeApi().api} procedureId="proc-1" retired={false} onBack={() => undefined} timeZone="UTC" locale="en-GB" />);
+    const { container } = render(<VersionHistory workType="Refund over policy limit" api={fakeApi().api} procedureId="proc-1" retired={false} onBack={() => undefined} timeZone="UTC" locale="en-GB" />);
     expect(await screen.findByText('Approved by the procedure owner on 12 Dec 2026 at 15:04')).toBeTruthy();
     expect(screen.getByText('Approved by a project admin')).toBeTruthy();
     expect(screen.getByText('From 56 resolved cases')).toBeTruthy();
@@ -164,14 +176,14 @@ describe('version history', () => {
   });
 
   it('empty, error and only-v1 states', async () => {
-    render(<VersionHistory api={fakeApi({ versions: () => Promise.resolve({ versions: [], diff: null }) }).api} procedureId="proc-1" retired={false} onBack={() => undefined} />);
+    render(<VersionHistory workType="Refund over policy limit" api={fakeApi({ versions: () => Promise.resolve({ versions: [], diff: null }) }).api} procedureId="proc-1" retired={false} onBack={() => undefined} />);
     expect(await screen.findByText(en['history.empty.title'])).toBeTruthy();
     cleanup();
-    render(<VersionHistory api={fakeApi({ versions: () => Promise.reject(new Error('x')) }).api} procedureId="proc-1" retired={false} onBack={() => undefined} />);
+    render(<VersionHistory workType="Refund over policy limit" api={fakeApi({ versions: () => Promise.reject(new Error('x')) }).api} procedureId="proc-1" retired={false} onBack={() => undefined} />);
     expect(await screen.findByText(en['history.error.title'])).toBeTruthy();
     cleanup();
     const one = { versions: [VERSIONS.versions[1]!], diff: null };
-    render(<VersionHistory api={fakeApi({ versions: () => Promise.resolve(one) }).api} procedureId="proc-1" retired={false} onBack={() => undefined} />);
+    render(<VersionHistory workType="Refund over policy limit" api={fakeApi({ versions: () => Promise.resolve(one) }).api} procedureId="proc-1" retired={false} onBack={() => undefined} />);
     expect(await screen.findByText(en['history.onlyV1'])).toBeTruthy();
   });
 });
@@ -208,7 +220,7 @@ describe('history from the draft page', () => {
     renderReview(fakeApi({ procedure: () => Promise.resolve(proc('owner', 2)) }).api);
     fireEvent.click(await screen.findByRole('button', { name: en['history.open'] }));
     expect(await screen.findByRole('heading', { name: en['history.title'] })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: en['history.back'] }));
+    fireEvent.click(screen.getByRole('button', { name: 'Refund over policy limit' }));
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Refund over policy limit' })).toBeTruthy());
     expect(screen.getByText('Approved v2')).toBeTruthy();
   });

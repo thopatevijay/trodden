@@ -11,6 +11,7 @@ export interface ProcedureView {
   procedureId: string;
   baseN: number;
   current: number | null;
+  currentRunId: string | null;
   retired: boolean;
   owner: ActorDisplay | null;
   viewer: { canApprove: boolean; canAssign: boolean; role: 'owner' | 'admin' | 'user' };
@@ -49,7 +50,8 @@ export interface ApprovePreview {
   counts: { steps: number; splits: number; exceptions: number; rejected: number };
   wording: { llm: number; owner: number; jira: number };
   changes: DiffView[];
-  steps: { key: string; label: string; n: number; N: number }[];
+  /** Path order; spine steps numbered, branch steps `number: null` with their branch's count. */
+  steps: { key: string; label: string; number: number | null; n: number; N: number }[];
 }
 
 export type ApproveOutcome = { ok: true; n: number } | { ok: false; error: 'STALE_DRAFT'; current: number } | BadRequest;

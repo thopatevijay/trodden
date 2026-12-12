@@ -306,3 +306,28 @@ body { margin: 0; background: var(--ds-surface, #FFFFFF); color: var(--ds-text, 
   .diff td::before { content: attr(data-label) ": "; color: var(--ds-text-subtle, #44546F); font-weight: var(--ds-font-weight-semibold, 600); }
 }
 @media (max-width: 767px) { .with-approve-bar { padding-bottom: 152px; scroll-padding-bottom: 152px; } }
+/* Review round 1 (M2-08). The approve bar is sticky in the page flow, so it never covers the end of the page;
+   scroll padding keeps focused content clear of it (WCAG 2.4.11). */
+.approve-bar { position: sticky; left: auto; right: auto; margin: var(--ds-space-300, 24px) calc(-1 * var(--ds-space-200, 16px)) 0; }
+@media (min-width: 768px) { .approve-bar { margin-left: calc(-1 * var(--ds-space-300, 24px)); margin-right: calc(-1 * var(--ds-space-300, 24px)); } }
+@media (min-width: 1024px) { .approve-bar { margin-left: calc(-1 * var(--ds-space-400, 32px)); margin-right: calc(-1 * var(--ds-space-400, 32px)); } }
+html:has(.approve-bar) { scroll-padding-bottom: 160px; }
+.with-approve-bar { padding-bottom: 0; }
+.lozenge-excluded { background: var(--ds-background-neutral, #091E420F); color: var(--ds-text-subtle, #44546F); }
+.step-actions { display: block; margin-top: var(--ds-space-100, 8px); }
+.actions-trigger { width: auto; min-height: 44px; }
+@media (min-width: 768px) { .actions-trigger { min-height: 32px; } }
+.actions-menu { list-style: none; margin: var(--ds-space-050, 4px) 0 0; padding: var(--ds-space-050, 4px) 0; max-width: 280px; background: var(--ds-surface-overlay, #FFFFFF); border: var(--ds-border-width, 1px) solid var(--ds-border, #091E4224); border-radius: var(--ds-border-radius, 3px); box-shadow: var(--ds-shadow-overlay, 0 8px 12px #091E4226); }
+.actions-item { display: block; width: 100%; min-height: 44px; padding: 0 var(--ds-space-150, 12px); border: none; background: none; color: var(--ds-text, #172B4D); font: inherit; text-align: left; cursor: pointer; }
+.actions-item:hover { background: var(--ds-background-neutral-subtle-hovered, #091E420F); }
+.actions-item:focus-visible { outline: 2px solid var(--ds-border-focused, #388BFF); outline-offset: -2px; }
+.approve-step-list { list-style: none; padding: var(--ds-space-100, 8px); }
+.approve-step-label { display: inline-flex; align-items: baseline; gap: var(--ds-space-100, 8px); min-width: 0; }
+.approve-step .step-number { min-width: 1.25rem; }
+.approve-step-branch .approve-step-label { padding-left: var(--ds-space-300, 24px); }
+@media (max-width: 767px) { .approve-steps li { flex-direction: column; gap: 0; } .approve-steps .count { padding-left: 2rem; color: var(--ds-text-subtle, #44546F); } }
+.breadcrumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--ds-space-100, 8px); margin: 0 0 var(--ds-space-200, 16px); padding: 0; color: var(--ds-text-subtle, #44546F); }
+.breadcrumbs li + li::before { content: "/"; margin-right: var(--ds-space-100, 8px); color: var(--ds-text-subtlest, #626F86); }
+.breadcrumbs .link-button { min-height: 44px; }
+@media (min-width: 768px) { .breadcrumbs .link-button { min-height: 0; } }
+.owner:has(.owner-combobox) { flex-direction: column; align-items: flex-start; }

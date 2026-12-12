@@ -278,7 +278,7 @@
   "diff.reordered": "Moved",
   "diff.side": "{label} · {n, number} of {total, number}",
   "diff.ownerDecides": "Owner decides",
-  "path.wordingAria": "Wording for step {number}",
+  "path.wordingAria": "Wording for {label}",
   "path.wordingSave": "Save wording",
   "path.wordingError": "Use one line of up to 80 characters.",
   "owner.label": "Owner: {owner}",
@@ -296,5 +296,10 @@
   "history.retired": "Retired. Agents get no approved procedure until a new version is approved.",
   "draft.approveBarAria": "Approve",
   "draft.edits": "{count, plural, one {# change} other {# changes}} since the draft",
-  "history.version.label": "v{version}"
+  "history.version.label": "v{version}",
+  "path.actions": "Actions",
+  "draft.approved.readOnly": "This draft is approved as v{version}. Approved versions can't be edited; find the procedure again to start a new version.",
+  "approve.changes.more": "See all changes",
+  "history.empty.action": "Review draft",
+  "history.breadcrumb": "History"
 }

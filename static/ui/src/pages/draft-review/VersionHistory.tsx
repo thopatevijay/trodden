@@ -108,7 +108,7 @@ function Detail({ data, timeZone, locale, onCompare }: { data: VersionsView; tim
   );
 }
 
-export function VersionHistory({ api, procedureId, retired, onBack, timeZone, locale = navigator.language }: { api: Api; procedureId: string; retired: boolean; onBack: () => void; timeZone?: string; locale?: string }) {
+export function VersionHistory({ api, procedureId, workType, retired, canReview = false, onBack, timeZone, locale = navigator.language }: { api: Api; procedureId: string; workType: string; retired: boolean; canReview?: boolean; onBack: () => void; timeZone?: string; locale?: string }) {
   const [compare, setCompare] = useState<{ from: number; to: number } | null>(null);
   const { load, retry } = useVersions(api, procedureId, compare);
   let body;
@@ -132,6 +132,7 @@ export function VersionHistory({ api, procedureId, retired, onBack, timeZone, lo
       <div className="message message-neutral message-empty">
         <h2>{t('history.empty.title')}</h2>
         <p>{t('history.empty.body')}</p>
+        {canReview && <p className="actions"><button type="button" className="button button-primary" onClick={onBack}>{t('history.empty.action')}</button></p>}
       </div>
     );
   } else {
@@ -162,8 +163,12 @@ export function VersionHistory({ api, procedureId, retired, onBack, timeZone, lo
   }
   return (
     <main className="page history">
-      <nav className="back">
-        <button type="button" className="link-button" onClick={onBack}>{t('history.back')}</button>
+      <nav className="breadcrumbs" aria-label={t('history.breadcrumb')}>
+        <ol>
+          <li>{t('draft.breadcrumb.home')}</li>
+          <li><button type="button" className="link-button" onClick={onBack} dir="auto">{workType}</button></li>
+          <li aria-current="page">{t('history.breadcrumb')}</li>
+        </ol>
       </nav>
       <h1 className="page-title">{t('history.title')}</h1>
       {retired && <p className="message message-information">{t('history.retired')}</p>}

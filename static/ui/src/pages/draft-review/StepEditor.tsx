@@ -40,7 +40,7 @@ function Editor({ edit, onDone }: { edit: StepEdit; onDone: () => void }) {
   };
   return (
     <div className="wording-editor">
-      <label className="visually-hidden" htmlFor={id}>{t('path.wordingAria', { number: edit.number ?? '' })}</label>
+      <label className="field-label" htmlFor={id}>{t('path.wordingAria', { label: edit.label })}</label>
       <input
         id={id}
         ref={input}
@@ -73,23 +73,36 @@ function Editor({ edit, onDone }: { edit: StepEdit; onDone: () => void }) {
   );
 }
 
-/** Row actions: shown only to the owner or a project admin; the server checks again on approve. */
+/** Row actions: an "Actions" disclosure (44 px targets at 375); shown only to the owner or a project admin. */
 export function StepEditor({ edit }: { edit: StepEdit }) {
   const [editing, setEditing] = useState(false);
+  const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const menuId = useId();
   const done = (): void => {
     setEditing(false);
     setTimeout(() => trigger.current?.focus(), 0);
   };
   if (editing) return <Editor edit={edit} onDone={done} />;
   return (
-    <p className="step-actions" role="group" aria-label={t('path.actionsAria', { number: edit.number ?? '', label: edit.label })}>
-      {!edit.rejected && (
-        <button ref={trigger} type="button" className="link-button" onClick={() => setEditing(true)}>{t('path.action.editWording')}</button>
-      )}
-      <button type="button" className="link-button" aria-pressed={edit.rejected} onClick={() => edit.onToggle(edit.stepKey)}>
-        {edit.rejected ? t('path.action.include') : t('path.action.exclude')}
+    <div className="step-actions">
+      <button ref={trigger} type="button" className="button actions-trigger" aria-expanded={open} aria-controls={menuId} aria-label={t('path.actionsAria', { number: edit.number ?? '', label: edit.label })} onClick={() => setOpen((o) => !o)}>
+        {t('path.actions')}
       </button>
-    </p>
+      {open && (
+        <ul id={menuId} className="actions-menu">
+          {!edit.rejected && (
+            <li>
+              <button type="button" className="actions-item" onClick={() => (setOpen(false), setEditing(true))}>{t('path.action.editWording')}</button>
+            </li>
+          )}
+          <li>
+            <button type="button" className="actions-item" onClick={() => (setOpen(false), edit.onToggle(edit.stepKey), trigger.current?.focus())}>
+              {edit.rejected ? t('path.action.include') : t('path.action.exclude')}
+            </button>
+          </li>
+        </ul>
+      )}
+    </div>
   );
 }

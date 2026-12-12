@@ -119,7 +119,7 @@ describe('procedure.retire, getCurrent and procedure.get', () => {
   it('retire → no current version; approve v2 → current 2 and not retired', async () => {
     const { deps, as, procedureId } = await setup();
     await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
-    expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)).toMatchObject({ baseN: 1, current: 1, retired: false });
+    expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)).toMatchObject({ baseN: 1, current: 1, currentRunId: 'run-trodjr', retired: false });
     expect(await retire({ payload: { procedureId } }, as(OTHER), deps)).toBe(NOT_FOUND);
     expect(await retire({ payload: { procedureId } }, as(OWNER), deps)).toEqual({ ok: true });
     expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)).toMatchObject({ baseN: 1, current: null, retired: true });
@@ -142,7 +142,10 @@ describe('procedure.preview and procedure.versions', () => {
     const { deps, as } = await setup();
     const first = (await previewApproval({ payload: { runId: 'run-trodjr', edits: { rejected: ['status:3'] } } }, as(OWNER), deps)) as ApprovePreview;
     expect(first).toMatchObject({ ok: true, next: 1, baseN: 0, N: 60, counts: { steps: 3, splits: 0, exceptions: 0, rejected: 1 }, wording: { llm: 0, owner: 0, jira: 3 }, changes: [] });
-    expect(first.steps.map((s) => s.label)).toEqual(['Backlog', 'Selected for Development', 'Done']);
+    expect(first.steps.map((s) => [s.number, s.label])).toEqual([[1, 'Backlog'], [2, 'Selected for Development'], [3, 'Done']]);
+    const all = (await previewApproval({ payload: { runId: 'run-trodjr', edits: { wording: { 'status:3': 'Work on it' } } } }, as(OWNER), deps)) as ApprovePreview;
+    // Path order: the branch step follows its decision step, unnumbered, with its branch's own count.
+    expect(all.steps.map((s) => [s.number, s.label, s.n, s.N])).toEqual([[1, 'Backlog', 60, 60], [2, 'Selected for Development', 60, 60], [null, 'Work on it', 30, 60], [3, 'Done', 60, 60]]);
     await approve({ payload: { runId: 'run-trodjr', baseN: 0, edits: { rejected: ['status:3'] } } }, as(OWNER), deps);
     const second = (await previewApproval({ payload: { runId: 'run-trodjr', edits: { wording: { 'status:10002': 'Refund closed' } } } }, as(OWNER), deps)) as ApprovePreview;
     expect(second.changes.map((c) => [c.kind, c.step, c.before?.label ?? null, c.after?.label ?? null])).toEqual([

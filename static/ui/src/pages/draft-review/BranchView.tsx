@@ -44,8 +44,7 @@ function BranchStep({ b, review }: { b: BranchVM; review: Review | null }) {
   const edit = stepEdit(review, b.stepKey, null, owner ?? b.stepLlm ?? b.stepName);
   return (
     <div className={edit?.rejected === true ? 'branch-step step-excluded' : 'branch-step'}>
-      <StepLabel name={b.stepName} llm={b.stepLlm} owner={owner} />
-      {edit?.rejected === true && <p className="excluded-note">{t('path.excluded')}</p>}
+      <StepLabel name={b.stepName} llm={b.stepLlm} owner={owner} excluded={edit?.rejected === true} />
       {edit !== null && <StepEditor edit={edit} />}
     </div>
   );
@@ -55,7 +54,7 @@ function BranchStep({ b, review }: { b: BranchVM; review: Review | null }) {
  * The label pair (ADR-0012): the wording, with a chip saying where it came from, and the Jira status
  * name always on the line below, so suggested wording never replaces the deterministic label.
  */
-export function StepLabel({ name, llm, owner = null }: { name: string; llm: string | null; owner?: string | null }) {
+export function StepLabel({ name, llm, owner = null, excluded = false }: { name: string; llm: string | null; owner?: string | null; excluded?: boolean }) {
   return (
     <>
       <span className="step-labels">
@@ -67,6 +66,7 @@ export function StepLabel({ name, llm, owner = null }: { name: string; llm: stri
         ) : (
           <span className="lozenge lozenge-llm" title={t('labelSource.llm.tip')}>{t('labelSource.llm')}</span>
         )}
+        {excluded && <span className="lozenge lozenge-excluded">{t('path.excluded')}</span>}
       </span>
       <span className="step-jira" dir="auto">{t('path.jiraName', { status: name })}</span>
     </>

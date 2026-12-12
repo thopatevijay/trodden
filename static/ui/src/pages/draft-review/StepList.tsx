@@ -22,8 +22,7 @@ export function StepList({ api, runId, runN, rows, review = null }: { api: Api; 
           <div className="step-row">
             <span className="step-number" aria-hidden="true">{r.number}</span>
             <div className="step-main">
-              <StepLabel name={r.name} llm={r.llm} owner={owner} />
-              {edit?.rejected === true && <p className="excluded-note">{t('path.excluded')}</p>}
+              <StepLabel name={r.name} llm={r.llm} owner={owner} excluded={edit?.rejected === true} />
               <p className="step-meta">
                 <span>{r.team}</span>
                 {r.rework !== null && <span className="lozenge lozenge-rework">{r.rework}</span>}

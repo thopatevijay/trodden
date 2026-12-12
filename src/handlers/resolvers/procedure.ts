@@ -99,6 +99,8 @@ export interface ProcedureView {
   /** The current max(n): the base a new approval must name. */
   readonly baseN: number;
   readonly current: number | null;
+  /** The run the current version was approved from: that run's page is the approved, read-only view. */
+  readonly currentRunId: string | null;
   readonly retired: boolean;
   readonly owner: ActorDisplay | null;
   readonly viewer: { readonly canApprove: boolean; readonly canAssign: boolean; readonly role: 'owner' | 'admin' | 'user' };
@@ -111,13 +113,43 @@ export async function getProcedure(req: ResolverRequest, ctx: ContextIds, deps: 
   const [roles, baseN, current] = await Promise.all([rolesOf(p, ctx, deps), maxVersion(p.id, deps.client), getCurrent(p.id, deps.client)]);
   const owner = p.ownerAccountId === null ? null : await actorOf(p.ownerAccountId, 'owner', p, ctx, deps);
   const role = roles.isOwner ? 'owner' : roles.isAdmin ? 'admin' : 'user';
-  return { procedureId: p.id, baseN, current: current?.n ?? null, retired: baseN > 0 && current === null, owner, viewer: { canApprove: roles.isOwner || roles.isAdmin, canAssign: roles.isAdmin, role } };
+  return { procedureId: p.id, baseN, current: current?.n ?? null, currentRunId: current?.runId ?? null, retired: baseN > 0 && current === null, owner, viewer: { canApprove: roles.isOwner || roles.isAdmin, canAssign: roles.isAdmin, role } };
 }
 
 // ---------------------------------------------------------------------------------------------------
 // procedure.preview and procedure.approve
 
 export type BadRequest = { readonly ok: false; readonly error: 'bad_request'; readonly reason: EditError | 'bad_base' };
+
+export interface PreviewStep {
+  readonly key: string;
+  readonly label: string;
+  readonly number: number | null;
+  readonly n: number;
+  readonly N: number;
+}
+
+/** The version's steps as the page shows them: spine numbered, branch steps after their decision step with the branch's support. */
+export function pathSteps(s: VersionSteps, nameOf: (activityId: string) => string): PreviewStep[] {
+  const branchOf = new Map(s.branches.map((b) => [b.step as string, b]));
+  const row = (x: VersionSteps['steps'][number], number: number | null): PreviewStep => {
+    const b = branchOf.get(x.key);
+    const [n, N] = b === undefined ? [x.support.n, x.support.N] : b.kind === 'rule' ? [b.support.n, b.support.N] : [b.taken, b.of];
+    return { key: x.key, label: x.label.owner ?? x.label.llm ?? nameOf(x.activityId), number, n, N };
+  };
+  const spine = s.steps.filter((x) => !branchOf.has(x.key));
+  const placed = new Set<string>();
+  const out: PreviewStep[] = [];
+  spine.forEach((x, i) => {
+    out.splice(out.length, 0, row(x, i + 1));
+    for (const st of s.steps.filter((y) => branchOf.get(y.key)?.decisionPoints.at(-1) === x.key)) {
+      out.splice(out.length, 0, row(st, null));
+      placed.add(st.key);
+    }
+  });
+  for (const st of s.steps.filter((y) => branchOf.has(y.key) && !placed.has(y.key))) out.splice(out.length, 0, row(st, null));
+  return out;
+}
 
 export interface ApprovePreview {
   readonly ok: true;
@@ -128,7 +160,8 @@ export interface ApprovePreview {
   readonly wording: { readonly llm: number; readonly owner: number; readonly jira: number };
   /** Changes from the current version, by step; empty for v1. */
   readonly changes: readonly DiffView[];
-  readonly steps: readonly { readonly key: string; readonly label: string; readonly n: number; readonly N: number }[];
+  /** In path order: spine steps numbered 1…, each branch step right after the step it splits from, unnumbered, with its branch's count. */
+  readonly steps: readonly PreviewStep[];
 }
 
 async function versionFrom(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps) {
@@ -158,7 +191,7 @@ export async function previewApproval(req: ResolverRequest, ctx: ContextIds, dep
     counts: { steps: s.steps.length, splits: s.branches.length, exceptions: v.found.exceptions, rejected: s.rejected.length },
     wording: { llm: s.steps.filter((x) => x.label.source === 'llm').length, owner: s.steps.filter((x) => x.label.source === 'owner').length, jira: s.steps.filter((x) => x.label.source === 'deterministic').length },
     changes: current === null ? [] : diff(current.steps, s).map((r) => diffView(r, names)),
-    steps: s.steps.map((x) => ({ key: x.key, label: x.label.owner ?? x.label.llm ?? names.status(x.activityId), n: x.support.n, N: x.support.N })),
+    steps: pathSteps(s, names.status),
   };
 }
 

@@ -161,21 +161,24 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
   const screen = view.kind === 'done' ? screenOf(view.draft, locale) : null;
   const draft = screen?.kind === 'draft' ? screen.view : null;
   const { proc, reload: reloadProc } = useProcedure(api, runId, draft !== null);
-  const canApprove = proc?.viewer.canApprove === true;
-  const { review, edits, count } = useReview(canApprove);
   const [mode, setMode] = useState<'draft' | 'history'>('draft');
   const [dialog, setDialog] = useState(false);
   const [approved, setApproved] = useState<number | null>(null);
+  // An approved run is read-only (draft-review.md, "Approved"): changes become a new version from a new run.
+  const approvedHere = approved ?? (proc !== null && proc.currentRunId === runId ? proc.current : null);
+  const canApprove = proc?.viewer.canApprove === true;
+  const canEdit = canApprove && approvedHere === null;
+  const { review, edits, count } = useReview(canEdit);
   const h1 = useRef<HTMLHeadingElement>(null);
   if (mode === 'history' && proc !== null) {
-    return <VersionHistory api={api} procedureId={proc.procedureId} retired={proc.retired} locale={locale} onBack={() => setMode('draft')} />;
+    return <VersionHistory api={api} procedureId={proc.procedureId} workType={workType} retired={proc.retired} canReview={canApprove} locale={locale} onBack={() => setMode('draft')} />;
   }
   let body;
   if (view.kind === 'loading') body = <Loading />;
   else if (view.kind === 'error') body = <Block tone="danger" title={t('draft.error.title')} body={[t('draft.error.body')]} action={{ label: t('common.retry'), onClick: retry }} />;
   else if (view.kind === 'not-found') body = <Block tone="neutral" title={t('common.notFound.title')} body={[t('common.notFound.body')]} />;
   else if (view.kind === 'active') body = <Progress state={view.status.state} casesN={view.status.casesN} />;
-  else body = <Finished api={api} runId={runId} screen={screen ?? { kind: 'failed', reason: '' }} canStart={canStart} restart={restart} review={review} readOnly={proc !== null ? !canApprove : !canStart} />;
+  else body = <Finished api={api} runId={runId} screen={screen ?? { kind: 'failed', reason: '' }} canStart={canStart} restart={restart} review={review} readOnly={proc !== null ? !canApprove && approvedHere === null : !canStart} />;
   const onApproved = (n: number): void => {
     setDialog(false);
     setApproved(n);
@@ -183,7 +186,7 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
     setTimeout(() => h1.current?.focus(), 0);
   };
   return (
-    <main className={`page draft-review${canApprove && draft !== null ? ' with-approve-bar' : ''}`}>
+    <main className="page draft-review">
       {draft !== null && <a className="skip-link" href="#steps">{t('draft.skip.path')}</a>}
       <nav aria-label={t('draft.breadcrumb.home')} className="back">
         <button type="button" className="link-button" onClick={onBack}>{t('draft.back')}</button>
@@ -191,11 +194,12 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
       <Header workType={workType} view={view} approved={approved} proc={proc} api={api} onHistory={() => setMode('history')} reloadProc={reloadProc} h1={h1} />
       {draft !== null && <Meta view={draft} />}
       {approved !== null && <ApprovedNotice n={approved} onHistory={() => setMode('history')} />}
+      {approvedHere !== null && draft !== null && <p className="message message-information">{t('draft.approved.readOnly', { version: approvedHere })}</p>}
       <p className="visually-hidden" aria-live="polite">{draft !== null ? t('draft.run.doneLive', { count: draft.stepCount }) : ''}</p>
       {body}
-      {canApprove && draft !== null && proc !== null && <ApproveBar next={proc.baseN + 1} changes={count} onApprove={() => setDialog(true)} />}
+      {canEdit && draft !== null && proc !== null && <ApproveBar next={proc.baseN + 1} changes={count} onApprove={() => setDialog(true)} />}
       {dialog && proc !== null && (
-        <ApproveDialog api={api} runId={runId} edits={edits} role={proc.viewer.role === 'owner' ? 'owner' : 'admin'} onClose={() => setDialog(false)} onApproved={onApproved} onReload={() => (setDialog(false), reloadProc())} />
+        <ApproveDialog api={api} runId={runId} edits={edits} role={proc.viewer.role === 'owner' ? 'owner' : 'admin'} onClose={() => setDialog(false)} onApproved={onApproved} onReload={() => (setDialog(false), reloadProc())} onHistory={() => (setDialog(false), setMode('history'))} />
       )}
     </main>
   );
