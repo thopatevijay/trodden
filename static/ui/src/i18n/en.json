@@ -187,7 +187,6 @@
   "evidence.counterTitle": "Counter-examples",
   "evidence.matchedSkipped": "Matched the condition but skipped this step: {count, number}",
   "evidence.tookUnmatched": "Took this step without matching: {count, number}",
-  "evidence.dialogAria": "Evidence",
   "common.newTab": "(opens in a new tab)",
   "path.branch.otherwise": "Otherwise",
   "path.branch.ruleSource": "Rule from the {field} field, found in the event log",
