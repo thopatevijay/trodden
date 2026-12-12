@@ -49,6 +49,11 @@ changed_workspaces() {
       else if (/^(package(-lock)?\.json|tsconfig[^/]*\.json|eslint\.config\.[cm]?js|\.eslintrc[^/]*)$/.test(f)) {
         console.log("ALL"); process.exit(0);
       }
+      // Code in the root package (src/, scripts/, root configs) is in no workspace: the root
+      // checks cover it, so run everything (BL-01, M1-02). Docs and other files still skip.
+      else if (/\.([cm]?[jt]sx?|json)$/.test(f)) {
+        console.log("ALL"); process.exit(0);
+      }
     }
     console.log([...hit].join(" "));
   ' 2>/dev/null || echo ALL

@@ -1,0 +1,31 @@
+# Trodden manifest skeleton (M0-07). app.id is a placeholder until M0-08 runs `forge register`.
+# sql and llm are declared from the first deploy: adding either later forces a major version
+# upgrade that every admin must approve. No Confluence scopes (ADR-0002), no licensing.
+app:
+  id: ari:cloud:ecosystem::app/00000000-0000-0000-0000-000000000000
+  runtime:
+    name: nodejs24.x
+modules:
+  function:
+    - key: resolver
+      handler: handlers/index.handler
+  jira:projectPage:
+    - key: trodden-project-page
+      title: Trodden
+      resource: main
+      resolver:
+        function: resolver
+  sql:
+    - key: main
+      engine: mysql
+  llm:
+    - key: llm
+      model:
+        - claude
+resources:
+  - key: main
+    path: static/ui/build
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app

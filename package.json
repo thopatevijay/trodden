@@ -1,0 +1,38 @@
+{
+  "name": "trodden",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Trodden: distils the procedure a team actually follows from resolved Jira history (Atlassian Forge app).",
+  "license": "MIT",
+  "workspaces": [
+    "static/ui"
+  ],
+  "engines": {
+    "node": "^24.22.1"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p . && npm run typecheck -w static/ui",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "build:ui": "npm run build -w static/ui",
+    "secrets": "gitleaks detect --no-banner --redact"
+  },
+  "dependencies": {
+    "@forge/api": "8.6.0",
+    "@forge/events": "3.0.12",
+    "@forge/kvs": "2.1.4",
+    "@forge/llm": "1.1.1",
+    "@forge/resolver": "2.0.2",
+    "@forge/sql": "4.0.12",
+    "@forge/teamwork-graph": "5.4.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@forge/manifest": "13.10.0",
+    "@types/node": "24.19.5",
+    "eslint": "10.17.0",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.75.0",
+    "vitest": "5.1.2"
+  }
+}

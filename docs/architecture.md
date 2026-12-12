@@ -81,6 +81,8 @@ sample (seeds history on empty sites)         audit (append-only, every module w
 | 24 | Stable IDs | Activities and procedures keyed by IDs; names resolved when read | [0024](adr/0024-stable-ids.md) |
 | 25 | Teamwork Graph permissions | Object principals mirror the project's BROWSE grants; unmappable → not published, with the reason | [0025](adr/0025-teamwork-graph-principals.md) |
 | 26 | Privacy and retention | Roles by default; names behind an owner setting; 90-day agent-read retention; purge paths | [0026](adr/0026-privacy-and-retention.md) |
+| 27 | Rework in traces | First-pass traces: one step per activity; quick flips merged; reopens become rework loops on the earlier step | [0027](adr/0027-rework-first-pass-traces.md) |
+| 28 | Decision-rule semantics | Positives vs cases that reached the decision point; match/rest leaves; ≥ 5 per leaf, purity ≥ 0.9; depth 2 inside the best leaf; else owner decides | [0028](adr/0028-decision-rule-semantics.md) |
 
 ## 4. System diagram
 

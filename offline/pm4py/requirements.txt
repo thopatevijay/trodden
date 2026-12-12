@@ -1,0 +1,5 @@
+# OFFLINE ONLY. Part of the pm4py cross-check (M3-10). pm4py is AGPL-3.0: nothing under offline/
+# is ever bundled, imported from src/ or static/, or listed in package.json (ADR-0007, ADR-0019).
+# Versions verified on PyPI on 2026-12-12; installed and run on Python 3.15.2.
+pm4py==2.7.23.16
+pandas==3.1.2

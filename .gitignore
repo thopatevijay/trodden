@@ -40,3 +40,7 @@ media/raw/
 .DS_Store
 .idea/
 .vscode/
+
+# offline cross-check data (M3-10): downloaded datasets and generated logs, never committed
+offline/data/
+offline/out/

@@ -1,0 +1,147 @@
+# Issue panel
+
+Jira module: `jira:issuePanel` (Custom UI), with a display condition so it only appears on work
+types that have a procedure (ADR-0010). Built in M3-02 (first version in M1-04).
+
+## Purpose and the one job
+
+Put the approved procedure where the work happens. **The one job:** tell whoever is on this item
+which step it is at and what comes next, and show that agents read the same approved version.
+
+## Users
+
+- **Team member / new joiner** (primary): what to do next on this item.
+- **Agent builder:** proof that the agent read v1, and when.
+- **Hackathon judge:** sees "Rovo agent read v1 at 10:42" next to the agent's answer.
+
+## Storyboard
+
+- **2:15**: Trodden's agent answers in Rovo Chat; the issue panel on the same refund shows
+  "Approved v1", "Step 2 of 5", the next step (legal check, because Amount is over 500), and
+  "Rovo agent read v1 at 10:42".
+
+## Layout
+
+The panel renders inside the issue view's main column. Its own width, not the window's, drives the
+layout (container query on the panel root).
+
+### 1440 (`lg`; panel about 600 to 760 px wide)
+
+```
+Trodden procedure                                   [Approved v1]
+┌──────────────────────────────────────┬──────────────────────────┐
+│ Now: step 2 of 5                     │ Agents                   │
+│ Check refund policy                  │ Rovo agent read v1 at    │
+│ Support team                         │ 10:42                    │
+│                                      │ MCP client read v1 at    │
+│ Next                                 │ 10:45                    │
+│ Legal check            12 of 12      │                          │
+│ Legal team                           │ [Drift: 1 open alert]    │
+│ Because Amount is 720 (> 500)        │ View procedure           │
+└──────────────────────────────────────┴──────────────────────────┘
+```
+
+- Two columns: 2fr / 1fr, gap `space.300`. Left: current step (`issuePanel.now`, label `h3`, team),
+  then next step(s) with evidence badge and the reason the branch applies
+  (`issuePanel.next.because`). Right: up to 3 latest agent reads for this item, the drift badge if
+  the procedure has open alerts, and `issuePanel.viewProcedure`.
+
+### 768 (`sm`; panel about 480 to 700 px)
+
+One column: status badge row, then "Now", "Next", then "Agents" as a compact list. Same content.
+
+### 375 (`xxs`; narrow panel or phone browser)
+
+```
+Trodden procedure
+[Approved v1]
+Now: step 2 of 5
+Check refund policy
+Support team
+Next
+Legal check
+[ 12 of 12 cases               ]  44 px
+Because Amount is 720 (> 500)
+Rovo agent read v1 at 10:42
+[ View procedure               ]  44 px
+```
+
+Padding `space.200`; agent reads limited to the latest one, with `issuePanel.reads.more` linking to
+history.
+
+## Components
+
+Status pattern (approved, drift open, workflow changed, no approved procedure), version pill,
+evidence badge and popover, error block, `@atlaskit/skeleton`, `@atlaskit/heading`, `@atlaskit/link`.
+
+## States
+
+| State | When | What shows |
+|---|---|---|
+| **No procedure** | the work type has no procedure | Panel is hidden by the display condition; nothing renders. (The agent says "No approved procedure"; see `home.md` 2:55.) |
+| **Loading** (p95 ≤ 2 s budget) | first render | Title and 3 skeleton lines appear immediately (first paint target under 300 ms after the iframe loads). The procedure fetch has a 2 s p95 budget; if it is not back at 2 s, `common.loading.slow` replaces the skeleton caption. At 8 s the request times out into the error state. No spinner. |
+| **Empty: no approved procedure** | a procedure exists, but no version is approved | `status.noApproved` and `issuePanel.empty.body`. Owner/admin also see `issuePanel.empty.action` (opens the draft). |
+| **Unknown status** | the item is in a status the version doesn't include | `status.workflowChanged` and `issuePanel.unknown.body` with the status name (resolved now). Next step is not guessed. Link `issuePanel.unknown.action` for owner/admin. Never shown as drift. |
+| **Not started / finished** | status before the first step, or resolved | `issuePanel.notStarted` with the first step as "Next"; or, when resolved, `issuePanel.resolved.followed` / `issuePanel.resolved.deviated` / `issuePanel.resolved.notChecked` (checked only if resolved after approval). |
+| **Owner decides** | the next split has no rule | Next shows each arm with `path.branch.ownerDecides`; no "because" line. |
+| **Agent reads: none** | no audited read for this item | `issuePanel.reads.none`. |
+| **Partial** | procedure loads, agent reads fail | Procedure shows; Agents section shows `issuePanel.reads.error` with `common.retry`. |
+| **Error** | procedure fetch fails or times out | Compact error block `issuePanel.error.title`, `issuePanel.error.body`, `common.retry`. |
+| **Success** | loaded | As in the layouts. |
+| **Kill switch on** | admin paused agents | Small information message `issuePanel.paused` above "Agents". |
+
+Agent reads show surface, version and time (viewer time zone), never who asked, unless "Show names"
+is on (`issuePanel.reads.onBehalf`). No durations.
+
+## Interactions and keyboard
+
+- Tab order: status badge (link to the procedure) → next step's evidence badge → agent-read link (to
+  history) → drift badge → `issuePanel.viewProcedure`.
+- Links open the project page view inside Jira (same tab); work-item links in evidence open a new
+  tab.
+- The panel does not poll. It refreshes when Jira reports the issue changed (`view.refresh` events)
+  and when the user presses `common.retry`.
+
+## Copy
+
+| Key | English |
+|---|---|
+| `issuePanel.title` | Trodden procedure |
+| `issuePanel.now` | Now: step {current, number} of {total, number} |
+| `issuePanel.next` | Next |
+| `issuePanel.next.because` | Because {field} is {value} ({operator} {threshold}) |
+| `issuePanel.next.otherwise` | If not: {step} |
+| `issuePanel.next.last` | This is the last step. |
+| `issuePanel.agents` | Agents |
+| `issuePanel.reads.item` | {surface} read v{version} at {time, time, short} |
+| `issuePanel.reads.itemDate` | {surface} read v{version} on {time, date, medium} at {time, time, short} |
+| `issuePanel.reads.onBehalf` | for {name} |
+| `issuePanel.reads.none` | No agent has read the procedure for this item. |
+| `issuePanel.reads.more` | All agent reads |
+| `issuePanel.reads.error` | Couldn't load agent reads. |
+| `issuePanel.viewProcedure` | View procedure |
+| `issuePanel.empty.body` | No version is approved for this work type yet, so agents are told there's no approved procedure. |
+| `issuePanel.empty.action` | Review draft |
+| `issuePanel.unknown.body` | This item is in {status}, which v{version} doesn't include. The workflow may have changed since v{version}. |
+| `issuePanel.unknown.action` | Open procedure |
+| `issuePanel.notStarted` | Not started yet |
+| `issuePanel.resolved.followed` | Resolved. Followed v{version}. |
+| `issuePanel.resolved.deviated` | Resolved. Differed from v{version}: {step} skipped. |
+| `issuePanel.resolved.notChecked` | Resolved before v{version} was approved, so it isn't checked. |
+| `issuePanel.error.title` | Couldn't load the procedure |
+| `issuePanel.error.body` | Jira didn't respond in time. |
+| `issuePanel.paused` | Agent responses are paused by an admin. |
+
+Surface names come from `history.reads.surface.*`. Shared: `status.*`, `evidence.*`,
+`path.team`, `path.branch.ownerDecides`, `common.*`.
+
+## Accessibility
+
+- The panel title is an `h2` (Jira owns the page's `h1`); "Now", "Next" and "Agents" are `h3`.
+- The step position is text ("step 2 of 5"), not a progress graphic.
+- Times use `<time datetime>`; the accessible text includes the date when it isn't today
+  (`issuePanel.reads.itemDate`).
+- Contrast: in dark mode Jira's issue view uses `elevation.surface`; text 10.6:1, subtle 7.2:1.
+- Targets: 44 px at 375; the panel never scrolls horizontally.
+- The panel is short by design (at most about 12 lines at 1440), so it doesn't push the issue's
+  comments far down.
