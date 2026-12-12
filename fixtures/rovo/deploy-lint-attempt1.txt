@@ -1,0 +1,14 @@
+The linter checks the app code for known errors. Warnings are issues you should fix, but they won't stop the app code from building.
+Press Ctrl+C to cancel.
+
+<repo>/spikes/rovo/manifest.yml
+6:16    error    The function key exceeds 23 characters: ‘get-approved-procedure-fn’.  valid-module-required
+
+<repo>/spikes/rovo/manifest.yml
+0:0     error    Function key too long  MANIFEST_INVALID_RULE
+
+0:0     warning  The "app.rovo" field is now required when using rovo:skill or rovo:mcp modules. Update your manifest before 5 Jan 2027 to avoid future deployment failures.  MANIFEST_INVALID_RULE
+
+X 3 issues (2 errors, 1 warning, 0 approvals)
+  Run forge lint --fix to automatically fix 1 error and 0 warnings.
+

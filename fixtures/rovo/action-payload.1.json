@@ -1,0 +1,113 @@
+{
+ "context": {
+  "installContext": "ari:cloud:jira::site/REDACTED-CLOUD-ID",
+  "installation": {
+   "ari": {
+    "installationId": "REDACTED-INSTALLATION-ID"
+   },
+   "contexts": [
+    {
+     "cloudId": "REDACTED-CLOUD-ID",
+     "resourceOwner": "jira",
+     "workspaceId": "REDACTED-WORKSPACE-ID"
+    }
+   ]
+  },
+  "principal": {
+   "accountId": "acc-01"
+  }
+ },
+ "payload": {
+  "context": {
+   "accountId": "acc-01",
+   "agentId": "REDACTED-AGENT-ID",
+   "cloudId": "REDACTED-CLOUD-ID",
+   "jira": {
+    "boardId": "10016",
+    "jiraContexts": [
+     {
+      "issueId": "32873",
+      "issueKey": "DESIGN-3",
+      "issueType": "Story",
+      "issueTypeId": "10022",
+      "projectKey": "DESIGN",
+      "projectName": "Design",
+      "resourceType": "issue",
+      "url": "https://example.atlassian.net/browse/DESIGN-3"
+     },
+     {
+      "issueId": "35819",
+      "issueKey": "DESIGN-7",
+      "issueType": "Story",
+      "issueTypeId": "10022",
+      "projectKey": "DESIGN",
+      "projectName": "Design",
+      "resourceType": "issue",
+      "url": "https://example.atlassian.net/browse/DESIGN-7"
+     },
+     {
+      "issueId": "35816",
+      "issueKey": "DESIGN-6",
+      "issueType": "Story",
+      "issueTypeId": "10022",
+      "projectKey": "DESIGN",
+      "projectName": "Design",
+      "resourceType": "issue",
+      "url": "https://example.atlassian.net/browse/DESIGN-6"
+     },
+     {
+      "issueId": "35815",
+      "issueKey": "DESIGN-5",
+      "issueType": "Story",
+      "issueTypeId": "10022",
+      "projectKey": "DESIGN",
+      "projectName": "Design",
+      "resourceType": "issue",
+      "url": "https://example.atlassian.net/browse/DESIGN-5"
+     },
+     {
+      "issueId": "32874",
+      "issueKey": "DESIGN-4",
+      "issueType": "Story",
+      "issueTypeId": "10022",
+      "projectKey": "DESIGN",
+      "projectName": "Design",
+      "resourceType": "issue",
+      "url": "https://example.atlassian.net/browse/DESIGN-4"
+     },
+     {
+      "issueId": "32737",
+      "issueKey": "DESIGN-2",
+      "issueType": "Story",
+      "issueTypeId": "10022",
+      "projectKey": "DESIGN",
+      "projectName": "Design",
+      "resourceType": "issue",
+      "url": "https://example.atlassian.net/browse/DESIGN-2"
+     },
+     {
+      "issueId": "32734",
+      "issueKey": "DESIGN-1",
+      "issueType": "Story",
+      "issueTypeId": "10022",
+      "projectKey": "DESIGN",
+      "projectName": "Design",
+      "resourceType": "issue",
+      "url": "https://example.atlassian.net/browse/DESIGN-1"
+     }
+    ],
+    "resourceType": "board",
+    "url": "https://example.atlassian.net/jira/core/projects/DESIGN/board?filter=&groupBy=none"
+   },
+   "moduleKey": "get-approved-procedure",
+   "userAccess": {
+    "enabled": false,
+    "hasAccess": true
+   }
+  },
+  "orgId": "REDACTED-ORG-ID",
+  "projectKey": "DESIGN"
+ },
+ "question": "What is the approved procedure for refunds? (conversation starter, board context)",
+ "recorded": "2026-12-12T15:34:17.410Z"
+}

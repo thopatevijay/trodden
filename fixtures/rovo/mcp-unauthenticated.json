@@ -1,0 +1,11 @@
+{
+ "recorded": "2026-12-12T15:31:45Z",
+ "request": {"method": "POST", "url": "https://mcp.atlassian.com/forge/REDACTED-APP-ID", "body": {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "probe", "version": "0"}}}},
+ "status": 401,
+ "headers": {
+  "content-type": "application/json; charset=utf-8",
+  "www-authenticate": "Bearer resource_metadata=\"https://mcp.atlassian.com/.well-known/oauth-protected-resource/forge/REDACTED-APP-ID\"",
+  "access-control-expose-headers": "WWW-Authenticate,Mcp-Protocol-Version,Mcp-Protocol-Id,Mcp-Session-Id,Retry-After,X-RateLimit-Limit,X-RateLimit-Remaining,X-RateLimit-Reset"
+ },
+ "body": {"error": "invalid_token"}
+}

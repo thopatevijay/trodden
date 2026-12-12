@@ -1,0 +1,19 @@
+
+Press Ctrl+C to cancel.
+
+✔ You are assigning your app to this Developer Space: trodden.
+
+Registering the app to you.
+
+✔ Terms accepted. Continuing with app registration...
+
+Registering app...
+
+ℹ Registering app
+ℹ Creating environments
+
+✔ Registered trodden-spike-rovo
+
+Your app is ready to work on, deploy, and install. We created 3 environments you can deploy to: production, staging, development.
+
+Use forge deploy to deploy your app to an environment.
