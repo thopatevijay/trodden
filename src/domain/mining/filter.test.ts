@@ -69,3 +69,25 @@ describe('options', () => {
     expect(() => mine(log, { flipWindowMs: Number.POSITIVE_INFINITY })).toThrow(MiningOptionsError);
   });
 });
+
+describe('reachability after the filter (ADR-0007 amendment, BL-01)', () => {
+  // 94 × 1→2; 3 × 1→2→9; 3 × 1→9. Both in-edges of 9 (3 cases each) fall under θ = 0.05, but
+  // 9 → end (6 cases) passes the filter on its own: it must not stay kept.
+  const log = [...repeat(1, 94, ['1', '2']), ...repeat(200, 3, ['1', '2', '9']), ...repeat(300, 3, ['1', '9'])];
+
+  it('a kept-weight edge out of an activity with no kept in-edge is dropped and reported', () => {
+    const r = mined(mine(log, { theta: 0.05 }));
+    expect(has(r.filteredEdges, s('1'), s('9'))).toBe(true);
+    expect(has(r.filteredEdges, s('2'), s('9'))).toBe(true);
+    expect(has(r.edges, s('9'), 'end')).toBe(false);
+    expect(r.filteredEdges.find((e) => e.from === s('9') && e.to === 'end')).toMatchObject({ cases: 6 });
+    expect(r.branchCandidates).toEqual([]);
+    expect(spineIds(r)).toEqual([s('1'), s('2')]);
+  });
+
+  it('every kept edge starts at start or at a node some kept edge reaches', () => {
+    const r = mined(mine(log, { theta: 0.05 }));
+    const reached = new Set<string>(['start', ...r.edges.map((e) => e.to)]);
+    expect(r.edges.every((e) => reached.has(e.from))).toBe(true);
+  });
+});

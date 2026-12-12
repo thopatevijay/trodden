@@ -104,9 +104,9 @@ interface GraphParts {
   readonly N: number;
   readonly theta: number;
   readonly flipWindowMs: number;
-  /** Edges kept by the frequency filter. */
+  /** Edges kept by the filter: frequent enough, and reachable from start over kept edges. */
   readonly edges: readonly DfgEdge[];
-  /** Edges dropped by the frequency filter, returned rather than discarded. */
+  /** Edges dropped by the filter (too rare, or unreachable once rare edges go), returned rather than discarded. */
   readonly filteredEdges: readonly DfgEdge[];
   readonly variants: readonly Variant[];
   /** Issue IDs of outlier cases, sorted. */
