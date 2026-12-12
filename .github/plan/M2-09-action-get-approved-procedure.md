@@ -5,7 +5,7 @@ labels: ["agent", "security"]
 blocked_by: ["M2-08", "M0-05"]
 estimate: "4h"
 resources: []
-needs: []
+needs: ["P-01"]
 ---
 
 ## Context

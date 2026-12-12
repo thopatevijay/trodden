@@ -5,7 +5,7 @@ labels: ["recon", "backend"]
 blocked_by: ["M0-00"]
 estimate: "3h"
 resources: ["DEV_SITE"]
-needs: []
+needs: ["P-01", "P-02", "P-04", "P-08", "P-11", "P-12", "P-13", "P-14", "P-17", "P-18"]
 ---
 
 ## Context

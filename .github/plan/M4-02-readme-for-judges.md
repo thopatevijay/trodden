@@ -5,7 +5,7 @@ labels: ["docs"]
 blocked_by: ["M3-GATE"]
 estimate: "3h"
 resources: []
-needs: []
+needs: ["P-23"]
 ---
 
 ## Context

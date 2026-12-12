@@ -5,7 +5,7 @@ labels: ["owner", "infra"]
 blocked_by: ["M0-00", "M3-GATE"]
 estimate: "3h"
 resources: ["DEPLOY"]
-needs: []
+needs: ["P-02", "P-11", "P-25", "P-29"]
 ---
 
 ## Context
