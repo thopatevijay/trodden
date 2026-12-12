@@ -61,7 +61,8 @@ function Summary({ p, role }: { p: ApprovePreview; role: 'owner' | 'admin' }) {
       <section>
         <h3>{t('approve.section.what')}</h3>
         <p id="approve-what">{t('approve.what.summary', { steps: p.counts.steps, splits: p.counts.splits, exceptions: p.counts.exceptions })}</p>
-        <ol className="approve-steps" tabIndex={0} role="region" aria-label={t('approve.section.what')}>
+        <div className="approve-steps" tabIndex={0} role="region" aria-label={t('approve.section.what')}>
+        <ol>
           {p.steps.map((s) => (
             <li key={s.key}>
               <span dir="auto">{s.label}</span>
@@ -69,6 +70,7 @@ function Summary({ p, role }: { p: ApprovePreview; role: 'owner' | 'admin' }) {
             </li>
           ))}
         </ol>
+        </div>
       </section>
       <section>
         <h3>{t('approve.section.evidence')}</h3>

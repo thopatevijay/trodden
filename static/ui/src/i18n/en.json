@@ -295,5 +295,6 @@
   "history.current": "Current",
   "history.retired": "Retired. Agents get no approved procedure until a new version is approved.",
   "draft.approveBarAria": "Approve",
-  "draft.edits": "{count, plural, one {# change} other {# changes}} since the draft"
+  "draft.edits": "{count, plural, one {# change} other {# changes}} since the draft",
+  "history.version.label": "v{version}"
 }

@@ -79,10 +79,10 @@ function Detail({ data, timeZone, locale, onCompare }: { data: VersionsView; tim
   const opts = timeZone === undefined ? {} : { timeZone };
   const date = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', ...opts }).format(v.approvedAt);
   const time = new Intl.DateTimeFormat(locale, { timeStyle: 'short', ...opts }).format(v.approvedAt);
-  const older = data.versions.filter((x) => x.n < to);
+  const older = data.versions.filter((x) => to > x.n);
   return (
     <section className="history-detail" aria-labelledby="history-detail-title">
-      <h2 id="history-detail-title">{`v${String(v.n)}`}</h2>
+      <h2 id="history-detail-title">{t('history.version.label', { version: v.n })}</h2>
       <p>{t('history.detail.approved', { role: actorText(v.approver), date, time })}</p>
       <p>{t('history.detail.fromCases', { count: v.fromCases })}</p>
       {data.diff === null ? (
@@ -95,7 +95,7 @@ function Detail({ data, timeZone, locale, onCompare }: { data: VersionsView; tim
               <span>{t('history.diff.compare')}</span>
               <select value={data.diff.from} onChange={(e) => onCompare({ from: Number(e.target.value), to })}>
                 {older.map((x) => (
-                  <option key={x.n} value={x.n}>{`v${String(x.n)}`}</option>
+                  <option key={x.n} value={x.n}>{t('history.version.label', { version: x.n })}</option>
                 ))}
               </select>
               <span>{t('history.diff.with', { to })}</span>
@@ -137,7 +137,7 @@ export function VersionHistory({ api, procedureId, retired, onBack, timeZone, lo
   } else {
     const selected = load.data.diff?.to ?? load.data.versions[0]?.n;
     const select = (n: number): void => {
-      const prev = load.data.versions.find((x) => x.n < n);
+      const prev = load.data.versions.find((x) => n > x.n);
       setCompare(prev === undefined ? null : { from: prev.n, to: n });
     };
     body = (
@@ -148,7 +148,7 @@ export function VersionHistory({ api, procedureId, retired, onBack, timeZone, lo
             {load.data.versions.map((v) => (
               <li key={v.n}>
                 <button type="button" className={`history-item${v.n === selected ? ' history-item-selected' : ''}`} aria-current={v.n === selected ? 'true' : undefined} onClick={() => select(v.n)}>
-                  <span className="history-pill">{`v${String(v.n)}`}{v.current && <span className="badge badge-success">{t('history.current')}</span>}</span>
+                  <span className="history-pill">{t('history.version.label', { version: v.n })}{v.current && <span className="badge badge-success">{t('history.current')}</span>}</span>
                   <span>{t('history.version.approver', { role: actorText(v.approver) })}</span>
                   <span className="muted">{t('history.version.fromCases', { count: v.fromCases })}</span>
                 </button>

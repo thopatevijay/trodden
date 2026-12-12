@@ -42,8 +42,9 @@ export interface Api {
   assignOwner(procedureId: string, accountId: string): Promise<{ ok: true } | BadRequest | NotFound>;
 }
 
+/** Exactly the guard's "not found" (no access or missing); other `{ ok: false }` answers (STALE_DRAFT, bad_request) are not it. */
 export const isNotFound = (x: unknown): x is NotFound =>
-  typeof x === 'object' && x !== null && 'ok' in x && (x).ok === false;
+  typeof x === 'object' && x !== null && 'ok' in x && x.ok === false && 'error' in x && x.error === 'not_found';
 
 /** Response of the `adminHealth` resolver (src/handlers/resolvers/adminHealth.ts), site admins only. */
 export interface HealthRun {

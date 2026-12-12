@@ -720,3 +720,4 @@ Keys the M2-07 build needed beyond the M0-09 catalogue. Same rules: ICU plurals,
 | `draft.approveBarAria` | Approve |
 | `draft.edits` | {count, plural, one {# change} other {# changes}} since the draft |
 | `history.detail.approved` (changed) | Approved by {role} on {date} at {time}. Date and time are formatted with Intl in the viewer's time zone. |
+| `history.version.label` | v{version} |
