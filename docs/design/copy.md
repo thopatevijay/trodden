@@ -214,7 +214,7 @@ Defined in: `components.md`
 
 | Key | English |
 |---|---|
-| `error.runId` | Run {runId} |
+| `error.runId` | Run ID: {runId} |
 
 ## `accept.*`
 
