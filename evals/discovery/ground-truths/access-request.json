@@ -1,0 +1,18 @@
+{
+  "name": "access-request",
+  "description": "Access request: a linear 6-step process; attributes vary but no branch depends on them.",
+  "activityNames": {
+    "status:20001": "Requested",
+    "status:20002": "Manager approval",
+    "status:20003": "Security review",
+    "status:20004": "Provisioning",
+    "status:20005": "Verification",
+    "status:20006": "Closed"
+  },
+  "spine": ["status:20001", "status:20002", "status:20003", "status:20004", "status:20005", "status:20006"],
+  "attributes": {
+    "customfield_10500": { "kind": "category", "values": { "engineering": 0.4, "finance": 0.2, "sales": 0.25, "support": 0.15 } },
+    "customfield_10600": { "kind": "number", "bands": [ { "min": 1, "max": 30, "weight": 1 } ] }
+  },
+  "branches": []
+}
