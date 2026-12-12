@@ -72,3 +72,10 @@ export function parseActivityId(raw: unknown): ActivityId | null {
   }
   return null;
 }
+
+/** Orders IDs: digit strings numerically (`9` before `10`), everything else as plain text. */
+export function compareIds(a: string, b: string): number {
+  const digits = /^[0-9]+$/;
+  if (digits.test(a) && digits.test(b) && a.length !== b.length) return a.length - b.length;
+  return a < b ? -1 : a > b ? 1 : 0;
+}
