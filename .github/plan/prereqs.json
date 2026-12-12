@@ -607,5 +607,24 @@
   "lands_in": "GitHub",
   "required": false,
   "status": "pending"
+ },
+ {
+  "id": "P-31",
+  "what": "Forge Developer Space exists and the Forge CLI account is a member (forge register refuses without one)",
+  "kind": "account",
+  "needed_by": [
+   "M0-02",
+   "M0-03",
+   "M0-04",
+   "M0-05",
+   "M0-06",
+   "M0-08",
+   "M4-05"
+  ],
+  "who": "owner",
+  "how": "Run `forge register` once interactively (it prompts to name and create a Developer Space and to accept the Forge terms), or create one at developer.atlassian.com/console → Developer spaces; then `forge developer-spaces list` shows it",
+  "lands_in": "Atlassian developer console (Developer Space)",
+  "required": true,
+  "verify": "out=$(forge developer-spaces list --non-interactive 2>&1) && ! printf '%s' \"$out\" | grep -q 'not currently a member'"
  }
 ]
