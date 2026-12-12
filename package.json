@@ -15,7 +15,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "build:ui": "npm run build -w static/ui",
-    "secrets": "gitleaks detect --no-banner --redact"
+    "secrets": "gitleaks detect --no-banner --redact",
+    "eval": "vitest run --config vitest.eval.config.ts",
+    "eval:baseline": "TRODDEN_EVAL_WRITE_BASELINE=1 vitest run --config vitest.eval.config.ts"
   },
   "dependencies": {
     "@forge/api": "8.6.0",

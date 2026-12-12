@@ -162,3 +162,34 @@ describe('depth 2', () => {
     expect(asOwner(branches(log(groups))[0])).toMatchObject({ taken: 10, of: 80 });
   });
 });
+
+describe('depth-2 search over every qualifying leaf', () => {
+  it('finds the pair from a continuous attribute and centres the threshold in the gap', () => {
+    // Value bands 1000–8000 and 12000–50000; Legal review only when value > 10000 and region = EU.
+    const cases = log([
+      [12, true, (i) => ({ [AMOUNT]: 12_500 + i * 3_000, [REGION]: 'EU' })],
+      [12, false, (i) => ({ [AMOUNT]: 13_000 + i * 3_000, [REGION]: 'US' })],
+      [12, false, (i) => ({ [AMOUNT]: 1_500 + i * 500, [REGION]: 'EU' })],
+      [12, false, (i) => ({ [AMOUNT]: 1_000 + i * 500, [REGION]: 'US' })],
+    ]);
+    const r = asRule(branches(cases)[0]);
+    // Among EU cases the gap is 7000 (largest low) to 12500 (smallest high): centred at 9750.
+    expect(r.rule).toEqual({ all: [{ fieldId: AMOUNT, op: 'gt', value: 9750 }, { fieldId: REGION, op: 'eq', value: 'EU' }] });
+    expect(r.support).toEqual({ n: 12, N: 12 });
+  });
+});
+
+describe('coverage among splits that clear the purity bar', () => {
+  it('prefers the split explaining most cases that took the step over a small lucky tail', () => {
+    // amount > 500: 27 of 30 took Finance approval (0.9). amount > 2000: 6 of 6 (1.0) but explains only 6.
+    const cases = log([
+      [6, true, (i) => ({ [AMOUNT]: 2_100 + i * 100 })],
+      [21, true, (i) => ({ [AMOUNT]: 550 + i * 50 })],
+      [3, false, (i) => ({ [AMOUNT]: 700 + i * 50 })],
+      [40, false, (i) => ({ [AMOUNT]: 100 + (i % 8) * 50 })],
+    ]);
+    const r = asRule(branches(cases)[0]);
+    expect(r.rule).toEqual({ fieldId: AMOUNT, op: 'gt', value: 500 });
+    expect(r.support).toEqual({ n: 27, N: 30 });
+  });
+});

@@ -16,6 +16,6 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
   },
-  "include": ["src/**/*.ts", "scripts/**/*.ts", "vitest.config.mts"],
+  "include": ["src/**/*.ts", "scripts/**/*.ts", "evals/**/*.ts", "vitest.config.mts", "vitest.eval.config.ts"],
   "exclude": ["node_modules", "static"]
 }
