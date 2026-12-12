@@ -200,13 +200,14 @@ function RunView({ api, runId, workType, issueTypeId, canStart, onBack, onRestar
     return () => clearTimeout(timer);
   }, [active, run, load]);
   if (run !== 'loading' && run !== 'failed' && isNotFound(run)) return <NotFoundPage />;
+  const restart = (): void => {
+    api.startDiscovery(issueTypeId).then((res) => (!isNotFound(res) && res.state === 'started' ? onRestart(res.runId) : load()), load);
+  };
   let body;
   if (run === 'loading') body = <div aria-busy="true"><div className="skeleton" /><div className="skeleton" /></div>;
   else if (run === 'failed') body = <Message tone="danger" title={t('draft.error.title')} body={t('draft.error.body')} action={{ label: t('common.retry'), onClick: load }} />;
   else if (run.state === 'failed') {
-    const retry = (): void => {
-      api.startDiscovery(issueTypeId).then((res) => (!isNotFound(res) && res.state === 'started' ? onRestart(res.runId) : load()), load);
-    };
+    const retry = restart;
     const back = { label: t('draft.back'), onClick: onBack };
     body = canStart ? (
       <Message tone="danger" title={t('draft.run.failedTitle')} body={failureReason(run.errorCode)} meta={t('error.runId', { runId })} action={{ label: t('draft.run.retry'), onClick: retry }} secondary={back} />
@@ -214,7 +215,18 @@ function RunView({ api, runId, workType, issueTypeId, canStart, onBack, onRestar
       <Message tone="danger" title={t('draft.run.failedTitle')} body={failureReason(run.errorCode)} meta={t('error.runId', { runId })} secondary={back} />
     );
   }
-  else if (run.state === 'drafted' && run.draft !== null) body = <DraftList draft={run.draft} />;
+  else if (run.state === 'drafted' && run.draft !== null) {
+    body = (
+      <>
+        <DraftList draft={run.draft} />
+        {canStart && (
+          <p className="actions">
+            <button type="button" className="button" onClick={restart}>{t('draft.approved.findAgain')}</button>
+          </p>
+        )}
+      </>
+    );
+  }
   else if (run.state === 'drafted') body = <Message tone="danger" title={t('draft.error.title')} body={t('draft.error.body')} action={{ label: t('common.retry'), onClick: load }} />;
   else body = (<><RunProgress state={run.state} /><p className="muted">{t('draft.run.note')}</p></>);
   const done = run !== 'loading' && run !== 'failed' && !isNotFound(run) && run.state === 'drafted' && run.draft !== null;

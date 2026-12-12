@@ -73,5 +73,6 @@
   "skeleton.noAction": "A project admin can find the procedure.",
   "error.runId": "Run {runId}",
   "skeleton.empty.body": "Choose a work type below and find its procedure. Trodden reads its resolved work and shows each step with the cases behind it.",
-  "draft.run.reason.timeout": "Reading the history took too long. Try again; the run continues from where it stopped."
+  "draft.run.reason.timeout": "Reading the history took too long. Try again; the run continues from where it stopped.",
+  "draft.approved.findAgain": "Find the procedure again"
 }
