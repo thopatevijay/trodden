@@ -1,0 +1,95 @@
+{
+ "body": {
+  "globalPermissions": [],
+  "projectPermissions": [
+   {
+    "issues": [],
+    "permission": "BROWSE_PROJECTS",
+    "projects": []
+   },
+   {
+    "issues": [],
+    "permission": "ADMINISTER_PROJECTS",
+    "projects": []
+   }
+  ]
+ },
+ "headers": {
+  "atl-paas-sp-origin-region": "us-east-1",
+  "atl-request-id": "6d8fddbf-a79f-4b9e-bef6-d77b9187c479",
+  "atl-traceid": "b3544576ea1e4ceb86aab10b93148eb1",
+  "cache-control": "no-cache, no-store, no-transform",
+  "connection": "keep-alive",
+  "content-encoding": "br",
+  "content-type": "application/json;charset=UTF-8",
+  "date": "Sat, 12 Dec 2026 14:51:49 GMT",
+  "forge-proxy-upstream-latency": "98",
+  "ratelimit": "\"jira-burst-based\";r=199;t=1",
+  "ratelimit-policy": "\"jira-burst-based\";q=100;w=1",
+  "server": "envoy",
+  "server-timing": "cdn-upstream-layer;desc=\"EDGE\",cdn-upstream-dns;dur=0,cdn-upstream-connect;dur=0,cdn-upstream-fbl;dur=80,atl-edge;dur=79,atl-edge-internal;dur=3,atl-edge-upstream;dur=76,atl-edge-pop;desc=\"aws-us-east-1\",cdn-cache-miss,cdn-pop;desc=\"IAD61-P12\",cdn-rid;desc=\"Ti9X_8vNAHBh4pjqTQba_Ded0pl_jXRlY3yxWwLTDe2xCSBqzlfQgw==\",cdn-downstream-fbl;dur=84",
+  "strict-transport-security": "max-age=63072000; preload",
+  "timing-allow-origin": "*",
+  "transfer-encoding": "chunked",
+  "vary": "Accept-Encoding",
+  "via": "1.1 cded7f6feab5e981a7d2ac5d0ce86a38.cloudfront.net (CloudFront)",
+  "x-aaccountid": "acc-03",
+  "x-amz-cf-id": "Ti9X_8vNAHBh4pjqTQba_Ded0pl_jXRlY3yxWwLTDe2xCSBqzlfQgw==",
+  "x-amz-cf-pop": "IAD61-P12",
+  "x-arequestid": "0820a971c9f310624de2957658ee1ac5",
+  "x-cache": "Miss from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-envoy-upstream-service-time": "103",
+  "x-frame-options": "SameOrigin",
+  "x-ratelimit-limit": "200",
+  "x-ratelimit-remaining": "199",
+  "x-trace-id": "b3544576ea1e4ceb86aab10b93148eb1",
+  "x-xss-protection": "1; mode=block"
+ },
+ "recorded": "2026-12-12",
+ "request": {
+  "body": {
+   "projectPermissions": [
+    {
+     "permissions": [
+      "BROWSE_PROJECTS"
+     ],
+     "projects": [
+      10215,
+      10216,
+      10217
+     ]
+    },
+    {
+     "permissions": [
+      "ADMINISTER_PROJECTS"
+     ],
+     "projects": [
+      10215
+     ]
+    }
+   ]
+  },
+  "method": "POST",
+  "path": "/rest/api/3/permissions/check"
+ },
+ "response": {
+  "body": {
+   "globalPermissions": [],
+   "projectPermissions": [
+    {
+     "issues": [],
+     "permission": "BROWSE_PROJECTS",
+     "projects": []
+    },
+    {
+     "issues": [],
+     "permission": "ADMINISTER_PROJECTS",
+     "projects": []
+    }
+   ]
+  },
+  "status": 200
+ },
+ "status": 200
+}

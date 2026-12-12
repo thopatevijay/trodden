@@ -1,0 +1,35 @@
+# Throwaway M0-03 spike: Jira REST probes and points (ADR-0020). Not product code; never deploy to production.
+modules:
+  webtrigger:
+    - key: trodden-spike-jira-wt
+      function: wt
+      response:
+        type: dynamic
+  jira:projectPage:
+    - key: trodden-spike-jira-page
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: Trodden spike - Jira REST
+  function:
+    - key: wt
+      handler: index.run
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.tsx
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/f6fa2586-d23f-4ceb-99b5-f137416818fb
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    # Beyond the ticket's list: creating TRODJR, its Team field and a no-Browse permission scheme
+    # needs these (measured in M0-02). No Confluence scopes, no licensing.
+    - manage:jira-project
+    - manage:jira-configuration

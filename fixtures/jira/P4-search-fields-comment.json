@@ -1,0 +1,277 @@
+{
+ "body": {
+  "isLast": true,
+  "issues": [
+   {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "fields": {
+     "comment": {
+      "comments": [
+       {
+        "author": {
+         "accountId": "acc-02",
+         "accountType": "app",
+         "active": true,
+         "avatarUrls": {},
+         "displayName": "User acc-02",
+         "emailAddress": "REDACTED-EMAIL",
+         "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+        },
+        "body": {
+         "content": [
+          {
+           "content": [
+            {
+             "text": "Spike comment 1 on case 11",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "type": "doc",
+         "version": 1
+        },
+        "created": "2026-12-12T09:44:06.795-0500",
+        "id": "84904",
+        "jsdPublic": true,
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66434/comment/84904",
+        "updateAuthor": {
+         "accountId": "acc-02",
+         "accountType": "app",
+         "active": true,
+         "avatarUrls": {},
+         "displayName": "User acc-02",
+         "emailAddress": "REDACTED-EMAIL",
+         "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+        },
+        "updated": "2026-12-12T09:44:06.795-0500"
+       },
+       {
+        "author": {
+         "accountId": "acc-02",
+         "accountType": "app",
+         "active": true,
+         "avatarUrls": {},
+         "displayName": "User acc-02",
+         "emailAddress": "REDACTED-EMAIL",
+         "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+        },
+        "body": {
+         "content": [
+          {
+           "content": [
+            {
+             "text": "Spike comment 2 on case 11",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "type": "doc",
+         "version": 1
+        },
+        "created": "2026-12-12T09:44:07.022-0500",
+        "id": "84905",
+        "jsdPublic": true,
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66434/comment/84905",
+        "updateAuthor": {
+         "accountId": "acc-02",
+         "accountType": "app",
+         "active": true,
+         "avatarUrls": {},
+         "displayName": "User acc-02",
+         "emailAddress": "REDACTED-EMAIL",
+         "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+        },
+        "updated": "2026-12-12T09:44:07.022-0500"
+       }
+      ],
+      "maxResults": 2,
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66434/comment",
+      "startAt": 0,
+      "total": 2
+     }
+    },
+    "id": "66434",
+    "key": "TRODJR-11",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66434"
+   },
+   {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "fields": {
+     "comment": {
+      "comments": [
+       {
+        "author": {
+         "accountId": "acc-02",
+         "accountType": "app",
+         "active": true,
+         "avatarUrls": {},
+         "displayName": "User acc-02",
+         "emailAddress": "REDACTED-EMAIL",
+         "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+        },
+        "body": {
+         "content": [
+          {
+           "content": [
+            {
+             "text": "Spike comment 1 on case 6",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "type": "doc",
+         "version": 1
+        },
+        "created": "2026-12-12T09:43:34.597-0500",
+        "id": "84901",
+        "jsdPublic": true,
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66429/comment/84901",
+        "updateAuthor": {
+         "accountId": "acc-02",
+         "accountType": "app",
+         "active": true,
+         "avatarUrls": {},
+         "displayName": "User acc-02",
+         "emailAddress": "REDACTED-EMAIL",
+         "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+        },
+        "updated": "2026-12-12T09:43:34.597-0500"
+       },
+       {
+        "author": {
+         "accountId": "acc-02",
+         "accountType": "app",
+         "active": true,
+         "avatarUrls": {},
+         "displayName": "User acc-02",
+         "emailAddress": "REDACTED-EMAIL",
+         "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+        },
+        "body": {
+         "content": [
+          {
+           "content": [
+            {
+             "text": "Spike comment 2 on case 6",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "type": "doc",
+         "version": 1
+        },
+        "created": "2026-12-12T09:43:34.954-0500",
+        "id": "84902",
+        "jsdPublic": true,
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66429/comment/84902",
+        "updateAuthor": {
+         "accountId": "acc-02",
+         "accountType": "app",
+         "active": true,
+         "avatarUrls": {},
+         "displayName": "User acc-02",
+         "emailAddress": "REDACTED-EMAIL",
+         "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+        },
+        "updated": "2026-12-12T09:43:34.954-0500"
+       },
+       {
+        "author": {
+         "accountId": "acc-02",
+         "accountType": "app",
+         "active": true,
+         "avatarUrls": {},
+         "displayName": "User acc-02",
+         "emailAddress": "REDACTED-EMAIL",
+         "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+        },
+        "body": {
+         "content": [
+          {
+           "content": [
+            {
+             "text": "Spike comment 3 on case 6",
+             "type": "text"
+            }
+           ],
+           "type": "paragraph"
+          }
+         ],
+         "type": "doc",
+         "version": 1
+        },
+        "created": "2026-12-12T09:43:35.212-0500",
+        "id": "84903",
+        "jsdPublic": true,
+        "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66429/comment/84903",
+        "updateAuthor": {
+         "accountId": "acc-02",
+         "accountType": "app",
+         "active": true,
+         "avatarUrls": {},
+         "displayName": "User acc-02",
+         "emailAddress": "REDACTED-EMAIL",
+         "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-01"
+        },
+        "updated": "2026-12-12T09:43:35.212-0500"
+       }
+      ],
+      "maxResults": 3,
+      "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66429/comment",
+      "startAt": 0,
+      "total": 3
+     }
+    },
+    "id": "66429",
+    "key": "TRODJR-6",
+    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66429"
+   }
+  ]
+ },
+ "headers": {
+  "atl-paas-sp-origin-region": "us-east-1",
+  "atl-request-id": "cb934ecc-3b86-48d6-acef-36a288fc422d",
+  "atl-traceid": "34e55702fd9e478e8b632adece15fcd5",
+  "cache-control": "no-cache, no-store, no-transform",
+  "connection": "keep-alive",
+  "content-encoding": "br",
+  "content-type": "application/json;charset=UTF-8",
+  "date": "Sat, 12 Dec 2026 14:50:01 GMT",
+  "forge-proxy-upstream-latency": "253",
+  "ratelimit": "\"jira-burst-based\";r=349;t=1",
+  "ratelimit-policy": "\"jira-burst-based\";q=100;w=1",
+  "server": "envoy",
+  "server-timing": "cdn-upstream-layer;desc=\"EDGE\",cdn-upstream-dns;dur=0,cdn-upstream-connect;dur=0,cdn-upstream-fbl;dur=233,atl-edge;dur=233,atl-edge-internal;dur=12,atl-edge-upstream;dur=221,atl-edge-pop;desc=\"aws-us-east-1\",cdn-cache-miss,cdn-pop;desc=\"IAD61-P10\",cdn-rid;desc=\"VVSEmHfp3mSURjR2jTYnKBr9LBPlL53wpiKjBoz78WsAvCfBVFcMSA==\",cdn-downstream-fbl;dur=239",
+  "strict-transport-security": "max-age=63072000; preload",
+  "timing-allow-origin": "*",
+  "transfer-encoding": "chunked",
+  "vary": "Accept-Encoding",
+  "via": "1.1 9bce423254194c16408d5cf7234126e2.cloudfront.net (CloudFront)",
+  "x-aaccountid": "acc-01",
+  "x-amz-cf-id": "VVSEmHfp3mSURjR2jTYnKBr9LBPlL53wpiKjBoz78WsAvCfBVFcMSA==",
+  "x-amz-cf-pop": "IAD61-P10",
+  "x-arequestid": "6389d56e9b909f3fcbe456901ed27598",
+  "x-cache": "Miss from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-envoy-upstream-service-time": "257",
+  "x-frame-options": "SameOrigin",
+  "x-ratelimit-limit": "350",
+  "x-ratelimit-remaining": "349",
+  "x-trace-id": "34e55702fd9e478e8b632adece15fcd5",
+  "x-xss-protection": "1; mode=block"
+ },
+ "recorded": "2026-12-12",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/search/jql?jql=project+%3D+TRODJR+AND+key+in+%28TRODJR-6%2C+TRODJR-11%29&fields=comment"
+ },
+ "status": 200
+}
