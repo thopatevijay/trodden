@@ -28,7 +28,7 @@ export const bridgeApi: ShowNamesApi = {
 type State =
   | { kind: 'loading' }
   | { kind: 'error' }
-  | { kind: 'ready'; showNames: boolean; saving: boolean; saveError: boolean; saved: boolean };
+  | { kind: 'ready'; showNames: boolean; saving: boolean; saveError: boolean; saved: boolean; confirmed: boolean };
 
 export interface ShowNamesToggleProps {
   readonly procedureId: string;
@@ -53,7 +53,7 @@ export function ShowNamesToggle({ procedureId, canEdit, api = bridgeApi }: ShowN
   const load = useCallback(() => {
     setState({ kind: 'loading' });
     api.get(procedureId).then(
-      (r) => setState(r.ok ? { kind: 'ready', showNames: r.showNames, saving: false, saveError: false, saved: false } : { kind: 'error' }),
+      (r) => setState(r.ok ? { kind: 'ready', showNames: r.showNames, confirmed: r.showNames, saving: false, saveError: false, saved: false } : { kind: 'error' }),
       () => setState({ kind: 'error' }),
     );
   }, [api, procedureId]);
@@ -80,7 +80,7 @@ export function ShowNamesToggle({ procedureId, canEdit, api = bridgeApi }: ShowN
       const next = !state.showNames;
       setState({ ...state, showNames: next, saving: true, saveError: false, saved: false });
       api.set(procedureId, next).then(
-        (r) => setState(r.ok ? { kind: 'ready', showNames: r.showNames, saving: false, saveError: false, saved: true } : { ...state, saving: false, saveError: true, saved: false }),
+        (r) => setState(r.ok ? { kind: 'ready', showNames: r.showNames, confirmed: r.showNames, saving: false, saveError: false, saved: true } : { ...state, saving: false, saveError: true, saved: false }),
         () => setState({ ...state, saving: false, saveError: true, saved: false }),
       );
     };
@@ -94,7 +94,7 @@ export function ShowNamesToggle({ procedureId, canEdit, api = bridgeApi }: ShowN
         </div>
         <div id={helpId} style={{ display: 'grid', gap: token('space.050', '4px') }}>
           <p style={{ ...small, color: token('color.text', '#172B4D') }}>
-            {state.showNames ? en['procedure.settings.names.currentOn'] : en['procedure.settings.names.currentOff']}
+            {state.confirmed ? en['procedure.settings.names.currentOn'] : en['procedure.settings.names.currentOff']}
           </p>
           <p style={small}>{en['procedure.settings.names.help']}</p>
           {canEdit ? null : <p style={small}>{en['procedure.settings.names.readOnly']}</p>}
@@ -102,8 +102,10 @@ export function ShowNamesToggle({ procedureId, canEdit, api = bridgeApi }: ShowN
         <div aria-live="polite">
           {state.saveError ? (
             <SectionMessage appearance="error" title={en['procedure.settings.names.saveError']}>
-              <span />
+              <p style={{ margin: 0 }}>{en['procedure.settings.names.saveErrorBody']}</p>
             </SectionMessage>
+          ) : state.saving ? (
+            <p style={small}>{en['procedure.settings.names.saving']}</p>
           ) : state.saved ? (
             <p style={{ ...small, color: token('color.text.success', '#4C6B1F') }}>{en['procedure.settings.names.saved']}</p>
           ) : null}

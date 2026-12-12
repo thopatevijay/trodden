@@ -79,6 +79,7 @@ describe('ShowNamesToggle (ADR-0026)', () => {
       return Promise.resolve();
     });
     expect(screen.getByText(en['procedure.settings.names.saved'])).toBeTruthy();
+    expect(screen.getByText(en['procedure.settings.names.currentOn'])).toBeTruthy();
     expect(toggleEl().disabled).toBe(false);
     await expectAccessible(container);
   });
@@ -94,6 +95,7 @@ describe('ShowNamesToggle (ADR-0026)', () => {
     });
     expect(toggleEl().checked).toBe(false);
     expect(screen.getByText(en['procedure.settings.names.saveError'])).toBeTruthy();
+    expect(screen.getByText(en['procedure.settings.names.saveErrorBody'])).toBeTruthy();
     await expectAccessible(container);
   });
 
