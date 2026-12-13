@@ -1,13 +1,16 @@
+import { forgeAdminTransport, type AdminTransport } from '../../adapters/jira/admin';
 import { fieldNames } from '../../adapters/jira/fields';
 import { forgeTransport, type JiraTransport } from '../../adapters/jira/http';
 import { statusNames } from '../../adapters/jira/issueTypes';
+import { writeProcedureTypes } from '../../adapters/jira/properties';
 import { searchAssignable } from '../../adapters/jira/userSearch';
 import { lookupNames } from '../../adapters/jira/users';
 import { forgeKvs, getProcedureSettings } from '../../adapters/kvs/store';
+import { consoleSink, log, type LogSink } from '../../adapters/log';
 import { appendAudit, type AuditDeps } from '../../adapters/sql/audit';
 import type { ClientOptions } from '../../adapters/sql/client';
 import { sqlRunStore, type RunStore } from '../../adapters/sql/runs';
-import { approveVersion, clearRetirement, findProcedure, getCurrent, listVersions, maxVersion, retireProcedure, setOwner, STALE_DRAFT, type ProcedureRow, type VersionRow } from '../../adapters/sql/versions';
+import { approveVersion, clearRetirement, findProcedure, getCurrent, listVersions, maxVersion, retireProcedure, setOwner, STALE_DRAFT, typesWithCurrentVersion, type ProcedureRow, type VersionRow } from '../../adapters/sql/versions';
 import { approvalKey, minuteBucket, ownerKey, retireKey } from '../../domain/audit';
 import type { Draft } from '../../domain/draft';
 import { parseAccountId, parseProcedureId, parseStatusId, type ActivityId, type FieldId, type ProcedureId, type ProjectId } from '../../domain/ids';
@@ -40,6 +43,9 @@ export interface ProcedureDeps {
   /** Display names as the user; called only when "Show names" is on. */
   readonly names: (accountIds: readonly string[]) => Promise<Map<string, string>>;
   readonly audit?: AuditDeps;
+  /** Jira as the app: the issue panel's display-condition property (M2-12). Absent → not written. */
+  readonly propertyJira?: AdminTransport;
+  readonly log?: LogSink;
   readonly now: () => number;
   readonly newId?: () => string;
 }
@@ -52,6 +58,7 @@ export function forgeProcedureDeps(): ProcedureDeps {
     userJira: forgeTransport('user'),
     settings: (id) => getProcedureSettings(id as ProcedureId, forgeKvs),
     names: (ids) => lookupNames(ids),
+    propertyJira: forgeAdminTransport('app'),
     now: Date.now,
   };
 }
@@ -207,7 +214,25 @@ export async function approve(req: ResolverRequest, ctx: ContextIds, deps: Proce
   // The version row is the approval; the audit row is its twin (idempotent), then a best-effort un-retire.
   await appendAudit({ kind: 'approval', idemKey: approvalKey(p.id, res.n), actorAccountId: ctx.accountId, procedureId: p.id, versionN: res.n, data: { runId: v.steps.runId, baseN, fromCases: v.steps.N, role: roles.isOwner ? 'owner' : 'admin' } }, { ...deps.client, ...deps.audit });
   await clearRetirement(p.id, at, deps.client).catch(() => undefined);
+  await syncDisplayCondition(p, deps);
   return { ok: true, n: res.n };
+}
+
+/**
+ * Rewrites the project's `trodden.procedures` property (ADR-0010 amendment, M2-12) from the work types
+ * that have a current version. Best effort: a failure is logged with a code and never fails the
+ * approval or retirement that triggered it.
+ */
+async function syncDisplayCondition(p: ProcedureRow, deps: ProcedureDeps): Promise<void> {
+  if (deps.propertyJira === undefined) return;
+  const projectId = p.projectId as ProjectId;
+  try {
+    const outcome = await writeProcedureTypes(deps.propertyJira, projectId, await typesWithCurrentVersion(projectId, deps.client));
+    log('info', 'display_condition', { procedureId: p.id, outcome }, deps.log ?? consoleSink);
+  } catch (err: unknown) {
+    const code = typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string' ? err.code : 'unknown';
+    log('warn', 'display_condition', { procedureId: p.id, outcome: 'failed', code }, deps.log ?? consoleSink);
+  }
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -232,6 +257,7 @@ export async function retire(req: ResolverRequest, ctx: ContextIds, deps: Proced
   const at = deps.now();
   await retireProcedure(p.id, at, deps.client);
   await appendAudit({ kind: 'retire', idemKey: retireKey(p.id, minuteBucket(at)), actorAccountId: ctx.accountId, procedureId: p.id, data: { role: roles.isOwner ? 'owner' : 'admin' } }, { ...deps.client, ...deps.audit });
+  await syncDisplayCondition(p, deps);
   return { ok: true };
 }
 

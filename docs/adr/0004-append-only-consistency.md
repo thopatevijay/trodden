@@ -17,3 +17,11 @@ Pointer and status columns updated across tables.
 ## Consequences
 
 A concurrent or stale approval fails cleanly. The UI must handle the conflict by reloading the draft.
+
+## Amendment (2026-12-13, M2-12): version graph edges carry their case counts
+
+The replay graph M3-03 stores in `version.steps_json.graph.edges` gains an optional `cases`. That is the draft's directly-follows count: distinct cases per direct transition, from the event log. It is copied at approval, like every other count, and never edited.
+
+It gives each option of an owner-decides split its own count, "taken of reached": the edge `split → option` over the decision step's support. The count is never derived by subtraction. That is `splitOptions()` in `src/domain/replay/position.ts`.
+
+Versions approved without counts show no per-option count rather than a guessed one. The field is additive, so the schema number stays 1.

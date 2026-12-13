@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import type { AdminRequest, AdminResponse } from '../../adapters/jira/admin';
 import { replay, TRODJR, TRODJR_PROJECT, type Route } from '../../adapters/jira/replay';
 import { memoryRunStore } from '../../adapters/sql/runs.fake';
 import { sqliteDb } from '../../adapters/sql/sqlite.testkit';
@@ -184,5 +185,56 @@ describe('procedure.preview and procedure.versions', () => {
     expect(await resolver({ payload: { procedureId }, context: { accountId: OTHER, extension: { project: { id: TRODJR_PROJECT } } } })).toBe(NOT_FOUND);
     expect(await versions({ payload: { procedureId } }, { accountId: OTHER, projectId: '10016' as ProjectId }, deps)).toBe(NOT_FOUND);
     expect(RESOLVERS['procedure.versions']?.[GUARD]).toBe('browse');
+  });
+});
+
+describe('the issue panel display condition (M2-12 AC 4)', () => {
+  /** The project property as the app sees it; GET shape from M2-04's recording, PUT stored. */
+  function propertySite(fail = false) {
+    let stored: unknown;
+    const puts: unknown[] = [];
+    const t = (r: AdminRequest): Promise<AdminResponse> => {
+      if (fail) return Promise.reject(new Error('network'));
+      if (!r.path.endsWith('/properties/trodden.procedures')) return Promise.reject(new Error(`no route ${r.path}`));
+      if (r.method === 'PUT') {
+        stored = r.body;
+        puts.push(r.body);
+        return Promise.resolve({ status: 200, body: null, retryAfter: null });
+      }
+      return Promise.resolve(stored === undefined ? { status: 404, body: null, retryAfter: null } : { status: 200, body: { key: 'trodden.procedures', value: stored }, retryAfter: null });
+    };
+    return { t, puts };
+  }
+
+  it('approve writes the work type into trodden.procedures; retire removes it; re-approve adds it back', async () => {
+    const { deps, procedureId, as } = await setup();
+    const site = propertySite();
+    const lines: string[] = [];
+    const d: ProcedureDeps = { ...deps, propertyJira: site.t, log: (l) => lines.push(l) };
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), d)).toEqual({ ok: true, n: 1 });
+    expect(site.puts).toEqual([{ issueTypeIds: ['10002'] }]);
+    expect(await retire({ payload: { procedureId } }, as(OWNER), d)).toEqual({ ok: true });
+    expect(site.puts.at(-1)).toEqual({ issueTypeIds: [] });
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 1 } }, as(OWNER), d)).toEqual({ ok: true, n: 2 });
+    expect(site.puts.at(-1)).toEqual({ issueTypeIds: ['10002'] });
+    expect(lines.map((l) => (JSON.parse(l) as { outcome: string }).outcome)).toEqual(['written', 'written', 'written']);
+  });
+
+  it('a second retirement with the same set is a no-op (no PUT)', async () => {
+    const { deps, procedureId, as } = await setup();
+    const site = propertySite();
+    const d: ProcedureDeps = { ...deps, propertyJira: site.t, log: () => undefined };
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), d);
+    await retire({ payload: { procedureId } }, as(OWNER), d);
+    await retire({ payload: { procedureId } }, as(OWNER), d);
+    expect(site.puts).toEqual([{ issueTypeIds: ['10002'] }, { issueTypeIds: [] }]);
+  });
+
+  it('a failed property write never fails the approval; it is logged with a code', async () => {
+    const { deps, as } = await setup();
+    const lines: string[] = [];
+    const d: ProcedureDeps = { ...deps, propertyJira: propertySite(true).t, log: (l) => lines.push(l) };
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), d)).toEqual({ ok: true, n: 1 });
+    expect(JSON.parse(lines[0] ?? '{}')).toMatchObject({ level: 'warn', event: 'display_condition', outcome: 'failed', code: 'jira_error' });
   });
 });

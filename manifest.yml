@@ -127,6 +127,17 @@ modules:
       resource: main
       resolver:
         function: resolver
+  # Issue panel (M2-12): the approved procedure where the work happens. Shown only for work types
+  # listed in the project property trodden.procedures, written on approve/retire (ADR-0010 amendment).
+  jira:issuePanel:
+    - key: trodden-issue-panel
+      title: Trodden procedure
+      icon: resource:main;icon.svg
+      resource: main
+      resolver:
+        function: resolver
+      displayConditions:
+        jiraExpression: "issue.project.properties.get('trodden.procedures') != null && issue.project.properties.get('trodden.procedures').issueTypeIds.includes(issue.issueType.id + '')"
   # Admin page (M1-04 health panel; M2-04 adds the sample workspace to the same page). Site admins only,
   # checked server-side on every call (ADR-0011).
   jira:adminPage:

@@ -19,7 +19,8 @@ export interface ResolverRequest {
     readonly accountId?: unknown;
     readonly extension?: {
       readonly project?: { readonly id?: unknown };
-      readonly issue?: { readonly id?: unknown };
+      /** `jira:issuePanel` carries the work type as `issue.typeId`. */
+      readonly issue?: { readonly id?: unknown; readonly typeId?: unknown };
       readonly issueType?: { readonly id?: unknown };
     };
   };
@@ -31,7 +32,7 @@ export function contextIds(req: ResolverRequest): ContextIds {
   const ext = ctx?.extension;
   const projectId = parseProjectId(ext?.project?.id);
   const issueId = parseIssueId(ext?.issue?.id);
-  const issueTypeId = parseIssueTypeId(ext?.issueType?.id);
+  const issueTypeId = parseIssueTypeId(ext?.issueType?.id) ?? parseIssueTypeId(ext?.issue?.typeId);
   return {
     accountId: parseAccountId(ctx?.accountId),
     ...(projectId === null ? {} : { projectId }),

@@ -496,7 +496,7 @@ Defined in: `screens/history.md`
 | `history.reads.col.reader` | On behalf of |
 | `history.reads.surface.rovo` | Rovo agent |
 | `history.reads.surface.mcp` | MCP client |
-| `history.reads.surface.skill` | skill.md |
+| `history.reads.surface.skill` | skill.md download |
 | `history.reads.anyUser` | a user |
 | `history.reads.noItem` | Not tied to a work item |
 | `history.reads.empty` | No agent has read this procedure in the last 90 days. |
@@ -518,16 +518,24 @@ Defined in: `screens/issue-panel.md`
 | `issuePanel.now` | Now: step {current, number} of {total, number} |
 | `issuePanel.next` | Next |
 | `issuePanel.next.because` | Because {field} is {value} ({operator} {threshold}) |
+| `issuePanel.next.becauseIs` | Because {field} is {value} |
 | `issuePanel.next.otherwise` | If not: {step} |
 | `issuePanel.next.last` | This is the last step. |
+| `issuePanel.steps` | Steps in v{version} |
+| `issuePanel.step.done` | Done |
+| `issuePanel.step.current` | Current step |
+| `issuePanel.step.upcoming` | Upcoming |
+| `issuePanel.step.skipped` | Not done yet |
+| `issuePanel.step.unnamed` | Status {id} |
 | `issuePanel.agents` | Agents |
-| `issuePanel.reads.item` | {surface} read v{version} at {time, time, short} |
-| `issuePanel.reads.itemDate` | {surface} read v{version} on {time, date, medium} at {time, time, short} |
+| `issuePanel.reads.item` | {surface} read v{version} at {time} |
+| `issuePanel.reads.itemDate` | {surface} read v{version} on {date} at {time} |
 | `issuePanel.reads.onBehalf` | for {name} |
 | `issuePanel.reads.none` | No agent has read the procedure for this item. |
 | `issuePanel.reads.more` | All agent reads |
 | `issuePanel.reads.error` | Couldn't load agent reads. |
 | `issuePanel.viewProcedure` | View procedure |
+| `issuePanel.empty.title` | No approved version yet |
 | `issuePanel.empty.body` | No version is approved for this work type yet, so agents are told there's no approved procedure. |
 | `issuePanel.empty.action` | Review draft |
 | `issuePanel.unknown.body` | This item is in {status}, which v{version} doesn't include. The workflow may have changed since v{version}. |
@@ -536,6 +544,9 @@ Defined in: `screens/issue-panel.md`
 | `issuePanel.resolved.followed` | Resolved. Followed v{version}. |
 | `issuePanel.resolved.deviated` | Resolved. Differed from v{version}: {step} skipped. |
 | `issuePanel.resolved.notChecked` | Resolved before v{version} was approved, so it isn't checked. |
+| `issuePanel.retired.title` | Procedure retired |
+| `issuePanel.retired.body` | Agents get no approved procedure until a new version is approved. |
+| `issuePanel.notFound.body` | This procedure isn't available, or you don't have access to the project. |
 | `issuePanel.error.title` | Couldn't load the procedure |
 | `issuePanel.error.body` | Jira didn't respond in time. |
 | `issuePanel.paused` | Agent responses are paused by an admin. |
