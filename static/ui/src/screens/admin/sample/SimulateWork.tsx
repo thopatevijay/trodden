@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { t, type MessageKey } from '../../../i18n/t';
 import type { FailureReason, SimulationView } from '../../../pages/admin/sampleApi';
 
@@ -24,13 +24,23 @@ export interface SimulateWorkProps {
   readonly onSimulate: () => void;
 }
 
-function Status({ simulation }: { simulation: Extract<SimulationView, { available: true }> }) {
+/**
+ * Status of the newest batch. Starting a batch disables the focused button, so focus moves to the
+ * progress block (tabIndex -1) instead of falling to the page; announcements come from the page's
+ * polite live region (SampleWorkspace `useAnnouncement`), so these blocks are not live regions.
+ */
+function Status({ simulation, focusOnRun }: { simulation: Extract<SimulationView, { available: true }>; focusOnRun: boolean }) {
   const id = useId();
+  const progress = useRef<HTMLDivElement>(null);
   const b = simulation.batch;
+  const running = b?.state === 'running';
+  useEffect(() => {
+    if (running && focusOnRun) progress.current?.focus();
+  }, [running, focusOnRun]);
   if (b === null) return null;
   if (b.state === 'running') {
     return (
-      <div className="progress">
+      <div className="progress" ref={progress} tabIndex={-1}>
         <progress id={id} className="sample-progress" value={b.done} max={Math.max(b.total, 1)} aria-label={t('admin.sample.simulateProgressLabel')} />
         <p className="progress-text">
           <label htmlFor={id}>{t('admin.sample.simulating', { done: b.done, total: b.total })}</label>
@@ -40,7 +50,7 @@ function Status({ simulation }: { simulation: Extract<SimulationView, { availabl
   }
   if (b.state === 'done') {
     return (
-      <div className="message message-success" role="status">
+      <div className="message message-success">
         <p>{t('admin.sample.simulated', { count: b.total })}</p>
       </div>
     );
@@ -55,24 +65,33 @@ function Status({ simulation }: { simulation: Extract<SimulationView, { availabl
 
 export function SimulateWork({ simulation, busy, onSimulate }: SimulateWorkProps) {
   const helpId = useId();
+  const reasonId = useId();
+  const pressed = useRef(false);
   if (!simulation.available) {
     return (
       <div className="simulate">
-        <button type="button" className="button button-primary" disabled aria-describedby={helpId}>
+        <button type="button" className="button button-primary" disabled aria-describedby={`${reasonId} ${helpId}`}>
           {t('admin.sample.simulate')}
         </button>
-        <p id={helpId} className="muted">
+        <p id={reasonId} className="muted">
           {t('admin.sample.simulateNeedsApproval')}
+        </p>
+        <p id={helpId} className="muted">
+          {t('admin.sample.simulateHelp', { count: simulation.size, skips: simulation.skips })}
         </p>
       </div>
     );
   }
   const running = simulation.batch?.state === 'running';
   const failed = simulation.batch?.state === 'failed';
+  const press = (): void => {
+    pressed.current = true;
+    onSimulate();
+  };
   return (
     <div className="simulate">
-      <Status simulation={simulation} />
-      <button type="button" className="button button-primary" onClick={onSimulate} disabled={busy || running} aria-describedby={helpId}>
+      <Status simulation={simulation} focusOnRun={pressed.current} />
+      <button type="button" className="button button-primary" onClick={press} disabled={busy || running} aria-describedby={helpId}>
         {t(failed ? 'admin.sample.simulateResume' : 'admin.sample.simulate')}
       </button>
       <p id={helpId} className="muted">

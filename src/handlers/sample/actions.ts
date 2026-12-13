@@ -55,7 +55,7 @@ export interface BatchView {
  * approved version; otherwise the newest batch, if any. Counts only: no durations (seed-time data).
  */
 export type SimulationView =
-  | { readonly available: false; readonly reason: 'no_version' }
+  | { readonly available: false; readonly reason: 'no_version'; readonly size: number; readonly skips: number }
   | { readonly available: true; readonly size: number; readonly skips: number; readonly batch: BatchView | null };
 
 /** Resolver budget is 25 s: the schema stops starting calls after this and stays resumable. */
@@ -107,7 +107,7 @@ async function hasApprovedVersion(deps: SampleDeps, row: SampleRow): Promise<boo
 const isStalledBatch = (b: SampleBatchRow, now: number): boolean => b.state === 'running' && now - b.updatedAt > STALL_MS;
 
 async function simulationOf(deps: SampleDeps, row: SampleRow): Promise<SimulationView> {
-  if (!(await hasApprovedVersion(deps, row))) return { available: false, reason: 'no_version' };
+  if (!(await hasApprovedVersion(deps, row))) return { available: false, reason: 'no_version', size: SIMULATE_BATCH_SIZE, skips: SIMULATE_SKIPS };
   const b = await latestBatch(row.projectId, deps.sql);
   if (b === null) return { available: true, size: SIMULATE_BATCH_SIZE, skips: SIMULATE_SKIPS, batch: null };
   const stalled = isStalledBatch(b, deps.now());

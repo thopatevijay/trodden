@@ -13,7 +13,7 @@ export type SampleStatus =
 
 /** "Simulate new work" (M3-05): unavailable before v1 is approved; otherwise the newest batch, if any. */
 export type SimulationView =
-  | { available: false; reason: 'no_version' }
+  | { available: false; reason: 'no_version'; size: number; skips: number }
   | { available: true; size: number; skips: number; batch: { state: 'running' | 'done' | 'failed'; done: number; total: number; failed: FailureReason | null } | null };
 
 export type SampleError = { ok: false; error: 'not_found' | 'setting_up' | 'exists' | 'no_free_key' | 'not_allowed' | 'jira' | 'not_ready' | 'no_version' };

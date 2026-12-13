@@ -106,18 +106,24 @@ function Progress({ label, done, total, note }: { label: string; done: number; t
   );
 }
 
-/** Polite announcements: start, every 10 cases, and finish (admin.md, Accessibility). */
+/** The newest simulate batch's state on a ready sample, else null. */
+const batchState = (s: SampleStatus): string | null => (s.state === 'ready' && s.simulation.available ? (s.simulation.batch?.state ?? null) : null);
+
+/** Polite announcements for seeding, simulating and removing: start, every 10 cases, and finish (admin.md, Accessibility). */
 function useAnnouncement(load: Load): string {
   const [text, setText] = useState('');
-  const last = useRef<{ state: string; bucket: number } | null>(null);
+  const last = useRef<{ state: string; bucket: number; batch: string | null } | null>(null);
   useEffect(() => {
     if (load.kind !== 'ready') return;
     const s = load.status;
     const bucket = s.state === 'seeding' || s.state === 'removing' ? Math.floor(s.done / 10) : -1;
+    const batch = batchState(s);
     const prev = last.current;
-    last.current = { state: s.state, bucket };
+    last.current = { state: s.state, bucket, batch };
     if (prev === null) return;
-    if (s.state === 'seeding' && prev.state !== 'seeding') setText(t('admin.sample.live.started'));
+    if (batch === 'running' && prev.batch !== 'running') setText(t('admin.sample.live.simulateStarted'));
+    else if (batch === 'done' && prev.batch === 'running') setText(t('admin.sample.live.simulateFinished'));
+    else if (s.state === 'seeding' && prev.state !== 'seeding') setText(t('admin.sample.live.started'));
     else if ((s.state === 'seeding' || s.state === 'removing') && bucket > prev.bucket) setText(s.state === 'seeding' ? t('admin.sample.seeding', { done: s.done, total: s.total }) : t('admin.sample.removing', { done: s.done, total: s.total }));
     else if (s.state === 'ready' && prev.state !== 'ready') setText(t('admin.sample.live.finished'));
     else if (s.state === 'removed' && prev.state !== 'removed') setText(t('admin.sample.live.removed'));

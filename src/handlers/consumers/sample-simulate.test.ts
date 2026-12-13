@@ -46,7 +46,7 @@ const simulated = (h: Harness) => [...h.site.issues.values()].filter((i) => (i.p
 describe('Simulate new work (M3-05)', () => {
   it('is unavailable before v1 is approved: the status says why, and simulate refuses with no_version', async () => {
     const { h } = await ready(false);
-    expect(await sampleStatus(h.deps)).toMatchObject({ state: 'ready', simulation: { available: false, reason: 'no_version' } });
+    expect(await sampleStatus(h.deps)).toMatchObject({ state: 'ready', simulation: { available: false, reason: 'no_version', size: 10, skips: 6 } });
     expect(await simulateSample(h.deps, ADMIN)).toEqual({ ok: false, error: 'no_version' });
     expect(h.pushes).toEqual([]);
     expect(await latestBatch(PROJECT, h.deps.sql)).toBeNull();

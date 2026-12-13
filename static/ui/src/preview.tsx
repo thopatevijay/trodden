@@ -244,7 +244,7 @@ const samples: Record<string, () => Promise<SampleResponse>> = {
   seeding: () => Promise.resolve({ ok: true, state: 'seeding', key: 'TROD', done: 23, total: 52 }),
   ready: () => Promise.resolve({ ...READY, simulation: { available: true, size: 10, skips: 6, batch: null } }),
   confirm: () => Promise.resolve({ ...READY, simulation: { available: true, size: 10, skips: 6, batch: null } }),
-  simulateLocked: () => Promise.resolve({ ...READY, simulation: { available: false, reason: 'no_version' } }),
+  simulateLocked: () => Promise.resolve({ ...READY, simulation: { available: false, reason: 'no_version', size: 10, skips: 6 } }),
   simulating: () => Promise.resolve({ ...READY, simulation: { available: true, size: 10, skips: 6, batch: { state: 'running', done: 4, total: 10, failed: null } } }),
   simulated: () => Promise.resolve({ ...READY, simulation: { available: true, size: 10, skips: 6, batch: { state: 'done', done: 10, total: 10, failed: null } } }),
   simulateFailed: () => Promise.resolve({ ...READY, simulation: { available: true, size: 10, skips: 6, batch: { state: 'failed', done: 3, total: 10, failed: 'rate_limited' } } }),

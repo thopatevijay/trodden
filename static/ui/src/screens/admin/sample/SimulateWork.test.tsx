@@ -24,10 +24,11 @@ const button = (): HTMLButtonElement => screen.getByRole<HTMLButtonElement>('but
 describe('SimulateWork states (admin.md "Simulate new work")', () => {
   it('disabled before v1 is approved, with the visible reason as its description', async () => {
     const onSimulate = vi.fn();
-    const { container } = render(<SimulateWork simulation={{ available: false, reason: 'no_version' }} busy={false} onSimulate={onSimulate} />);
+    const { container } = render(<SimulateWork simulation={{ available: false, reason: 'no_version', size: 10, skips: 6 }} busy={false} onSimulate={onSimulate} />);
     expect(button().disabled).toBe(true);
     const reason = screen.getByText(t('admin.sample.simulateNeedsApproval'));
-    expect(button().getAttribute('aria-describedby')).toBe(reason.id);
+    const help = screen.getByText('Resolves 10 new sample refunds; 6 of them skip the legal check. Each one is then checked against the approved version.');
+    expect(button().getAttribute('aria-describedby')).toBe(`${reason.id} ${help.id}`);
     fireEvent.click(button());
     expect(onSimulate).not.toHaveBeenCalled();
     await expectAccessible(container);
@@ -52,10 +53,10 @@ describe('SimulateWork states (admin.md "Simulate new work")', () => {
     await expectAccessible(container);
   });
 
-  it('done: a status line, and the button starts the next batch', async () => {
+  it('done: a result line, and the button starts the next batch', async () => {
     const onSimulate = vi.fn();
     const { container } = render(<SimulateWork simulation={available({ state: 'done', done: 10, total: 10, failed: null })} busy={false} onSimulate={onSimulate} />);
-    expect(screen.getByRole('status').textContent).toBe(t('admin.sample.simulated', { count: 10 }));
+    expect(screen.getByText(t('admin.sample.simulated', { count: 10 }))).toBeTruthy();
     fireEvent.click(button());
     expect(onSimulate).toHaveBeenCalledTimes(1);
     await expectAccessible(container);
@@ -98,12 +99,18 @@ describe('on the admin page', () => {
     const { container } = render(<SampleWorkspace api={api} />);
     await act(() => Promise.resolve());
     expect(screen.getByText(t('admin.sample.simulating', { done: 2, total: 10 }))).toBeTruthy();
+    const live = container.querySelector('[aria-live="polite"]');
     await act(async () => void (await vi.advanceTimersByTimeAsync(POLL_MS)));
-    expect(screen.getByRole('status').textContent).toBe(t('admin.sample.simulated', { count: 10 }));
+    expect(screen.getByText(t('admin.sample.simulated', { count: 10 }))).toBeTruthy();
+    expect(live?.textContent).toBe(t('admin.sample.live.simulateFinished'));
+    button().focus();
     fireEvent.click(button());
     await act(() => Promise.resolve());
     expect(calls).toEqual(['status', 'status', 'simulate']);
     expect(screen.getByText(t('admin.sample.simulating', { done: 0, total: 10 }))).toBeTruthy();
+    // The pressed button is disabled now: focus moves to the progress block, and the start is announced.
+    expect(document.activeElement).toBe(container.querySelector('.simulate .progress'));
+    expect(live?.textContent).toBe(t('admin.sample.live.simulateStarted'));
     expect(screen.getByRole<HTMLButtonElement>('button', { name: t('admin.sample.remove') }).disabled).toBe(true);
     vi.useRealTimers();
     await expectAccessible(container);

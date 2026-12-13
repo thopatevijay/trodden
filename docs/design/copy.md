@@ -579,6 +579,8 @@ Defined in: `screens/admin.md`
 | `admin.sample.simulateFailed.body` | Stopped at {done, number} of {total, number}: {reason} |
 | `admin.sample.simulateFailed.stalled` | Trodden stopped hearing from the job that resolves the new cases. |
 | `admin.sample.error.noVersion` | Approve v1 of the sample procedure first. New work is only checked against an approved version. |
+| `admin.sample.live.simulateStarted` | Simulating new work started. |
+| `admin.sample.live.simulateFinished` | The new sample cases are resolved and queued for checking. |
 | `admin.sample.error.notReady` | The sample isn't ready. Reload to see where it is. |
 | `admin.sample.remove` | Remove sample |
 | `admin.sample.removeConfirm.title` | Remove the sample? |

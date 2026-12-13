@@ -372,6 +372,8 @@
   "admin.sample.live.started": "Creating the sample started.",
   "admin.sample.live.finished": "The sample is ready.",
   "admin.sample.live.removed": "The sample is removed.",
+  "admin.sample.live.simulateStarted": "Simulating new work started.",
+  "admin.sample.live.simulateFinished": "The new sample cases are resolved and queued for checking.",
   "admin.error.title": "Couldn't load settings",
   "admin.error.body": "Jira didn't respond in time. Try again.",
   "admin.sample.failed.reasonStalledRemove": "Trodden stopped hearing from the job that removes the sample."
