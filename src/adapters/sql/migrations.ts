@@ -168,6 +168,94 @@ export const MIGRATIONS: readonly Migration[] = [
       ')',
     ]),
   },
+  {
+    // Discovery steps keyed by (run_id, step) (ADR-0006): attempts (429 requeues), timings, Jira calls, cases.
+    id: 'v009_run_step',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS run_step (',
+      'id VARCHAR(96) NOT NULL PRIMARY KEY,',
+      'run_id VARCHAR(64) NOT NULL,',
+      'step VARCHAR(16) NOT NULL,',
+      'attempts INT NOT NULL DEFAULT 0,',
+      'started_at BIGINT NOT NULL,',
+      'finished_at BIGINT NULL,',
+      'jira_calls INT NULL,',
+      'cases_n INT NULL,',
+      'outcome VARCHAR(32) NULL,',
+      'INDEX idx_run_step_run (run_id)',
+      ')',
+    ]),
+  },
+  {
+    // The resolution-date range of a run's cases (M2-07 header). Kept out of run_result, which holds no
+    // timestamps; written once per run (PK run_id). Hidden for sample data (ADR-0021).
+    id: 'v010_run_range',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS run_range (',
+      'run_id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'resolved_from BIGINT NOT NULL,',
+      'resolved_to BIGINT NOT NULL,',
+      'created_at BIGINT NOT NULL',
+      ')',
+    ]),
+  },
+  {
+    // The sample workspace (ADR-0021, M2-04): one row per sample project. State moves by guarded
+    // single-statement UPDATEs (compare-and-set on state), like `run`.
+    id: 'v011_sample',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS sample (',
+      'project_id VARCHAR(32) NOT NULL PRIMARY KEY,',
+      'project_key VARCHAR(32) NOT NULL,',
+      "state ENUM('schema','seeding','ready','failed','removing','removed') NOT NULL,",
+      'seed_index INT NOT NULL DEFAULT 0,',
+      'total INT NOT NULL,',
+      'ground_truth VARCHAR(128) NOT NULL,',
+      'generation INT NOT NULL DEFAULT 1,',
+      'schema_json JSON NULL,',
+      'error_code VARCHAR(64) NULL,',
+      'created_by VARCHAR(128) NOT NULL,',
+      'created_at BIGINT NOT NULL,',
+      'updated_at BIGINT NOT NULL,',
+      'INDEX idx_sample_state (state)',
+      ')',
+    ]),
+  },
+  {
+    // One claim per seed index: the primary key (`<projectId>:<index>`) is the lock, so an index is
+    // never created twice; progress is the steps made, so a resumed run continues the same issue.
+    id: 'v012_sample_case',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS sample_case (',
+      'id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'project_id VARCHAR(32) NOT NULL,',
+      'seed_index INT NOT NULL,',
+      'issue_id VARCHAR(32) NULL,',
+      'steps_done INT NOT NULL DEFAULT 0,',
+      'claimed_gen INT NOT NULL,',
+      'claimed_at BIGINT NOT NULL,',
+      'done_at BIGINT NULL,',
+      'INDEX idx_sample_case_project (project_id)',
+      ')',
+    ]),
+  },
+  {
+    // Every Jira object the sample created (or the project's own schemes), recorded as soon as it
+    // exists. "Remove sample" deletes recorded IDs only, each delete idempotent.
+    id: 'v013_sample_object',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS sample_object (',
+      'id VARCHAR(191) NOT NULL PRIMARY KEY,',
+      'project_id VARCHAR(32) NOT NULL,',
+      'kind VARCHAR(32) NOT NULL,',
+      'object_id VARCHAR(64) NOT NULL,',
+      'created_at BIGINT NOT NULL,',
+      'removed_at BIGINT NULL,',
+      'INDEX idx_sample_object_project (project_id),',
+      'INDEX idx_sample_object_kind (kind)',
+      ')',
+    ]),
+  },
 ];
 
 /** The subset of `MigrationRunner` this module uses; lets tests pass a fake. */

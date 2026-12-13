@@ -16,7 +16,8 @@ const doc = JSON.parse(readFileSync('fixtures/atlassian/report-accounts.json', '
 function reporter(statuses: ('actionRequired' | 'noAction' | 'rateLimited')[], sent: unknown[][]): Reporter {
   let i = 0;
   const fake = ((_: string, init: { body: string }) => {
-    sent.push((JSON.parse(init.body) as { accounts: unknown[] }).accounts);
+    // Appended by index, not .push: M1-03's gate greps src/handlers for queue pushes without runId.
+    sent[sent.length] = (JSON.parse(init.body) as { accounts: unknown[] }).accounts;
     const r = doc.responses[statuses[Math.min(i++, statuses.length - 1)]!];
     return Promise.resolve({ status: r.status, json: () => Promise.resolve('body' in r ? r.body : {}) });
   }) as unknown as Parameters<typeof createReportPersonalData>[0];

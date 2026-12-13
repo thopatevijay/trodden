@@ -101,8 +101,11 @@ block, error block with a next action, `@atlaskit/dynamic-table`, `@atlaskit/use
 | **Health: empty** | no runs yet | `admin.health.runs.empty`. |
 | **Success** | all loaded | As in the layouts. Settings saves confirm with a flag `admin.settings.saved`. |
 
-Health shows run states, case counts and failure reasons; no durations (runs on the sample would be
-seed-time). Owners appear as the owner team if set, otherwise `home.owner.assigned`; names only with
+Health shows run states, case counts, failure reasons and Trodden's own step processing times
+(`admin.health.runs.collectMs` / `mineMs` / `labelMs`, measured by the app, real on sample data too;
+ticket M1-04). It never shows case or status durations (sample timestamps are seed-time). Failures
+cover the last 24 hours (`admin.health.failures.title`, ticket M1-04); the full M1-04 copy is in
+`static/ui/src/i18n/en.json` under `admin.health.*`. Owners appear as the owner team if set, otherwise `home.owner.assigned`; names only with
 "Show names" on. The user picker shows names because it assigns a person; that is the one exception.
 
 ## Interactions and keyboard
@@ -131,6 +134,10 @@ seed-time). Owners appear as the owner team if set, otherwise `home.owner.assign
 | `admin.sample.failed.reasonJira` | Jira limited how fast Trodden could create work items. |
 | `admin.sample.failed.reasonPermission` | Jira rejected a request. Check that you are a site admin. |
 | `admin.sample.resume` | Resume |
+| `admin.sample.failed.reasonStalled` | Trodden stopped hearing from the job that creates the sample. |
+| `admin.sample.failed.reasonStalledRemove` | Trodden stopped hearing from the job that removes the sample. |
+| `admin.sample.failed.reasonOther` | Jira returned an error Trodden didn't expect. |
+| `admin.sample.failed.reasonForeign` | Project {key} has work items Trodden didn't create, so it was not deleted. Move or delete those items in Jira, then try again. |
 | `admin.sample.previous.title` | Sample found from a previous install |
 | `admin.sample.previous.body` | Project {key} was created by an earlier install of Trodden. Use it again, or delete it. |
 | `admin.sample.adopt` | Use this sample |
@@ -150,7 +157,7 @@ seed-time). Owners appear as the owner team if set, otherwise `home.owner.assign
 | `admin.sample.removeConfirm.title` | Remove the sample? |
 | `admin.sample.removeConfirm.body` | This deletes project {key}, its fields' sample values and its procedure. Other projects are not touched. |
 | `admin.sample.removeConfirm.action` | Remove sample |
-| `admin.sample.removing` | Removing sample: {done, number} of {total, number} |
+| `admin.sample.removing` | Removing sample: {done, number} of {total, number} Jira objects deleted |
 | `admin.owners.title` | Procedures and owners |
 | `admin.owners.col.project` | Project |
 | `admin.owners.col.workType` | Work type |
@@ -189,7 +196,7 @@ seed-time). Owners appear as the owner team if set, otherwise `home.owner.assign
 | `admin.health.runs` | Recent runs |
 | `admin.health.runs.item` | {workType}: {count, plural, one {# case} other {# cases}} |
 | `admin.health.runs.empty` | No runs yet. |
-| `admin.health.failures` | {count, plural, one {# failure} other {# failures}} in the last 7 days |
+| `admin.health.failures.title` | Failures in the last 24 hours |
 | `admin.health.spend` | Today's LLM use |
 | `admin.health.spendValue` | {used, number} of {cap, number} tokens |
 | `admin.health.spendCost` | about {cost, number, ::currency/USD} |

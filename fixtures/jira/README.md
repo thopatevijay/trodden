@@ -34,3 +34,7 @@ issues seeded through the API. See `docs/evidence/jira-points.md`.
 
 The no-Browse projects (`TRODJRX`, `TRODJRY`, `TRODJRZ`, ids 10215–10217) and their permission
 scheme were deleted after recording. `TRODJR` is kept on the dev site for M1-03.
+| `M1-03-project-statuses.json` | **asUser** | recorded by M1-03 (2026-12-12): `GET /project/10214/statuses`, every issue type's statuses `{id, name, statusCategory}` (trimmed to the fields read). Status names resolved when read, as the viewer (ADR-0024), with `read:jira-work` only |
+| `M2-07-issue-bulkfetch-as-user.json` | **asUser** | recorded by M2-07 (2026-12-12) through the spike's `evidence` op: `POST /issue/bulkfetch` `fields: [summary]` on TRODJR-60/59/58 plus `99999999`: 3 issues; **a non-existent ID is simply absent** (`issueErrors: []`) |
+| `M2-07-issue-bulkfetch-as-app.json` | asApp | the same plus TRODJR-57 (`66480`): 4 issues, `99999999` absent. Replayed with the user recording, TRODJR-57 models an issue the app finds but the user is not shown |
+| `M2-08-user-assignable-search.json`, `M2-08-user-assignable-search-empty.json` | **asUser** | recorded by M2-08 (2026-12-13) through the spike's `usersearch` op: `GET /user/assignable/search?project=TRODJR` returns 10 accounts, **2 of them `accountType: "app"`** (the picker must drop them); a query matching nobody returns `[]` (needs `read:jira-user`) |

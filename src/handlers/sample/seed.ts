@@ -1,0 +1,180 @@
+import { AdminError } from '../../adapters/jira/admin';
+import { createSampleIssue, issueStatus, searchSampleIssues, setOption, transitionIssue, type FoundSampleIssue } from '../../adapters/jira/sample-issues';
+import {
+  claimCase,
+  heartbeat,
+  listCases,
+  markCaseDone,
+  reclaimCase,
+  setCaseIssue,
+  setStepsDone,
+  transitionSample,
+  type SampleCaseRow,
+  type SampleRow,
+} from '../../adapters/sql/sample';
+import { SAMPLE_LABEL, SEED_PROPERTY, isComplete, planCase, reconcileStepsDone, remainingSteps, stepsDoneFromActivity, type CaseSpec } from '../../domain/sample/plan';
+import { TRANSITION_IDS, activityOfStatus, parseSampleSchema, type SampleSchema } from '../../domain/sample/schema';
+import { logEvent, type SampleDeps } from './deps';
+
+/**
+ * One seed round of the `sample-queue` consumer (M2-04): claims the next cases, creates and walks
+ * them a few at a time, records progress after every transition, then requeues `{ projectId }`
+ * until all are done. Team is set before each transition (BL-01 7653265181). Cases run in parallel
+ * across issues; each case's own calls are sequential, far under the per-issue write limit
+ * (20 per 2 s, M0-03), which is how ~50 cases fit the reset budget (BL-01 7653265359).
+ */
+
+export const SEED_CONCURRENCY = 6;
+/** A round stops starting work after this; the function's timeout is far above it. */
+export const SEED_ROUND_MS = 120_000;
+/** 429: requeue after Jira's Retry-After, bounded so the stall detector never fires on a live run. */
+export const MAX_RETRY_DELAY_S = 120;
+
+interface Round {
+  readonly deps: SampleDeps;
+  readonly row: SampleRow;
+  readonly schema: SampleSchema;
+  readonly deadline: number;
+  done: number;
+  /** Cases this round created or moved; a round that moves nothing fails instead of looping. */
+  moved: number;
+  found: Promise<Map<number, FoundSampleIssue>> | null;
+}
+
+const outOfTime = (r: Round): boolean => r.deps.now() > r.deadline;
+
+/** Issues already in Jira by seed index (one search per round, only when a claim lost its issue). */
+function existing(r: Round): Promise<Map<number, FoundSampleIssue>> {
+  r.found ??= searchSampleIssues(r.deps.app, r.row.projectId, SAMPLE_LABEL, SEED_PROPERTY).then((all) => {
+    const map = new Map<number, FoundSampleIssue>();
+    for (const i of all) if (i.index !== null && !map.has(i.index)) map.set(i.index, i);
+    return map;
+  });
+  return r.found;
+}
+
+function issueFields(schema: SampleSchema, spec: CaseSpec): Record<string, unknown> {
+  const f = schema.fields;
+  const first = spec.steps[0];
+  const out: Record<string, unknown> = {};
+  if (spec.amount !== null) out[f.amount.id] = spec.amount;
+  if (spec.accountType !== null) out[f.accountType.id] = { id: f.accountType.options[spec.accountType] };
+  if (first !== undefined) out[f.team.id] = { id: f.team.options[first.team] };
+  return out;
+}
+
+async function create(r: Round, spec: CaseSpec): Promise<string> {
+  const { schema, row } = r;
+  const issueId = await createSampleIssue(r.deps.app, {
+    projectId: row.projectId,
+    issueTypeId: spec.kind === 'refund' ? schema.issueTypeId : schema.otherIssueTypeId,
+    summary: spec.summary,
+    label: SAMPLE_LABEL,
+    fields: issueFields(schema, spec),
+    property: { key: SEED_PROPERTY, value: { index: spec.index, sampleProjectId: row.projectId } },
+  });
+  await setCaseIssue(row.projectId, spec.index, issueId, 0, r.deps.sql);
+  return issueId;
+}
+
+/** The issue and its progress for a case, creating the issue if this run owns the claim; `null` = skip. */
+async function prepare(r: Round, spec: CaseSpec, c: SampleCaseRow | undefined): Promise<{ issueId: string; stepsDone: number } | null> {
+  const { deps, row, schema } = r;
+  if (c === undefined) {
+    if (!(await claimCase(row.projectId, spec.index, row.generation, deps.now(), deps.sql))) return null;
+    return { issueId: await create(r, spec), stepsDone: 0 };
+  }
+  if (c.issueId === null) {
+    const hit = (await existing(r)).get(spec.index);
+    if (hit !== undefined) {
+      const stepsDone = stepsDoneFromActivity(spec, activityOfStatus(schema, hit.statusId));
+      await setCaseIssue(row.projectId, spec.index, hit.issueId, stepsDone, deps.sql);
+      return { issueId: hit.issueId, stepsDone };
+    }
+    if (!(await reclaimCase(row.projectId, spec.index, c.claimedGen, row.generation, deps.now(), deps.sql))) return null;
+    return { issueId: await create(r, spec), stepsDone: 0 };
+  }
+  const current = activityOfStatus(schema, await issueStatus(deps.app, c.issueId));
+  const stepsDone = reconcileStepsDone(spec, c.stepsDone, current);
+  if (stepsDone !== c.stepsDone) await setStepsDone(row.projectId, spec.index, stepsDone, deps.sql);
+  return { issueId: c.issueId, stepsDone };
+}
+
+/** Creates (or continues) one case; `true` when it is complete. */
+async function seedCase(r: Round, spec: CaseSpec, c: SampleCaseRow | undefined): Promise<boolean> {
+  const { deps, row, schema } = r;
+  const ready = await prepare(r, spec, c);
+  if (ready === null) return false;
+  r.moved++;
+  let { stepsDone } = ready;
+  for (const step of remainingSteps(spec, stepsDone)) {
+    if (outOfTime(r)) return false;
+    await setOption(deps.app, ready.issueId, schema.fields.team.id, schema.fields.team.options[step.team] ?? '');
+    await transitionIssue(deps.app, ready.issueId, TRANSITION_IDS[step.activity]);
+    stepsDone++;
+    await setStepsDone(row.projectId, spec.index, stepsDone, deps.sql);
+  }
+  if (!isComplete(spec, stepsDone)) return false;
+  await markCaseDone(row.projectId, spec.index, deps.now(), deps.sql);
+  r.done++;
+  await heartbeat(row.projectId, r.done, deps.now(), deps.sql);
+  return true;
+}
+
+/** Runs `work` over `items` with at most `limit` in flight; the first error stops new work and rethrows. */
+async function pool<T>(items: readonly T[], limit: number, work: (item: T) => Promise<unknown>): Promise<void> {
+  let next = 0;
+  let failed: unknown = null;
+  const lane = async (): Promise<void> => {
+    while (failed === null && next < items.length) {
+      const item = items[next++] as T;
+      try {
+        await work(item);
+      } catch (err: unknown) {
+        failed ??= err;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, lane));
+  if (failed !== null) throw failed instanceof Error ? failed : new Error('seed failed');
+}
+
+export type RoundResult = 'ready' | 'requeued' | 'failed' | 'skipped';
+
+async function fail(deps: SampleDeps, row: SampleRow, code: string): Promise<RoundResult> {
+  await transitionSample(row.projectId, { from: ['seeding'], to: 'failed', errorCode: code, now: deps.now() }, deps.sql);
+  logEvent(deps, 'sample-seed', 'sample_seed_failed', { projectId: row.projectId, code });
+  return 'failed';
+}
+
+/** One round for a sample in `seeding`. Errors become a resumable `failed`; a 429 requeues with a delay. */
+export async function seedRound(deps: SampleDeps, row: SampleRow): Promise<RoundResult> {
+  const schema = parseSampleSchema(row.schemaJson === null ? null : (JSON.parse(row.schemaJson) as unknown));
+  if (schema === null) return fail(deps, row, 'other');
+  const cases = new Map((await listCases(row.projectId, deps.sql)).map((c) => [c.seedIndex, c]));
+  const r: Round = { deps, row, schema, deadline: deps.now() + SEED_ROUND_MS, done: [...cases.values()].filter((c) => c.done).length, moved: 0, found: null };
+  const pending = Array.from({ length: row.total }, (_, i) => i).filter((i) => cases.get(i)?.done !== true);
+  try {
+    await pool(pending, SEED_CONCURRENCY, async (i) => {
+      const spec = planCase(i);
+      if (spec !== null && !outOfTime(r)) await seedCase(r, spec, cases.get(i));
+    });
+  } catch (err: unknown) {
+    if (err instanceof AdminError && err.code === 'rate_limited') {
+      await heartbeat(row.projectId, r.done, deps.now(), deps.sql);
+      await deps.push({ projectId: row.projectId }, Math.min(MAX_RETRY_DELAY_S, Math.max(5, err.retryAfter ?? 10)));
+      logEvent(deps, 'sample-seed', 'sample_seed_rate_limited', { projectId: row.projectId, delaySec: err.retryAfter ?? undefined });
+      return 'requeued';
+    }
+    return fail(deps, row, err instanceof AdminError ? err.code : 'other');
+  }
+  logEvent(deps, 'sample-seed', 'sample_seed_round', { projectId: row.projectId, cases: r.done, count: row.total });
+  if (r.done >= row.total) {
+    await transitionSample(row.projectId, { from: ['seeding'], to: 'ready', now: deps.now() }, deps.sql);
+    return 'ready';
+  }
+  if (r.moved === 0) return fail(deps, row, 'stalled');
+  await heartbeat(row.projectId, r.done, deps.now(), deps.sql);
+  await deps.push({ projectId: row.projectId });
+  return 'requeued';
+}

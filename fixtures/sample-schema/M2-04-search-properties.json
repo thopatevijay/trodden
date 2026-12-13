@@ -1,0 +1,61 @@
+{
+  "recorded": "2026-12-13",
+  "source": "M2-04 live run, dev site, as the site admin (browser session), scrubbed",
+  "request": {
+    "method": "POST",
+    "path": "/rest/api/3/search/jql",
+    "body": {
+      "jql": "project = 10218 AND labels = \"trodden-sample\" ORDER BY created ASC",
+      "fields": [
+        "status",
+        "resolution"
+      ],
+      "properties": [
+        "trodden.seed"
+      ],
+      "maxResults": 3
+    }
+  },
+  "status": 200,
+  "body": {
+    "issues": [
+      {
+        "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+        "id": "66484",
+        "self": "https://example.atlassian.net/rest/api/3/issue/66484",
+        "key": "TROD-1",
+        "properties": {
+          "trodden.seed": {
+            "index": 0,
+            "sampleProjectId": "10218"
+          }
+        },
+        "fields": {
+          "resolution": {
+            "self": "https://example.atlassian.net/rest/api/3/resolution/10000",
+            "id": "10000",
+            "description": "Work has been completed on this issue.",
+            "name": "Done"
+          },
+          "status": {
+            "self": "https://example.atlassian.net/rest/api/3/status/10002",
+            "description": "",
+            "iconUrl": "https://example.atlassian.net/",
+            "name": "Done",
+            "id": "10002",
+            "statusCategory": {
+              "self": "https://example.atlassian.net/rest/api/3/statuscategory/3",
+              "id": 3,
+              "key": "done",
+              "colorName": "green",
+              "name": "Done"
+            }
+          }
+        }
+      }
+    ],
+    "isLast": false,
+    "nextPageToken": "npt-01"
+  },
+  "note": "trimmed to the first of 3 issues; the cursor is scrubbed"
+}

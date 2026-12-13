@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { canBrowse, isProjectAdmin, isSiteAdmin } from '../adapters/permissions';
 import type { ProjectId } from '../domain/ids';
-import { GUARD, NOT_FOUND, guarded, notFound, requireBrowse, requireProjectAdmin, requireSiteAdmin, type Permissions } from './guard';
+import { GUARD, NOT_FOUND, guarded, notFound, requireBrowse, requireDiscoveryStarter, requireProjectAdmin, requireSiteAdmin, type Permissions } from './guard';
 
 vi.mock('@forge/api', () => ({ default: { asUser: () => ({ requestJira: () => Promise.reject(new Error('no live calls')) }) }, route: () => '' }));
 
@@ -50,5 +52,36 @@ describe('guards', () => {
   it('a permission failure (no access) also answers NOT_FOUND', async () => {
     const failing: Permissions = { canBrowse: () => Promise.resolve(new Set()), isProjectAdmin: () => Promise.resolve(false), isSiteAdmin: () => Promise.resolve(false) };
     expect(await guarded('site_admin', () => ({ ok: true }), () => failing)(req('10000'))).toBe(NOT_FOUND);
+  });
+});
+
+describe('discovery_starter (ADR-0011 amendment: project admin or Jira admin)', () => {
+  const ctx = { accountId: '557058:abc' as never, projectId: '10214' as ProjectId };
+  const recorded = JSON.parse(readFileSync('fixtures/jira/permissions-check-granted.json', 'utf8')) as { response: { status: number; body: unknown } };
+  /** The real adapter answering every check from M0-03's recorded response (BROWSE 10214 yes; ADMINISTER_PROJECTS []; global []). */
+  const recordedPerms = (): Permissions => {
+    const transport = () => Promise.resolve({ status: recorded.response.status, json: () => Promise.resolve(recorded.response.body) });
+    return { canBrowse: (ids) => canBrowse(ids, { transport }), isProjectAdmin: (id) => isProjectAdmin(id, { transport }), isSiteAdmin: () => isSiteAdmin({ transport }) };
+  };
+
+  it('denies the recorded user: can browse, but neither project admin nor Jira admin', async () => {
+    expect(await requireDiscoveryStarter(ctx, recordedPerms())).toBe(false);
+    expect(await guarded('discovery_starter', () => ({ ok: true }), recordedPerms)(req('10214'))).toBe(NOT_FOUND);
+  });
+
+  it('allows a project admin', async () => {
+    expect(await requireDiscoveryStarter(ctx, perms(['10214'], ['10214'], false))).toBe(true);
+  });
+
+  it('allows a Jira admin who is not a project admin', async () => {
+    expect(await requireDiscoveryStarter(ctx, perms(['10214'], [], true))).toBe(true);
+  });
+
+  it('still needs BROWSE: a Jira admin without Browse on the project is denied', async () => {
+    expect(await requireDiscoveryStarter(ctx, perms([], ['10214'], true))).toBe(false);
+  });
+
+  it('project_admin keeps its meaning: a Jira admin alone is not a project admin', async () => {
+    expect(await requireProjectAdmin(ctx, perms(['10214'], [], true))).toBe(false);
   });
 });

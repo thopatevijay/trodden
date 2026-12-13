@@ -149,6 +149,31 @@ const EXPECTED: Readonly<Record<string, { columns: string[]; primaryKey: string;
     unique: [['idem_key']],
     indexes: [['kind', 'created_at']],
   },
+  run_step: {
+    columns: ['id', 'run_id', 'step', 'attempts', 'started_at', 'finished_at', 'jira_calls', 'cases_n', 'outcome'],
+    primaryKey: 'id',
+    unique: [],
+    indexes: [['run_id']],
+  },
+  run_range: { columns: ['run_id', 'resolved_from', 'resolved_to', 'created_at'], primaryKey: 'run_id', unique: [], indexes: [] },
+  sample: {
+    columns: ['project_id', 'project_key', 'state', 'seed_index', 'total', 'ground_truth', 'generation', 'schema_json', 'error_code', 'created_by', 'created_at', 'updated_at'],
+    primaryKey: 'project_id',
+    unique: [],
+    indexes: [['state']],
+  },
+  sample_case: {
+    columns: ['id', 'project_id', 'seed_index', 'issue_id', 'steps_done', 'claimed_gen', 'claimed_at', 'done_at'],
+    primaryKey: 'id',
+    unique: [],
+    indexes: [['project_id']],
+  },
+  sample_object: {
+    columns: ['id', 'project_id', 'kind', 'object_id', 'created_at', 'removed_at'],
+    primaryKey: 'id',
+    unique: [],
+    indexes: [['project_id'], ['kind']],
+  },
 };
 
 const RESERVED = ['procedure', 'check', 'order', 'key', 'index', 'group'];

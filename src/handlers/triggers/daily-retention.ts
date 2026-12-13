@@ -1,6 +1,7 @@
 import { deleteExpiredBatch, RETENTION_BATCH } from '../../adapters/sql/privacy';
 import type { ClientOptions } from '../../adapters/sql/client';
 import { retentionCutoff } from '../../domain/privacy/retention';
+import { consoleSink, logLine } from '../../adapters/log';
 
 /**
  * Daily scheduled trigger (ADR-0026): deletes `agent_read` audit rows older than 90 days, in
@@ -26,7 +27,7 @@ export interface RetentionResult {
 }
 
 export async function runRetention(deps: RetentionDeps = {}): Promise<RetentionResult> {
-  const { now = Date.now, client = {}, budgetMs = RETENTION_BUDGET_MS, batch = RETENTION_BATCH, log = console.log } = deps;
+  const { now = Date.now, client = {}, budgetMs = RETENTION_BUDGET_MS, batch = RETENTION_BATCH, log = consoleSink } = deps;
   const started = now();
   const cutoff = retentionCutoff(started);
   let deleted = 0;
@@ -41,7 +42,7 @@ export async function runRetention(deps: RetentionDeps = {}): Promise<RetentionR
       break;
     }
   }
-  log(JSON.stringify({ event: 'retention', deleted, batches, done, ms: now() - started }));
+  log(logLine('info', 'retention', { deleted, batches, done, ms: now() - started }));
   return { deleted, batches, done };
 }
 

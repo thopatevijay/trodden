@@ -1,0 +1,233 @@
+import { describe, expect, it, vi } from 'vitest';
+import { AdminError } from '../../adapters/jira/admin';
+import { getSample, listCases } from '../../adapters/sql/sample';
+import { SAMPLE_TOTAL, planCase } from '../../domain/sample/plan';
+import { parseSampleSchema, type SampleSchema } from '../../domain/sample/schema';
+import { adoptSample, loadSample, removeSample, resumeSample, sampleStatus } from '../sample/actions';
+import { harness, type Harness } from '../sample/deps.testkit';
+import { response } from '../sample/jira.testkit';
+import { SEED_ROUND_MS } from '../sample/seed';
+import { runSampleJob } from './sample-seed';
+
+vi.mock('@forge/api', () => ({ default: {}, assumeTrustedRoute: (p: string) => p }));
+vi.mock('@forge/events', () => ({ Queue: class {} }));
+
+const ADMIN = '712020:admin';
+const PROJECT = '10202';
+
+/** Runs the consumer on every queued event until the queue is empty (or `max` events). */
+async function drain(h: Harness, max = 50): Promise<string[]> {
+  const results: string[] = [];
+  for (let i = 0; i < max && h.pushes.length > 0; i++) {
+    const next = h.pushes.shift();
+    if (next !== undefined) results.push(await runSampleJob(h.deps, { body: { ...next.body } }));
+  }
+  return results;
+}
+
+async function loaded(): Promise<{ h: Harness; schema: SampleSchema }> {
+  const h = harness();
+  await loadSample(h.deps, ADMIN);
+  const schema = parseSampleSchema(JSON.parse((await getSample(PROJECT, h.deps.sql))?.schemaJson ?? 'null'));
+  if (schema === null) throw new Error('no schema');
+  return { h, schema };
+}
+
+function seedIndexes(h: Harness): number[] {
+  return [...h.site.issues.values()].map((i) => (i.properties['trodden.seed'] as { index: number }).index).sort((a, b) => a - b);
+}
+
+describe('sample-seed consumer', () => {
+  it('seeds 50 resolved cases and the 2 demo items, tagged, with Team set before every transition', async () => {
+    const { h, schema } = await loaded();
+    const results = await drain(h);
+    expect(results.at(-1)).toBe('ready');
+    expect(await sampleStatus(h.deps)).toEqual({ ok: true, state: 'ready', key: 'TROD', cases: 50, workType: 'Refund over policy limit' });
+    // The Validation Gate greps the Forge log for "sample-seed"; lines carry IDs and counts only.
+    expect(h.logs.filter((l) => l.includes('"step":"sample-seed"')).length).toBeGreaterThan(0);
+    expect(h.logs.join('\n')).not.toMatch(/Refund over policy|Vendor payment/);
+    const issues = [...h.site.issues.values()];
+    expect(issues).toHaveLength(SAMPLE_TOTAL);
+    expect(seedIndexes(h)).toEqual([...Array(SAMPLE_TOTAL).keys()]);
+    expect(issues.every((i) => i.labels.includes('trodden-sample') && (i.properties['trodden.seed'] as { sampleProjectId: string }).sampleProjectId === PROJECT)).toBe(true);
+    expect(issues.filter((i) => i.resolved)).toHaveLength(50);
+    for (const issue of issues) {
+      const spec = planCase((issue.properties['trodden.seed'] as { index: number }).index);
+      if (spec === null) throw new Error('spec');
+      // Each step: team:<option> immediately before status:<status> (BL-01 7653265181).
+      const expected = spec.steps.slice(1).flatMap((s) => [`team:${schema.fields.team.options[s.team] ?? ''}`, `status:${schema.statusIds[s.activity]}`]);
+      expect(issue.log).toEqual(expected);
+      expect(issue.issueTypeId).toBe(spec.kind === 'refund' ? schema.issueTypeId : schema.otherIssueTypeId);
+    }
+    const demo = issues.find((i) => i.fields.summary === 'Refund over policy limit: $720 Enterprise account');
+    expect(demo).toMatchObject({ resolved: false });
+    expect(demo?.fields[schema.fields.amount.id]).toBe(720);
+    expect(issues.find((i) => i.fields.summary === 'Vendor payment exception')).toMatchObject({ resolved: false, statusId: schema.statusIds.received });
+  });
+
+  it('every queued body is exactly { projectId } (AC 4)', async () => {
+    const { h } = await loaded();
+    const seen: unknown[] = [];
+    for (let i = 0; i < 50 && h.pushes.length > 0; i++) {
+      const next = h.pushes.shift();
+      if (next === undefined) break;
+      seen.push(next.body);
+      await runSampleJob(h.deps, { body: next.body });
+    }
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.every((b) => JSON.stringify(b) === JSON.stringify({ projectId: PROJECT }))).toBe(true);
+  });
+
+  it('a run killed halfway resumes to exactly 50 resolved cases with no duplicate seed index', async () => {
+    const { h } = await loaded();
+    let writes = 0;
+    // Kill the run after ~half the writes: the next transition throws like a dead invocation would.
+    h.site.failWhen = (q) => (q.path.endsWith('/transitions') && ++writes > 160 ? new Error('consumer killed') : null);
+    await drain(h);
+    expect((await sampleStatus(h.deps)) as { state: string }).toMatchObject({ state: 'failed', during: 'seeding' });
+    const before = h.site.issues.size;
+    expect(before).toBeGreaterThan(10);
+    expect(before).toBeLessThan(SAMPLE_TOTAL);
+    h.site.failWhen = null;
+    expect(await resumeSample(h.deps)).toMatchObject({ state: 'seeding' });
+    expect((await getSample(PROJECT, h.deps.sql))?.generation).toBe(3);
+    expect((await drain(h)).at(-1)).toBe('ready');
+    expect(seedIndexes(h)).toEqual([...Array(SAMPLE_TOTAL).keys()]);
+    expect([...h.site.issues.values()].filter((i) => i.resolved)).toHaveLength(50);
+  });
+
+  it('a stalled run (no heartbeat for 5 min) shows failed and resumes; a transition made before the crash is not repeated', async () => {
+    const { h, schema } = await loaded();
+    let moves = 0;
+    // The round runs out of time after 60 transitions (the clock jumps past its 2-minute budget).
+    h.site.failWhen = (q) => {
+      if (q.path.endsWith('/transitions') && ++moves === 60) h.clock += SEED_ROUND_MS;
+      return null;
+    };
+    expect(await runSampleJob(h.deps, { body: { projectId: PROJECT } })).toBe('requeued');
+    h.site.failWhen = null;
+    h.pushes.length = 0;
+    // Simulate a crash between a transition and its SQL record: move one unfinished case on in Jira only.
+    const cases = await listCases(PROJECT, h.deps.sql);
+    h.clock += 6 * 60_000;
+    expect(await sampleStatus(h.deps)).toMatchObject({ state: 'failed', reason: 'stalled' });
+    const open = cases.find((c) => !c.done && c.issueId !== null);
+    if (open?.issueId) {
+      const spec = planCase(open.seedIndex);
+      const next = spec?.steps[open.stepsDone + 1];
+      const issue = h.site.issues.get(open.issueId);
+      if (issue && next) issue.statusId = schema.statusIds[next.activity];
+    }
+    await resumeSample(h.deps);
+    expect((await drain(h)).at(-1)).toBe('ready');
+    expect(seedIndexes(h)).toEqual([...Array(SAMPLE_TOTAL).keys()]);
+  });
+
+  it('a claim whose issue was created but not recorded adopts that issue instead of creating a second one', async () => {
+    const { h } = await loaded();
+    // Index 0 is created in Jira, then the run dies before setCaseIssue: the recorded claim has no issue.
+    let killed = false;
+    h.site.failWhen = (q) => {
+      if (!killed && q.method === 'POST' && q.path === '/rest/api/3/issue') {
+        killed = true;
+        return null;
+      }
+      return killed && q.method !== 'POST' && q.path !== '/rest/api/3/search/jql' && !q.path.startsWith('/rest/api/3/project') ? new Error('killed') : null;
+    };
+    await runSampleJob(h.deps, { body: { projectId: PROJECT } });
+    h.site.failWhen = null;
+    h.pushes.length = 0;
+    await resumeSample(h.deps);
+    expect((await drain(h)).at(-1)).toBe('ready');
+    expect(seedIndexes(h)).toEqual([...Array(SAMPLE_TOTAL).keys()]);
+  });
+
+  it('a 429 requeues { projectId } after Retry-After instead of failing', async () => {
+    const { h } = await loaded();
+    let once = true;
+    h.site.failWhen = (q) => (once && q.method === 'POST' && q.path === '/rest/api/3/issue' ? ((once = false), response(429, null, 7)) : null);
+    h.pushes.length = 0;
+    expect(await runSampleJob(h.deps, { body: { projectId: PROJECT } })).toBe('requeued');
+    expect(h.pushes).toEqual([{ body: { projectId: PROJECT }, delay: 7 }]);
+    expect((await getSample(PROJECT, h.deps.sql))?.state).toBe('seeding');
+  });
+
+  it('ignores a malformed or stale event', async () => {
+    const h = harness();
+    expect(await runSampleJob(h.deps, { body: { projectId: 'DROP TABLE' } })).toBe('skipped');
+    expect(await runSampleJob(h.deps, { body: { projectId: '123' } })).toBe('skipped');
+    expect(h.site.transport.calls).toEqual([]);
+  });
+});
+
+describe('remove and adopt', () => {
+  it('Remove deletes the project first, then the recorded objects in M0-02 order; a second load takes the freed key', async () => {
+    const { h } = await loaded();
+    await drain(h);
+    expect(await removeSample(h.deps, ADMIN)).toMatchObject({ state: 'removing', key: 'TROD' });
+    expect((await drain(h)).at(-1)).toBe('ready');
+    expect(await sampleStatus(h.deps)).toEqual({ ok: true, state: 'removed', key: 'TROD' });
+    const kinds = h.site.deleted.map((p) => /^\/rest\/api\/3\/(\w+)/.exec(p)?.[1]);
+    expect(kinds[0]).toBe('project');
+    expect(kinds.indexOf('workflowscheme')).toBeLessThan(kinds.indexOf('workflow'));
+    expect(kinds.indexOf('workflow')).toBeLessThan(kinds.indexOf('statuses'));
+    expect(kinds.indexOf('statuses')).toBeLessThan(kinds.indexOf('field'));
+    expect(h.site.deleted.filter((p) => p.startsWith('/rest/api/3/field/'))).toHaveLength(3);
+    expect(h.site.projects.size).toBe(0);
+    expect(h.site.issues.size).toBe(0);
+    expect(await loadSample(h.deps, ADMIN)).toMatchObject({ state: 'seeding', key: 'TROD' });
+  });
+
+  it('a project delete that times out is retried, and the retry finds it gone (live run: 52 items)', async () => {
+    const { h } = await loaded();
+    await drain(h);
+    let first = true;
+    h.site.failWhen = (q) => {
+      if (first && q.method === 'DELETE' && q.path.startsWith('/rest/api/3/project/')) {
+        first = false;
+        h.site.projects.clear();
+        return new AdminError('timeout', null, q.path);
+      }
+      return null;
+    };
+    await removeSample(h.deps, ADMIN);
+    const next = h.pushes.shift();
+    expect(await runSampleJob(h.deps, { body: { projectId: next?.body.projectId } })).toBe('requeued');
+    expect(h.pushes.at(-1)).toEqual({ body: { projectId: PROJECT }, delay: 15 });
+    expect((await drain(h)).at(-1)).toBe('ready');
+    expect(await sampleStatus(h.deps)).toEqual({ ok: true, state: 'removed', key: 'TROD' });
+  });
+
+  it('Remove refuses to delete a project holding items Trodden did not create', async () => {
+    const { h } = await loaded();
+    await drain(h);
+    const first = [...h.site.issues.values()][0];
+    if (first) first.labels = [];
+    await removeSample(h.deps, ADMIN);
+    await drain(h);
+    expect(await sampleStatus(h.deps)).toMatchObject({ state: 'failed', reason: 'foreign_items', during: 'removing' });
+    expect(h.site.deleted).toEqual([]);
+  });
+
+  it('after a reinstall (SQL gone), the tagged project is offered for Adopt; adopting it is ready with no new issues', async () => {
+    const { h } = await loaded();
+    await drain(h);
+    const reinstalled = harness();
+    Object.assign(reinstalled.site, { projects: h.site.projects, issues: h.site.issues });
+    expect(await sampleStatus(reinstalled.deps)).toEqual({ ok: true, state: 'previous', key: 'TROD', canAdopt: true });
+    expect(await adoptSample(reinstalled.deps, ADMIN)).toMatchObject({ state: 'ready', key: 'TROD' });
+    expect(reinstalled.site.transport.calls.filter((c) => c.method === 'POST' && c.path === '/rest/api/3/issue')).toEqual([]);
+    expect((await listCases(PROJECT, reinstalled.deps.sql)).filter((c) => c.done)).toHaveLength(SAMPLE_TOTAL);
+  });
+
+  it('after a reinstall, "Delete it" removes the previous project from its recorded objects', async () => {
+    const { h } = await loaded();
+    await drain(h);
+    const reinstalled = harness();
+    Object.assign(reinstalled.site, { projects: h.site.projects, issues: h.site.issues });
+    expect(await removeSample(reinstalled.deps, ADMIN)).toMatchObject({ state: 'removing', key: 'TROD' });
+    await drain(reinstalled);
+    expect(await sampleStatus(reinstalled.deps)).toEqual({ ok: true, state: 'removed', key: 'TROD' });
+    expect(h.site.projects.size).toBe(0);
+  });
+});

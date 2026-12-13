@@ -65,7 +65,7 @@ sample (seeds history on empty sites)         audit (append-only, every module w
 | 8 | LLM role | Haiku 5.5, forced tool call, schema-validated; wording and proposals only; deterministic fallback | [0008](adr/0008-llm-for-wording-only.md) |
 | 9 | Agent surfaces | `action` + `rovo:skill` + `rovo:agent` + `rovo:mcp` + `skill.md` + Teamwork Graph document; procedure returned as data | [0009](adr/0009-agent-surfaces.md) |
 | 10 | Frontend | Custom UI (React 18, Vite, Atlaskit); CSP; display conditions; i18n; axe | [0010](adr/0010-custom-ui.md) |
-| 11 | Authorization | IDs only from Forge context; admin creates and assigns; owner/admin approves; BROWSE for reads; "not found" on no access | [0011](adr/0011-authorization.md) |
+| 11 | Authorization | IDs only from Forge context; admin creates and assigns; owner/admin approves; BROWSE for reads; "not found" on no access. Amended: project admin or Jira admin may start discovery | [0011](adr/0011-authorization.md) |
 | 12 | Untrusted text | Comments, SOP text, status and field names are data; caps; per-item acceptance; envelopes | [0012](adr/0012-untrusted-text.md) |
 | 13 | Agent governance | Read-only agent; owner approval as the human gate; per-install token cap; kill switch | [0013](adr/0013-agent-governance.md) |
 | 14 | Evals | Noise-level precision/recall; injection fixtures; trajectory eval; offline pm4py cross-check | [0014](adr/0014-evals.md) |

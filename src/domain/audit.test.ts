@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AUDIT_KINDS, IDEM_KEY_MAX, agentReadKey, approvalKey, driftDecisionKey, minuteBucket, publicationKey } from './audit';
+import { AUDIT_KINDS, IDEM_KEY_MAX, agentReadKey, approvalKey, driftDecisionKey, minuteBucket, ownerKey, publicationKey, retireKey } from './audit';
 
 describe('audit idempotency keys', () => {
   it('are deterministic and kind-prefixed', () => {
@@ -23,6 +23,11 @@ describe('audit idempotency keys', () => {
   });
 
   it('lists the kinds', () => {
-    expect(AUDIT_KINDS).toEqual(['approval', 'drift_decision', 'publication', 'agent_read']);
+    expect(AUDIT_KINDS).toEqual(['approval', 'drift_decision', 'publication', 'agent_read', 'owner', 'retire']);
+  });
+
+  it('owner and retire keys (M2-08)', () => {
+    expect(ownerKey('proc-1', 'acc-07', 29_000_000)).toBe('owner:proc-1:acc-07:29000000');
+    expect(retireKey('proc-1', 29_000_000)).toBe('retire:proc-1:29000000');
   });
 });

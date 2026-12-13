@@ -24,7 +24,7 @@ wording only through a spec change, so the specs and the catalogue stay in step.
 - **What is not here:** example data in the wireframes (work-type names such as "Refund over policy
   limit", status names, team names, case keys, amounts) is Jira data shown at read time, not
   catalogue text.
-- **Never in any string:** percentages of cases or of compliance; durations; credit to the AI or the
+- **Never in any string:** percentages of cases or of compliance; case or status durations (Trodden's own step processing times on the admin health panel are the one exception, M1-04); credit to the AI or the
   LLM for finding anything (the LLM "suggests wording" or "suggests a match"); person names by
   default.
 
@@ -214,7 +214,7 @@ Defined in: `components.md`
 
 | Key | English |
 |---|---|
-| `error.runId` | Run {runId} |
+| `error.runId` | Run ID: {runId} |
 
 ## `accept.*`
 
@@ -634,3 +634,92 @@ Defined in: `screens/admin.md`
 | `admin.twg.step3` | Come back here and press Retry under Pending publications. |
 | `admin.error.title` | Couldn't load settings |
 | `admin.error.body` | Jira didn't respond in time. Try again. |
+
+## Walking skeleton (M1-03; replaced by the draft review screen in M2-07)
+
+| Key | English |
+|---|---|
+| `run.stage.collectingStart` | Reading resolved work |
+| `skeleton.steps.title` | Steps |
+| `skeleton.edges.title` | Transitions |
+| `skeleton.edges.row` | {from} then {to} |
+| `skeleton.edges.cases` | {count, plural, one {# case} other {# cases}} |
+| `skeleton.noAction` | A project admin can find the procedure. |
+| `skeleton.empty.body` | Choose a work type below and find its procedure. Trodden reads its resolved work and shows each step with the cases behind it. |
+
+In M1-03 the empty state for a project or Jira admin uses `skeleton.empty.body` with no `home.empty.create` action, because owner assignment arrives with `admin.md` (M2-08); each row offers `home.row.find` directly.
+
+## Draft review additions (M2-07)
+
+Keys the M2-07 build needed beyond the M0-09 catalogue. Same rules: ICU plurals, untrusted text is passed as a value, and every number is formatted in the viewer's locale.
+
+| Key | English |
+|---|---|
+| `draft.meta.range` | Resolved between {from} and {to} |
+| `draft.meta.labelLlm` | Wording by Claude Haiku |
+| `draft.meta.labelJira` | Wording from status names |
+| `draft.signal.guidance` | Try a work type with more resolved items, or ask an admin to load the sample workspace. |
+| `draft.noPath.title` | No common path yet |
+| `draft.noPath.body` | {variants, plural, one {# path} other {# different paths}} across {count, plural, one {# case} other {# cases}}, and none is followed by enough of them to be the procedure. |
+| `run.stage.collected` | Read {count, plural, one {# resolved item} other {# resolved items}} |
+| `path.rework` | Reopened in {count, plural, one {# case} other {# cases}} |
+| `path.branch.summary` | {condition} → {step} · {n, number} of {total, number} |
+| `path.branch.ownerDecidesCount` | {step} · {n, number} of {total, number} |
+| `path.branch.counter` | {count, plural, one {# counter-example} other {# counter-examples}} |
+| `cond.gt` | {field} > {value} |
+| `cond.gte` | {field} ≥ {value} |
+| `cond.lt` | {field} < {value} |
+| `cond.lte` | {field} ≤ {value} |
+| `cond.eq` | {field} = {value} |
+| `cond.in` | {field} is one of {values} |
+| `cond.and` | {a} and {b} |
+| `evidence.notVisible` | {count, plural, one {# case is} other {# cases are}} not visible to you |
+| `evidence.deleted` | {count, plural, one {# case was} other {# cases were}} deleted |
+| `evidence.stillCounted` | Still counted from when the procedure was found. |
+| `evidence.page` | Page {page, number} of {pages, number} |
+| `evidence.prev` | Previous |
+| `evidence.next` | Next |
+| `evidence.loading` | Loading cases… |
+| `evidence.error` | Couldn't load these cases. |
+| `evidence.counterTitle` | Counter-examples |
+| `evidence.matchedSkipped` | Matched the condition but skipped this step: {count, number} |
+| `evidence.tookUnmatched` | Took this step without matching: {count, number} |
+| `draft.meta.rangeOne` | Resolved on {date} |
+| `path.branch.when` (changed) | When {condition}. The condition is built from `cond.*` with locale-formatted values, so one key covers numeric, currency and categorical rules. |
+| `draft.meta.labelLlmSome` | Wording by Claude Haiku for {n, number} of {total, plural, one {# step} other {# steps}}. The rest show Jira names. |
+| `path.branch.otherCases` | Other cases |
+
+## Approval and versioning additions (M2-08)
+
+| Key | English |
+|---|---|
+| `approve.success.body` | Agents now get v{version} for this work type. |
+| `diff.reworded` | Reworded |
+| `diff.rule` | Condition changed |
+| `diff.support` | Count changed |
+| `diff.team` | Team changed |
+| `diff.reordered` | Moved |
+| `diff.side` | {label} · {n, number} of {total, number} |
+| `diff.ownerDecides` | Owner decides |
+| `path.wordingAria` | Wording for {label} |
+| `path.wordingSave` | Save wording |
+| `path.wordingError` | Use one line of up to 80 characters. |
+| `owner.label` | Owner: {owner} |
+| `owner.none` | No owner yet |
+| `owner.erased` | a removed account |
+| `owner.searchLabel` | Search people |
+| `owner.searchEmpty` | No people match. |
+| `owner.searchError` | Couldn't search people. |
+| `owner.searching` | Searching… |
+| `owner.saveError` | Couldn't save the owner. Try again. |
+| `history.open` | History |
+| `history.back` | Back to the draft |
+| `history.loading` | Loading versions |
+| `history.current` | Current |
+| `history.retired` | Retired. Agents get no approved procedure until a new version is approved. |
+| `draft.approveBarAria` | Approve |
+| `draft.edits` | {count, plural, one {# change} other {# changes}} since the draft |
+| `history.detail.approved` (changed) | Approved by {role} on {date} at {time}. Date and time are formatted with Intl in the viewer's time zone. |
+| `history.version.label` | v{version} |
+| `path.actions` | Actions |
+| `draft.approved.readOnly` | This draft is approved as v{version}. Approved versions can't be edited; find the procedure again to start a new version. |

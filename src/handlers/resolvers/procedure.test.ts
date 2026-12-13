@@ -1,0 +1,178 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it, vi } from 'vitest';
+import { replay, TRODJR, TRODJR_PROJECT, type Route } from '../../adapters/jira/replay';
+import { memoryRunStore } from '../../adapters/sql/runs.fake';
+import { sqliteDb } from '../../adapters/sql/sqlite.testkit';
+import type { AccountId, ProjectId } from '../../domain/ids';
+import { GUARD, guarded, NOT_FOUND, type Permissions } from '../guard';
+import { RESOLVERS } from './index';
+import { approve, assignOwner, getProcedure, previewApproval, retire, searchUsers, versions, type ApprovePreview, type ProcedureDeps, type VersionsView } from './procedure';
+
+vi.mock('@forge/api', () => ({ default: {}, assumeTrustedRoute: (p: string) => p, route: () => '' }));
+vi.mock('@forge/sql', () => ({ sql: {}, migrationRunner: {} }));
+vi.mock('@forge/events', () => ({ Queue: class {} }));
+vi.mock('@forge/kvs', () => ({ kvs: {} }));
+
+const OWNER = 'acc-02' as AccountId;
+const ADMIN = 'acc-01' as AccountId;
+const OTHER = 'acc-09' as AccountId;
+const FIELDS: Route = (r) => (r.path === '/rest/api/3/field' ? 'P8-fields.json' : null);
+const USERS: Route = (r) => (r.path.startsWith('/rest/api/3/user/assignable/search') ? 'M2-08-user-assignable-search.json' : null);
+const ctx = (accountId: AccountId) => ({ accountId, projectId: TRODJR_PROJECT as ProjectId });
+const RESULT = readFileSync('fixtures/runs/TRODJR-run-result.json', 'utf8');
+
+/** A drafted TRODJR run (the recorded run_result) in the run store, its procedure owned by OWNER in SQL. */
+async function setup(admins: readonly string[] = [ADMIN]) {
+  const sql = sqliteDb();
+  const store = memoryRunStore();
+  const procedureId = await store.ensureProcedure(TRODJR_PROJECT, '10002', ADMIN, 1);
+  sql.db.exec(`INSERT INTO work_procedure (id, project_id, issue_type_id, owner_account_id, created_by, created_at, retired_at) VALUES ('${procedureId}', '${TRODJR_PROJECT}', '10002', '${OWNER}', '${ADMIN}', 1, NULL)`);
+  await store.insertRun({ id: 'run-trodjr', procedureId, startedBy: ADMIN, at: 1 });
+  await store.writeResult('run-trodjr', RESULT, 2);
+  for (const [from, to] of [['queued', 'collecting'], ['collecting', 'mining'], ['mining', 'labelling'], ['labelling', 'drafted']] as const) await store.transition('run-trodjr', from, to, 3);
+  let t = 10_000;
+  const perms = (who: () => string): Permissions => ({ canBrowse: (ids) => Promise.resolve(new Set(ids)), isProjectAdmin: () => Promise.resolve(admins.includes(who())), isSiteAdmin: () => Promise.resolve(false) });
+  let viewer = ADMIN as string;
+  const deps: ProcedureDeps = {
+    client: { driver: sql.driver },
+    store,
+    perms: () => perms(() => viewer),
+    userJira: replay(...TRODJR, FIELDS, USERS),
+    settings: () => Promise.resolve({ showNames: false }),
+    names: () => Promise.resolve(new Map()),
+    audit: { driver: sql.driver },
+    now: () => (t += 60_000),
+  };
+  const as = (who: AccountId) => {
+    viewer = who;
+    return ctx(who);
+  };
+  return { sql, store, deps, procedureId, as };
+}
+
+describe('procedure.approve', () => {
+  it('the owner approves v1 from base 0: one version row, its audit twin, and n = 1', async () => {
+    const { deps, sql, as } = await setup();
+    const res = await approve({ payload: { runId: 'run-trodjr', baseN: 0, edits: { wording: { 'status:10002': 'Refund closed' } } } }, as(OWNER), deps);
+    expect(res).toEqual({ ok: true, n: 1 });
+    const [row] = sql.all<{ n: number; approved_by: string; from_cases: number; run_id: string; base_n: number; steps_json: string }>('SELECT * FROM version');
+    expect(row).toMatchObject({ n: 1, approved_by: OWNER, from_cases: 60, run_id: 'run-trodjr', base_n: 0 });
+    expect((JSON.parse(row?.steps_json ?? '{}') as { steps: { key: string; label: { owner: string | null } }[] }).steps.find((s) => s.key === 'status:10002')?.label.owner).toBe('Refund closed');
+    expect(sql.all<{ idem_key: string; kind: string; version_n: number }>('SELECT idem_key, kind, version_n FROM audit')).toEqual([{ idem_key: expect.stringMatching(/^approval:proc-\d+:1$/) as string, kind: 'approval', version_n: 1 }]);
+  });
+
+  it('two approvals from the same baseN: the second is STALE_DRAFT with the current n', async () => {
+    const { deps, as } = await setup();
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps)).toEqual({ ok: true, n: 1 });
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(ADMIN), deps)).toEqual({ ok: false, error: 'STALE_DRAFT', current: 1 });
+  });
+
+  it('neither owner nor admin: not found, nothing written; a payload projectId is ignored', async () => {
+    const { deps, sql, as } = await setup();
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0, projectId: '10016' } }, as(OTHER), deps)).toBe(NOT_FOUND);
+    expect(sql.all('SELECT * FROM version')).toEqual([]);
+    // Another context project cannot reach the run, whatever the payload says.
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0, projectId: TRODJR_PROJECT } }, { accountId: OWNER, projectId: '10016' as ProjectId }, deps)).toBe(NOT_FOUND);
+  });
+
+  it('rejects bad edits: label over 80 characters, a newline, an unknown step key; and a bad baseN', async () => {
+    const { deps, sql, as } = await setup();
+    const ask = (edits: unknown, baseN: unknown = 0) => approve({ payload: { runId: 'run-trodjr', baseN, edits } }, as(OWNER), deps);
+    expect(await ask({ wording: { 'status:10002': 'x'.repeat(81) } })).toEqual({ ok: false, error: 'bad_request', reason: 'label_too_long' });
+    expect(await ask({ wording: { 'status:10002': 'a\nb' } })).toEqual({ ok: false, error: 'bad_request', reason: 'label_not_plain' });
+    expect(await ask({ wording: { 'status:999': 'x' } })).toEqual({ ok: false, error: 'bad_request', reason: 'unknown_step' });
+    expect(await ask({ rejected: ['status:10032', 'status:10033', 'status:10002', 'status:3'] })).toEqual({ ok: false, error: 'bad_request', reason: 'nothing_to_approve' });
+    expect(await ask({}, -1)).toEqual({ ok: false, error: 'bad_request', reason: 'bad_base' });
+    expect(sql.all('SELECT * FROM version')).toEqual([]);
+  });
+});
+
+describe('procedure.assignOwner', () => {
+  it('a project admin assigns the owner: one row update and an owner audit row', async () => {
+    const { deps, sql, as, procedureId } = await setup();
+    expect(await assignOwner({ payload: { procedureId, accountId: 'acc-07' } }, as(ADMIN), deps)).toEqual({ ok: true });
+    expect(sql.all<{ owner_account_id: string }>('SELECT owner_account_id FROM work_procedure')).toEqual([{ owner_account_id: 'acc-07' }]);
+    expect(sql.all<{ idem_key: string }>('SELECT idem_key FROM audit').map((r) => r.idem_key)).toEqual([expect.stringMatching(new RegExp(`^owner:${procedureId}:acc-07:\\d+$`)) as string]);
+  });
+
+  it('a non-admin (even the owner) gets not found through the project_admin guard; nothing changes', async () => {
+    const { deps, sql, as, procedureId } = await setup();
+    const perms = (): Permissions => ({ canBrowse: (ids) => Promise.resolve(new Set(ids)), isProjectAdmin: () => Promise.resolve(false), isSiteAdmin: () => Promise.resolve(false) });
+    const resolver = guarded('project_admin', (req, c) => assignOwner(req, c, deps), perms);
+    const res = await resolver({ payload: { procedureId, accountId: 'acc-07', projectId: TRODJR_PROJECT }, context: { accountId: OWNER, extension: { project: { id: TRODJR_PROJECT } } } });
+    expect(res).toBe(NOT_FOUND);
+    expect(await assignOwner({ payload: { procedureId, accountId: 'acc-07' } }, as(OWNER), deps)).toBe(NOT_FOUND);
+    expect(sql.all<{ owner_account_id: string }>('SELECT owner_account_id FROM work_procedure')).toEqual([{ owner_account_id: OWNER }]);
+    expect(RESOLVERS['procedure.assignOwner']?.[GUARD]).toBe('project_admin');
+    expect(RESOLVERS['procedure.searchUsers']?.[GUARD]).toBe('project_admin');
+  });
+
+  it('owner search lists active people only (recorded), for admins only', async () => {
+    const { deps, as } = await setup();
+    const res = (await searchUsers({ payload: { query: 'u' } }, as(ADMIN), deps)) as { ok: true; users: unknown[] };
+    expect(res.users).toHaveLength(8);
+    expect(await searchUsers({ payload: { query: 'u' } }, as(OWNER), deps)).toBe(NOT_FOUND);
+  });
+});
+
+describe('procedure.retire, getCurrent and procedure.get', () => {
+  it('retire → no current version; approve v2 → current 2 and not retired', async () => {
+    const { deps, as, procedureId } = await setup();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
+    expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)).toMatchObject({ baseN: 1, current: 1, currentRunId: 'run-trodjr', currentApproval: { approver: { kind: 'you' }, fromCases: 60 }, retired: false });
+    expect(await retire({ payload: { procedureId } }, as(OTHER), deps)).toBe(NOT_FOUND);
+    expect(await retire({ payload: { procedureId } }, as(OWNER), deps)).toEqual({ ok: true });
+    expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)).toMatchObject({ baseN: 1, current: null, retired: true });
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 1 } }, as(ADMIN), deps)).toEqual({ ok: true, n: 2 });
+    expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)).toMatchObject({ baseN: 2, current: 2, retired: false });
+  });
+
+  it('get gives the viewer role and the owner as a role (names off), never the owner account ID', async () => {
+    const { deps, as } = await setup();
+    const owner = await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps);
+    expect(owner).toMatchObject({ owner: { kind: 'you' }, viewer: { canApprove: true, canAssign: false, role: 'owner' } });
+    const other = await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OTHER), deps);
+    expect(other).toMatchObject({ owner: { kind: 'role', role: 'owner' }, viewer: { canApprove: false, canAssign: false, role: 'user' } });
+    expect(JSON.stringify(other)).not.toContain(OWNER);
+  });
+});
+
+describe('procedure.preview and procedure.versions', () => {
+  it('preview summarises the version to approve and its changes from the current one', async () => {
+    const { deps, as } = await setup();
+    const first = (await previewApproval({ payload: { runId: 'run-trodjr', edits: { rejected: ['status:3'] } } }, as(OWNER), deps)) as ApprovePreview;
+    expect(first).toMatchObject({ ok: true, next: 1, baseN: 0, N: 60, counts: { steps: 3, splits: 0, exceptions: 0, rejected: 1 }, wording: { llm: 0, owner: 0, jira: 3 }, changes: [] });
+    expect(first.steps.map((s) => [s.number, s.label])).toEqual([[1, 'Backlog'], [2, 'Selected for Development'], [3, 'Done']]);
+    const all = (await previewApproval({ payload: { runId: 'run-trodjr', edits: { wording: { 'status:3': 'Work on it' } } } }, as(OWNER), deps)) as ApprovePreview;
+    // Path order: the branch step follows its decision step, unnumbered, with its branch's own count.
+    expect(all.steps.map((s) => [s.number, s.label, s.n, s.N])).toEqual([[1, 'Backlog', 60, 60], [2, 'Selected for Development', 60, 60], [null, 'Work on it', 30, 60], [3, 'Done', 60, 60]]);
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0, edits: { rejected: ['status:3'] } } }, as(OWNER), deps);
+    const second = (await previewApproval({ payload: { runId: 'run-trodjr', edits: { wording: { 'status:10002': 'Refund closed' } } } }, as(OWNER), deps)) as ApprovePreview;
+    expect(second.changes.map((c) => [c.kind, c.step, c.before?.label ?? null, c.after?.label ?? null])).toEqual([
+      ['added', 'In Progress', null, 'In Progress'],
+      ['reworded', 'Done', 'Done', 'Refund closed'],
+    ]);
+    expect(await previewApproval({ payload: { runId: 'run-trodjr' } }, as(OTHER), deps)).toBe(NOT_FOUND);
+  });
+
+  it('versions lists newest first with approver roles and the diff of the last two', async () => {
+    const { deps, as, procedureId } = await setup();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
+    await approve({ payload: { runId: 'run-trodjr', baseN: 1, edits: { wording: { 'status:10032': 'Logged' } } } }, as(ADMIN), deps);
+    const v = (await versions({ payload: { procedureId } }, as(OTHER), deps)) as VersionsView;
+    expect(v.versions.map((x) => [x.n, x.current, x.approver, x.fromCases])).toEqual([
+      [2, true, { kind: 'role', role: 'admin' }, 60],
+      [1, false, { kind: 'role', role: 'owner' }, 60],
+    ]);
+    expect(v.diff).toMatchObject({ from: 1, to: 2, rows: [{ kind: 'reworded', step: 'Backlog', before: { label: 'Backlog' }, after: { label: 'Logged' } }] });
+  });
+
+  it('versions without BROWSE is not found (the guard), and for another project too', async () => {
+    const { deps, procedureId } = await setup();
+    const noBrowse = (): Permissions => ({ canBrowse: () => Promise.resolve(new Set()), isProjectAdmin: () => Promise.resolve(false), isSiteAdmin: () => Promise.resolve(false) });
+    const resolver = guarded('browse', (req, c) => versions(req, c, deps), noBrowse);
+    expect(await resolver({ payload: { procedureId }, context: { accountId: OTHER, extension: { project: { id: TRODJR_PROJECT } } } })).toBe(NOT_FOUND);
+    expect(await versions({ payload: { procedureId } }, { accountId: OTHER, projectId: '10016' as ProjectId }, deps)).toBe(NOT_FOUND);
+    expect(RESOLVERS['procedure.versions']?.[GUARD]).toBe('browse');
+  });
+});

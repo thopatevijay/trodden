@@ -1,4 +1,5 @@
 // Throwaway M0-03 spike: setup, seeding and probes P1-P9. Not product code.
+import { sql } from '@forge/sql';
 import { Rec } from './http';
 
 export const KEY = 'TRODJR';
@@ -228,5 +229,51 @@ const p9: Op = async (r) => {
   return { burst: n, elapsedMs: Date.now() - t };
 };
 
-export const USER_OPS: Record<string, Op> = { setup, noBrowse, teardownNoBrowse, p5granted, p5denied, p5limit, p6, p7 };
-export const APP_OPS: Record<string, Op> = { create, walk, unassign, p1, p1cap, p2, p3, p4, p8, p9 };
+// ---------- M2-07: evidence lookup (issue bulkfetch, summary only; reads) ----------
+// asUser on three TRODJR issues plus an ID that does not exist; asApp on the same plus TRODJR-57, so a
+// replay can model an issue the user is not shown while the app still finds it.
+const EVIDENCE = ['66483', '66482', '66481', '99999999'];
+const evidenceUser: Op = async (r) => {
+  await r.req('POST', '/rest/api/3/issue/bulkfetch', { issueIdsOrKeys: EVIDENCE, fields: ['summary'] });
+  return {};
+};
+const evidenceApp: Op = async (r) => {
+  await r.req('POST', '/rest/api/3/issue/bulkfetch', { issueIdsOrKeys: [...EVIDENCE.slice(0, 3), '66480', EVIDENCE[3]], fields: ['summary'] });
+  return {};
+};
+
+// ---------- M2-08: Forge SQL responses for the guarded version insert (asApp; scratch table) ----------
+// Records what @forge/sql returns for the exact INSERT ... SELECT ... HAVING form: 1 row inserted, 0 rows
+// when the base_n guard misses, and the error a UNIQUE (procedure_id, n) collision raises.
+const SPIKE_DDL = 'CREATE TABLE IF NOT EXISTS spike_version (id VARCHAR(64) NOT NULL PRIMARY KEY, procedure_id VARCHAR(64) NOT NULL, n INT NOT NULL, base_n INT NOT NULL, CONSTRAINT uq_spike_version_procedure_n UNIQUE (procedure_id, n))';
+const GUARDED = 'INSERT INTO spike_version (id, procedure_id, n, base_n) SELECT ?, ?, COALESCE(MAX(n), 0) + 1, ? FROM spike_version WHERE procedure_id = ? HAVING COALESCE(MAX(n), 0) = ?';
+const errorShape = (e: unknown) => {
+  const o = e as Record<string, unknown>;
+  return { name: (e as Error)?.constructor?.name, code: o.code, message: o.message, suggestion: o.suggestion, context: o.context, responseDetails: o.responseDetails, keys: Object.keys(o) };
+};
+async function step(label: string, run: () => Promise<unknown>) {
+  try { return { label, ok: true, result: await run() }; } catch (e) { return { label, ok: false, error: errorShape(e) }; }
+}
+const sqlprobe: Op = async () => {
+  const p = `proc-${Date.now()}`;
+  const ins = (id: string, base: number) => sql.prepare(GUARDED).bindParams(id, p, base, p, base).execute();
+  return [
+    await step('ddl', () => sql.executeDDL(SPIKE_DDL)),
+    await step('guarded-insert-base0', () => ins(`${p}-a`, 0)),
+    await step('guarded-insert-base0-again', () => ins(`${p}-b`, 0)),
+    await step('guarded-insert-base1', () => ins(`${p}-c`, 1)),
+    await step('duplicate-key', () => sql.prepare('INSERT INTO spike_version (id, procedure_id, n, base_n) VALUES (?, ?, ?, ?)').bindParams(`${p}-d`, p, 1, 0).execute()),
+    await step('select-max', () => sql.prepare('SELECT MAX(n) AS n FROM spike_version WHERE procedure_id = ?').bindParams(p).execute()),
+    await step('update-zero', () => sql.prepare('UPDATE spike_version SET base_n = ? WHERE id = ?').bindParams(9, 'no-such-id').execute()),
+  ];
+};
+
+// M2-08: user search for the owner picker (asUser, read:jira-user).
+const usersearch: Op = async (r) => {
+  await r.req('GET', `/rest/api/3/user/assignable/search?project=${KEY}&maxResults=10`);
+  await r.req('GET', `/rest/api/3/user/assignable/search?project=${KEY}&query=zzzz-no-such-user&maxResults=10`);
+  return {};
+};
+
+export const USER_OPS: Record<string, Op> = { setup, noBrowse, teardownNoBrowse, p5granted, p5denied, p5limit, p6, p7, evidence: evidenceUser, usersearch };
+export const APP_OPS: Record<string, Op> = { create, walk, unassign, p1, p1cap, p2, p3, p4, p8, p9, evidence: evidenceApp, sqlprobe };

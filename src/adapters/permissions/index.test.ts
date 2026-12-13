@@ -51,7 +51,7 @@ describe('canBrowse', () => {
     const log = vi.fn();
     const allowed = await canBrowse(P('10000'), { transport: make(), timeoutMs: 20, log });
     expect(allowed.size).toBe(0);
-    expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toEqual({ event: 'permission_check_failed', check: 'browse', code });
+    expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toMatchObject({ level: 'warn', event: 'permission_check_failed', check: 'browse', code });
     expect(String(log.mock.calls[0]?.[0])).not.toContain('socket hang up');
   });
 });

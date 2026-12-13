@@ -47,7 +47,9 @@ name } }`, and the result is read from `tool_calls[0].function.arguments` (M0-04
 2. `src/adapters/kvs/settings.ts`: typed getters and setters for:
    - `killSwitch` (boolean)
    - `dailyTokenCap` (default from `docs/budget.md`, M0-00)
-   - the counter key `llm-tokens:<YYYY-MM-DD UTC>`
+   - the counter key `llm:tokens:<YYYY-MM-DD UTC>`: use `llmTokensKey(at)` and the `DailyTokens`
+     shape `{ tokensIn, tokensOut, calls }` from `src/adapters/kvs/store.ts` (M1-04; the health panel
+     reads exactly that key; BL-01 7649328500)
 
    The setters are site-admin only, enforced in the resolver.
 3. `src/domain/labelling/`:
