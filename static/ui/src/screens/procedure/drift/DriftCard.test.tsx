@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '../../../i18n/t';
 import { DriftCard } from './DriftCard';
 import type { Decision, DriftApi, DriftListView } from './driftApi';
+import { KEYS, LEGAL_ALERT } from './fixtures';
 import { WorkflowBanner } from './WorkflowBanner';
 
 afterEach(cleanup);
@@ -16,32 +17,6 @@ async function expectAccessible(container: HTMLElement): Promise<void> {
 
 const never = <T,>() => new Promise<T>(() => undefined);
 const flush = () => act(() => Promise.resolve());
-const KEYS = ['TROD-61', 'TROD-62', 'TROD-63', 'TROD-64', 'TROD-65', 'TROD-66'];
-
-/** The M3-05 shape: Legal check skipped in 6 of the last 10 cases since v1. */
-export const LEGAL_ALERT: DriftListView = {
-  ok: true,
-  procedureId: 'proc-1',
-  versionN: 1,
-  threshold: { k: 3, n: 10 },
-  alerts: [
-    {
-      id: 'alert-1',
-      deviationKey: 'skipped:status:10404',
-      kind: 'skipped',
-      label: 'Legal check',
-      statusId: '10404',
-      k: 6,
-      windowN: 10,
-      deviated: KEYS.map((key, i) => ({ id: String(70061 + i), key })),
-      followed: ['TROD-67', 'TROD-68', 'TROD-69', null].map((key, i) => ({ id: String(70067 + i), key })),
-      hidden: 1,
-    },
-  ],
-  rate: { conforming: 4, checked: 10, workflowChanged: 0, rate: 0.4 },
-  workflowChange: null,
-  canDecide: true,
-};
 
 function apiWith(view: DriftListView | (() => Promise<DriftListView>), decide: Partial<Pick<DriftApi, 'reconfirm' | 'exception' | 'revise'>> = {}) {
   const calls: string[] = [];
