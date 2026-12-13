@@ -18,7 +18,7 @@ export const LIFECYCLE_WAIT_MS = 20_000;
 export async function handler(event: LifecycleEvent): Promise<void> {
   const started = Date.now();
   const trigger = event.eventType ?? 'unknown';
-  const result = await ensureMigrated({ waitMs: LIFECYCLE_WAIT_MS });
+  const result = await ensureMigrated({ waitMs: LIFECYCLE_WAIT_MS, source: trigger });
   const ms = Date.now() - started;
   if (result.state === 'error') {
     log('error', 'migrations_failed', { code: result.error, ms, trigger });

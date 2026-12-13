@@ -48,7 +48,7 @@ export function forgeSampleDeps(): SampleDeps {
     app: forgeAdminTransport('app', 30_000),
     sql: {},
     push: forgePush(),
-    migrate: () => ensureMigrated(),
+    migrate: () => ensureMigrated({ source: 'sample' }),
     now: () => Date.now(),
     log: (line) => console.log(line),
   };
