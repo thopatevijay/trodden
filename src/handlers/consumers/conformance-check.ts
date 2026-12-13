@@ -12,6 +12,7 @@ import { buildCase } from '../../domain/history';
 import { parseIssueId, parseIssueTypeId, parseProjectId, type FieldId, type IssueId, type ProcedureId } from '../../domain/ids';
 import type { VersionSteps } from '../../domain/procedure/version';
 import { isCompound } from '../../domain/rules/condition';
+import { driftAfterCheck } from './drift-evaluate';
 import { jsonLog, MAX_DELAY_SEC } from './pipeline';
 
 /**
@@ -23,9 +24,9 @@ export const CONFORMANCE_QUEUE = 'conformance';
 export type ConformanceEvent = { readonly issueId: string };
 export type CheckOutcome = 'checked' | 'duplicate' | 'no_version' | 'before_approval' | 'not_found' | 'requeued' | 'failed';
 
-/** Called after a check is written; M3-04 fills it with drift evaluation. */
+/** Called after a check is written: drift evaluation (M3-04, `drift-evaluate.ts`). */
 export type AfterCheck = (procedureId: ProcedureId, versionN: number) => Promise<void>;
-export const afterCheck: AfterCheck = () => Promise.resolve();
+export const afterCheck: AfterCheck = driftAfterCheck;
 
 export interface ConformanceDeps {
   /** Raw Jira transport, as the app; wrapped with the counting client (5xx backoff, 429 → RateLimited). */

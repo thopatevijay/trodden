@@ -14,6 +14,9 @@ export const SQL = {
     'INSERT INTO conformance_check (id, issue_id, resolved_at, version_n, procedure_id, verdict, deviations_json, created_at) SELECT ?, ?, ?, ?, ?, ?, ?, ? FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM conformance_check WHERE issue_id = ? AND resolved_at = ? AND version_n = ?)',
   byVersion:
     'SELECT issue_id, resolved_at, verdict, deviations_json, created_at FROM conformance_check WHERE procedure_id = ? AND version_n = ? ORDER BY resolved_at ASC, issue_id ASC LIMIT ?',
+  /** The newest checks of a version (drift windows need only the last N per key). */
+  recent:
+    'SELECT issue_id, resolved_at, verdict, deviations_json, created_at FROM conformance_check WHERE procedure_id = ? AND version_n = ? ORDER BY resolved_at DESC, issue_id DESC LIMIT ?',
   verdicts: 'SELECT verdict, COUNT(*) AS c FROM conformance_check WHERE procedure_id = ? AND version_n = ? GROUP BY verdict',
   workflowChanged:
     "SELECT deviations_json, created_at FROM conformance_check WHERE procedure_id = ? AND version_n = ? AND verdict = 'workflow_changed' ORDER BY created_at ASC LIMIT 200",
@@ -24,6 +27,8 @@ export const SQL = {
 /** Issue IDs per `checked()` statement. */
 export const CHECKED_BATCH = 100;
 export const BY_VERSION_MAX = 1_000;
+/** Checks read for drift: far more than any window (N ≤ 50) needs. */
+export const RECENT_MAX = 500;
 
 /** `deviations_json`: IDs and keys only, never issue text (ADR-0012). */
 export interface CheckDetail {
@@ -70,6 +75,12 @@ const parseDetail = (raw: unknown): CheckDetail => {
 export async function checksByVersion(procedureId: ProcedureId, versionN: number, client: ClientOptions = {}, limit = BY_VERSION_MAX): Promise<CheckRow[]> {
   const rows = await query<{ issue_id: unknown; resolved_at: unknown; verdict: string; deviations_json: unknown; created_at: unknown }>(SQL.byVersion, [procedureId, versionN, limit], client);
   return rows.map((r) => ({ issueId: String(r.issue_id), resolvedAt: Number(r.resolved_at), verdict: r.verdict as Verdict, detail: parseDetail(r.deviations_json), createdAt: Number(r.created_at) }));
+}
+
+/** The newest `limit` checks of one version, returned oldest first. */
+export async function recentChecks(procedureId: ProcedureId, versionN: number, client: ClientOptions = {}, limit = RECENT_MAX): Promise<CheckRow[]> {
+  const rows = await query<{ issue_id: unknown; resolved_at: unknown; verdict: string; deviations_json: unknown; created_at: unknown }>(SQL.recent, [procedureId, versionN, limit], client);
+  return rows.map((r) => ({ issueId: String(r.issue_id), resolvedAt: Number(r.resolved_at), verdict: r.verdict as Verdict, detail: parseDetail(r.deviations_json), createdAt: Number(r.created_at) })).reverse();
 }
 
 /** The version's conformance rate, `workflow_changed` excluded. */
