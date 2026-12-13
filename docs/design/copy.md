@@ -496,7 +496,7 @@ Defined in: `screens/history.md`
 | `history.reads.col.reader` | On behalf of |
 | `history.reads.surface.rovo` | Rovo agent |
 | `history.reads.surface.mcp` | MCP client |
-| `history.reads.surface.skill` | skill.md |
+| `history.reads.surface.skill` | skill.md download |
 | `history.reads.anyUser` | a user |
 | `history.reads.noItem` | Not tied to a work item |
 | `history.reads.empty` | No agent has read this procedure in the last 90 days. |
@@ -520,14 +520,21 @@ Defined in: `screens/issue-panel.md`
 | `issuePanel.next.because` | Because {field} is {value} ({operator} {threshold}) |
 | `issuePanel.next.otherwise` | If not: {step} |
 | `issuePanel.next.last` | This is the last step. |
+| `issuePanel.steps` | Steps in v{version} |
+| `issuePanel.step.done` | Done |
+| `issuePanel.step.current` | Current step |
+| `issuePanel.step.upcoming` | Upcoming |
+| `issuePanel.step.skipped` | Not done yet |
+| `issuePanel.step.unnamed` | Status {id} |
 | `issuePanel.agents` | Agents |
-| `issuePanel.reads.item` | {surface} read v{version} at {time, time, short} |
-| `issuePanel.reads.itemDate` | {surface} read v{version} on {time, date, medium} at {time, time, short} |
+| `issuePanel.reads.item` | {surface} read v{version} at {time} |
+| `issuePanel.reads.itemDate` | {surface} read v{version} on {date} at {time} |
 | `issuePanel.reads.onBehalf` | for {name} |
 | `issuePanel.reads.none` | No agent has read the procedure for this item. |
 | `issuePanel.reads.more` | All agent reads |
 | `issuePanel.reads.error` | Couldn't load agent reads. |
 | `issuePanel.viewProcedure` | View procedure |
+| `issuePanel.empty.title` | No approved version yet |
 | `issuePanel.empty.body` | No version is approved for this work type yet, so agents are told there's no approved procedure. |
 | `issuePanel.empty.action` | Review draft |
 | `issuePanel.unknown.body` | This item is in {status}, which v{version} doesn't include. The workflow may have changed since v{version}. |

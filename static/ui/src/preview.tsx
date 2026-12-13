@@ -11,6 +11,8 @@
  * Approval (M2-08): draft-admin, draft-v2, draft-approved, draft-approve-{stale,forbidden,error,loading,submitting},
  * draft-owner-{searching,nomatch,searcherror,saveerror}, draft-history-{one,empty,error,loading}
  * (open the dialog or the history from the page).
+ * Issue panel (M2-12, `state=panel-…`): panel-approved, panel-skipped, panel-names, panel-older, panel-noreads,
+ * panel-changed, panel-noversion, panel-retired, panel-loading, panel-slow, panel-error, panel-notfound.
  */
 import '@atlaskit/css-reset';
 import 'virtual:trodden-tokens.css';
@@ -24,6 +26,9 @@ import trodjr from './pages/draft-review/fixtures/draft-get-trodjr.json';
 import type { DraftGet, Evidence } from './pages/draft-review/types';
 import type { ApprovePreview, BadRequest, DiffView, ReviewEdits, VersionsView } from './pages/draft-review/procedureTypes';
 import { ProjectPage } from './pages/ProjectPage';
+import { IssuePanel } from './pages/issue-panel';
+import { APPROVED, NO_READS, NO_VERSION, READ_AT, RETIRED, SKIPPED, WORKFLOW_CHANGED } from './pages/issue-panel/fixtures';
+import type { PanelApi, PanelView } from './pages/issue-panel/types';
 import { AdminPage } from './pages/admin/AdminPage';
 import type { SampleApi, SampleResponse } from './pages/admin/sampleApi';
 import type { KillSwitchApi, KillSwitchResponse } from './pages/admin/KillSwitch';
@@ -268,9 +273,27 @@ const killSwitchApi: KillSwitchApi = {
   set: kill === 'saveError' ? () => Promise.reject(new Error('preview')) : (on) => killAnswer(on),
 };
 
+const panels: Record<string, () => Promise<PanelView | { ok: false; error: 'not_found' }>> = {
+  'panel-approved': () => Promise.resolve({ ...APPROVED, lastAgentRead: { at: Date.now() - 5 * 60_000, surface: 'action', versionN: 1 } }),
+  'panel-skipped': () => Promise.resolve(SKIPPED),
+  'panel-names': () => Promise.resolve({ ...APPROVED, lastAgentRead: { at: Date.now() - 60_000, surface: 'mcp', versionN: 1, onBehalf: 'Priya Raman' } }),
+  'panel-older': () => Promise.resolve({ ...APPROVED, lastAgentRead: { at: READ_AT - 3 * 86_400_000, surface: 'skill_md', versionN: 1 } }),
+  'panel-noreads': () => Promise.resolve(NO_READS),
+  'panel-changed': () => Promise.resolve(WORKFLOW_CHANGED),
+  'panel-noversion': () => Promise.resolve(NO_VERSION),
+  'panel-retired': () => Promise.resolve(RETIRED),
+  'panel-loading': never,
+  'panel-slow': never,
+  'panel-error': () => Promise.reject(new Error('preview')),
+  'panel-notfound': () => Promise.resolve({ ok: false, error: 'not_found' }),
+};
+const panelApi: PanelApi = { get: panels[state] ?? never };
+
 createRoot(container).render(
   <StrictMode>
-    {admin ? (
+    {state.startsWith('panel-') ? (
+      <IssuePanel api={panelApi} timeZone="UTC" />
+    ) : admin ? (
       <AdminPage adminApi={adminApi} sampleApi={sampleApi} killSwitchApi={killSwitchApi} timeZone="UTC" />
     ) : state.startsWith('draft-') ? (
       <DraftReview api={draftApi()} runId="run-1" workType={state === 'draft-trodjr' || state === 'draft-fallback' ? 'Task' : 'Refund over policy limit'} issueTypeId="10002" canStart={state !== 'draft-readonly'} onBack={() => undefined} onRestart={() => undefined} />

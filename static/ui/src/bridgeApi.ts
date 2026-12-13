@@ -1,6 +1,7 @@
 import { invoke, router } from '@forge/bridge';
 import type { AdminApi, AdminHealth, Api, ListWorkTypes, NotFound, RunStatus, StartDiscovery } from './api';
 import type { DraftGet, Evidence } from './pages/draft-review/types';
+import type { PanelApi, PanelView } from './pages/issue-panel/types';
 import type { ApproveOutcome, ApprovePreview, BadRequest, ProcedureView, UserOption, VersionsView } from './pages/draft-review/procedureTypes';
 
 /** The live API through the Forge bridge. IDs come from the Forge context on the server, never from here. */
@@ -27,4 +28,9 @@ export const bridgeAdminApi: AdminApi = {
   open: (url) => {
     router.open(url).catch(() => undefined);
   },
+};
+
+/** The issue panel's API (M2-12): one call; the issue comes from the Forge context on the server. */
+export const bridgePanelApi: PanelApi = {
+  get: () => invoke<PanelView | NotFound>('panel.get', {}).then((r) => r as PanelView | NotFound),
 };
