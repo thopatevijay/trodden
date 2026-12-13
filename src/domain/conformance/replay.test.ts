@@ -94,7 +94,8 @@ describe('replay (hand-built version)', () => {
     const rejected = buildVersionSteps(buildDraft(LOG, { runId: 'run-1' as RunId, procedureId: 'p-1' as ProcedureId }) as Draft, { wording: {}, rejected: ['status:4'] });
     if (!rejected.ok) throw new Error(rejected.error);
     expect(replay(makeCase(914, ['1', '2', '4', '3', '9'], high), rejected.steps).deviations.map((d) => d.key)).toEqual(['extra:status:4']);
-    const { graph: _graph, ...legacy } = V;
+    const legacy: VersionSteps = { ...V };
+    delete (legacy as { graph?: unknown }).graph;
     expect(replay(makeCase(915, ['1', '2', '7', '3', '9'], low), legacy)).toMatchObject({ verdict: 'workflow_changed', unknownActivities: ['status:7'] });
     expect(replay(makeCase(916, ['1', '3', '2', '9'], low), legacy).deviations.map((d) => d.key)).toEqual(['order:status:2']);
   });

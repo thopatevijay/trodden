@@ -43,7 +43,7 @@ async function setup(approvedAt: number, routes: Route[] = [ISSUE_ROUTE, ...TROD
   const client = { driver: sql.driver };
   const procedureId = 'proc-trodjr' as ProcedureId;
   sql.db.exec(`INSERT INTO work_procedure (id, project_id, issue_type_id, owner_account_id, created_by, created_at) VALUES ('${procedureId}', '${TRODJR_PROJECT}', '${TRODJR_TASK}', 'acc-02', 'acc-01', 1)`);
-  const built = buildVersionSteps(RESULT.draft, { wording: {}, rejected: [] }, OBSERVED as never);
+  const built = buildVersionSteps(RESULT.draft, { wording: {}, rejected: [] }, OBSERVED);
   if (!built.ok) throw new Error(built.error);
   await approveVersion({ procedureId, baseN: 0, steps: built.steps, approvedBy: 'acc-02', approvedAt }, client);
   const pushed: { event: ConformanceEvent; delay: number | undefined }[] = [];
