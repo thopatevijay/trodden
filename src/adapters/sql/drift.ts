@@ -78,7 +78,7 @@ export interface FoundAlert extends AlertRow {
 /** One alert, only inside `procedureId` (already scoped to the context project by the caller). */
 export async function findAlert(alertId: string, procedureId: ProcedureId, client: ClientOptions = {}): Promise<FoundAlert | null> {
   const [r] = await query<Raw>(SQL.alert, [alertId, procedureId], client);
-  return r === undefined ? null : { ...toAlert(r), versionN: Number(r.version_n), resolution: r.resolution === null || r.resolution === undefined ? null : (String(r.resolution) as Resolution) };
+  return r === undefined ? null : { ...toAlert(r), versionN: Number(r.version_n), resolution: typeof r.resolution === 'string' ? (r.resolution as Resolution) : null };
 }
 
 /** The decisions so far on a version: each key's latest reconfirm or revise time, and its exceptions. */

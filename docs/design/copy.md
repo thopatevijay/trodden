@@ -276,7 +276,7 @@ Defined in: `screens/home.md`
 | `home.error.title` | Couldn't load procedures |
 | `home.error.body` | Jira didn't respond in time. Your procedures are safe. |
 | `home.partial.title` | Drift status couldn't load. Everything else is up to date. |
-| `home.partial.drift` | Unknown |
+| `home.partial.drift` | Drift unknown |
 | `home.live.drafted` | Draft ready for {workType} |
 
 ## `draft.*`
@@ -436,7 +436,7 @@ Defined in: `screens/drift.md`
 | `drift.confirm.reconfirm.title` | Reconfirm v{version}? |
 | `drift.confirm.reconfirm.body` | v{version} stays the approved procedure. This alert closes, and new work is still checked against v{version}. |
 | `drift.confirm.revise.title` | Revise to v{next}? |
-| `drift.confirm.revise.body` | A draft v{next} opens with this change proposed. Agents keep getting v{version} until you approve v{next}. |
+| `drift.confirm.revise.body` | Trodden finds the procedure again from resolved work, including the cases since v{version}. Review the draft and approve v{next}. Agents keep getting v{version} until you do. |
 | `drift.confirm.exception.title` | Mark as exception? |
 | `drift.confirm.exception.body` | v{version} stays the approved procedure. These {count, plural, one {# case} other {# cases}} won't count toward this alert again. |
 | `drift.exception.noteLabel` | Note (optional) |
@@ -461,6 +461,13 @@ Defined in: `screens/drift.md`
 | `drift.decide.conflict` | Someone already decided on this alert. Reload to see the outcome. |
 | `drift.error.title` | Couldn't load drift alerts |
 | `drift.error.body` | Jira didn't respond in time. Try again. |
+| `drift.title.wrongBranch` | {step} done when it didn't apply |
+| `drift.summary.wrongBranch` | {k, number} of the last {n, plural, one {# case} other {# cases}} resolved after v{version} was approved did {step}, although its condition didn't hold. |
+| `drift.rate` | {conforming, number} of {checked, plural, one {# case} other {# cases}} followed v{version} since it was approved. |
+| `drift.cases.hidden` | {count, plural, one {# case isn't} other {# cases aren't}} shown: deleted, or in a project you can't browse. They still count. |
+| `drift.decide.badNote` | The note must be plain text, up to 280 characters. |
+| `drift.section` | Drift |
+| `issuePanel.driftOpen` | Drift open on v{version} |
 
 ## `history.*`
 

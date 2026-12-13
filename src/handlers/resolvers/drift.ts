@@ -1,7 +1,7 @@
 import { Queue } from '@forge/events';
 import { forgeTransport, type JiraTransport } from '../../adapters/jira/http';
 import { statusNames } from '../../adapters/jira/issueTypes';
-import { issueRefs } from '../../adapters/jira/issues';
+import { issueRefs, type IssueRef } from '../../adapters/jira/issues';
 import { getDriftThreshold } from '../../adapters/kvs/settings';
 import { forgeKvs } from '../../adapters/kvs/store';
 import { appendAudit, type AuditDeps } from '../../adapters/sql/audit';
@@ -122,7 +122,10 @@ function labelFor(ref: string, v: VersionRow, names: ReadonlyMap<string, string>
 async function refsOf(ids: readonly string[], deps: DriftResolverDeps): Promise<Map<IssueId, string>> {
   const valid = ids.map((i) => parseIssueId(i)).filter((i): i is IssueId => i !== null);
   const out = new Map<IssueId, string>();
-  for (let i = 0; i < valid.length; i += 100) for (const [id, ref] of await issueRefs(deps.userJira, valid.slice(i, i + 100)).catch(() => new Map())) out.set(id, ref.key);
+  for (let i = 0; i < valid.length; i += 100) {
+    const refs = await issueRefs(deps.userJira, valid.slice(i, i + 100)).catch(() => new Map<IssueId, IssueRef>());
+    for (const [id, ref] of refs) out.set(id, ref.key);
+  }
   return out;
 }
 

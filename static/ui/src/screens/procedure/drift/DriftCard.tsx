@@ -105,14 +105,16 @@ function AlertCard({ alert, view, api, onDecided, onRevised }: CardProps) {
   const [choice, setChoice] = useState<Choice | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
-  const opener = useRef<HTMLButtonElement | null>(null);
+  // The decision buttons re-mount after the dialog closes, so focus returns by choice, not by element.
+  const buttons = useRef<Partial<Record<Choice, HTMLButtonElement | null>>>({});
   const ids = { reconfirm: useId(), revise: useId(), exception: useId() };
   const step = stepOf(alert);
   const vars = { k: alert.k, n: alert.windowN, version, step, status: step };
   const cancel = (): void => {
+    const was = choice;
     setChoice(null);
     setError(null);
-    setTimeout(() => opener.current?.focus(), 0);
+    setTimeout(() => (was === null ? undefined : buttons.current[was]?.focus()), 0);
   };
   const confirm = (note: string): void => {
     if (choice === null) return;
@@ -153,7 +155,7 @@ function AlertCard({ alert, view, api, onDecided, onRevised }: CardProps) {
         <ul className="drift-actions">
           {actions.map((a) => (
             <li key={a.choice}>
-              <button type="button" className="button" aria-describedby={ids[a.choice]} onClick={(e) => ((opener.current = e.currentTarget), setChoice(a.choice))}>{a.label}</button>
+              <button type="button" className="button" ref={(el) => void (buttons.current[a.choice] = el)} aria-describedby={ids[a.choice]} onClick={() => setChoice(a.choice)}>{a.label}</button>
               <p id={ids[a.choice]} className="muted">{a.help}</p>
             </li>
           ))}
