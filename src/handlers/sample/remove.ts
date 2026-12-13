@@ -19,7 +19,7 @@ const order = (o: SampleObjectRow): number => OBJECT_KINDS.indexOf(o.kind as Obj
 
 async function failRemoval(deps: SampleDeps, row: SampleRow, code: string): Promise<RoundResult> {
   await transitionSample(row.projectId, { from: ['removing'], to: 'failed', errorCode: code === 'foreign_items' ? code : `remove:${code}`, now: deps.now() }, deps.sql);
-  logEvent(deps, 'sample_remove_failed', { projectId: row.projectId, code });
+  logEvent(deps, 'sample-seed', 'sample_remove_failed', { projectId: row.projectId, code });
   return 'failed';
 }
 
@@ -36,7 +36,7 @@ export async function removeRound(deps: SampleDeps, row: SampleRow): Promise<Rou
       }
       if (o.kind === 'project' && (await hasUntaggedIssues(deps.app, o.objectId, SAMPLE_LABEL))) return failRemoval(deps, row, 'foreign_items');
       const outcome = await deleteObject(deps.app, o.kind as ObjectKind, o.objectId);
-      if (outcome === 'kept') logEvent(deps, 'sample_remove_kept', { projectId: row.projectId, kind: o.kind, objectId: o.objectId });
+      if (outcome === 'kept') logEvent(deps, 'sample-seed', 'sample_remove_kept', { projectId: row.projectId, kind: o.kind, objectId: o.objectId });
       await markObjectRemoved(row.projectId, o.kind, o.objectId, deps.now(), deps.sql);
       removed++;
       await heartbeat(row.projectId, removed, deps.now(), deps.sql);
@@ -50,6 +50,6 @@ export async function removeRound(deps: SampleDeps, row: SampleRow): Promise<Rou
     return failRemoval(deps, row, err instanceof AdminError ? err.code : 'other');
   }
   await transitionSample(row.projectId, { from: ['removing'], to: 'removed', now: deps.now() }, deps.sql);
-  logEvent(deps, 'sample_removed', { projectId: row.projectId, objects: objects.length });
+  logEvent(deps, 'sample-seed', 'sample_removed', { projectId: row.projectId, count: objects.length });
   return 'ready';
 }

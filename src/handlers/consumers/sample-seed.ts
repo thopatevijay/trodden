@@ -24,7 +24,7 @@ export async function runSampleJob(deps: SampleDeps, event: SampleEvent): Promis
   const row = await getSample(projectId, deps.sql);
   if (row?.state === 'seeding') return seedRound(deps, row);
   if (row?.state === 'removing') return removeRound(deps, row);
-  logEvent(deps, 'sample_job_skipped', { projectId, state: row?.state ?? null });
+  logEvent(deps, 'sample-seed', 'sample_job_skipped', { projectId, state: row?.state ?? null });
   return 'skipped';
 }
 

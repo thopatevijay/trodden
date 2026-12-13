@@ -143,7 +143,7 @@ export type RoundResult = 'ready' | 'requeued' | 'failed' | 'skipped';
 
 async function fail(deps: SampleDeps, row: SampleRow, code: string): Promise<RoundResult> {
   await transitionSample(row.projectId, { from: ['seeding'], to: 'failed', errorCode: code, now: deps.now() }, deps.sql);
-  logEvent(deps, 'sample_seed_failed', { projectId: row.projectId, code });
+  logEvent(deps, 'sample-seed', 'sample_seed_failed', { projectId: row.projectId, code });
   return 'failed';
 }
 
@@ -163,12 +163,12 @@ export async function seedRound(deps: SampleDeps, row: SampleRow): Promise<Round
     if (err instanceof AdminError && err.code === 'rate_limited') {
       await heartbeat(row.projectId, r.done, deps.now(), deps.sql);
       await deps.push({ projectId: row.projectId }, Math.min(MAX_RETRY_DELAY_S, Math.max(5, err.retryAfter ?? 10)));
-      logEvent(deps, 'sample_seed_rate_limited', { projectId: row.projectId, retryAfter: err.retryAfter });
+      logEvent(deps, 'sample-seed', 'sample_seed_rate_limited', { projectId: row.projectId, delaySec: err.retryAfter ?? undefined });
       return 'requeued';
     }
     return fail(deps, row, err instanceof AdminError ? err.code : 'other');
   }
-  logEvent(deps, 'sample_seed_round', { projectId: row.projectId, done: r.done, total: row.total });
+  logEvent(deps, 'sample-seed', 'sample_seed_round', { projectId: row.projectId, cases: r.done, count: row.total });
   if (r.done >= row.total) {
     await transitionSample(row.projectId, { from: ['seeding'], to: 'ready', now: deps.now() }, deps.sql);
     return 'ready';

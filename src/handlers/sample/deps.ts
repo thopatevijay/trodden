@@ -1,6 +1,7 @@
 import { Queue } from '@forge/events';
 import { forgeAdminTransport, type AdminTransport } from '../../adapters/jira/admin';
 import type { ClientOptions } from '../../adapters/sql/client';
+import { logLine, type LogFields } from '../../adapters/log';
 import { ensureMigrated, type MigrationState } from '../../adapters/sql/migrate';
 
 /**
@@ -52,7 +53,10 @@ export function forgeSampleDeps(): SampleDeps {
   };
 }
 
-/** One JSON log line; IDs and codes only, never Jira text (ADR-0012, ADR-0015). */
-export function logEvent(deps: Pick<SampleDeps, 'log'>, event: string, data: Readonly<Record<string, string | number | boolean | null>>): void {
-  deps.log(JSON.stringify({ event, ...data }));
+/** Which side wrote a line: the admin resolvers or the `sample-seed` consumer (`forge logs | grep '"sample-seed"'`). */
+export type SampleStep = 'sample' | 'sample-seed';
+
+/** One JSON line through the allow-listed logger (ADR-0015): IDs, codes and counts, never Jira text (ADR-0012). */
+export function logEvent(deps: Pick<SampleDeps, 'log'>, step: SampleStep, event: string, fields: LogFields): void {
+  deps.log(logLine(event.endsWith('failed') ? 'warn' : 'info', event, { ...fields, step }));
 }

@@ -79,7 +79,7 @@ async function schemaThenSeed(deps: SampleDeps, row: Pick<SampleRow, 'projectId'
     await ensureSampleSchema(deps, row.projectId, row.projectKey, deadline);
   } catch (err: unknown) {
     await transitionSample(row.projectId, { from: ['schema'], to: 'failed', errorCode: errorCode(err), now: deps.now() }, deps.sql);
-    logEvent(deps, 'sample_schema_failed', { projectId: row.projectId, code: errorCode(err) });
+    logEvent(deps, 'sample', 'sample_schema_failed', { projectId: row.projectId, code: errorCode(err) });
     return;
   }
   if (await transitionSample(row.projectId, { from: ['schema'], to: 'seeding', bumpGeneration: true, now: deps.now() }, deps.sql)) await deps.push({ projectId: row.projectId });
@@ -97,7 +97,7 @@ export async function loadSample(deps: SampleDeps, accountId: string): Promise<S
     if (key === null) return { ok: false, error: 'no_free_key' };
     projectId = await createProject(deps.user, key, accountId);
   } catch (err: unknown) {
-    logEvent(deps, 'sample_project_failed', { code: errorCode(err) });
+    logEvent(deps, 'sample', 'sample_project_failed', { code: errorCode(err) });
     return { ok: false, error: err instanceof AdminError && err.code === 'forbidden' ? 'not_allowed' : 'jira' };
   }
   const now = deps.now();
@@ -188,6 +188,6 @@ export async function adoptSample(deps: SampleDeps, accountId: string): Promise<
   await heartbeat(prev.projectId, done, deps.now(), deps.sql);
   const to = done >= SAMPLE_TOTAL ? 'ready' : 'failed';
   await transitionSample(prev.projectId, { from: ['seeding'], to, errorCode: to === 'failed' ? 'stalled' : null, now: deps.now() }, deps.sql);
-  logEvent(deps, 'sample_adopted', { projectId: prev.projectId, done });
+  logEvent(deps, 'sample', 'sample_adopted', { projectId: prev.projectId, cases: done });
   return sampleStatus(deps);
 }
