@@ -134,7 +134,7 @@ with "Show names" on (ADR-0026). Agent-read rows older than 90 days are gone, an
 | `history.reads.col.reader` | On behalf of |
 | `history.reads.surface.rovo` | Rovo agent |
 | `history.reads.surface.mcp` | MCP client |
-| `history.reads.surface.skill` | skill.md |
+| `history.reads.surface.skill` | skill.md download |
 | `history.reads.anyUser` | a user |
 | `history.reads.noItem` | Not tied to a work item |
 | `history.reads.empty` | No agent has read this procedure in the last 90 days. |

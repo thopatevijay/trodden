@@ -57,16 +57,20 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
     expect(await screen.findByText(t('issuePanel.step.unnamed', { id: '10001' }))).toBeTruthy();
   });
 
-  it('owner decides: the next split shows "Owner decides" and no because line', async () => {
-    render(<IssuePanel api={api(() => Promise.resolve(OWNER_DECIDES))} timeZone="UTC" />);
+  it('owner decides: Next lists each arm with its own count, "Owner decides" once, and no because line', async () => {
+    const { container } = render(<IssuePanel api={api(() => Promise.resolve(OWNER_DECIDES))} timeZone="UTC" />);
     expect(await screen.findByText(en['path.branch.ownerDecides'])).toBeTruthy();
+    expect([...container.querySelectorAll('.ip-arms li')].map((li) => li.textContent)).toEqual([`Get finance approval ${t('evidence.badgeLong', { n: 9, total: 50 })}`, `Issue the refund ${t('evidence.badgeLong', { n: 50, total: 50 })}`]);
     expect(screen.queryByText(/^Because /)).toBeNull();
+    await expectAccessible(container);
   });
 
   it('at the last step: "This is the last step."; before any step: "Not started yet" with the first step next', async () => {
     render(<IssuePanel api={api(() => Promise.resolve(AT_LAST))} timeZone="UTC" />);
     expect(await screen.findByText(en['issuePanel.next.last'])).toBeTruthy();
     expect(screen.getByRole('heading', { level: 3, name: t('issuePanel.now', { current: 6, total: 6 }) })).toBeTruthy();
+    // Every step before the current one is done (or "not done yet"), never upcoming.
+    expect(screen.queryAllByText(en['issuePanel.step.upcoming'])).toHaveLength(0);
     cleanup();
     const { container } = render(<IssuePanel api={api(() => Promise.resolve(NOT_STARTED))} timeZone="UTC" />);
     expect(await screen.findByRole('heading', { level: 3, name: en['issuePanel.notStarted'] })).toBeTruthy();
@@ -124,7 +128,7 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
   it('retired: says agents get no approved procedure', async () => {
     render(<IssuePanel api={api(() => Promise.resolve(RETIRED))} timeZone="UTC" />);
     expect(await screen.findByRole('heading', { level: 3, name: en['issuePanel.retired.title'] })).toBeTruthy();
-    expect(screen.getByText(en['history.retired'])).toBeTruthy();
+    expect(screen.getByText(en['issuePanel.retired.body'])).toBeTruthy();
   });
 
   it('no agent reads: "No agent has read the procedure for this item."', async () => {

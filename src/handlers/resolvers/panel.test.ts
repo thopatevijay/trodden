@@ -176,6 +176,13 @@ describe('panel.get states', () => {
     expect(s.jira.calls).toHaveLength(1);
   });
 
+  it('at an untaken owner-decides split, Next lists each arm: the split step and the next applicable step', async () => {
+    const view = ok(await getPanel({}, ctx, setup({ issue: issueAt(2, '10033') }).deps));
+    expect(view.position?.current).toBe('status:10033');
+    expect(view.split?.map((st) => [st.key, st.ownerDecides, st.support.n])).toEqual([['status:3', true, 30], ['status:10002', false, 60]]);
+    expect(ok(await getPanel({}, ctx, setup().deps)).split).toBeNull(); // already through the split
+  });
+
   it('an owner-decides split carries no because line; a failing agent-read statement is the Partial state', async () => {
     const s = setup();
     const failing = { ...s.deps, client: { driver: { prepare: (q: string) => (/FROM audit/.test(q) ? { bindParams: () => ({ execute: () => Promise.reject(new Error('sql down')) }) } : s.deps.client.driver?.prepare(q)) } } } as PanelDeps;

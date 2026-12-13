@@ -78,6 +78,11 @@ export interface PanelView {
   /** The item's current status, named now as the viewer. */
   readonly status: { readonly id: string; readonly name: string | null };
   readonly lastAgentRead: AgentRead | null;
+  /**
+   * When the next move is an owner-decides split the item hasn't taken yet: each arm (the split's
+   * steps, then the next applicable step), so "Next" shows them all with "Owner decides". Else null.
+   */
+  readonly split: readonly PanelStep[] | null;
   /** The agent-read statement failed: the procedure still shows, the Agents section shows an error. */
   readonly readsError: boolean;
 }
@@ -128,12 +133,22 @@ async function readerOf(row: AgentReadRow | null, settingsP: Promise<DisplaySett
 
 function viewOf(procedure: PanelProcedure | null, issue: PanelIssue, issueId: IssueId): Omit<PanelView, 'lastAgentRead' | 'readsError'> {
   const status = { id: issue.status.id, name: issue.status.name };
-  const base = { ok: true as const, procedureId: procedure?.id ?? null, versionN: null, retired: procedure?.retired ?? false, position: null, steps: [], status };
+  const base = { ok: true as const, procedureId: procedure?.id ?? null, versionN: null, retired: procedure?.retired ?? false, position: null, steps: [], split: null, status };
   const current = procedure?.current;
   if (current === undefined || current === null) return base;
   const kase = buildCase({ issueId, projectId: issue.projectId, issueTypeId: issue.issueTypeId, resolvedAt: 0, attributes: issue.attributes, changes: issue.changes, teamFieldId: null });
   const pos = position(current.steps, kase.events, issue.attributes);
-  return { ...base, versionN: current.n, position: pos, steps: stepsOf(current.steps, pos.applicable, issue) };
+  return { ...base, versionN: current.n, position: pos, steps: stepsOf(current.steps, pos.applicable, issue), split: splitOf(current.steps, pos, issue) };
+}
+
+/** Untaken owner-decides steps whose decision point is the current step, plus the next applicable step. */
+function splitOf(version: VersionSteps, pos: Position, issue: PanelIssue): PanelStep[] | null {
+  const at = pos.current;
+  if (at === undefined) return null;
+  const open = version.branches.filter((b) => b.kind === 'owner-decides' && b.decisionPoints.map(String).includes(at) && !pos.applicable.includes(b.step)).map((b) => b.step);
+  if (open.length === 0) return null;
+  const after = pos.applicable[pos.applicable.indexOf(at) + 1];
+  return stepsOf(version, after === undefined ? open : [...open, after], issue);
 }
 
 export async function getPanel(_req: ResolverRequest, ctx: ContextIds, deps: PanelDeps): Promise<PanelView | NotFound> {

@@ -41,7 +41,7 @@ function useLoad(api: PanelApi): [Load, () => void] {
 
 function Badge({ view }: { view: PanelView }) {
   if (view.versionN === null) return <span className="badge badge-neutral"><span className="badge-icon" aria-hidden="true" />{t('status.noApproved')}</span>;
-  if (view.position?.unknownActivity !== undefined) return <span className="badge badge-warning"><span className="badge-icon" aria-hidden="true" />{t('status.workflowChanged', { version: view.versionN })}</span>;
+  if (view.position?.unknownActivity !== undefined) return <span className="badge badge-neutral"><span className="badge-icon badge-icon-flow" aria-hidden="true" />{t('status.workflowChanged', { version: view.versionN })}</span>;
   return <span className="badge badge-success"><span className="badge-icon" aria-hidden="true" />{t('status.approved', { version: view.versionN })}</span>;
 }
 
@@ -59,8 +59,23 @@ function Next({ step }: { step: PanelStep }) {
       <p className="ip-next">
         {stepName(step)} <span className="badge badge-neutral ip-evidence">{t('evidence.badgeLong', { n: step.support.n, total: step.support.N })}</span>
       </p>
-      {step.ownerDecides && <p className="ip-because">{t('path.branch.ownerDecides')}</p>}
       {(step.because ?? []).map((b) => <p key={`${b.field}-${b.op}`} className="ip-because">{becauseText(b)}</p>)}
+    </div>
+  );
+}
+
+/** An owner-decides split: every arm with its own evidence count, "Owner decides" once, no because line. */
+function Split({ arms }: { arms: readonly PanelStep[] }) {
+  return (
+    <div className="ip-next-block">
+      <ul className="ip-arms">
+        {arms.map((arm) => (
+          <li key={arm.key} className="ip-next">
+            {stepName(arm)} <span className="badge badge-neutral ip-evidence">{t('evidence.badgeLong', { n: arm.support.n, total: arm.support.N })}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="ip-because">{t('path.branch.ownerDecides')}</p>
     </div>
   );
 }
@@ -81,7 +96,7 @@ function Where({ view, version }: { view: PanelView; version: number }) {
       <h3 className="ip-h3">{current === undefined ? t('issuePanel.notStarted') : t('issuePanel.now', { current: at + 1, total: view.steps.length })}</h3>
       {current !== undefined && <p className="ip-current">{stepName(current)}</p>}
       <h3 className="ip-h3">{t('issuePanel.next')}</h3>
-      {next === undefined ? <p className="ip-body">{t('issuePanel.next.last')}</p> : <Next step={next} />}
+      {view.split !== null && current !== undefined ? <Split arms={view.split} /> : next === undefined ? <p className="ip-body">{t('issuePanel.next.last')}</p> : <Next step={next} />}
     </>
   );
 }
@@ -91,7 +106,7 @@ function Main({ view }: { view: PanelView }) {
     return (
       <>
         <h3 className="ip-h3">{t('issuePanel.retired.title')}</h3>
-        <p className="ip-body">{t('history.retired')}</p>
+        <p className="ip-body">{t('issuePanel.retired.body')}</p>
       </>
     );
   }

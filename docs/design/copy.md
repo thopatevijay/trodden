@@ -545,6 +545,7 @@ Defined in: `screens/issue-panel.md`
 | `issuePanel.resolved.deviated` | Resolved. Differed from v{version}: {step} skipped. |
 | `issuePanel.resolved.notChecked` | Resolved before v{version} was approved, so it isn't checked. |
 | `issuePanel.retired.title` | Procedure retired |
+| `issuePanel.retired.body` | Agents get no approved procedure until a new version is approved. |
 | `issuePanel.notFound.body` | This procedure isn't available, or you don't have access to the project. |
 | `issuePanel.error.title` | Couldn't load the procedure |
 | `issuePanel.error.body` | Jira didn't respond in time. |
