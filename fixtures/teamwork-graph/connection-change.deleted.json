@@ -1,0 +1,45 @@
+{
+  "op": "conn",
+  "mode": "asApp",
+  "at": "2026-12-13T05:03:59.511Z",
+  "ms": 26,
+  "result": {
+    "events": [
+      {
+        "context": {
+          "installContext": "ari:cloud:jira::site/cloud-01",
+          "installation": {
+            "ari": {
+              "installationId": "installation-01"
+            },
+            "contexts": [
+              {
+                "cloudId": "cloud-01",
+                "resourceOwner": "jira",
+                "workspaceId": "workspace-01"
+              }
+            ]
+          }
+        },
+        "payload": {
+          "action": "DELETED",
+          "configProperties": {
+            "connectorName": "Trodden spike procedures",
+            "connectorType": "forge-connector-ari:cloud:ecosystem::extension/app-01/id-06/static/trodden-spike-twg-connector",
+            "flowName": "SaveConfig"
+          },
+          "connectionId": "connection-01",
+          "context": {
+            "cloudId": "cloud-01",
+            "moduleKey": "trodden-spike-twg-connector",
+            "userAccess": {
+              "enabled": false
+            }
+          },
+          "name": "Trodden spike procedures"
+        },
+        "receivedAt": "2026-12-13T05:03:47.147Z"
+      }
+    ]
+  }
+}

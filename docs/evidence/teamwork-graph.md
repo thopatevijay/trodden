@@ -14,7 +14,7 @@ on this site**. Whether a judge's site behaves the same is still unknown.
 
 | Question | Answer | Fixture |
 |---|---|---|
-| Connection | Created by a site admin in Atlassian Administration. `onConnectionChange` fires with `action: "CREATED"` and `connectionId` | `connection-change.created.json` |
+| Connection | Created by a site admin in Atlassian Administration. `onConnectionChange` fires with `action: "CREATED"` and `connectionId`; on Disconnect, `action: "DELETED"` | `connection-change.created.json`, `connection-change.deleted.json` |
 | Accepted principal types | API accepts `USER` (`atlassianAccountId`), `GROUP` (**any string**), `EVERYONE`, `ATLASSIAN_WORKSPACE`. `CONTAINER` is rejected without a `containerKey` | `G1-*`, `G3-*` |
 | Principals that **grant** visibility in Rovo search | `USER` by Atlassian account ID; `EVERYONE`; `ATLASSIAN_WORKSPACE`; `GROUP` whose `id` is a **connector-side group** (`setGroups`) with the user as a mapped member | `G3-*`, screenshots 02–05 |
 | Principals that do **not** grant visibility | `GROUP` with an **Atlassian group ID** or **group ARI**, even with the searcher in that group; a made-up `projectRole:10002`; an empty connector group | `G3-group-atlassian-*`, `G3-project-role-as-group`, `G3-group-external-empty` |
@@ -22,7 +22,7 @@ on this site**. Whether a judge's site behaves the same is still unknown.
 | Time to indexed | **Indexed by the first poll after the write, ≤ 2.6 min** (write 02:14:32Z, `NOT_INDEXED` 02:15:03Z, `INDEXED` 02:17:05Z). Two later documents (written 02:48Z): ≤ 3.2 and ≤ 4.2 min, so plan for up to ~5 min | `G5-*` |
 | Rovo search G1 / G4 | G1 ("Quillfeather…", `USER` principal): **found**. G4 ("Marrowpine…", a group the searcher is not in): **not found** | screenshots 03, 04 |
 | Delete | `deleteObjectsByExternalId` → `{success: true}`; `get` returns `object: null` at once; gone from Rovo search within ~4 min. Unknown IDs also return `success: true` (idempotent) | `G7-*`, screenshots 06–08 |
-| Not connected | `setObjects` without a connection → **400**: empty ID `ConnectionId is required and must be valid`; unknown ID `Connection not found` | `G8-*` |
+| Not connected | **400**: with no connection ID, `ConnectionId is required and must be valid`; with an unknown or disconnected ID, `Connection not found` | `G8-*` |
 
 ## Admin connection click path (judges' guide input)
 
@@ -38,7 +38,7 @@ The site admin does this once per installation, after installing the app:
 6. Under **Teamwork Graph connectors**, the connector row (here "Trodden spike procedures") shows
    **NOT CONNECTED**. Select **Connect**. The connector declares no configuration form, so there
    is nothing to fill in; the app receives `onConnectionChange` with `action: "CREATED"`.
-7. To remove it: the same row → **Disconnect** (see "Disconnect" below).
+7. To remove it: the same row → **…** → **Disconnect** → confirm (see "Disconnect" below).
 
 Screenshot 01 shows step 6 before connecting. The direct URL pattern is
 `https://admin.atlassian.com/s/<cloudId>/user-connected-apps/<app key>/connections?product=jira`.
@@ -144,7 +144,7 @@ returned `{success: true}` with no per-ID results. Immediately after:
 |---|---|
 | No connection yet, `connectionId: ""` | 400 `ConnectionId is required and must be valid` |
 | A made-up `connectionId` | 400 `Connection not found` (took 7.6 s) |
-| After the admin disconnects, the old `connectionId` | see `G8-after-disconnect*.json` |
+| After the admin disconnects, the old `connectionId` | 400 `Connection not found` for `setObjects`, `getGroupByExternalId` and `deleteObjectsByExternalId` alike |
 
 SDK shape: `{success: false, error: "Failed to set objects: Bad Request - <message> (Trace ID: …)",
 originalError: {name: "ForgeTeamWorkGraphAPIError", code: "API_ERROR", status: 400, responseBody:
@@ -154,7 +154,27 @@ originalError: {name: "ForgeTeamWorkGraphAPIError", code: "API_ERROR", status: 4
 
 ## Disconnect
 
-DISCONNECT_PLACEHOLDER
+Done on 2026-12-13 05:03Z from the same Connections tab:
+
+1. On the connector row (status **CONNECTED**, actions **Update** and **…**), open the **…** menu
+2. Select **Disconnect**
+3. The confirmation dialog "Disconnect Trodden spike procedures" says that disconnecting stops data
+   syncing, and that **all data associated with this connector will be deleted** in line with
+   Atlassian's data guidelines. It also says the action applies only to that connector, and that
+   Uninstall removes the app and all its data
+4. Confirm with **Disconnect**
+
+Result:
+
+- The row returns to **NOT CONNECTED** with **Connect** (screenshots 09–11)
+- The app receives `onConnectionChange` with `action: "DELETED"` and the same `connectionId`
+  (`connection-change.deleted.json`)
+- After that, every call with the old ID fails with 400 `Connection not found`. The app cannot purge
+  after a disconnect, but Atlassian deletes the connector's data itself
+- On `DELETED`, the app should drop its stored `connectionId` and show "Not connected"
+- A reconnect issues a new `CREATED` event
+- The spike app was then uninstalled: `forge install list -e development` shows "No installations
+  found in the development environment"
 
 ## Licence (BL-01 7652132177)
 

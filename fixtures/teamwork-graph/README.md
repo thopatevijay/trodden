@@ -39,6 +39,7 @@ Connector-side IDs (`spike-user-owner`, `spike-group-in`, `twg-spike-*`) and the
 | File | Proves |
 |---|---|
 | `connection-change.created.json` | `onConnectionChange` payload and context when the admin connects |
+| `connection-change.deleted.json` | The same event with `action: "DELETED"` when the admin disconnects |
 | `G1-setObjects-user.json` | `setObjects` with a `USER` (`atlassianAccountId`) principal: accepted, `thirdPartyAri` |
 | `G2-setObjects-usn2.json`, `G2-get-before.json`, `G2-get-after.json` | Upsert by `externalId`: USN 1 → 2, one object |
 | `G2-setObjects-stale-usn1.json`, `G2-get-after-stale.json` | A lower USN is "accepted" but ignored |
@@ -50,4 +51,4 @@ Connector-side IDs (`spike-user-owner`, `spike-group-in`, `twg-spike-*`) and the
 | `G7-deleteObjectsByExternalId.json`, `G7-delete-unknown-id.json` | Delete, and delete of an ID that never existed (both `success: true`) |
 | `G7-get-after-delete*.json`, `G7-index-*.json` | Object gone at once; index status after delete (one cached `INDEXED`) |
 | `G8-no-connection-empty-id.json`, `G8-no-connection-made-up-id.json` | The 400 errors with no valid connection |
-| `G8-after-disconnect*.json` | `setObjects` with the old connection ID after the admin disconnects |
+| `G8-after-disconnect-old-id.json`, `-get-group.json`, `-delete.json` | Every call with the old connection ID after disconnect: 400 `Connection not found` |
