@@ -25,6 +25,16 @@ export interface VersionStep {
 }
 
 /** `version.steps_json`, schema 1. */
+/**
+ * What conformance replays against (M3-03, ADR-0029): the run's directly-follows edges between draft
+ * steps (rejected ones included, so order survives an excluded step) and every activity the run
+ * observed, the filtered ones included. An activity outside this set means the workflow changed.
+ */
+export interface VersionGraph {
+  readonly activities: readonly ActivityId[];
+  readonly edges: readonly { readonly from: StepKey; readonly to: StepKey }[];
+}
+
 export interface VersionSteps {
   readonly schema: typeof VERSION_SCHEMA;
   readonly runId: RunId;
@@ -36,6 +46,8 @@ export interface VersionSteps {
   readonly branches: readonly BranchRule[];
   /** Steps the owner left out of this version, in draft order. */
   readonly rejected: readonly StepKey[];
+  /** Absent on versions approved before M3-03; replay then falls back to the steps (ADR-0029). */
+  readonly graph?: VersionGraph;
 }
 
 /** The owner's review edits, sent with approve (no draft-edit table, M2-08). */
@@ -90,8 +102,17 @@ export function parseEdits(raw: unknown, stepKeys: readonly string[]): { ok: tru
   return { ok: true, edits: { wording, rejected } };
 }
 
-/** The version's steps from the run's draft and the owner's edits. Counts are copied, never edited. */
-export function buildVersionSteps(draft: Draft, edits: ReviewEdits): { ok: true; steps: VersionSteps } | { ok: false; error: EditError } {
+/** The replay graph: draft edges as they are, and the draft's activities plus every other one the run observed, sorted. */
+export function versionGraph(draft: Draft, observed: readonly ActivityId[]): VersionGraph {
+  const activities = [...new Set<string>([...draft.steps.map((s) => s.activityId), ...observed])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)) as ActivityId[];
+  return { activities, edges: draft.edges.map((e) => ({ from: e.from, to: e.to })) };
+}
+
+/**
+ * The version's steps from the run's draft and the owner's edits. Counts are copied, never edited.
+ * `observed` is every activity the run saw (its variants and filtered edges), for the replay graph.
+ */
+export function buildVersionSteps(draft: Draft, edits: ReviewEdits, observed: readonly ActivityId[] = []): { ok: true; steps: VersionSteps } | { ok: false; error: EditError } {
   const rejected = new Set(edits.rejected);
   const kept = draft.steps.filter((s) => !rejected.has(s.key));
   if (kept.length === 0) return { ok: false, error: 'nothing_to_approve' };
@@ -109,6 +130,7 @@ export function buildVersionSteps(draft: Draft, edits: ReviewEdits): { ok: true;
       steps,
       branches: draft.branches.filter((b) => !rejected.has(b.step)),
       rejected: draft.steps.filter((s) => rejected.has(s.key)).map((s) => s.key),
+      graph: versionGraph(draft, observed),
     },
   };
 }
