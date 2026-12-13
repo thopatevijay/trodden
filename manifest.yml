@@ -26,6 +26,15 @@ modules:
     - key: sample-seed
       handler: handlers/consumers/sample-seed.handler
       timeoutSeconds: 300
+    # Conformance (ADR-0005, ADR-0029, M3-03): a resolution trigger and an hourly reconciler feed one
+    # queue whose events carry only { issueId }; the consumer writes one append-only check.
+    - key: issue-resolved
+      handler: handlers/triggers/issue-resolved.handler
+    - key: hourly-reconciler
+      handler: handlers/triggers/hourly-reconciler.handler
+    - key: conformance-check
+      handler: handlers/consumers/conformance-check.handler
+      timeoutSeconds: 120
   # Migrations on install and upgrade (ADR-0023). Forge sends upgraded:app for major versions only;
   # ensureMigrated covers every other path lazily.
   trigger:
@@ -34,6 +43,11 @@ modules:
       events:
         - avi:forge:installed:app
         - avi:forge:upgraded:app
+    # Not ignoreSelf: the app resolves sample and simulated cases (M3-05), and those must be checked too.
+    - key: trodden-issue-resolved
+      function: issue-resolved
+      events:
+        - avi:jira:updated:issue
   # Privacy (ADR-0026, M3-07): 90-day agent_read expiry, and personal-data reporting with the
   # account-ID purge (7-day cycle per account; the job runs daily and resumes where it stopped).
   scheduledTrigger:
@@ -43,6 +57,9 @@ modules:
     - key: trodden-personal-data
       function: personal-data
       interval: day
+    - key: trodden-hourly-reconciler
+      function: hourly-reconciler
+      interval: hour
   # Queue consumers use the `consumer` module; a `resolver:` entry makes every push fail with 400 (BL-01 7654192199).
   consumer:
     - key: discovery-collect-consumer
@@ -54,6 +71,9 @@ modules:
     - key: sample-seed-consumer
       queue: sample-queue
       function: sample-seed
+    - key: conformance-consumer
+      queue: conformance
+      function: conformance-check
   jira:projectPage:
     - key: trodden-project-page
       title: Trodden
