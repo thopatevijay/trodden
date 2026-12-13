@@ -1,0 +1,35 @@
+{
+  "op": "mapUsers",
+  "mode": "asApp",
+  "at": "2026-12-13T02:48:13.658Z",
+  "ms": 268,
+  "result": {
+    "request": {
+      "directMappings": [
+        {
+          "externalId": "spike-user-owner",
+          "accountId": "acc-owner",
+          "updateSequenceNumber": 1,
+          "updatedAt": 1797130090000
+        }
+      ],
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": true,
+      "results": {
+        "success": {
+          "directMappings": [
+            {
+              "accountId": "acc-owner",
+              "externalId": "spike-user-owner"
+            }
+          ]
+        },
+        "failures": {
+          "directMappings": []
+        }
+      }
+    }
+  }
+}

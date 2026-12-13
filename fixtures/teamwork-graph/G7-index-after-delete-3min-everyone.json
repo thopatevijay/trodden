@@ -1,0 +1,21 @@
+{
+  "op": "G5",
+  "mode": "asApp",
+  "at": "2026-12-13T02:56:07.289Z",
+  "ms": 247,
+  "result": {
+    "request": {
+      "objectType": "atlassian:document",
+      "externalId": "twg-spike-g3-everyone",
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": true,
+      "objectType": "atlassian:document",
+      "externalId": "twg-spike-g3-everyone",
+      "entityId": "twg-spike-g3-everyone",
+      "status": "NOT_INDEXED",
+      "checkedAt": "2026-12-13T02:56:07.410211765Z"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "op": "G5",
+  "mode": "asApp",
+  "at": "2026-12-13T02:52:55.841Z",
+  "ms": 279,
+  "result": {
+    "request": {
+      "objectType": "atlassian:document",
+      "externalId": "twg-spike-g1-quillfeather",
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": true,
+      "objectType": "atlassian:document",
+      "externalId": "twg-spike-g1-quillfeather",
+      "entityId": "twg-spike-g1-quillfeather",
+      "status": "NOT_INDEXED",
+      "checkedAt": "2026-12-13T02:52:55.959392218Z"
+    }
+  }
+}

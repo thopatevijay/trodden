@@ -1,0 +1,64 @@
+{
+  "op": "G3",
+  "mode": "asApp",
+  "at": "2026-12-13T02:14:50.015Z",
+  "ms": 215,
+  "result": {
+    "request": {
+      "objects": [
+        {
+          "schemaVersion": "1.0",
+          "id": "twg-spike-g3-user-and-group",
+          "updateSequenceNumber": 1,
+          "displayName": "Tallowmere spike procedure user-and-group",
+          "description": "Fictional spike procedure twg-spike-g3-user-and-group, revision 1",
+          "url": "https://trodden.example/spike/procedures/twg-spike-g3-user-and-group",
+          "createdAt": "2026-12-12T00:00:00.000Z",
+          "lastUpdatedAt": "2026-12-13T02:14:50.015Z",
+          "permissions": {
+            "accessControls": [
+              {
+                "principals": [
+                  {
+                    "type": "USER",
+                    "atlassianAccountId": "acc-owner"
+                  },
+                  {
+                    "type": "GROUP",
+                    "id": "group-in-01"
+                  }
+                ]
+              }
+            ]
+          },
+          "atlassian:document": {
+            "type": {
+              "category": "DOCUMENT",
+              "mimeType": "text/markdown"
+            },
+            "content": {
+              "mimeType": "text/markdown",
+              "text": "# Tallowmere spike procedure user-and-group\n\nRevision 1. Fictional spike procedure; no real data.\n\n1. Log the handover request with the asset tag (seen in 39 of 40 cases)\n2. Facilities checks the laptop condition (seen in 36 of 40 cases)\n3. IT wipes the disk and reimages (seen in 33 of 40 cases)\n4. Security revokes device certificates (seen in 30 of 40 cases)\n5. Facilities shelves the laptop in the spares cage (seen in 27 of 40 cases)\n6. Close the request with the shelf location (seen in 24 of 40 cases)"
+            }
+          }
+        }
+      ],
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": true,
+      "results": {
+        "accepted": [
+          {
+            "entityType": "atlassian:document",
+            "entityId": {
+              "entityId": "twg-spike-g3-user-and-group"
+            },
+            "thirdPartyAri": "ari:third-party:app-key-01.trodden-spike-twg-connector::document/twg-spike-g3-user-and-group"
+          }
+        ],
+        "rejected": []
+      }
+    }
+  }
+}

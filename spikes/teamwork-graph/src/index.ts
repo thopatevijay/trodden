@@ -117,6 +117,19 @@ const PROBES: Record<string, (input: Input) => Promise<unknown>> = {
     const request = { groups: input.groups as types.GroupPayload[], connectionId: await connectionId(input) };
     return { request, response: await graph.setGroups(request) };
   },
+  // Connector-side identities, so a GROUP principal can point at a group this connector owns.
+  setUsers: async (input) => {
+    const request = { users: input.users as types.UserPayload[], connectionId: await connectionId(input) };
+    return { request, response: await graph.setUsers(request) };
+  },
+  mapUsers: async (input) => {
+    const request = { directMappings: input.directMappings as types.UserMapping[], connectionId: await connectionId(input) };
+    return { request, response: await graph.mapUsers(request) };
+  },
+  getGroup: async (input) => {
+    const request = { externalId: str(input, 'externalId'), connectionId: await connectionId(input) };
+    return { request, response: await graph.getGroupByExternalId(request) };
+  },
   get: async (input) => {
     const request = { objectType: DOC, externalId: str(input, 'externalId'), connectionId: await connectionId(input) };
     return { request, response: await graph.getObjectByExternalId(request) };

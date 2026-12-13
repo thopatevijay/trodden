@@ -1,0 +1,37 @@
+{
+  "op": "setUsers",
+  "mode": "asApp",
+  "at": "2026-12-13T02:48:12.341Z",
+  "ms": 460,
+  "result": {
+    "request": {
+      "users": [
+        {
+          "externalId": "spike-user-owner",
+          "displayName": "Spike owner",
+          "emails": [
+            {
+              "value": "user@example.com",
+              "primary": true
+            }
+          ],
+          "updateSequenceNumber": 1
+        }
+      ],
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": true,
+      "results": {
+        "success": [
+          {
+            "externalId": "spike-user-owner",
+            "success": true,
+            "statusCode": 202
+          }
+        ],
+        "failures": []
+      }
+    }
+  }
+}

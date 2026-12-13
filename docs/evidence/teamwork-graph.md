@@ -1,0 +1,173 @@
+# Evidence: Teamwork Graph connector (M0-06)
+
+Measured on the dev site on 2026-12-13 (UTC) with the throwaway spike `spikes/teamwork-graph/` (app
+`trodden-spike-twg`, development environment, `@forge/teamwork-graph` 5.4.2, Forge CLI 16.1.0). Every
+call ran asApp from a web trigger. Fixtures are in `fixtures/teamwork-graph/` (scrubbed; see its
+README). Screenshots are in `docs/recon/teamwork-graph/` (gitignored).
+
+The site had no Teamwork Graph EAP enrolment or allowlist request. The connector module deployed,
+the connection was created from the admin UI, objects were written and indexed, and they showed up in
+Rovo search. That is the only evidence we have for BL-01 7655247381 (Q2): **no allowlist was needed
+on this site**. Whether a judge's site behaves the same is still unknown.
+
+## Summary
+
+| Question | Answer | Fixture |
+|---|---|---|
+| Connection | Created by a site admin in Atlassian Administration. `onConnectionChange` fires with `action: "CREATED"` and `connectionId` | `connection-change.created.json` |
+| Accepted principal types | API accepts `USER` (`atlassianAccountId`), `GROUP` (**any string**), `EVERYONE`, `ATLASSIAN_WORKSPACE`. `CONTAINER` is rejected without a `containerKey` | `G1-*`, `G3-*` |
+| Principals that **grant** visibility in Rovo search | `USER` by Atlassian account ID; `EVERYONE`; `ATLASSIAN_WORKSPACE`; `GROUP` whose `id` is a **connector-side group** (`setGroups`) with the user as a mapped member | `G3-*`, screenshots 02–05 |
+| Principals that do **not** grant visibility | `GROUP` with an **Atlassian group ID** or **group ARI**, even with the searcher in that group; a made-up `projectRole:10002`; an empty connector group | `G3-group-atlassian-*`, `G3-project-role-as-group`, `G3-group-external-empty` |
+| Upsert | Same `externalId` + higher `updateSequenceNumber` replaces the object (one object, USN 2). A **lower** USN is reported `accepted` but ignored | `G2-*` |
+| Time to indexed | **Indexed by the first poll after the write, ≤ 2.6 min** (write 02:14:32Z, `NOT_INDEXED` 02:15:03Z, `INDEXED` 02:17:05Z). Two later documents (written 02:48Z): ≤ 3.2 and ≤ 4.2 min, so plan for up to ~5 min | `G5-*` |
+| Rovo search G1 / G4 | G1 ("Quillfeather…", `USER` principal): **found**. G4 ("Marrowpine…", a group the searcher is not in): **not found** | screenshots 03, 04 |
+| Delete | `deleteObjectsByExternalId` → `{success: true}`; `get` returns `object: null` at once; gone from Rovo search within ~4 min. Unknown IDs also return `success: true` (idempotent) | `G7-*`, screenshots 06–08 |
+| Not connected | `setObjects` without a connection → **400**: empty ID `ConnectionId is required and must be valid`; unknown ID `Connection not found` | `G8-*` |
+
+## Admin connection click path (judges' guide input)
+
+The site admin does this once per installation, after installing the app:
+
+1. Open **Atlassian Administration** (admin.atlassian.com). If there is more than one organisation,
+   choose the site's organisation (**Select**).
+2. In the left sidebar, open **Apps** → **Sites** → the site name. This opens **Site settings**.
+3. Select **Connected apps**. The list shows the app (development installs carry a **DEV** badge).
+4. On the app's row, select **View app details**.
+5. Open the **Connections** tab. It has two sections: **App connections** (Jira: Connected) and
+   **Teamwork Graph connectors**.
+6. Under **Teamwork Graph connectors**, the connector row (here "Trodden spike procedures") shows
+   **NOT CONNECTED**. Select **Connect**. The connector declares no configuration form, so there
+   is nothing to fill in; the app receives `onConnectionChange` with `action: "CREATED"`.
+7. To remove it: the same row → **Disconnect** (see "Disconnect" below).
+
+Screenshot 01 shows step 6 before connecting. The direct URL pattern is
+`https://admin.atlassian.com/s/<cloudId>/user-connected-apps/<app key>/connections?product=jira`.
+
+## Connection payload
+
+`onConnectionChange` receives `(payload, context)`:
+
+- `payload`: `{action: "CREATED", connectionId, name, configProperties: {connectorName,
+  connectorType: "forge-connector-ari:…/static/<module key>", flowName: "SaveConfig"}, context:
+  {cloudId, moduleKey, userAccess: {enabled: false}}}`
+- `context`: `{installContext: "ari:cloud:jira::site/<cloudId>", installation: {ari: {installationId},
+  contexts: [{cloudId, workspaceId, resourceOwner: "jira"}]}}`
+- `connectionId` has the shape `<uuid>:<uuid>`. Every `graph.*` call needs it, so the app must store it
+  (KVS) when the event arrives.
+
+## Principals (G3, G4, G6)
+
+`setObjects` validates the shape, not the meaning, of principals. In 5.4.2 a `Principal` is
+`{type: 'USER' | 'GROUP' | 'EVERYONE' | 'ATLASSIAN_WORKSPACE' | 'CONTAINER', id?, atlassianAccountId?}`.
+
+| Document (`G3-…` unless noted) | Principals | API | Rovo search as the owner |
+|---|---|---|---|
+| G1 Quillfeather | `USER` `atlassianAccountId` = owner | accepted | **found** |
+| `user-and-group` | `USER` owner + `GROUP` Atlassian group ID | accepted | **found** (through `USER`) |
+| `everyone` | `EVERYONE` | accepted | **found** |
+| `workspace` | `ATLASSIAN_WORKSPACE` | accepted | **found** |
+| `group-atlassian-id` | `GROUP` `id` = Atlassian group ID (owner is a member) | accepted | **not found** |
+| `group-atlassian-ari` | `GROUP` `id` = `ari:cloud:identity::group/<id>` (owner is a member) | accepted | **not found** |
+| `project-role-as-group` | `GROUP` `id` = `projectRole:10002` | accepted | **not found** |
+| `group-external-member` | `GROUP` `id` = connector group `spike-group-in` (member: connector user mapped to the owner) | accepted | **found** |
+| `group-external-empty` | `GROUP` `id` = connector group with no members | accepted | **not found** |
+| `container-project` | `CONTAINER` `id` = project ID | **rejected**: `'[0].containerKey' is required for entity with container permissions` | — |
+| G4 Marrowpine | `GROUP` `id` = Atlassian group the owner is **not** in | accepted | **not found** |
+
+The connector group took three calls (`G3-external-1..4`):
+
+1. `setUsers` with an external user. `emails` is required, so the spike used a fictional address
+2. `mapUsers` with `directMappings: [{externalId, accountId, updateSequenceNumber, updatedAt}]`
+3. `setGroups` with `members: [{externalId, type: "USER"}]`
+
+`getGroupByExternalId` returns `id: ari:cloud:identity::third-party-group/…`.
+
+**Conclusion for ADR-0025:** "principals are the groups and project roles that grant BROWSE_PROJECTS"
+cannot be implemented by passing Jira group IDs or role IDs. They are accepted and silently grant
+nothing, so the procedure is hidden from everyone. There are two working options:
+
+1. **Connector-side groups.** For each BROWSE grant, `setGroups` a connector group whose members are
+   the grant's users (Jira group members and role actors, expanded), each `setUsers` + `mapUsers` to
+   their account ID. This has to be kept in sync as membership changes.
+2. **`USER` principals.** List the account IDs that hold BROWSE on the project directly on the
+   document. This is simpler, but the object grows with the user count, and it has to be republished
+   when access changes.
+
+`EVERYONE` / `ATLASSIAN_WORKSPACE` would be too broad (they leak to every searcher). ADR-0025 needs an
+amendment before M3-06 (BL-01 entry logged). This ticket does not edit the ADR.
+
+Pitfall: because `GROUP` accepts any string, a wrong ID fails **closed** (hidden), never with an
+error. M3-06 should check visibility in its own tests, not only `accepted`.
+
+## Upsert (G2)
+
+| Step | USN | Result | Stored object |
+|---|---|---|---|
+| G1 | 1 | accepted | USN 1, revision 1 |
+| G2 | 2, text changed | accepted | **USN 2, revision 2**; one object under the external ID |
+| Resend USN 1 | 1 | accepted | still USN 2, revision 2. The stale write is ignored silently |
+
+The accepted result carries a `thirdPartyAri`: `ari:third-party:<app key>.<module key>::document/<externalId>`.
+`getObjectByExternalId` returns the stored object without `lastUpdatedAt`.
+
+## Index status (G5)
+
+`getObjectIndexStatusByExternalId` returns
+`{success, objectType, externalId, entityId, status: INDEXED|NOT_INDEXED|UNKNOWN|UNSUPPORTED_ENTITY, checkedAt, lastIndexedModifiedDate?}`.
+
+| Document | Written (UTC) | NOT_INDEXED seen | INDEXED first seen |
+|---|---|---|---|
+| G1 (USN 2) | 02:14:32 | 02:15:01 | 02:17:05 |
+| G3 `group-atlassian-id` | 02:14:44 | 02:15:03 | 02:17:07 |
+| G4 | 02:14:59 | 02:15:02 | 02:17:06 |
+| G3 `group-external-empty` | 02:48:17 | 02:50:27 | 02:51:29 |
+| G3 `group-external-member` | 02:48:16 | 02:51:28 | 02:52:30 |
+
+All stayed `INDEXED` for the full 30 min. ECO-1679 ("stuck at 0 objects") did **not** occur here. A
+status UI can expect "indexing" for 2–5 minutes. The result is cached for about a minute; it can still
+say `INDEXED` (with the old `checkedAt`) right after a delete. `lastIndexedModifiedDate` is the
+document's `lastUpdatedAt`, not the index time.
+
+## Delete (G7)
+
+`deleteObjectsByExternalId({objectType: "atlassian:document", externalIds: [10 IDs], connectionId})`
+returned `{success: true}` with no per-ID results. Immediately after:
+
+- `getObjectByExternalId` returned `{success: true, object: null}`, and the index status was `NOT_INDEXED`
+- In Rovo search, G1 was gone after ~1 min and all ten documents after ~4 min (screenshots 06–08)
+- Deleting an ID that never existed also returns `{success: true}`, so uninstall purge (M3-07) can
+  replay deletes safely
+
+## Not connected (G8)
+
+| Case | Result |
+|---|---|
+| No connection yet, `connectionId: ""` | 400 `ConnectionId is required and must be valid` |
+| A made-up `connectionId` | 400 `Connection not found` (took 7.6 s) |
+| After the admin disconnects, the old `connectionId` | see `G8-after-disconnect*.json` |
+
+SDK shape: `{success: false, error: "Failed to set objects: Bad Request - <message> (Trace ID: …)",
+originalError: {name: "ForgeTeamWorkGraphAPIError", code: "API_ERROR", status: 400, responseBody:
+{message, code: 400}, traceId}}`. The SDK does not throw. The "Not connected" state is
+`success === false && originalError.status === 400` with either message, or simply no stored
+`connectionId`.
+
+## Disconnect
+
+DISCONNECT_PLACEHOLDER
+
+## Licence (BL-01 7652132177)
+
+`@forge/teamwork-graph` 5.4.2's `package.json` says `"license": "UNLICENSED"`, but its `LICENSE.txt`
+is byte-identical to `@forge/api` 8.6.0's (`diff` empty): use is permitted under the Atlassian
+Developer Terms. `@forge/api` and `@forge/kvs` label the same text `SEE LICENSE IN LICENSE.txt`. The
+package is Atlassian's own Forge SDK, distributed for Forge apps, under the same terms as every other
+`@forge/*` package the app already ships. So the field is a labelling difference, not a missing
+licence; there is nothing extra to honour beyond the Developer Terms the app already accepts.
+
+## Not done
+
+- **Rovo Chat** was not tried for G1/G4 (the ticket asked for search and chat). The site bills Rovo
+  usage, and the session ran with no LLM spend; search alone answers the visibility question.
+- **Project roles:** there is no principal type for them. They have to be expanded to users
+  (option 1 or 2 above).

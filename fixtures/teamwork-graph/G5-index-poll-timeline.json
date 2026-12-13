@@ -1,0 +1,402 @@
+{
+  "note": "Every getObjectIndexStatusByExternalId poll (G5 every 2 min for 30 min after the 02:14-02:15Z writes; G5x every 1 min for the connector-group documents written ~02:48Z)",
+  "writes": {
+    "twg-spike-g1-quillfeather (USN 2)": "2026-12-13T02:14:32.874Z",
+    "twg-spike-g4-marrowpine": "2026-12-13T02:15:00Z",
+    "twg-spike-g3-group-atlassian-id": "2026-12-13T02:14:44Z"
+  },
+  "polls": [
+    {
+      "polledAt": "2026-12-13T02:15:00.714Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "NOT_INDEXED",
+      "checkedAt": "2026-12-13T02:15:00.840590836Z",
+      "lastIndexedModifiedDate": null
+    },
+    {
+      "polledAt": "2026-12-13T02:15:03.031Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "NOT_INDEXED",
+      "checkedAt": "2026-12-13T02:15:03.169807383Z",
+      "lastIndexedModifiedDate": null
+    },
+    {
+      "polledAt": "2026-12-13T02:15:01.834Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "NOT_INDEXED",
+      "checkedAt": "2026-12-13T02:15:01.996340483Z",
+      "lastIndexedModifiedDate": null
+    },
+    {
+      "polledAt": "2026-12-13T02:17:04.252Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:17:04.400898873Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:17:06.779Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:17:06.914818965Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:17:05.600Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:17:05.752108367Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:19:07.913Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:17:04.400898873Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:19:09.384Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:17:06.914818965Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:19:08.752Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:17:05.752108367Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:21:10.378Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:17:04.400898873Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:21:11.880Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:17:06.914818965Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:21:11.181Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:17:05.752108367Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:23:12.659Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:23:12.808550241Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:23:14.935Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:23:15.063505706Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:23:13.756Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:23:13.884684863Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:25:16.363Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:23:12.808550241Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:25:18.263Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:23:15.063505706Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:25:17.345Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:23:13.884684863Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:27:19.214Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:23:12.808550241Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:27:21.099Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:23:15.063505706Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:27:20.186Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:23:13.884684863Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:29:21.937Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:29:22.106029976Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:29:24.393Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:29:24.526831579Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:29:23.223Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:29:23.348671972Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:31:25.702Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:29:22.106029976Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:31:27.418Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:29:24.526831579Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:31:26.641Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:29:23.348671972Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:33:28.276Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:29:22.106029976Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:33:29.935Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:29:24.526831579Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:33:29.159Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:29:23.348671972Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:35:31.164Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:35:31.311135672Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:35:33.448Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:35:33.597922773Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:35:32.349Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:35:32.519166724Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:37:34.732Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:35:31.311135672Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:37:36.493Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:35:33.597922773Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:37:35.676Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:35:32.519166724Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:39:37.281Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:35:31.311135672Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:39:39.234Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:35:33.597922773Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:39:38.314Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:35:32.519166724Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:41:40.345Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:41:40.493579886Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:41:42.687Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:41:42.833236844Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:41:41.503Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:41:41.636667701Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:43:43.765Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:41:40.493579886Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:43:45.732Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:41:42.833236844Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:43:44.870Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:41:41.636667701Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:45:46.842Z",
+      "externalId": "twg-spike-g1-quillfeather",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:41:40.493579886Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:32Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:45:48.966Z",
+      "externalId": "twg-spike-g3-group-atlassian-id",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:41:42.833236844Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:44Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:45:47.947Z",
+      "externalId": "twg-spike-g4-marrowpine",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:41:41.636667701Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:14:59Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:49:24.478Z",
+      "externalId": "twg-spike-g3-group-external-empty",
+      "status": "NOT_INDEXED",
+      "checkedAt": "2026-12-13T02:49:24.600834564Z",
+      "lastIndexedModifiedDate": null
+    },
+    {
+      "polledAt": "2026-12-13T02:49:23.221Z",
+      "externalId": "twg-spike-g3-group-external-member",
+      "status": "NOT_INDEXED",
+      "checkedAt": "2026-12-13T02:49:23.552001276Z",
+      "lastIndexedModifiedDate": null
+    },
+    {
+      "polledAt": "2026-12-13T02:50:27.104Z",
+      "externalId": "twg-spike-g3-group-external-empty",
+      "status": "NOT_INDEXED",
+      "checkedAt": "2026-12-13T02:50:27.237007873Z",
+      "lastIndexedModifiedDate": null
+    },
+    {
+      "polledAt": "2026-12-13T02:50:25.742Z",
+      "externalId": "twg-spike-g3-group-external-member",
+      "status": "NOT_INDEXED",
+      "checkedAt": "2026-12-13T02:50:25.960674685Z",
+      "lastIndexedModifiedDate": null
+    },
+    {
+      "polledAt": "2026-12-13T02:51:29.086Z",
+      "externalId": "twg-spike-g3-group-external-empty",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:51:29.197782023Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:48:17Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:51:28.282Z",
+      "externalId": "twg-spike-g3-group-external-member",
+      "status": "NOT_INDEXED",
+      "checkedAt": "2026-12-13T02:50:25.960674685Z",
+      "lastIndexedModifiedDate": null
+    },
+    {
+      "polledAt": "2026-12-13T02:52:31.609Z",
+      "externalId": "twg-spike-g3-group-external-empty",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:51:29.197782023Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:48:17Z"
+    },
+    {
+      "polledAt": "2026-12-13T02:52:30.304Z",
+      "externalId": "twg-spike-g3-group-external-member",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:52:30.463371510Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:48:16Z"
+    }
+  ]
+}
