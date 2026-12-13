@@ -94,6 +94,7 @@ python3 scripts/check-plan.py
 git checkout main && git pull --ff-only
 npm ci
 ./scripts/landing-checks.sh
+npm run build:ui   # static/ui/build is gitignored: forge deploy and the manifest resource check need it
 node scripts/validate-manifest.mjs
 ! grep -nE 'confluence|licensing' manifest.yml
 gh run list --branch main --limit 1 --json conclusion -q '.[0].conclusion' | grep -qx success
