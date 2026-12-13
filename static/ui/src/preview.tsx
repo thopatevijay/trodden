@@ -3,6 +3,7 @@
  * page state from fixed answers so screenshots and axe can cover them (/start Phase 6b). Not part of
  * the production build (vite.config.ts builds index.html only) and never deployed.
  *
+ * Admin page: page=admin&state=…&kill=off|on|loading|error|saveError (kill switch, M2-06).
  * Home states: loading, settingUp, error, notFound, empty, emptyReadOnly, list, running, failed.
  * Draft review (`state=draft-…`): draft-refund, draft-partial, draft-trodjr, draft-sample, draft-fallback,
  * draft-readonly, draft-running, draft-mining, draft-failed, draft-signal, draft-empty, draft-nopath,
@@ -25,6 +26,7 @@ import type { ApprovePreview, BadRequest, DiffView, ReviewEdits, VersionsView } 
 import { ProjectPage } from './pages/ProjectPage';
 import { AdminPage } from './pages/admin/AdminPage';
 import type { SampleApi, SampleResponse } from './pages/admin/sampleApi';
+import type { KillSwitchApi, KillSwitchResponse } from './pages/admin/KillSwitch';
 
 const params = new URLSearchParams(location.search);
 const state = params.get('state') ?? 'list';
@@ -224,6 +226,7 @@ const healths: Record<string, () => Promise<Health>> = {
   notFound: () => Promise.resolve({ ok: false, error: 'not_found' }),
   empty: () => Promise.resolve({ ...healthReady, runs: [], failures: { since: 0, total: 0, byCode: [] }, spend: null, pending: 0 }),
   ready: () => Promise.resolve(healthReady),
+  capped: () => Promise.resolve({ ...healthReady, spend: { day: '2026-12-12', tokensIn: 396_000, tokensOut: 4_100, calls: 8, costUsd: 0.2083, cap: 400_000 } }),
 };
 const adminApi: AdminApi = { adminHealth: healths[state] ?? healths.ready ?? never, open: () => undefined };
 const admin = params.get('page') === 'admin';
@@ -257,10 +260,18 @@ const sampleApi: SampleApi = {
   openProject: () => Promise.resolve(),
 };
 
+// Kill switch (M2-06): &kill=off|on|loading|error|saveError (click the toggle for the confirm state).
+const kill = params.get('kill') ?? 'off';
+const killAnswer = (on: boolean): Promise<KillSwitchResponse> => Promise.resolve({ ok: true, killSwitch: on, cap: 400_000, used: 51_605 });
+const killSwitchApi: KillSwitchApi = {
+  get: kill === 'loading' ? never : kill === 'error' ? () => Promise.reject(new Error('preview')) : () => killAnswer(kill === 'on' || kill === 'saveError'),
+  set: kill === 'saveError' ? () => Promise.reject(new Error('preview')) : (on) => killAnswer(on),
+};
+
 createRoot(container).render(
   <StrictMode>
     {admin ? (
-      <AdminPage adminApi={adminApi} sampleApi={sampleApi} timeZone="UTC" />
+      <AdminPage adminApi={adminApi} sampleApi={sampleApi} killSwitchApi={killSwitchApi} timeZone="UTC" />
     ) : state.startsWith('draft-') ? (
       <DraftReview api={draftApi()} runId="run-1" workType={state === 'draft-trodjr' || state === 'draft-fallback' ? 'Task' : 'Refund over policy limit'} issueTypeId="10002" canStart={state !== 'draft-readonly'} onBack={() => undefined} onRestart={() => undefined} />
     ) : (
