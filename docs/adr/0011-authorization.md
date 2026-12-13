@@ -34,3 +34,13 @@ Owner assignment needs a person picker. Every Jira user-search endpoint needs `r
 - **What is stored:** only the account ID (ADR-0026).
 
 Adding a scope makes the release a major version. The next production deploy is already major because of `report:personal-data`, so it is one `approve_major=true` deploy, and installed sites' admins approve the upgrade once.
+
+## Amendment (2026-12-13, M2-12): the issue panel's BROWSE check is the as-user issue read
+
+`panel.get` (the issue panel) has a budget of **one Jira call** for the p95 ≤ 2 s target. A separate `permissions/check` would double it. So the panel reads its context issue **as the user**: `GET /rest/api/3/issue/{context issue id}`.
+
+**The read is the BROWSE check.** Jira answers 404 to a user without Browse, with the same body as for a missing issue (M0-03 recordings `P7-issue-in-project-without-browse.json` and `P7-issue-nonexistent.json`). Any 401/403/404 becomes "not found". So does an issue whose `fields.project.id` isn't the context project.
+
+**The guard.** The policy is `issue_browse` in `src/handlers/guard.ts`. It admits only a request whose signed context carries an account ID, a project ID and an issue ID. A resolver behind it must do that read before it returns anything. The resolver-map test allows `issue_browse` for `panel.get` only.
+
+Everything else keeps the bulk `permissions/check`.

@@ -26,6 +26,9 @@ export const SQL = {
     'SELECT p.id, p.project_id, p.issue_type_id, p.retired_at, v.n, v.approved_at FROM work_procedure p JOIN version v ON v.procedure_id = p.id WHERE v.n = (SELECT MAX(n) FROM version WHERE procedure_id = p.id) ORDER BY p.id LIMIT 500',
   setOwner: 'UPDATE work_procedure SET owner_account_id = ? WHERE id = ?',
   retire: 'UPDATE work_procedure SET retired_at = ? WHERE id = ?',
+  /** Work types in a project with a current version: one approved after any retirement (same rule as getCurrent). */
+  currentTypes:
+    'SELECT DISTINCT p.issue_type_id FROM work_procedure p JOIN version v ON v.procedure_id = p.id WHERE p.project_id = ? AND (p.retired_at IS NULL OR v.approved_at > p.retired_at)',
   /** After an approval: un-retire only if the retirement came before it (best effort; reads never rely on it). */
   unretire: 'UPDATE work_procedure SET retired_at = NULL WHERE id = ? AND retired_at IS NOT NULL AND retired_at < ?',
 } as const;
@@ -156,4 +159,9 @@ export async function approvedProcedures(client: ClientOptions = {}): Promise<Ap
   return rows
     .filter((r) => r.retired_at === null || r.retired_at === undefined || Number(r.retired_at) < Number(r.approved_at))
     .map((r) => ({ procedureId: r.id as ProcedureId, projectId: String(r.project_id), issueTypeId: String(r.issue_type_id), versionN: Number(r.n), approvedAt: Number(r.approved_at) }));
+}
+
+/** The issue type IDs of `projectId` whose procedure has a current version (the display-condition set, M2-12). */
+export async function typesWithCurrentVersion(projectId: ProjectId, client: ClientOptions = {}): Promise<string[]> {
+  return (await query<{ issue_type_id: unknown }>(SQL.currentTypes, [projectId], client)).map((r) => String(r.issue_type_id));
 }

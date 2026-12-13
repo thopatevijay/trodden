@@ -58,12 +58,23 @@ export async function requireDiscoveryStarter(ctx: ContextIds, perms: Permission
   return (await perms.isProjectAdmin(ctx.projectId)) || perms.isSiteAdmin();
 }
 
-export type Policy = 'browse' | 'project_admin' | 'site_admin' | 'discovery_starter';
+/**
+ * The request names an issue in the context project (ADR-0011 amendment, M2-12). This is **not** the
+ * BROWSE check: a resolver behind it must read that issue as the user before it answers, and must turn
+ * a 401/403/404 (Jira's answer to a user without Browse) into "not found". Only `panel.get` uses it,
+ * so the issue panel makes one Jira call instead of two.
+ */
+export async function requireIssueContext(ctx: ContextIds): Promise<boolean> {
+  return Promise.resolve(ctx.accountId !== null && ctx.projectId !== undefined && ctx.issueId !== undefined);
+}
+
+export type Policy = 'browse' | 'project_admin' | 'site_admin' | 'discovery_starter' | 'issue_browse';
 const REQUIRE: Readonly<Record<Policy, (ctx: ContextIds, perms: Permissions) => Promise<boolean>>> = {
   browse: requireBrowse,
   project_admin: requireProjectAdmin,
   site_admin: requireSiteAdmin,
   discovery_starter: requireDiscoveryStarter,
+  issue_browse: requireIssueContext,
 };
 
 /** Marks a guarded resolver; the resolver-map test asserts every resolver carries it. */
