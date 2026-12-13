@@ -119,6 +119,7 @@ python3 scripts/check-prereqs.py
 : "${FORGE_DEV_SITE:?export FORGE_DEV_SITE (value never printed)}"
 npm ci
 ./scripts/landing-checks.sh
+npm run build:ui   # static/ui/build is gitignored: forge deploy and the manifest resource check need it
 npm run eval
 node scripts/validate-manifest.mjs
 python3 scripts/check-plan.py

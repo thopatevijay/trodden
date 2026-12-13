@@ -80,6 +80,7 @@ work=$(mktemp -d "$TMPDIR/m0gate.XXXX")
 git clone --quiet "$repo" "$work/trodden" && cd "$work/trodden"
 npm ci
 ./scripts/landing-checks.sh
+npm run build:ui   # static/ui/build is gitignored: forge deploy and the manifest resource check need it
 node scripts/validate-manifest.mjs
 python3 scripts/check-plan.py
 # spikes recorded
