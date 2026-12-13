@@ -64,22 +64,26 @@ function Next({ step }: { step: PanelStep }) {
   );
 }
 
-/**
- * An untaken owner-decides split: "Owner decides" first (it applies to the choice), then each split step
- * counted over the split itself, then where the item goes otherwise. No because line.
- */
+/** The option rows of an owner-decides split: each step with its own "taken of reached" count. */
+export function SplitOptions({ split }: { split: NonNullable<PanelView['split']> }) {
+  return (
+    <ul className="ip-arms">
+      {split.options.map((o) => (
+        <li key={o.step.key} className="ip-next">
+          {stepName(o.step)}
+          {o.taken !== null && <> <span className="badge badge-neutral ip-evidence">{t('evidence.badgeLong', { n: o.taken, total: split.reached })}</span></>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** An untaken owner-decides split: one "Owner decides" header over every option. No because line. */
 function Split({ split }: { split: NonNullable<PanelView['split']> }) {
   return (
     <div className="ip-next-block">
       <p className="ip-decides"><span className="ip-decides-icon" aria-hidden="true">?</span>{t('path.branch.ownerDecides')}</p>
-      <ul className="ip-arms">
-        {split.arms.map((arm) => (
-          <li key={arm.key} className="ip-next">
-            {stepName(arm)} <span className="badge badge-neutral ip-evidence">{t('evidence.badgeLong', { n: arm.support.n, total: arm.support.N })}</span>
-          </li>
-        ))}
-      </ul>
-      {split.otherwise !== null && <p className="ip-because">{t('issuePanel.next.otherwise', { step: stepName(split.otherwise) })}</p>}
+      <SplitOptions split={split} />
     </div>
   );
 }
@@ -125,7 +129,7 @@ function Main({ view }: { view: PanelView }) {
   return (
     <>
       <Where view={view} version={view.versionN} />
-      <StepProgress steps={view.steps} position={view.position} version={view.versionN} decides={view.split?.arms ?? []} />
+      <StepProgress steps={view.steps} position={view.position} version={view.versionN} split={view.split} />
     </>
   );
 }

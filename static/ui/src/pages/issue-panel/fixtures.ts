@@ -51,14 +51,17 @@ export const NO_READS: PanelView = { ...APPROVED, lastAgentRead: null };
 export const PARTIAL: PanelView = { ...APPROVED, lastAgentRead: null, readsError: true };
 /** At "Issue the refund": the last step is next. */
 export const AT_LAST: PanelView = { ...APPROVED, position: { completed: REFUND_STEPS.slice(0, 5).map((s) => s.key), current: 'status:10001', skipped: [], applicable: REFUND_STEPS.map((s) => s.key) }, status: { id: '10001', name: 'Done' } };
-/** At Check, before a split with no rule: Next lists both arms with "Owner decides", no because line. */
-const SPLIT_STEP: PanelStep = { ...(REFUND_STEPS[2] as PanelStep), because: null, ownerDecides: true, support: { n: 9, N: 50 } }; // taken 9 of the 50 that reached Check
+/**
+ * A $50 item at Check, before a split with no rule: each option counted "taken of reached" from the
+ * M2-04 event log (Check → Finance approval 9 of 50, Check → Issue refund 36 of 50; position.test.ts).
+ */
+const SPLIT_STEP: PanelStep = { ...(REFUND_STEPS[2] as PanelStep), because: null, ownerDecides: true, support: { n: 9, N: 50 } };
 const PLAIN_STEPS = REFUND_STEPS.filter((s) => s.statusId !== '10403' && s.statusId !== '10404');
 export const OWNER_DECIDES: PanelView = {
   ...APPROVED,
   steps: PLAIN_STEPS,
   position: { completed: ['status:10401'], current: 'status:10402', skipped: [], applicable: PLAIN_STEPS.map((s) => s.key) },
-  split: { arms: [SPLIT_STEP], otherwise: PLAIN_STEPS[2] as PanelStep },
+  split: { reached: 50, options: [{ step: SPLIT_STEP, taken: 9 }, { step: PLAIN_STEPS[2] as PanelStep, taken: 36 }] },
 };
 /** Before the first step (no status event read yet). */
 export const NOT_STARTED: PanelView = { ...APPROVED, position: { completed: [], skipped: [], applicable: REFUND_STEPS.map((s) => s.key) } };

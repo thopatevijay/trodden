@@ -32,7 +32,12 @@ export interface VersionStep {
  */
 export interface VersionGraph {
   readonly activities: readonly ActivityId[];
-  readonly edges: readonly { readonly from: StepKey; readonly to: StepKey }[];
+  /**
+   * `cases`: distinct cases with this direct transition, from the event log (the draft's DFG edge).
+   * It gives each option of an owner-decides split its own "taken of reached" count (M2-12
+   * `splitOptions`). Absent on versions approved before M2-12, which then show no per-option count.
+   */
+  readonly edges: readonly { readonly from: StepKey; readonly to: StepKey; readonly cases?: number }[];
 }
 
 export interface VersionSteps {
@@ -105,7 +110,7 @@ export function parseEdits(raw: unknown, stepKeys: readonly string[]): { ok: tru
 /** The replay graph: draft edges as they are, and the draft's activities plus every other one the run observed, sorted. */
 export function versionGraph(draft: Draft, observed: readonly ActivityId[]): VersionGraph {
   const activities = [...new Set<string>([...draft.steps.map((s) => s.activityId), ...observed])].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)) as ActivityId[];
-  return { activities, edges: draft.edges.map((e) => ({ from: e.from, to: e.to })) };
+  return { activities, edges: draft.edges.map((e) => ({ from: e.from, to: e.to, cases: e.cases })) };
 }
 
 /**

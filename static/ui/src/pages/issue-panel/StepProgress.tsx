@@ -1,5 +1,5 @@
 import { t } from '../../i18n/t';
-import type { PanelPosition, PanelStep } from './types';
+import type { PanelPosition, PanelStep, PanelView } from './types';
 
 export type StepState = 'done' | 'current' | 'upcoming' | 'skipped';
 
@@ -26,32 +26,43 @@ const STATE_TEXT = {
  * The compact step list (done, current, upcoming). A skipped step reads "Not done yet", with no
  * blame. The state is text (visible for skipped, for screen readers otherwise), not only an icon.
  */
-export function StepProgress({ steps, position, version, decides = [] }: { steps: readonly PanelStep[]; position: PanelPosition; version: number; decides?: readonly PanelStep[] }) {
-  // An untaken owner-decides step is listed right after the current step, marked, and not counted in "of y".
-  const at = steps.findIndex((s) => s.key === position.current);
-  const rows = at < 0 ? steps : [...steps.slice(0, at + 1), ...decides, ...steps.slice(at + 1)];
+/** One step row. */
+function Row({ step, state }: { step: PanelStep; state: StepState }) {
+  return (
+    <li className={`ip-step ip-step-${state}`} {...(state === 'current' ? { 'aria-current': 'step' as const } : {})}>
+      <span className="ip-step-mark" aria-hidden="true" />
+      <span className="ip-step-name">{stepName(step)}</span>
+      {state === 'skipped' ? <span className="ip-step-note">{t(STATE_TEXT[state])}</span> : <span className="visually-hidden">{t(STATE_TEXT[state])}</span>}
+    </li>
+  );
+}
+
+/**
+ * The compact step list (done, current, upcoming). A skipped step reads "Not done yet", with no blame.
+ * An untaken owner-decides split after the current step is one row holding its options as
+ * alternatives, so the list has exactly "y" rows, as "step x of y" says.
+ */
+export function StepProgress({ steps, position, version, split = null }: { steps: readonly PanelStep[]; position: PanelPosition; version: number; split?: PanelView['split'] }) {
+  const inSplit = new Set((split?.options ?? []).map((o) => o.step.key));
   return (
     <section className="ip-steps" aria-labelledby="ip-steps-title">
       <h3 id="ip-steps-title" className="ip-h3">{t('issuePanel.steps', { version })}</h3>
       <ol className="ip-step-list">
-        {rows.map((step) => {
-          const state = stateOf(step.key, position);
-          if (decides.includes(step)) {
+        {steps.map((step) => {
+          if (split !== null && inSplit.has(step.key)) {
             return (
-              <li key={step.key} className="ip-step ip-step-upcoming ip-step-decides">
+              <li key={`split-${step.key}`} className="ip-step ip-step-upcoming ip-step-decides">
                 <span className="ip-step-mark" aria-hidden="true" />
-                <span className="ip-step-name">{stepName(step)}</span>
-                <span className="ip-step-note">{t('path.branch.ownerDecides')}</span>
+                <div className="ip-split">
+                  <span className="ip-step-note">{t('path.branch.ownerDecides')}</span>
+                  <ul className="ip-split-options">
+                    {split.options.map((o) => <li key={o.step.key} className="ip-step-name">{stepName(o.step)}</li>)}
+                  </ul>
+                </div>
               </li>
             );
           }
-          return (
-            <li key={step.key} className={`ip-step ip-step-${state}`} {...(state === 'current' ? { 'aria-current': 'step' as const } : {})}>
-              <span className="ip-step-mark" aria-hidden="true" />
-              <span className="ip-step-name">{stepName(step)}</span>
-              {state === 'skipped' ? <span className="ip-step-note">{t(STATE_TEXT[state])}</span> : <span className="visually-hidden">{t(STATE_TEXT[state])}</span>}
-            </li>
-          );
+          return <Row key={step.key} step={step} state={stateOf(step.key, position)} />;
         })}
       </ol>
     </section>

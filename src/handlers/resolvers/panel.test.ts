@@ -179,9 +179,11 @@ describe('panel.get states', () => {
   it('at an untaken owner-decides split, Next lists each arm: the split step and the next applicable step', async () => {
     const view = ok(await getPanel({}, ctx, setup({ issue: issueAt(2, '10033') }).deps));
     expect(view.position?.current).toBe('status:10033');
-    // The arm is counted over the split (taken 30 of the 60 that reached it, from mining), not over the run.
-    expect(view.split?.arms.map((st) => [st.key, st.ownerDecides, st.support])).toEqual([['status:3', true, { n: 30, N: 60 }]]);
-    expect(view.split?.otherwise?.key).toBe('status:10002');
+    // Each option is counted "taken of reached" from the recorded run's DFG edges (TRODJR: 10033 → 3 and 10033 → 10002).
+    const edges = Object.fromEntries((trodjrV1().graph?.edges ?? []).filter((e) => e.from === 'status:10033').map((e) => [e.to, e.cases]));
+    expect(view.split?.reached).toBe(60);
+    expect(view.split?.options.map((o) => [o.step.key, o.step.ownerDecides, o.taken])).toEqual([['status:3', true, edges['status:3']], ['status:10002', false, edges['status:10002']]]);
+    expect(edges['status:3']).toBeGreaterThan(0);
     expect(ok(await getPanel({}, ctx, setup().deps)).split).toBeNull(); // already through the split
   });
 

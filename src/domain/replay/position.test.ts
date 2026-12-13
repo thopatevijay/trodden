@@ -6,7 +6,7 @@ import type { ActivityId, FieldId, IssueTypeId, ProcedureId, ProjectId, RunId, S
 import { buildVersionSteps, type VersionSteps } from '../procedure/version';
 import { groundTruthEventLog, type SampleIds } from '../sample/event-log';
 import { refundGroundTruth, stepsFor, type AccountType, type GroundTruthCase, type SampleActivity } from '../sample/refund-ground-truth';
-import { orderedSteps, position } from './position';
+import { orderedSteps, position, splitOptions } from './position';
 
 /** The M2-04 ground truth (50 refund cases) as discovery reads it, approved as v1 with no edits. */
 const ids: SampleIds = {
@@ -126,3 +126,39 @@ describe('position() semantics', () => {
     expect(p.applicable).toContain(key('financeApproval'));
   });
 });
+
+describe('splitOptions(): per-option counts of an owner-decides split, from the event log', () => {
+  /** v1 with Finance approval turned into "owner decides" (same decision point, same evidence). */
+  function withOwnerDecides(): VersionSteps {
+    return { ...v1, branches: v1.branches.map((b) => (b.step === key('financeApproval') ? { kind: 'owner-decides', step: b.step, activityId: b.activityId, decisionPoints: b.decisionPoints, taken: 9, of: 50, evidenceKeys: [] } : b)) };
+  }
+
+  it('the version graph keeps edge counts: distinct cases per direct transition (M2-04: Check → 9 / 5 / 36)', () => {
+    const out = (from: SampleActivity) => (v1.graph?.edges ?? []).filter((e) => e.from === key(from)).map((e) => [e.to, e.cases]);
+    expect(out('check')).toEqual(expect.arrayContaining([[key('financeApproval'), 9], [key('legalCheck'), 5], [key('issueRefund'), 36]]));
+  });
+
+  it('a $720 Enterprise case at Check: Finance approval 9 of 50 and Legal check 5 of 50, each taken of reached', () => {
+    const v = withOwnerDecides();
+    const c = item(720, 'Enterprise', 2);
+    const split = splitOptions(v, position(v, c.events, c.attributes));
+    expect(split).toEqual({ at: key('check'), reached: 50, options: [{ key: key('financeApproval'), taken: 9 }, { key: key('legalCheck'), taken: 5 }] });
+  });
+
+  it('a $50 case at Check: Finance approval 9 of 50 and Issue refund 36 of 50', () => {
+    const v = withOwnerDecides();
+    const c = item(50, 'Business', 2);
+    expect(splitOptions(v, position(v, c.events, c.attributes))?.options).toEqual([{ key: key('financeApproval'), taken: 9 }, { key: key('issueRefund'), taken: 36 }]);
+  });
+
+  it('no split once taken, at another step, or for rule branches; null counts for a version without edges', () => {
+    const v = withOwnerDecides();
+    const c = item(720, 'Enterprise', 3);
+    expect(splitOptions(v, position(v, c.events, c.attributes))).toBeNull();
+    const atCheck = item(720, 'Enterprise', 2);
+    expect(splitOptions(v1, position(v1, atCheck.events, atCheck.attributes))).toBeNull();
+    const old: VersionSteps = { ...v, graph: { activities: v.graph?.activities ?? [], edges: (v.graph?.edges ?? []).map((e) => ({ from: e.from, to: e.to })) } };
+    expect(splitOptions(old, position(old, atCheck.events, atCheck.attributes))?.options.map((o) => o.taken)).toEqual([null, null]);
+  });
+});
+

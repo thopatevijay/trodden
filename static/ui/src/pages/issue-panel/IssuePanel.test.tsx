@@ -57,16 +57,20 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
     expect(await screen.findByText(t('issuePanel.step.unnamed', { id: '10001' }))).toBeTruthy();
   });
 
-  it('owner decides: the split step counted over the split, "Owner decides" first, "If not: …" for the other way', async () => {
+  it('owner decides: one header, every option on its own row with its own taken-of-reached count, no "If not:"', async () => {
     const { container } = render(<IssuePanel api={api(() => Promise.resolve(OWNER_DECIDES))} timeZone="UTC" />);
-    expect(await screen.findAllByText(en['path.branch.ownerDecides'])).toHaveLength(2); // Next, and its row in the list
-    expect([...container.querySelectorAll('.ip-arms li')].map((li) => li.textContent)).toEqual([`Get finance approval ${t('evidence.badgeLong', { n: 9, total: 50 })}`]);
-    expect(screen.getByText(t('issuePanel.next.otherwise', { step: 'Issue the refund' }))).toBeTruthy();
+    await screen.findAllByText(en['path.branch.ownerDecides']);
+    expect([...container.querySelectorAll('.ip-arms li')].map((li) => li.textContent)).toEqual([
+      `Get finance approval ${t('evidence.badgeLong', { n: 9, total: 50 })}`,
+      `Issue the refund ${t('evidence.badgeLong', { n: 36, total: 50 })}`,
+    ]);
+    expect(screen.queryByText(/^If not/)).toBeNull();
     expect(screen.queryByText(/^Because /)).toBeNull();
-    // Traceable in the step list, right after the current step; "of y" still counts the applicable steps.
-    const names = [...container.querySelectorAll('.ip-step-name')].map((n) => n.textContent);
-    expect(names).toEqual(['Receive the refund request', 'Check order and amount', 'Get finance approval', 'Issue the refund', 'Close the request']);
+    // The step list groups the options into one row, so it has exactly "of 4" rows.
+    const rows = container.querySelectorAll('.ip-step-list > li');
+    expect(rows).toHaveLength(4);
     expect(screen.getByRole('heading', { level: 3, name: t('issuePanel.now', { current: 2, total: 4 }) })).toBeTruthy();
+    expect([...(rows[2]?.querySelectorAll('.ip-split-options li') ?? [])].map((li) => li.textContent)).toEqual(['Get finance approval', 'Issue the refund']);
     await expectAccessible(container);
   });
 

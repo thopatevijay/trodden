@@ -79,3 +79,39 @@ export function position(version: VersionSteps, caseEvents: readonly Event[], at
   const before = applicable.slice(0, applicable.indexOf(current));
   return { completed: before.filter((k) => visited.has(k)), current, skipped: before.filter((k) => !visited.has(k)), applicable };
 }
+
+/** One option of an owner-decides split: the step, and the cases that went straight to it from the split. */
+export interface SplitOption {
+  readonly key: StepKey;
+  /** Distinct cases with the direct transition split → this step (the version graph's edge), or null without counts. */
+  readonly taken: number | null;
+}
+
+export interface Split {
+  /** The decision point: the item's current step. */
+  readonly at: StepKey;
+  /** Cases of the run that reached the decision point (its support n). */
+  readonly reached: number;
+  /** The untaken owner-decides step(s), then the step the item would otherwise go to next. */
+  readonly options: readonly SplitOption[];
+}
+
+/**
+ * The owner-decides split the item faces next, if any: untaken owner-decides steps whose decision
+ * point is the current step, plus the next applicable step. Each option is counted "taken of
+ * reached" from the event log (the version graph's edge counts); nothing is derived by subtraction.
+ */
+export function splitOptions(version: VersionSteps, pos: Position): Split | null {
+  const at = pos.current;
+  if (at === undefined) return null;
+  const open = version.branches.filter((b) => b.kind === 'owner-decides' && b.decisionPoints.map(String).includes(at) && !pos.applicable.includes(b.step)).map((b) => b.step);
+  if (open.length === 0) return null;
+  const after = pos.applicable[pos.applicable.indexOf(at) + 1];
+  const keys = after === undefined ? open : [...open, after];
+  const edges = version.graph?.edges ?? [];
+  const counted = edges.some((e) => e.cases !== undefined);
+  const edgeCases = (to: StepKey): number | null => (counted ? (edges.find((e) => e.from === at && e.to === to)?.cases ?? 0) : null);
+  const reached = version.steps.find((s) => s.key === at)?.support.n ?? 0;
+  return { at, reached, options: keys.map((key) => ({ key, taken: edgeCases(key) })) };
+}
+

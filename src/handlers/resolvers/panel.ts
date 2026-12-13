@@ -9,7 +9,7 @@ import { buildCase } from '../../domain/history';
 import { compareIds, parseFieldId, type FieldId, type IssueId, type ProcedureId } from '../../domain/ids';
 import type { LabelSource, VersionSteps } from '../../domain/procedure/version';
 import { displayActor, type DisplaySettings } from '../../domain/privacy/display';
-import { position, type Position } from '../../domain/replay/position';
+import { position, splitOptions, type Position } from '../../domain/replay/position';
 import { evaluate, isCompound, type Condition, type Rule } from '../../domain/rules/condition';
 import type { BranchRule } from '../../domain/rules/decision-rules';
 import type { ContextIds, ResolverRequest } from '../context';
@@ -79,11 +79,11 @@ export interface PanelView {
   readonly status: { readonly id: string; readonly name: string | null };
   readonly lastAgentRead: AgentRead | null;
   /**
-   * When the next move is an owner-decides split the item hasn't taken yet: the split's steps, each
-   * counted over the split itself (`taken` of `of` cases that reached it, from mining), and the step
-   * the item goes to otherwise (shown as "If not: …", with no count of its own). Else null.
+   * When the next move is an owner-decides split the item hasn't taken yet: every option (the split's
+   * steps, then the step it would otherwise go to), each counted "taken of reached" from the event log
+   * (`splitOptions`, M2-12). `taken` is null for a version approved without edges. Else null.
    */
-  readonly split: { readonly arms: readonly PanelStep[]; readonly otherwise: PanelStep | null } | null;
+  readonly split: { readonly reached: number; readonly options: readonly { readonly step: PanelStep; readonly taken: number | null }[] } | null;
   /** The agent-read statement failed: the procedure still shows, the Agents section shows an error. */
   readonly readsError: boolean;
 }
@@ -142,18 +142,15 @@ function viewOf(procedure: PanelProcedure | null, issue: PanelIssue, issueId: Is
   return { ...base, versionN: current.n, position: pos, steps: stepsOf(current.steps, pos.applicable, issue), split: splitOf(current.steps, pos, issue) };
 }
 
-/** Untaken owner-decides steps whose decision point is the current step, counted over the split. */
 function splitOf(version: VersionSteps, pos: Position, issue: PanelIssue): PanelView['split'] {
-  const at = pos.current;
-  if (at === undefined) return null;
-  const open = version.branches.flatMap((b) => (b.kind === 'owner-decides' && b.decisionPoints.map(String).includes(at) && !pos.applicable.includes(b.step) ? [b] : []));
-  if (open.length === 0) return null;
-  const arms = stepsOf(version, open.map((b) => b.step), issue).map((st) => {
-    const b = open.find((o) => o.step === st.key);
-    return b === undefined ? st : { ...st, support: { n: b.taken, N: b.of } };
+  const split = splitOptions(version, pos);
+  if (split === null) return null;
+  const steps = stepsOf(version, split.options.map((o) => o.key), issue);
+  const options = split.options.flatMap((o) => {
+    const step = steps.find((st) => st.key === o.key);
+    return step === undefined ? [] : [{ step, taken: o.taken }];
   });
-  const after = pos.applicable[pos.applicable.indexOf(at) + 1];
-  return { arms, otherwise: after === undefined ? null : (stepsOf(version, [after], issue)[0] ?? null) };
+  return { reached: split.reached, options };
 }
 
 export async function getPanel(_req: ResolverRequest, ctx: ContextIds, deps: PanelDeps): Promise<PanelView | NotFound> {
