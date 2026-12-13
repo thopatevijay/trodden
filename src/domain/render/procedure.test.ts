@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import type { VersionSteps } from '../procedure/version';
+import recorded from '../../../fixtures/runs/TRODJR-run-result.json';
+import { buildDraft } from '../discovery/draft';
+import type { Draft } from '../draft';
+import type { FieldId, IssueTypeId, ProcedureId, ProjectId, RunId, StatusId } from '../ids';
+import { buildVersionSteps, type VersionSteps } from '../procedure/version';
+import { orderedSteps } from '../replay/position';
+import { groundTruthEventLog, type SampleIds } from '../sample/event-log';
+import { refundGroundTruth, type SampleActivity } from '../sample/refund-ground-truth';
 import { clean, CONDITION_MAX, JSON_NOTICE, NAME_MAX, orderSteps, OWNER_FALLBACK, renderProcedure, toEnvelopeText, toJson, type RenderNames } from './procedure';
 
 const step = (id: string, label: { owner?: string | null; llm?: string | null }, team: string | null, n = 10, N = 10) => ({
@@ -43,6 +50,66 @@ describe('orderSteps', () => {
       ['status:3', 2, 10, 10],
       ['status:4', 3, 10, 10],
     ]);
+  });
+});
+
+/** The M2-04 ground truth (50 refund cases) as discovery reads it, approved as v1 with no edits. */
+const M204: SampleIds = {
+  projectId: '10300' as ProjectId,
+  issueTypeId: '10206' as IssueTypeId,
+  statusIds: { received: '10401', check: '10402', financeApproval: '10403', legalCheck: '10404', issueRefund: '10405', done: '10001' } as Record<SampleActivity, StatusId>,
+  amountFieldId: 'customfield_10900' as FieldId,
+  accountTypeFieldId: 'customfield_10901' as FieldId,
+  teamFieldId: 'customfield_10902' as FieldId,
+  firstIssueId: 70000,
+  t0: Date.UTC(2026, 11, 1),
+};
+const m204Key = (a: SampleActivity): string => `status:${M204.statusIds[a]}`;
+
+function approve(draft: Draft | ReturnType<typeof buildDraft>): VersionSteps {
+  if (!('steps' in draft)) throw new Error(draft.kind);
+  const built = buildVersionSteps(draft, { wording: {}, rejected: [] });
+  if (!built.ok) throw new Error(built.error);
+  return built.steps;
+}
+const m204V1 = (): VersionSteps => approve(buildDraft(groundTruthEventLog(refundGroundTruth(), M204), { runId: 'run-s' as RunId, procedureId: 'proc-s' as ProcedureId }));
+const trodjrV1 = (): VersionSteps => approve((recorded as unknown as { draft: Draft }).draft);
+
+describe('orderSteps on the M2-04 sample (BL-01: a branch decided at a branch step)', () => {
+  it('Legal check comes right after Finance approval, before Issue refund and Done', () => {
+    const order = orderSteps(m204V1()).map((o) => o.step.key as string);
+    expect(order).toEqual(['received', 'check', 'financeApproval', 'legalCheck', 'issueRefund', 'done'].map((a) => m204Key(a as SampleActivity)));
+  });
+  it('keeps spine numbers on spine steps only, in spine order, and the branch support on branch steps', () => {
+    const v = m204V1();
+    const rows = orderSteps(v);
+    expect(rows.filter((o) => o.spine !== null).map((o) => o.spine)).toEqual([1, 2, 3, 4]);
+    for (const o of rows.filter((r) => r.branch !== null)) {
+      expect(o.spine).toBeNull();
+      const b = o.branch;
+      expect([o.n, o.N]).toEqual(b?.kind === 'rule' ? [b.support.n, b.support.N] : [b?.taken, b?.of]);
+    }
+  });
+});
+
+describe('orderSteps and orderedSteps agree: one ordering source', () => {
+  const chained = {
+    ...VERSION,
+    branches: [
+      ...VERSION.branches,
+      { kind: 'owner-decides', step: 'status:3', activityId: 'status:3', decisionPoints: ['status:1', 'status:2'], taken: 2, of: 10, evidenceKeys: [] },
+    ],
+  } as unknown as VersionSteps;
+  it.each([
+    ['inline VERSION', () => VERSION],
+    ['inline VERSION with a branch decided at a branch step', () => chained],
+    ['M2-04 sample v1', m204V1],
+    ['recorded TRODJR run v1 (fixtures/runs)', trodjrV1],
+  ])('%s', (_name, make) => {
+    const v = make();
+    const rows = orderSteps(v);
+    expect(rows.map((o) => o.step.key)).toEqual(orderedSteps(v));
+    expect(rows).toHaveLength(v.steps.length);
   });
 });
 
