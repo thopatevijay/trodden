@@ -86,6 +86,8 @@ export interface PanelView {
   readonly split: { readonly reached: number; readonly options: readonly { readonly step: PanelStep; readonly taken: number | null }[] } | null;
   /** The agent-read statement failed: the procedure still shows, the Agents section shows an error. */
   readonly readsError: boolean;
+  /** Open drift alerts on the current version (M3-04): the panel's "Drift open on vN" line. */
+  readonly driftOpen: number;
 }
 
 const ruleFields = (rule: Rule): FieldId[] => (isCompound(rule) ? rule.all.map((c) => c.fieldId) : [rule.fieldId]);
@@ -134,7 +136,7 @@ async function readerOf(row: AgentReadRow | null, settingsP: Promise<DisplaySett
 
 function viewOf(procedure: PanelProcedure | null, issue: PanelIssue, issueId: IssueId): Omit<PanelView, 'lastAgentRead' | 'readsError'> {
   const status = { id: issue.status.id, name: issue.status.name };
-  const base = { ok: true as const, procedureId: procedure?.id ?? null, versionN: null, retired: procedure?.retired ?? false, position: null, steps: [], split: null, status };
+  const base = { ok: true as const, procedureId: procedure?.id ?? null, versionN: null, retired: procedure?.retired ?? false, position: null, steps: [], split: null, status, driftOpen: procedure?.driftOpen ?? 0 };
   const current = procedure?.current;
   if (current === undefined || current === null) return base;
   const kase = buildCase({ issueId, projectId: issue.projectId, issueTypeId: issue.issueTypeId, resolvedAt: 0, attributes: issue.attributes, changes: issue.changes, teamFieldId: null });

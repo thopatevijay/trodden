@@ -3,6 +3,7 @@ import { isNotFound } from '../../api';
 import { Message } from '../../components/Message';
 import { t } from '../../i18n/t';
 import { AgentReadLine } from './AgentReadLine';
+import { DriftLine } from './DriftLine';
 import { StepProgress, stepName } from './StepProgress';
 import type { Because, PanelApi, PanelStep, PanelView } from './types';
 
@@ -165,7 +166,7 @@ export function IssuePanel({ api, timeZone }: { api: PanelApi; timeZone?: string
   if (load.kind === 'notFound') return <Shell><Message tone="neutral" level={3} title={t('common.notFound.title')} body={t('issuePanel.notFound.body')} /></Shell>;
   const { view } = load;
   return (
-    <Shell badge={<Badge view={view} />}>
+    <Shell badge={<span className="ip-badges"><Badge view={view} /><DriftLine view={view} /></span>}>
       <div className="ip-grid">
         <div className="ip-main"><Main view={view} /></div>
         {view.procedureId !== null && (

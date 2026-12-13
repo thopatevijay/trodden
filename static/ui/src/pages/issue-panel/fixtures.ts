@@ -30,6 +30,7 @@ export const APPROVED: PanelView = {
   lastAgentRead: { at: READ_AT, surface: 'action', versionN: 1 },
   split: null,
   readsError: false,
+  driftOpen: 0,
 };
 
 /** Jumped from Check straight to Issue refund: Finance approval and Legal check are "not done yet". */

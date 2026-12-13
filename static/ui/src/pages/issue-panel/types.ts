@@ -46,6 +46,8 @@ export interface PanelView {
   lastAgentRead: AgentRead | null;
   split: { reached: number; options: { step: PanelStep; taken: number | null }[] } | null;
   readsError: boolean;
+  /** Open drift alerts on the current version (M3-04). */
+  driftOpen: number;
 }
 
 export interface PanelApi {

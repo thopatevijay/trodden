@@ -8,6 +8,7 @@ import { forgeDraftDeps, getDraft, getEvidence, type DraftDeps } from './draft';
 import { approve, assignOwner, forgeProcedureDeps, getProcedure, previewApproval, retire, searchUsers, versions, type ProcedureDeps } from './procedure';
 import { forgeDeps, listWorkTypes, type PageDeps } from './projectPage';
 import { forgePanelDeps, getPanel, type PanelDeps } from './panel';
+import { badge, exception, forgeDriftDeps, listDrift, reconfirm, revise, type DriftResolverDeps } from './drift';
 
 /** Built on first use, so a module import does nothing with Forge. */
 let deps: PageDeps | null = null;
@@ -20,6 +21,8 @@ let procDeps: ProcedureDeps | null = null;
 const liveProc = (): ProcedureDeps => (procDeps ??= forgeProcedureDeps());
 let panelDeps: PanelDeps | null = null;
 const livePanel = (): PanelDeps => (panelDeps ??= forgePanelDeps());
+let driftDeps: DriftResolverDeps | null = null;
+const liveDrift = (): DriftResolverDeps => (driftDeps ??= forgeDriftDeps());
 
 /**
  * Every resolver the app defines, each wrapped by a guard (ADR-0011). `handlers/index.ts` registers
@@ -48,6 +51,13 @@ export const RESOLVERS: Readonly<Record<string, GuardedResolver<unknown>>> = ins
   // Issue panel (M2-12): the context issue read as the user is the BROWSE check (ADR-0011 amendment),
   // so the guard only requires the signed issue context; one Jira call, two SQL statements.
   'panel.get': guarded('issue_browse', (req, ctx) => getPanel(req, ctx, livePanel())),
+  // Drift (M3-04): open alerts and the conformance rate for a procedure in the context project; owner or
+  // project admin decides (checked inside); the badge counts across projects the user can browse.
+  'drift.list': guarded('browse', (req, ctx) => listDrift(req, ctx, liveDrift())),
+  'drift.reconfirm': guarded('browse', (req, ctx) => reconfirm(req, ctx, liveDrift())),
+  'drift.exception': guarded('browse', (req, ctx) => exception(req, ctx, liveDrift())),
+  'drift.revise': guarded('browse', (req, ctx) => revise(req, ctx, liveDrift())),
+  'drift.badge': guarded('browse', (req, ctx) => badge(req, ctx, liveDrift())),
   // Discovery pipeline (M2-03): start a run (one active run per procedure) and poll its status.
   'discovery.start': guarded('discovery_starter', (req, ctx) => start(req, ctx, live())),
   'discovery.status': guarded('browse', (req, ctx) => status(req, ctx, live())),

@@ -43,6 +43,9 @@ const ALLOWED = {
   objectId: token,
   // Conformance (M3-03): IDs, the verdict and counts; deviation keys stay in SQL.
   issueId: token,
+  deviationKey: token,
+  alertId: token,
+  resolution: token,
   verdict: token,
   sweep: token,
   versionN: count,

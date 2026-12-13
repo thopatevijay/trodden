@@ -1,5 +1,6 @@
 /** Response shapes of the project-page resolvers (src/handlers/resolvers/projectPage.ts, draft.ts). */
 import type { DraftGet, Evidence, EvidenceTarget } from './pages/draft-review/types';
+import type { BadgeView, DriftApi } from './screens/procedure/drift/driftApi';
 import type { ApproveOutcome, ApprovePreview, BadRequest, ProcedureView, ReviewEdits, UserOption, VersionsView } from './pages/draft-review/procedureTypes';
 
 export type RunState = 'queued' | 'collecting' | 'mining' | 'labelling' | 'drafted' | 'failed';
@@ -40,6 +41,10 @@ export interface Api {
   searchUsers(query: string): Promise<{ ok: true; users: UserOption[] } | NotFound>;
   /** `procedure.assignOwner` (project admin). */
   assignOwner(procedureId: string, accountId: string): Promise<{ ok: true } | BadRequest | NotFound>;
+  /** `drift.*` (M3-04): the drift section on an approved procedure. Absent → the section is not shown. */
+  drift?: DriftApi;
+  /** `drift.badge` (M3-04): open alerts across browsable projects. Absent → no badges. */
+  driftBadge?(): Promise<BadgeView | NotFound>;
 }
 
 /** Exactly the guard's "not found" (no access or missing); other `{ ok: false }` answers (STALE_DRAFT, bad_request) are not it. */

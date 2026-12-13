@@ -14,9 +14,12 @@ export const SQL = {
     'INSERT INTO conformance_check (id, issue_id, resolved_at, version_n, procedure_id, verdict, deviations_json, created_at) SELECT ?, ?, ?, ?, ?, ?, ?, ? FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM conformance_check WHERE issue_id = ? AND resolved_at = ? AND version_n = ?)',
   byVersion:
     'SELECT issue_id, resolved_at, verdict, deviations_json, created_at FROM conformance_check WHERE procedure_id = ? AND version_n = ? ORDER BY resolved_at ASC, issue_id ASC LIMIT ?',
+  /** The newest checks of a version (drift windows need only the last N per key). */
+  recent:
+    'SELECT issue_id, resolved_at, verdict, deviations_json, created_at FROM conformance_check WHERE procedure_id = ? AND version_n = ? ORDER BY resolved_at DESC, issue_id DESC LIMIT ?',
   verdicts: 'SELECT verdict, COUNT(*) AS c FROM conformance_check WHERE procedure_id = ? AND version_n = ? GROUP BY verdict',
   workflowChanged:
-    "SELECT deviations_json, created_at FROM conformance_check WHERE procedure_id = ? AND version_n = ? AND verdict = 'workflow_changed' ORDER BY created_at ASC LIMIT 200",
+    "SELECT issue_id, deviations_json, created_at FROM conformance_check WHERE procedure_id = ? AND version_n = ? AND verdict = 'workflow_changed' ORDER BY created_at ASC LIMIT 200",
   /** `IN (…)` placeholders are appended per call (at most `CHECKED_BATCH`). */
   checkedPrefix: 'SELECT issue_id, resolved_at FROM conformance_check WHERE procedure_id = ? AND version_n = ? AND issue_id IN ',
 } as const;
@@ -24,6 +27,8 @@ export const SQL = {
 /** Issue IDs per `checked()` statement. */
 export const CHECKED_BATCH = 100;
 export const BY_VERSION_MAX = 1_000;
+/** Checks read for drift: far more than any window (N ≤ 50) needs. */
+export const RECENT_MAX = 500;
 
 /** `deviations_json`: IDs and keys only, never issue text (ADR-0012). */
 export interface CheckDetail {
@@ -72,6 +77,12 @@ export async function checksByVersion(procedureId: ProcedureId, versionN: number
   return rows.map((r) => ({ issueId: String(r.issue_id), resolvedAt: Number(r.resolved_at), verdict: r.verdict as Verdict, detail: parseDetail(r.deviations_json), createdAt: Number(r.created_at) }));
 }
 
+/** The newest `limit` checks of one version, returned oldest first. */
+export async function recentChecks(procedureId: ProcedureId, versionN: number, client: ClientOptions = {}, limit = RECENT_MAX): Promise<CheckRow[]> {
+  const rows = await query<{ issue_id: unknown; resolved_at: unknown; verdict: string; deviations_json: unknown; created_at: unknown }>(SQL.recent, [procedureId, versionN, limit], client);
+  return rows.map((r) => ({ issueId: String(r.issue_id), resolvedAt: Number(r.resolved_at), verdict: r.verdict as Verdict, detail: parseDetail(r.deviations_json), createdAt: Number(r.created_at) })).reverse();
+}
+
 /** The version's conformance rate, `workflow_changed` excluded. */
 export async function versionRate(procedureId: ProcedureId, versionN: number, client: ClientOptions = {}): Promise<ConformanceRate> {
   const rows = await query<{ verdict: string; c: unknown }>(SQL.verdicts, [procedureId, versionN], client);
@@ -84,15 +95,18 @@ export interface WorkflowChange {
   /** When the first such check was written. */
   readonly firstSeenAt: number;
   readonly checks: number;
+  /** The issues of those checks (the cases not compared), oldest first, distinct. */
+  readonly issueIds: readonly string[];
 }
 
 /** "Workflow changed since vN" for M3-04's banner, or null when no check saw an unknown status. */
 export async function openWorkflowChange(procedureId: ProcedureId, versionN: number, client: ClientOptions = {}): Promise<WorkflowChange | null> {
-  const rows = await query<{ deviations_json: unknown; created_at: unknown }>(SQL.workflowChanged, [procedureId, versionN], client);
+  const rows = await query<{ issue_id: unknown; deviations_json: unknown; created_at: unknown }>(SQL.workflowChanged, [procedureId, versionN], client);
   const [first] = rows;
   if (first === undefined) return null;
   const unknown = new Set<string>(rows.flatMap((r) => parseDetail(r.deviations_json).unknownActivities));
-  return { unknownActivities: ([...unknown] as ActivityId[]).sort(), firstSeenAt: Number(first.created_at), checks: rows.length };
+  const issueIds = [...new Set(rows.map((r) => String(r.issue_id)))];
+  return { unknownActivities: ([...unknown] as ActivityId[]).sort(), firstSeenAt: Number(first.created_at), checks: rows.length, issueIds };
 }
 
 /** `<issueId>:<resolvedAt>` of the given issues that already have a check for the version. */

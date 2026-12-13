@@ -1,4 +1,5 @@
 import { Filter, FilterConditions, kvs } from '@forge/kvs';
+import { parseThreshold, type DriftThreshold } from '../../domain/conformance/drift';
 import { llmTokensKey, type DailyTokens, type KeyValueStore, forgeKvs } from './store';
 
 /**
@@ -19,6 +20,13 @@ export async function getKillSwitch(store: KeyValueStore = forgeKvs): Promise<bo
 export async function setKillSwitch(on: boolean, store: KeyValueStore = forgeKvs): Promise<boolean> {
   await store.set(KILL_SWITCH_KEY, on);
   return on;
+}
+
+/** Drift threshold (M3-04): raise an alert when a change appears in k of the last N cases; default 3 of 10. */
+export const DRIFT_THRESHOLD_KEY = 'settings:drift';
+
+export async function getDriftThreshold(store: KeyValueStore = forgeKvs): Promise<DriftThreshold> {
+  return parseThreshold(await store.get<unknown>(DRIFT_THRESHOLD_KEY));
 }
 
 export async function getDailyTokenCap(store: KeyValueStore = forgeKvs): Promise<number> {

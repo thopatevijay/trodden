@@ -13,7 +13,10 @@
  * (open the dialog or the history from the page).
  * Issue panel (M2-12, `state=panel-…`): panel-approved, panel-skipped, panel-names, panel-older, panel-noreads,
  * panel-changed, panel-noversion, panel-retired, panel-loading, panel-slow, panel-error, panel-notfound,
- * panel-partial, panel-last, panel-ownerdecides, panel-notstarted, panel-unnamed.
+ * panel-partial, panel-last, panel-ownerdecides, panel-notstarted, panel-unnamed, panel-drift.
+ * Drift (M3-04, `state=drift-…`): drift-open, drift-readonly, drift-empty, drift-none, drift-workflow,
+ * drift-loading, drift-error, drift-resolved; decision flow (click Reconfirm, then confirm): drift-reconfirm,
+ * drift-deciding, drift-decide-error, drift-conflict, drift-decided. Home badge: state=list with `drift=open|error`.
  */
 import '@atlaskit/css-reset';
 import 'virtual:trodden-tokens.css';
@@ -28,6 +31,9 @@ import type { DraftGet, Evidence } from './pages/draft-review/types';
 import type { ApprovePreview, BadRequest, DiffView, ReviewEdits, VersionsView } from './pages/draft-review/procedureTypes';
 import { ProjectPage } from './pages/ProjectPage';
 import { IssuePanel } from './pages/issue-panel';
+import { DriftCard } from './screens/procedure/drift/DriftCard';
+import type { Decision, DriftApi, DriftListView } from './screens/procedure/drift/driftApi';
+import { LEGAL_ALERT } from './screens/procedure/drift/fixtures';
 import { APPROVED, AT_LAST, NO_READS, NO_VERSION, NOT_STARTED, OWNER_DECIDES, PARTIAL, READ_AT, RETIRED, SKIPPED, WORKFLOW_CHANGED } from './pages/issue-panel/fixtures';
 import type { PanelApi, PanelView } from './pages/issue-panel/types';
 import { AdminPage } from './pages/admin/AdminPage';
@@ -200,7 +206,11 @@ function draftApi(): Api {
   };
 }
 
+const driftParam = params.get('drift');
 const homeApi: Api = {
+  ...(driftParam === null
+    ? {}
+    : { driftBadge: () => (driftParam === 'error' ? Promise.reject(new Error('preview')) : Promise.resolve({ ok: true as const, projectId: '10300', total: 1, procedures: [{ procedureId: 'p1', projectId: '10300', issueTypeId: '10002', versionN: 1, open: 1 }] })) }),
   listWorkTypes: lists[state] ?? lists.list ?? never,
   startDiscovery: () => Promise.resolve({ state: 'started', runId: 'run-1', existing: false }),
   status: () => Promise.resolve({ state: 'drafted', step: null, casesN: 50, errorCode: null }),
@@ -275,6 +285,7 @@ const killSwitchApi: KillSwitchApi = {
 };
 
 const panels: Record<string, () => Promise<PanelView | { ok: false; error: 'not_found' }>> = {
+  'panel-drift': () => Promise.resolve({ ...APPROVED, driftOpen: 1, lastAgentRead: { at: Date.now() - 5 * 60_000, surface: 'action', versionN: 1 } }),
   'panel-approved': () => Promise.resolve({ ...APPROVED, lastAgentRead: { at: Date.now() - 5 * 60_000, surface: 'action', versionN: 1 } }),
   'panel-skipped': () => Promise.resolve(SKIPPED),
   'panel-names': () => Promise.resolve({ ...APPROVED, lastAgentRead: { at: Date.now() - 60_000, surface: 'mcp', versionN: 1, onBehalf: 'Priya Raman' } }),
@@ -295,9 +306,43 @@ const panels: Record<string, () => Promise<PanelView | { ok: false; error: 'not_
 };
 const panelApi: PanelApi = { get: panels[state] ?? never };
 
+const driftViews: Record<string, () => Promise<DriftListView>> = {
+  'drift-open': () => Promise.resolve(LEGAL_ALERT),
+  'drift-readonly': () => Promise.resolve({ ...LEGAL_ALERT, canDecide: false }),
+  'drift-empty': () => Promise.resolve({ ...LEGAL_ALERT, alerts: [], rate: { conforming: 8, checked: 10, workflowChanged: 0, rate: 0.8 } }),
+  'drift-none': () => Promise.resolve({ ...LEGAL_ALERT, alerts: [], rate: { conforming: 0, checked: 0, workflowChanged: 0, rate: null } }),
+  'drift-workflow': () => Promise.resolve({ ...LEGAL_ALERT, alerts: [], rate: { conforming: 8, checked: 8, workflowChanged: 2, rate: 1 }, workflowChange: { statuses: [{ id: '10500', name: 'Fraud review' }], firstSeenAt: 0, checks: 2, cases: [{ id: '70070', key: 'TROD-70' }, { id: '70071', key: 'TROD-71' }] } }),
+  'drift-workflow-readonly': () => Promise.resolve({ ...LEGAL_ALERT, alerts: [], canDecide: false, rate: { conforming: 8, checked: 8, workflowChanged: 2, rate: 1 }, workflowChange: { statuses: [{ id: '10500', name: 'Fraud review' }], firstSeenAt: 0, checks: 2, cases: [{ id: '70070', key: 'TROD-70' }, { id: '70071', key: 'TROD-71' }] } }),
+  'drift-loading': never,
+  'drift-error': () => Promise.reject(new Error('preview')),
+};
+const RESOLVED_VIEW: DriftListView = { ...LEGAL_ALERT, alerts: [], rate: { conforming: 4, checked: 10, workflowChanged: 0, rate: 0.4 }, resolved: [{ id: 'alert-1', kind: 'skipped', label: 'Legal check', statusId: '10404', resolution: 'reconfirmed', role: 'owner', at: Date.UTC(2026, 11, 14, 12) }, { id: 'alert-0', kind: 'order', label: 'Issue refund', statusId: '10405', resolution: 'exception', role: 'admin', at: Date.UTC(2026, 11, 13, 9) }] };
+driftViews['drift-resolved'] = () => Promise.resolve(RESOLVED_VIEW);
+// Decision flow (click "Reconfirm v1", then confirm): deciding never answers; error rejects; conflict; decided reloads as resolved.
+let decided = false;
+for (const s of ['drift-reconfirm', 'drift-deciding', 'drift-decide-error', 'drift-conflict', 'drift-decided']) driftViews[s] = () => Promise.resolve(decided ? RESOLVED_VIEW : LEGAL_ALERT);
+const decisionOf: Record<string, () => Promise<Decision>> = {
+  'drift-deciding': never,
+  'drift-decide-error': () => Promise.reject(new Error('preview')),
+  'drift-conflict': () => Promise.resolve({ ok: false, error: 'CONFLICT' }),
+  'drift-decided': () => ((decided = true), Promise.resolve({ ok: true })),
+};
+const driftApi: DriftApi = {
+  list: driftViews[state] ?? never,
+  reconfirm: decisionOf[state] ?? (() => Promise.resolve({ ok: true })),
+  exception: () => Promise.resolve({ ok: true }),
+  revise: never,
+  openIssue: () => undefined,
+};
+
 createRoot(container).render(
   <StrictMode>
-    {state.startsWith('panel-') ? (
+    {state.startsWith('drift-') ? (
+      <main className="page">
+        <h1 className="page-title">Refund over policy limit</h1>
+        <DriftCard api={driftApi} procedureId="proc-1" onRevised={() => undefined} onFindAgain={() => undefined} timeZone="UTC" />
+      </main>
+    ) : state.startsWith('panel-') ? (
       <IssuePanel api={panelApi} timeZone="UTC" />
     ) : admin ? (
       <AdminPage adminApi={adminApi} sampleApi={sampleApi} killSwitchApi={killSwitchApi} timeZone="UTC" />
