@@ -1,4 +1,4 @@
-import type { ProcedureId, ProjectId } from '../../domain/ids';
+import type { IssueTypeId, ProcedureId, ProjectId } from '../../domain/ids';
 import { query, type ClientOptions } from './client';
 
 /** A procedure as the privacy settings need it: its ID and owner, found only inside one project. */
@@ -13,4 +13,15 @@ export const SELECT_PROCEDURE_IN_PROJECT = 'SELECT id, owner_account_id FROM wor
 export async function findProcedureInProject(id: ProcedureId, projectId: ProjectId, client: ClientOptions = {}): Promise<ProcedureOwner | null> {
   const [row] = await query<{ id: string; owner_account_id: string | null }>(SELECT_PROCEDURE_IN_PROJECT, [id, projectId], client);
   return row === undefined ? null : { id: row.id as ProcedureId, ownerAccountId: row.owner_account_id };
+}
+
+export const SELECT_PROCEDURE_BY_TYPE = 'SELECT id FROM work_procedure WHERE project_id = ? AND issue_type_id = ?';
+
+/**
+ * The procedure ID for a project and work type (a UNIQUE pair), or `null`. Retirement is not judged
+ * here: `getCurrent` (versions.ts) decides it against the newest approval.
+ */
+export async function findProcedureByType(projectId: ProjectId, issueTypeId: IssueTypeId, client: ClientOptions = {}): Promise<ProcedureId | null> {
+  const [row] = await query<{ id: string }>(SELECT_PROCEDURE_BY_TYPE, [projectId, issueTypeId], client);
+  return row === undefined ? null : (row.id as ProcedureId);
 }

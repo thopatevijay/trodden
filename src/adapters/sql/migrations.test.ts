@@ -173,6 +173,12 @@ const EXPECTED: Readonly<Record<string, { columns: string[]; primaryKey: string;
     primaryKey: 'id',
     unique: [],
     indexes: [['project_id'], ['kind']],
+  },  run_label: { columns: ['run_id', 'labels_json', 'created_at'], primaryKey: 'run_id', unique: [], indexes: [] },
+  drift_alert_resolution: {
+    columns: ['id', 'alert_id', 'procedure_id', 'version_n', 'deviation_key', 'resolution', 'role', 'resolved_by', 'note', 'run_id', 'created_at'],
+    primaryKey: 'id',
+    unique: [['alert_id']],
+    indexes: [['procedure_id', 'version_n']],
   },
   run_label: { columns: ['run_id', 'labels_json', 'created_at'], primaryKey: 'run_id', unique: [], indexes: [] },
   sample_batch: {

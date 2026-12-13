@@ -8,7 +8,9 @@ describe('resolver map', () => {
   it('has resolvers, and every exported resolver is wrapped by a guard', () => {
     expect(Object.keys(RESOLVERS).length).toBeGreaterThan(0);
     for (const [key, fn] of Object.entries(RESOLVERS)) {
-      expect(['browse', 'project_admin', 'site_admin', 'discovery_starter'], key).toContain(fn[GUARD]);
+      expect(['browse', 'project_admin', 'site_admin', 'discovery_starter', 'issue_browse'], key).toContain(fn[GUARD]);
+      // issue_browse is not a BROWSE check by itself (ADR-0011 amendment, M2-12): only panel.get, which reads the issue as the user.
+      if (fn[GUARD] === 'issue_browse') expect(key).toBe('panel.get');
     }
   });
 

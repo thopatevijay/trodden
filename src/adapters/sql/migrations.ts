@@ -269,10 +269,32 @@ export const MIGRATIONS: readonly Migration[] = [
     ]),
   },
   {
+    // Drift alert decisions (M3-04, ADR-0004): append-only, one per alert (UNIQUE alert_id). An alert is
+    // open while it has no resolution row; `drift_alert.resolution` is never updated.
+    id: 'v015_drift_alert_resolution',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS drift_alert_resolution (',
+      'id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'alert_id VARCHAR(64) NOT NULL,',
+      'procedure_id VARCHAR(64) NOT NULL,',
+      'version_n INT NOT NULL,',
+      'deviation_key VARCHAR(255) NOT NULL,',
+      "resolution ENUM('reconfirmed','revised','exception') NOT NULL,",
+      "role ENUM('owner','admin') NOT NULL,",
+      'resolved_by VARCHAR(128) NOT NULL,',
+      'note VARCHAR(280) NULL,',
+      'run_id VARCHAR(64) NULL,',
+      'created_at BIGINT NOT NULL,',
+      'CONSTRAINT uq_drift_alert_resolution_alert UNIQUE (alert_id),',
+      'INDEX idx_drift_alert_resolution_procedure (procedure_id, version_n)',
+      ')',
+    ]),
+  },
+  {
     // "Simulate new work" batches (M3-05): the primary key `<projectId>:<batchSeed>` is the UNIQUE
     // (project_id, batch_seed) that allows one batch per seed, so a second click is a no-op. State moves
     // by guarded single-statement UPDATEs, like `sample`.
-    id: 'v015_sample_batch',
+    id: 'v016_sample_batch',
     sql: ddl([
       'CREATE TABLE IF NOT EXISTS sample_batch (',
       'id VARCHAR(64) NOT NULL PRIMARY KEY,',

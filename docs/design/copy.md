@@ -276,7 +276,7 @@ Defined in: `screens/home.md`
 | `home.error.title` | Couldn't load procedures |
 | `home.error.body` | Jira didn't respond in time. Your procedures are safe. |
 | `home.partial.title` | Drift status couldn't load. Everything else is up to date. |
-| `home.partial.drift` | Unknown |
+| `home.partial.drift` | Drift unknown |
 | `home.live.drafted` | Draft ready for {workType} |
 
 ## `draft.*`
@@ -436,7 +436,7 @@ Defined in: `screens/drift.md`
 | `drift.confirm.reconfirm.title` | Reconfirm v{version}? |
 | `drift.confirm.reconfirm.body` | v{version} stays the approved procedure. This alert closes, and new work is still checked against v{version}. |
 | `drift.confirm.revise.title` | Revise to v{next}? |
-| `drift.confirm.revise.body` | A draft v{next} opens with this change proposed. Agents keep getting v{version} until you approve v{next}. |
+| `drift.confirm.revise.body` | Trodden finds the procedure again from resolved work, including the cases since v{version}. Review the draft and approve v{next}. Agents keep getting v{version} until you do. |
 | `drift.confirm.exception.title` | Mark as exception? |
 | `drift.confirm.exception.body` | v{version} stays the approved procedure. These {count, plural, one {# case} other {# cases}} won't count toward this alert again. |
 | `drift.exception.noteLabel` | Note (optional) |
@@ -444,9 +444,9 @@ Defined in: `screens/drift.md`
 | `drift.flag.reconfirmed` | v{version} reconfirmed |
 | `drift.flag.exception` | Marked as exception |
 | `drift.flag.reviseDraft` | Draft v{next} created |
-| `drift.resolved.reconfirmed` | Reconfirmed by {role} on {date, date, medium} |
-| `drift.resolved.revised` | Revised to v{next} by {role} on {date, date, medium} |
-| `drift.resolved.exception` | Marked as exception by {role} on {date, date, medium} |
+| `drift.resolved.reconfirmed` | Reconfirmed by {role} on {date} |
+| `drift.resolved.revised` | Revise to v{next} started by {role} on {date} |
+| `drift.resolved.exception` | Marked as exception by {role} on {date} |
 | `drift.resolved.history` | View version history |
 | `drift.workflow.title` | Workflow changed since v{version} |
 | `drift.workflow.body` | This is not drift. The Jira workflow for this work type changed, so some cases can't be compared with v{version}. Find the procedure again to include the change. |
@@ -461,6 +461,15 @@ Defined in: `screens/drift.md`
 | `drift.decide.conflict` | Someone already decided on this alert. Reload to see the outcome. |
 | `drift.error.title` | Couldn't load drift alerts |
 | `drift.error.body` | Jira didn't respond in time. Try again. |
+| `drift.empty.titleDecided` | No open alerts |
+| `drift.empty.bodyDecided` | {followed, number} of {checked, plural, one {# case} other {# cases}} checked since v{version} was approved followed it. The rest are covered by the decisions below. |
+| `drift.title.wrongBranch` | {step} done when it didn't apply |
+| `drift.summary.wrongBranch` | {k, number} of the last {n, plural, one {# case} other {# cases}} resolved after v{version} was approved did {step}, although its condition didn't hold. |
+| `drift.rate` | {conforming, number} of {checked, plural, one {# case} other {# cases}} followed v{version} since it was approved. |
+| `drift.cases.hidden` | {count, plural, one {# case isn't} other {# cases aren't}} shown: deleted, or in a project you can't browse. They still count. |
+| `drift.decide.badNote` | The note must be plain text, up to 280 characters. |
+| `drift.section` | Drift |
+| `issuePanel.driftOpen` | Drift open on v{version} |
 
 ## `history.*`
 
@@ -496,7 +505,7 @@ Defined in: `screens/history.md`
 | `history.reads.col.reader` | On behalf of |
 | `history.reads.surface.rovo` | Rovo agent |
 | `history.reads.surface.mcp` | MCP client |
-| `history.reads.surface.skill` | skill.md |
+| `history.reads.surface.skill` | skill.md download |
 | `history.reads.anyUser` | a user |
 | `history.reads.noItem` | Not tied to a work item |
 | `history.reads.empty` | No agent has read this procedure in the last 90 days. |
@@ -518,16 +527,24 @@ Defined in: `screens/issue-panel.md`
 | `issuePanel.now` | Now: step {current, number} of {total, number} |
 | `issuePanel.next` | Next |
 | `issuePanel.next.because` | Because {field} is {value} ({operator} {threshold}) |
+| `issuePanel.next.becauseIs` | Because {field} is {value} |
 | `issuePanel.next.otherwise` | If not: {step} |
 | `issuePanel.next.last` | This is the last step. |
+| `issuePanel.steps` | Steps in v{version} |
+| `issuePanel.step.done` | Done |
+| `issuePanel.step.current` | Current step |
+| `issuePanel.step.upcoming` | Upcoming |
+| `issuePanel.step.skipped` | Not done yet |
+| `issuePanel.step.unnamed` | Status {id} |
 | `issuePanel.agents` | Agents |
-| `issuePanel.reads.item` | {surface} read v{version} at {time, time, short} |
-| `issuePanel.reads.itemDate` | {surface} read v{version} on {time, date, medium} at {time, time, short} |
+| `issuePanel.reads.item` | {surface} read v{version} at {time} |
+| `issuePanel.reads.itemDate` | {surface} read v{version} on {date} at {time} |
 | `issuePanel.reads.onBehalf` | for {name} |
 | `issuePanel.reads.none` | No agent has read the procedure for this item. |
 | `issuePanel.reads.more` | All agent reads |
 | `issuePanel.reads.error` | Couldn't load agent reads. |
 | `issuePanel.viewProcedure` | View procedure |
+| `issuePanel.empty.title` | No approved version yet |
 | `issuePanel.empty.body` | No version is approved for this work type yet, so agents are told there's no approved procedure. |
 | `issuePanel.empty.action` | Review draft |
 | `issuePanel.unknown.body` | This item is in {status}, which v{version} doesn't include. The workflow may have changed since v{version}. |
@@ -536,6 +553,9 @@ Defined in: `screens/issue-panel.md`
 | `issuePanel.resolved.followed` | Resolved. Followed v{version}. |
 | `issuePanel.resolved.deviated` | Resolved. Differed from v{version}: {step} skipped. |
 | `issuePanel.resolved.notChecked` | Resolved before v{version} was approved, so it isn't checked. |
+| `issuePanel.retired.title` | Procedure retired |
+| `issuePanel.retired.body` | Agents get no approved procedure until a new version is approved. |
+| `issuePanel.notFound.body` | This procedure isn't available, or you don't have access to the project. |
 | `issuePanel.error.title` | Couldn't load the procedure |
 | `issuePanel.error.body` | Jira didn't respond in time. |
 | `issuePanel.paused` | Agent responses are paused by an admin. |

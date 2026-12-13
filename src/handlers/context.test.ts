@@ -22,4 +22,9 @@ describe('contextIds', () => {
     expect(contextIds({ context: { accountId: 'Jane Doe', extension: { project: { id: 'REF' }, issue: { id: 'REF-12' } } } })).toEqual({ accountId: null });
     expect(contextIds({})).toEqual({ accountId: null });
   });
+
+  it('reads the work type of a jira:issuePanel context from issue.typeId', () => {
+    const panel = { accountId: '557058:abc', extension: { type: 'jira:issuePanel', project: { id: '10000' }, issue: { id: '20001', key: 'REF-1', typeId: '10002' } } };
+    expect(contextIds({ context: panel, payload: { issueTypeId: '77777' } })).toEqual({ accountId: '557058:abc', projectId: '10000', issueId: '20001', issueTypeId: '10002' });
+  });
 });
