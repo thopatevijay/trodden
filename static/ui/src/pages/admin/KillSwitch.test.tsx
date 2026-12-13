@@ -66,7 +66,8 @@ describe('KillSwitchSection', () => {
     await flush();
     fireEvent.click(toggle());
     await flush();
-    expect(screen.getByText(t('admin.kill.saveError'))).toBeTruthy();
+    expect(screen.getByText(t('admin.kill.saveErrorOff'))).toBeTruthy();
+    expect(screen.getByText(t('common.retry'))).toBeTruthy();
     expect((toggle() as HTMLInputElement).checked).toBe(true);
   });
 

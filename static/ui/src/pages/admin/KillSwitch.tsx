@@ -28,14 +28,14 @@ type State =
   | { kind: 'loading' }
   | { kind: 'error' }
   | { kind: 'hidden' }
-  | { kind: 'ready'; on: boolean; confirming: boolean; saving: boolean; saved: boolean; saveError: boolean };
+  | { kind: 'ready'; on: boolean; confirming: boolean; saving: boolean; saved: boolean; saveError: boolean; failed: boolean | null };
 
 function useKillSwitch(api: KillSwitchApi) {
   const [state, setState] = useState<State>({ kind: 'loading' });
   const load = useCallback(() => {
     setState({ kind: 'loading' });
     api.get().then(
-      (r) => setState(r.ok ? { kind: 'ready', on: r.killSwitch, confirming: false, saving: false, saved: false, saveError: false } : r.error === 'bad_request' ? { kind: 'error' } : { kind: 'hidden' }),
+      (r) => setState(r.ok ? { kind: 'ready', on: r.killSwitch, confirming: false, saving: false, saved: false, saveError: false, failed: null } : r.error === 'bad_request' ? { kind: 'error' } : { kind: 'hidden' }),
       () => setState({ kind: 'error' }),
     );
   }, [api]);
@@ -43,8 +43,8 @@ function useKillSwitch(api: KillSwitchApi) {
   const save = (on: boolean) => {
     setState((s) => (s.kind === 'ready' ? { ...s, confirming: false, saving: true, saved: false, saveError: false } : s));
     api.set(on).then(
-      (r) => setState((s) => (s.kind !== 'ready' ? s : r.ok ? { ...s, on: r.killSwitch, saving: false, saved: true } : { ...s, saving: false, saveError: true })),
-      () => setState((s) => (s.kind === 'ready' ? { ...s, saving: false, saveError: true } : s)),
+      (r) => setState((s) => (s.kind !== 'ready' ? s : r.ok ? { ...s, on: r.killSwitch, saving: false, saved: true } : { ...s, saving: false, saveError: true, failed: on })),
+      () => setState((s) => (s.kind === 'ready' ? { ...s, saving: false, saveError: true, failed: on } : s)),
     );
   };
   const setConfirming = (confirming: boolean) => setState((s) => (s.kind === 'ready' ? { ...s, confirming, saved: false } : s));
@@ -58,7 +58,7 @@ function ConfirmPause({ onConfirm, onCancel }: { onConfirm: () => void; onCancel
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => ref.current?.focus(), []);
   return (
-    <div className="message message-warning confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={bodyId}>
+    <div className="message message-warning confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={bodyId} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
       <h3 id={titleId} ref={ref} tabIndex={-1}>
         {t('admin.kill.confirm.title')}
       </h3>
@@ -108,7 +108,7 @@ export function KillSwitchSection({ api = bridgeKillSwitchApi }: { api?: KillSwi
           <label htmlFor={id} className="setting-label">
             {t('admin.kill.label')}
           </label>
-          <span ref={toggleWrap}>
+          <span ref={toggleWrap} className="setting-toggle">
             <Toggle id={id} size="large" isChecked={state.on} onChange={onChange} descriptionId={helpId} />
           </span>
         </div>
@@ -126,7 +126,7 @@ export function KillSwitchSection({ api = bridgeKillSwitchApi }: { api?: KillSwi
         {state.confirming && <ConfirmPause onConfirm={() => save(true)} onCancel={cancel} />}
         <div aria-live="polite">
           {state.saveError ? (
-            <Message level={3} tone="danger" title={t('admin.kill.saveError')} body={t('admin.kill.saveErrorBody')} />
+            <Message level={3} tone="danger" title={t(state.failed === true ? 'admin.kill.saveErrorOn' : 'admin.kill.saveErrorOff')} body={t('admin.kill.saveErrorBody')} action={{ label: t('common.retry'), onClick: () => save(state.failed === true) }} />
           ) : state.saving ? (
             <p className="muted">{t('admin.kill.saving')}</p>
           ) : state.saved ? (
