@@ -39,13 +39,15 @@ const statusShape = (id: string): { id: string; name: string } => {
  * body is composed from recordings of the same objects: the issue from `P1-search-max100.json`
  * (fields `status`, `issuetype`, the Team option), the first `histories` from
  * `P3-changelog-TRODJR-1.json` (the objects Jira embeds under `changelog.histories`) and the status
- * from `M1-03-project-statuses.json`. UNRECORDED: `fields.project` (`{ id }` only is read).
+ * from `M1-03-project-statuses.json`; the Team field's name ("TRODJR Team") is the `field` the P3 history
+ * items carry. UNRECORDED: `fields.project` (`{ id }` only is read) and the `names` map's shape
+ * (`expand=names`: field ID → name).
  */
 function issueAt(histories: number, statusId: string, projectId: string = PROJECT): Recorded {
   const search = fixture('P1-search-max100.json').body as { issues: { key: string; fields: Record<string, unknown> }[] };
   const issue = search.issues.find((i) => i.key === 'TRODJR-1');
   const values = (fixture('P3-changelog-TRODJR-1.json').body as { values: unknown[] }).values.slice(0, histories);
-  return { status: 200, body: { ...issue, fields: { ...issue?.fields, status: statusShape(statusId), project: { id: projectId } }, changelog: { startAt: 0, maxResults: 100, total: values.length, histories: values } } };
+  return { status: 200, body: { ...issue, fields: { ...issue?.fields, status: statusShape(statusId), project: { id: projectId } }, changelog: { startAt: 0, maxResults: 100, total: values.length, histories: values }, names: { customfield_10888: 'TRODJR Team' } } };
 }
 
 interface Setup {
@@ -80,7 +82,7 @@ describe('panel.get budget and access (AC 2)', () => {
     const s = setup({ reads: [{ surface: 'action', at: 5_000 }] });
     const view = ok(await getPanel({ payload: { issueId: '66425', projectId: '10016' } }, ctx, s.deps));
     expect(s.jira.calls).toHaveLength(1);
-    expect(s.jira.calls[0]?.path).toMatch(/^\/rest\/api\/3\/issue\/66424\?fields=status,issuetype,project,created&expand=changelog$/);
+    expect(s.jira.calls[0]?.path).toMatch(/^\/rest\/api\/3\/issue\/66424\?fields=status,issuetype,project,created&expand=changelog,names$/);
     expect(s.sql.statements.length).toBeLessThanOrEqual(2);
     expect(view.versionN).toBe(1);
     expect(view.position?.current).toBe('status:3');
@@ -167,5 +169,18 @@ describe('panel.get states', () => {
     const view = ok(await getPanel({}, ctx, s.deps));
     expect(s.jira.calls[0]?.path).toContain('fields=status,issuetype,project,created,customfield_10888&');
     expect(view.position).toMatchObject({ current: 'status:10033', completed: ['status:10032'], applicable: ['status:10032', 'status:10033', 'status:3', 'status:10002'] });
+    // The "because" line, named as the viewer from the same read: field name from `names`, value from the option.
+    const branch = view.steps.find((st) => st.key === 'status:3');
+    expect(branch).toMatchObject({ because: [{ field: 'TRODJR Team', value: 'QA', op: 'eq', threshold: null }], ownerDecides: false, support: { n: 30, N: 60 } });
+    expect(view.steps.find((st) => st.key === 'status:10033')?.because).toBeNull();
+    expect(s.jira.calls).toHaveLength(1);
+  });
+
+  it('an owner-decides split carries no because line; a failing agent-read statement is the Partial state', async () => {
+    const s = setup();
+    const failing = { ...s.deps, client: { driver: { prepare: (q: string) => (/FROM audit/.test(q) ? { bindParams: () => ({ execute: () => Promise.reject(new Error('sql down')) }) } : s.deps.client.driver?.prepare(q)) } } } as PanelDeps;
+    const view = ok(await getPanel({}, ctx, failing));
+    expect(view.steps.find((st) => st.key === 'status:3')).toMatchObject({ ownerDecides: true, because: null });
+    expect(view).toMatchObject({ versionN: 1, readsError: true, lastAgentRead: null });
   });
 });

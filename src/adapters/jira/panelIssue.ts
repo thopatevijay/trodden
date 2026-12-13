@@ -8,9 +8,10 @@ import { NAME_CAP } from './issueTypes';
 /**
  * The issue panel's single Jira read (M2-12): `GET /rest/api/3/issue/{id}` **as the user**, with the
  * status, work type, project, creation time and the version's rule fields, plus its changelog
- * (`expand=changelog`). Jira answers 404 to a user without Browse (M0-03 `P7-*`), so this read is
+ * (`expand=changelog,names`). Jira answers 404 to a user without Browse (M0-03 `P7-*`), so this read is
  * the BROWSE check (ADR-0011 amendment): 401/403/404 → `null`. Only IDs are read from the changelog;
- * the one name read is the current status's, resolved now as the viewer (ADR-0024) and capped.
+ * the names read are the current status's, the rule fields' names (`names`) and their values' names
+ * (a select option's `value`), resolved now as the viewer (ADR-0024), capped, and never stored.
  */
 export interface PanelIssue {
   readonly projectId: ProjectId;
@@ -19,6 +20,8 @@ export interface PanelIssue {
   /** Status change records, oldest-status record included; the current status is always the last. */
   readonly changes: readonly ChangeRecord[];
   readonly attributes: Readonly<Record<string, string | number>>;
+  /** Rule field ID → its display name and the value's display text, for the "because" line. */
+  readonly display: Readonly<Record<string, { readonly field: string | null; readonly value: string | null }>>;
 }
 
 /** The panel's 2 s p95 budget leaves room for one slow read, not a 10 s one. */
@@ -28,7 +31,7 @@ const capped = (s: string | null): string | null => (s === null ? null : s.lengt
 
 export function panelIssuePath(issueId: string, attributeFields: readonly FieldId[]): string {
   const fields = ['status', 'issuetype', 'project', 'created', ...attributeFields.filter((f) => parseFieldId(f) !== null)];
-  return `/rest/api/3/issue/${encodeURIComponent(issueId)}?fields=${fields.map(encodeURIComponent).join(',')}&expand=changelog`;
+  return `/rest/api/3/issue/${encodeURIComponent(issueId)}?fields=${fields.map(encodeURIComponent).join(',')}&expand=changelog,names`;
 }
 
 /** The changes, ending with the current status: an embedded changelog holds at most 100 histories. */
@@ -37,6 +40,19 @@ function withCurrent(changes: ChangeRecord[], statusId: StatusId): ChangeRecord[
   const last = sorted.at(-1);
   if (last?.toId === statusId) return sorted;
   return [...sorted, { at: (last?.at ?? 0) + 1, fieldId: STATUS_FIELD_ID, toId: statusId, changeId: 'current' }];
+}
+
+function attributesOf(f: Record<string, unknown>, names: Record<string, unknown>, attributeFields: readonly FieldId[]) {
+  const attributes: Record<string, string | number> = {};
+  const display: Record<string, { field: string | null; value: string | null }> = {};
+  for (const id of attributeFields) {
+    const raw = f[id];
+    const v = attributeValue(raw);
+    if (v !== null) attributes[id] = v;
+    const value = typeof raw === 'number' ? String(raw) : isRecord(raw) ? asString(raw.value) : null;
+    display[id] = { field: capped(asString(names[id])), value: capped(value) };
+  }
+  return { attributes, display };
 }
 
 function parse(raw: unknown, attributeFields: readonly FieldId[], path: string): PanelIssue {
@@ -51,12 +67,8 @@ function parse(raw: unknown, attributeFields: readonly FieldId[], path: string):
   const created = Date.parse(asString(f.created) ?? '');
   const createdAt = Number.isNaN(created) ? null : created;
   const records = changeRecords({ issueId: '', statusId, issueTypeId, resolvedAt: createdAt ?? 0, createdAt, attributes: {} }, histories);
-  const attributes: Record<string, string | number> = {};
-  for (const id of attributeFields) {
-    const v = attributeValue(f[id]);
-    if (v !== null) attributes[id] = v;
-  }
-  return { projectId, issueTypeId, status: { id: statusId, name: capped(asString(status?.name)) }, changes: withCurrent(records, statusId), attributes };
+  const { attributes, display } = attributesOf(f, isRecord(raw) && isRecord(raw.names) ? raw.names : {}, attributeFields);
+  return { projectId, issueTypeId, status: { id: statusId, name: capped(asString(status?.name)) }, changes: withCurrent(records, statusId), attributes, display };
 }
 
 /** The issue as the user, or `null` when Jira says it doesn't exist or the user can't see it. */

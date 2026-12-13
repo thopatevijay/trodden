@@ -10,7 +10,8 @@ import { compareIds, parseFieldId, type FieldId, type IssueId, type ProcedureId 
 import type { LabelSource, VersionSteps } from '../../domain/procedure/version';
 import { displayActor, type DisplaySettings } from '../../domain/privacy/display';
 import { position, type Position } from '../../domain/replay/position';
-import { isCompound, type Rule } from '../../domain/rules/condition';
+import { evaluate, isCompound, type Condition, type Rule } from '../../domain/rules/condition';
+import type { BranchRule } from '../../domain/rules/decision-rules';
 import type { ContextIds, ResolverRequest } from '../context';
 import { notFound, type NotFound } from '../guard';
 
@@ -39,6 +40,21 @@ export interface PanelStep {
   /** Owner wording, else LLM wording, else the live name when it is the item's current status; else null. */
   readonly label: string | null;
   readonly labelSource: LabelSource;
+  /** "n of N cases": the cases of the run that contain this step (copied from the version). */
+  readonly support: { readonly n: number; readonly N: number };
+  /** Why a rule step applies to this item (the rule holds), one part per condition; null otherwise. */
+  readonly because: readonly Because[] | null;
+  /** The step is a split with no rule: the owner decides (no "because" line). */
+  readonly ownerDecides: boolean;
+}
+
+/** One condition of a rule that holds, named as the viewer: "Because Amount is 720 (> 500)". */
+export interface Because {
+  readonly field: string;
+  readonly value: string;
+  readonly op: Condition['op'];
+  /** The rule's threshold for a numeric condition (with its currency when the field has one); null for categorical. */
+  readonly threshold: string | null;
 }
 
 export interface AgentRead {
@@ -62,6 +78,8 @@ export interface PanelView {
   /** The item's current status, named now as the viewer. */
   readonly status: { readonly id: string; readonly name: string | null };
   readonly lastAgentRead: AgentRead | null;
+  /** The agent-read statement failed: the procedure still shows, the Agents section shows an error. */
+  readonly readsError: boolean;
 }
 
 const ruleFields = (rule: Rule): FieldId[] => (isCompound(rule) ? rule.all.map((c) => c.fieldId) : [rule.fieldId]);
@@ -72,14 +90,27 @@ export function attributeFieldsOf(version: VersionSteps | undefined): FieldId[] 
   return [...new Set(ids)].filter((f) => parseFieldId(f) !== null).sort(compareIds);
 }
 
+function becauseOf(branch: BranchRule | undefined, issue: PanelIssue): Because[] | null {
+  if (branch?.kind !== 'rule' || !evaluate(branch.rule, issue.attributes)) return null;
+  const parts: readonly Condition[] = isCompound(branch.rule) ? branch.rule.all : [branch.rule];
+  return parts.map((c) => {
+    const shown = issue.display[c.fieldId];
+    const raw = issue.attributes[c.fieldId];
+    const threshold = typeof c.value === 'number' ? `${c.value}${'currency' in c && c.currency !== undefined ? ` ${c.currency}` : ''}` : null;
+    return { field: shown?.field ?? c.fieldId, value: shown?.value ?? String(raw ?? ''), op: c.op, threshold };
+  });
+}
+
 function stepsOf(version: VersionSteps, applicable: readonly StepKey[], issue: PanelIssue): PanelStep[] {
   const byKey = new Map(version.steps.map((s) => [s.key, s]));
+  const branchOf = new Map<string, BranchRule>(version.branches.map((b) => [b.step, b]));
   return applicable.flatMap((key) => {
     const s = byKey.get(key);
     if (s === undefined) return [];
     const statusId = s.activityId.startsWith('status:') ? s.activityId.slice('status:'.length) : null;
     const live = statusId === issue.status.id ? issue.status.name : null;
-    return [{ key, statusId, label: s.label.owner ?? s.label.llm ?? live, labelSource: s.label.source }];
+    const branch = branchOf.get(key);
+    return [{ key, statusId, label: s.label.owner ?? s.label.llm ?? live, labelSource: s.label.source, support: { n: s.support.n, N: s.support.N }, because: becauseOf(branch, issue), ownerDecides: branch?.kind === 'owner-decides' }];
   });
 }
 
@@ -95,7 +126,7 @@ async function readerOf(row: AgentReadRow | null, settingsP: Promise<DisplaySett
   return shown.kind === 'name' ? { ...read, onBehalf: shown.name } : read;
 }
 
-function viewOf(procedure: PanelProcedure | null, issue: PanelIssue, issueId: IssueId): Omit<PanelView, 'lastAgentRead'> {
+function viewOf(procedure: PanelProcedure | null, issue: PanelIssue, issueId: IssueId): Omit<PanelView, 'lastAgentRead' | 'readsError'> {
   const status = { id: issue.status.id, name: issue.status.name };
   const base = { ok: true as const, procedureId: procedure?.id ?? null, versionN: null, retired: procedure?.retired ?? false, position: null, steps: [], status };
   const current = procedure?.current;
@@ -108,12 +139,20 @@ function viewOf(procedure: PanelProcedure | null, issue: PanelIssue, issueId: Is
 export async function getPanel(_req: ResolverRequest, ctx: ContextIds, deps: PanelDeps): Promise<PanelView | NotFound> {
   const { projectId, issueId, issueTypeId } = ctx;
   if (projectId === undefined || issueId === undefined || issueTypeId === undefined) return notFound();
-  const [procedure, row] = await Promise.all([panelProcedure(projectId, issueTypeId, deps.client), latestAgentRead(issueId, deps.client)]);
+  // A failed agent-read statement is the spec's "Partial" state, never a failed panel.
+  let readsError = false;
+  const [procedure, row] = await Promise.all([
+    panelProcedure(projectId, issueTypeId, deps.client),
+    latestAgentRead(issueId, deps.client).catch((): AgentReadRow | null => {
+      readsError = true;
+      return null;
+    }),
+  ]);
   // A read of another (older) procedure for this item is not shown; the KVS settings load beside Jira.
   const read = procedure !== null && row !== null && (row.procedureId === null || row.procedureId === procedure.id) ? row : null;
   const settingsP = read === null || procedure === null ? Promise.resolve(NAMES_OFF) : deps.settings(procedure.id).catch(() => NAMES_OFF);
   const issue = await readPanelIssue(deps.userJira, issueId, attributeFieldsOf(procedure?.current?.steps));
   if (issue === null || issue.projectId !== projectId) return notFound();
-  if (issue.issueTypeId !== issueTypeId) return { ...viewOf(null, issue, issueId), lastAgentRead: null };
-  return { ...viewOf(procedure, issue, issueId), lastAgentRead: await readerOf(read, settingsP, ctx, deps) };
+  if (issue.issueTypeId !== issueTypeId) return { ...viewOf(null, issue, issueId), lastAgentRead: null, readsError: false };
+  return { ...viewOf(procedure, issue, issueId), lastAgentRead: await readerOf(read, settingsP, ctx, deps), readsError };
 }
