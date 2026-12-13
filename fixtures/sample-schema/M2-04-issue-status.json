@@ -1,0 +1,31 @@
+{
+  "recorded": "2026-12-13",
+  "source": "M2-04 live run, dev site, as the site admin (browser session), scrubbed",
+  "request": {
+    "method": "GET",
+    "path": "/rest/api/3/issue/66484?fields=status"
+  },
+  "status": 200,
+  "body": {
+    "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+    "id": "66484",
+    "self": "https://example.atlassian.net/rest/api/3/issue/66484",
+    "key": "TROD-1",
+    "fields": {
+      "status": {
+        "self": "https://example.atlassian.net/rest/api/3/status/10002",
+        "description": "",
+        "iconUrl": "https://example.atlassian.net/",
+        "name": "Done",
+        "id": "10002",
+        "statusCategory": {
+          "self": "https://example.atlassian.net/rest/api/3/statuscategory/3",
+          "id": 3,
+          "key": "done",
+          "colorName": "green",
+          "name": "Done"
+        }
+      }
+    }
+  }
+}

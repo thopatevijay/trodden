@@ -1,0 +1,29 @@
+{
+  "recorded": "2026-12-13",
+  "source": "M2-04 live run, dev site, as the site admin (browser session), scrubbed",
+  "request": {
+    "method": "GET",
+    "path": "/rest/api/3/workflowscheme/project?projectId=10218"
+  },
+  "status": 200,
+  "body": {
+    "values": [
+      {
+        "projectIds": [
+          "10218"
+        ],
+        "workflowScheme": {
+          "id": 10229,
+          "name": "Trodden sample workflow scheme (TROD)",
+          "description": "Created by Trodden for its sample workspace (trodden-sample). Fictional data.",
+          "defaultWorkflow": "Trodden sample workflow (TROD)",
+          "issueTypeMappings": {
+            "10215": "Trodden sample workflow (TROD)"
+          },
+          "self": "https://example.atlassian.net/rest/api/3/workflowscheme/10229"
+        }
+      }
+    ]
+  },
+  "note": "workflowScheme.id is a number"
+}

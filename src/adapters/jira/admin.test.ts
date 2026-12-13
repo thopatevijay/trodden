@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
+import { parseSampleProperty } from '../../domain/sample/schema';
 import { recorded } from '../../handlers/sample/jira.testkit';
-import { AdminError, ensureField, ensureStatuses, findFreeKey, projectScreens, send, type AdminRequest, type AdminResponse } from './admin';
-import { deleteObject } from './sample-issues';
+import { AdminError, assignWorkflowScheme, ensureField, ensureStatuses, findFreeKey, getProjectProperty, projectScreens, send, type AdminRequest, type AdminResponse } from './admin';
+import { deleteObject, issueStatus, searchSampleIssues } from './sample-issues';
 
 vi.mock('@forge/api', () => ({ default: {}, assumeTrustedRoute: (p: string) => p }));
 
@@ -68,5 +71,41 @@ describe('Jira admin adapter (replaying M0-02)', () => {
     expect(project.calls[0]?.path).toBe('/rest/api/3/project/10202?enableUndo=false');
     expect(await deleteObject(replay(() => ({ status: 404, body: null, retryAfter: null })), 'status', '1')).toBe('gone');
     expect(await deleteObject(replay(() => ({ status: 400, body: null, retryAfter: null })), 'status', '1')).toBe('kept');
+  });
+});
+
+describe('shapes recorded on the M2-04 live run (fixtures/sample-schema/M2-04-*.json)', () => {
+  const live = (name: string): AdminResponse => {
+    const raw = JSON.parse(readFileSync(join('fixtures/sample-schema', name), 'utf8')) as { status: number; body: unknown };
+    return { status: raw.status, body: raw.body, retryAfter: null };
+  };
+
+  it('the project property parses back to the schema the load wrote (adopt reads it)', async () => {
+    const t = replay(() => live('M2-04-project-property.json'));
+    const prop = parseSampleProperty(await getProjectProperty(t, '10218', 'trodden.sample'));
+    expect(prop?.schema?.statusIds.done).toBe('10002');
+    expect(prop?.objects.map((o) => o.kind)).toContain('workflowscheme');
+  });
+
+  it('search with properties gives the seed index; issue status and the scheme read-back parse', async () => {
+    // Page 1 is the recording (it carries a cursor); the next page is the last, empty one.
+    const search = replay((r) => ((r.body as { nextPageToken?: string }).nextPageToken === undefined ? live('M2-04-search-properties.json') : { status: 200, retryAfter: null, body: { issues: [], isLast: true } }));
+    expect(await searchSampleIssues(search, '10218', 'trodden-sample', 'trodden.seed')).toEqual([{ issueId: '66484', statusId: '10002', resolved: true, index: 0 }]);
+    expect(await issueStatus(replay(() => live('M2-04-issue-status.json')), '66484')).toBe('10002');
+    const scheme = replay(() => live('M2-04-workflowscheme-project.json'));
+    await assignWorkflowScheme(scheme, '10218', '10229');
+    expect(scheme.calls.map((c) => c.method)).toEqual(['GET']);
+  });
+
+  it('a tagged field with its recorded options is reused without a write (resume / reinstall)', async () => {
+    const t = replay((r) => {
+      if (r.path.includes('/option')) return live('M2-04-context-options.json');
+      if (r.path.endsWith('/context')) return { status: 200, retryAfter: null, body: { values: [{ id: '11126' }] } };
+      if (r.path.startsWith('/rest/api/3/field/search')) return { status: 200, retryAfter: null, body: { values: [{ id: 'customfield_10891', name: 'Team', description: 'Created by Trodden for its sample workspace (trodden-sample). Fictional data.', schema: { custom: 'com.atlassian.jira.plugin.system.customfieldtypes:select' } }] } };
+      return null;
+    });
+    const team = await ensureField(t, { name: 'Team', kind: 'select', options: ['Support', 'Finance', 'Finance approvals', 'Legal ops'] }, new Set(['x']));
+    expect(team).toEqual({ id: 'customfield_10891', created: false, options: { Support: '10650', Finance: '10651', 'Finance approvals': '10652', 'Legal ops': '10653' } });
+    expect(t.calls.some((c) => c.method === 'POST' && c.path.includes('/option'))).toBe(false);
   });
 });

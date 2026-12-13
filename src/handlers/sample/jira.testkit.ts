@@ -3,8 +3,9 @@
  * responses (`fixtures/sample-schema/*.asUser.run1.json`, plus the post-teardown lookups in
  * `T1.verify.json`); issue calls answer with the recorded A5 status codes and body shapes, kept
  * stateful (IDs, statuses, labels, properties) so a seed run can be killed and resumed. The few
- * calls M0-02 did not record are marked UNRECORDED below; their shapes follow the Jira v3 OpenAPI
- * spec and the live run records them. Not imported by product code.
+ * calls M0-02 did not record are marked UNRECORDED below: they stay stateful stubs here, and their
+ * real shapes were recorded on the M2-04 live run (`fixtures/sample-schema/M2-04-*.json`, replayed
+ * in `src/adapters/jira/admin.test.ts`). Not imported by product code.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
