@@ -1,0 +1,29 @@
+{
+  "recorded": "2026-12-13",
+  "source": "M2-04 live run, dev site, as the site admin (browser session), scrubbed",
+  "request": {
+    "method": "GET",
+    "path": "/rest/api/3/issuetypescheme/mapping?issueTypeSchemeId=11122"
+  },
+  "status": 200,
+  "body": {
+    "maxResults": 50,
+    "startAt": 0,
+    "total": 3,
+    "isLast": true,
+    "values": [
+      {
+        "issueTypeSchemeId": "11122",
+        "issueTypeId": "10002"
+      },
+      {
+        "issueTypeSchemeId": "11122",
+        "issueTypeId": "10003"
+      },
+      {
+        "issueTypeSchemeId": "11122",
+        "issueTypeId": "10215"
+      }
+    ]
+  }
+}

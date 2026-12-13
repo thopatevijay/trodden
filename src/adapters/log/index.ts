@@ -29,6 +29,10 @@ const ALLOWED = {
   trigger: token,
   version: token,
   labelSource: token,
+  // Sample workspace (M2-04): Jira IDs and object kinds only.
+  projectId: token,
+  kind: token,
+  objectId: token,
   ms: count,
   cases: count,
   steps: count,

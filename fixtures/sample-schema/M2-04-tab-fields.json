@@ -1,0 +1,80 @@
+{
+  "recorded": "2026-12-13",
+  "source": "M2-04 live run, dev site, as the site admin (browser session), scrubbed",
+  "request": {
+    "method": "GET",
+    "path": "/rest/api/3/screens/10449/tabs/10548/fields"
+  },
+  "status": 200,
+  "body": [
+    {
+      "id": "summary",
+      "name": "Summary"
+    },
+    {
+      "id": "issuetype",
+      "name": "Issue Type"
+    },
+    {
+      "id": "assignee",
+      "name": "Assignee"
+    },
+    {
+      "id": "duedate",
+      "name": "Due date"
+    },
+    {
+      "id": "description",
+      "name": "Description"
+    },
+    {
+      "id": "priority",
+      "name": "Priority"
+    },
+    {
+      "id": "labels",
+      "name": "Labels"
+    },
+    {
+      "id": "attachment",
+      "name": "Attachment"
+    },
+    {
+      "id": "parent",
+      "name": "Parent"
+    },
+    {
+      "id": "customfield_10001",
+      "name": "Team"
+    },
+    {
+      "id": "customfield_10015",
+      "name": "Start date"
+    },
+    {
+      "id": "customfield_10160",
+      "name": "Category"
+    },
+    {
+      "id": "reporter",
+      "name": "Reporter"
+    },
+    {
+      "id": "customfield_10561",
+      "name": "Atlassian Project"
+    },
+    {
+      "id": "customfield_10889",
+      "name": "Amount"
+    },
+    {
+      "id": "customfield_10890",
+      "name": "Account type"
+    },
+    {
+      "id": "customfield_10891",
+      "name": "Team"
+    }
+  ],
+  "note": "after load: the three sample fields are on the tab"
+}

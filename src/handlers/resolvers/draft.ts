@@ -13,6 +13,7 @@ import type { MiningAggregates, RunResultV2 } from '../consumers/pipeline';
 import type { ContextIds, ResolverRequest } from '../context';
 import { notFound, type NotFound } from '../guard';
 import { field } from './projectPage';
+import { isSampleProject } from '../../adapters/sql/sample';
 
 /**
  * Draft review resolvers (M2-07): `draft.get` and `draft.evidence`. The run is read from storage;
@@ -36,8 +37,8 @@ export interface DraftDeps {
 }
 
 export function forgeDraftDeps(): DraftDeps {
-  // M2-04 provides isSampleProject(projectId); until it merges no project is a sample project.
-  return { store: sqlRunStore(), userJira: forgeTransport('user'), appJira: forgeTransport('app'), isSample: () => Promise.resolve(false) };
+  // A live sample project (M2-04) hides durations and the date range (seed-time timestamps).
+  return { store: sqlRunStore(), userJira: forgeTransport('user'), appJira: forgeTransport('app'), isSample: (projectId) => isSampleProject(projectId) };
 }
 
 export type LabelFallback = 'unavailable' | 'cap' | 'paused';

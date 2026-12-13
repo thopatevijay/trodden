@@ -139,10 +139,14 @@ function Sections({ health, api, when }: { health: HealthReady; api: AdminApi; w
   );
 }
 
-/** The admin page with its health panel. `timeZone` is the viewer's Jira time zone when known (ADR-0018). */
-export function AdminHealth({ api, timeZone }: { api: AdminApi; timeZone?: string }) {
+/**
+ * The admin page with its health panel. `timeZone` is the viewer's Jira time zone when known (ADR-0018).
+ * `embedded` renders only the health section, for the admin page that also holds the sample (M2-04).
+ */
+export function AdminHealth({ api, timeZone, embedded = false }: { api: AdminApi; timeZone?: string; embedded?: boolean }) {
   const { data, slow, retry } = useHealth(api);
   if (data !== 'loading' && data !== 'failed' && isNotFound(data)) {
+    if (embedded) return null;
     return (
       <main className="page page-admin">
         <h1 className="page-title">{t('admin.title')}</h1>
@@ -166,14 +170,18 @@ export function AdminHealth({ api, timeZone }: { api: AdminApi; timeZone?: strin
   } else {
     body = <Sections health={data} api={api} when={when} />;
   }
+  const panel = (
+    <section className="health" aria-labelledby="health-title">
+      <h2 id="health-title" className="section-heading">{t('admin.health.title')}</h2>
+      <p className="lead">{t('admin.health.lead')}</p>
+      {body}
+    </section>
+  );
+  if (embedded) return panel;
   return (
     <main className="page page-admin">
       <h1 className="page-title">{t('admin.title')}</h1>
-      <section className="health" aria-labelledby="health-title">
-        <h2 id="health-title" className="section-heading">{t('admin.health.title')}</h2>
-        <p className="lead">{t('admin.health.lead')}</p>
-        {body}
-      </section>
+      {panel}
     </main>
   );
 }

@@ -1,6 +1,6 @@
 /**
  * Test-only: a real SQL engine (Node's built-in `node:sqlite`) behind the `SqlDriver` interface, with
- * the columns of the Forge SQL tables the privacy code touches. MySQL-only DDL (ENUM, JSON, inline
+ * the columns of the Forge SQL tables the privacy and sample code touch. MySQL-only DDL (ENUM, JSON, inline
  * INDEX) is simplified; the statements under test are the production ones. Not imported by product code.
  */
 import { DatabaseSync } from 'node:sqlite';
@@ -11,6 +11,9 @@ const TABLES = [
   'CREATE TABLE run (id TEXT PRIMARY KEY, procedure_id TEXT NOT NULL, state TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, started_by TEXT NOT NULL)',
   'CREATE TABLE version (id TEXT PRIMARY KEY, procedure_id TEXT NOT NULL, n INTEGER NOT NULL, steps_json TEXT NOT NULL, approved_by TEXT NOT NULL, approved_at INTEGER NOT NULL, from_cases INTEGER NOT NULL, run_id TEXT NULL, base_n INTEGER NOT NULL, CONSTRAINT uq_version_procedure_n UNIQUE (procedure_id, n))',
   'CREATE TABLE drift_alert (id TEXT PRIMARY KEY, procedure_id TEXT NOT NULL, version_n INTEGER NOT NULL, deviation_key TEXT NOT NULL, window_end INTEGER NOT NULL, k INTEGER NOT NULL, window_n INTEGER NOT NULL, resolution TEXT NULL, resolved_by TEXT NULL, resolved_at INTEGER NULL, created_at INTEGER NOT NULL)',
+  'CREATE TABLE sample (project_id TEXT PRIMARY KEY, project_key TEXT NOT NULL, state TEXT NOT NULL, seed_index INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL, ground_truth TEXT NOT NULL, generation INTEGER NOT NULL DEFAULT 1, schema_json TEXT NULL, error_code TEXT NULL, created_by TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)',
+  'CREATE TABLE sample_case (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, seed_index INTEGER NOT NULL, issue_id TEXT NULL, steps_done INTEGER NOT NULL DEFAULT 0, claimed_gen INTEGER NOT NULL, claimed_at INTEGER NOT NULL, done_at INTEGER NULL)',
+  'CREATE TABLE sample_object (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, kind TEXT NOT NULL, object_id TEXT NOT NULL, created_at INTEGER NOT NULL, removed_at INTEGER NULL)',
   'CREATE TABLE audit (id TEXT PRIMARY KEY, idem_key TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, procedure_id TEXT NULL, version_n INTEGER NULL, actor_account_id TEXT NOT NULL, data_json TEXT NOT NULL, created_at INTEGER NOT NULL)',
 ];
 

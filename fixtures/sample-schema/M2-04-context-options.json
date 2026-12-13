@@ -1,0 +1,37 @@
+{
+  "recorded": "2026-12-13",
+  "source": "M2-04 live run, dev site, as the site admin (browser session), scrubbed",
+  "request": {
+    "method": "GET",
+    "path": "/rest/api/3/field/customfield_10891/context/11126/option"
+  },
+  "status": 200,
+  "body": {
+    "maxResults": 100,
+    "startAt": 0,
+    "total": 4,
+    "isLast": true,
+    "values": [
+      {
+        "id": "10650",
+        "value": "Support",
+        "disabled": false
+      },
+      {
+        "id": "10651",
+        "value": "Finance",
+        "disabled": false
+      },
+      {
+        "id": "10652",
+        "value": "Finance approvals",
+        "disabled": false
+      },
+      {
+        "id": "10653",
+        "value": "Legal ops",
+        "disabled": false
+      }
+    ]
+  }
+}

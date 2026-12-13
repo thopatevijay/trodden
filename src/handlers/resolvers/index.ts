@@ -1,6 +1,7 @@
 import { guarded, type GuardedResolver } from '../guard';
 import { instrumentAll } from '../instrument';
 import { adminHealth, forgeHealthDeps, type HealthDeps } from './adminHealth';
+import { sampleResolvers } from './sample';
 import { settingsResolvers } from './settings';
 import { start, status } from './discovery';
 import { forgeDraftDeps, getDraft, getEvidence, type DraftDeps } from './draft';
@@ -46,4 +47,6 @@ export const RESOLVERS: Readonly<Record<string, GuardedResolver<unknown>>> = ins
   'discovery.status': guarded('browse', (req, ctx) => status(req, ctx, live())),
   // Admin health panel (M1-04): site admins only; anyone else gets not_found.
   adminHealth: guarded('site_admin', () => adminHealth(liveHealth())),
+  // Admin page: the sample workspace, site admins only (ADR-0021, M2-04).
+  ...sampleResolvers(),
 });

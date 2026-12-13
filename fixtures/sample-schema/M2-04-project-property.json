@@ -1,0 +1,125 @@
+{
+  "recorded": "2026-12-13",
+  "source": "M2-04 live run, dev site, as the site admin (browser session), scrubbed",
+  "request": {
+    "method": "GET",
+    "path": "/rest/api/3/project/10218/properties/trodden.sample"
+  },
+  "status": 200,
+  "body": {
+    "key": "trodden.sample",
+    "value": {
+      "v": 1,
+      "projectId": "10218",
+      "projectKey": "TROD",
+      "schema": {
+        "currency": "USD",
+        "fields": {
+          "accountType": {
+            "id": "customfield_10890",
+            "options": {
+              "Business": "10648",
+              "Enterprise": "10647",
+              "Personal": "10649"
+            }
+          },
+          "amount": {
+            "id": "customfield_10889",
+            "options": {}
+          },
+          "team": {
+            "id": "customfield_10891",
+            "options": {
+              "Finance": "10651",
+              "Finance approvals": "10652",
+              "Legal ops": "10653",
+              "Support": "10650"
+            }
+          }
+        },
+        "issueTypeId": "10215",
+        "otherIssueTypeId": "10002",
+        "projectId": "10218",
+        "projectKey": "TROD",
+        "schemeId": "10229",
+        "statusIds": {
+          "check": "10364",
+          "done": "10002",
+          "financeApproval": "10365",
+          "issueRefund": "10367",
+          "legalCheck": "10366",
+          "received": "10363"
+        },
+        "v": 1,
+        "workflowName": "Trodden sample workflow (TROD)"
+      },
+      "objects": [
+        {
+          "kind": "project",
+          "id": "10218"
+        },
+        {
+          "kind": "field",
+          "id": "customfield_10889"
+        },
+        {
+          "kind": "field",
+          "id": "customfield_10890"
+        },
+        {
+          "kind": "field",
+          "id": "customfield_10891"
+        },
+        {
+          "kind": "issuetypescreenscheme",
+          "id": "10218"
+        },
+        {
+          "kind": "screenscheme",
+          "id": "10324"
+        },
+        {
+          "kind": "screen",
+          "id": "10449"
+        },
+        {
+          "kind": "issuetype",
+          "id": "10215"
+        },
+        {
+          "kind": "issuetypescheme",
+          "id": "11122"
+        },
+        {
+          "kind": "status",
+          "id": "10363"
+        },
+        {
+          "kind": "status",
+          "id": "10364"
+        },
+        {
+          "kind": "status",
+          "id": "10365"
+        },
+        {
+          "kind": "status",
+          "id": "10366"
+        },
+        {
+          "kind": "status",
+          "id": "10367"
+        },
+        {
+          "kind": "workflow",
+          "id": "976189e7-cd43-49cf-8beb-263c52e38557"
+        },
+        {
+          "kind": "workflowscheme",
+          "id": "10229"
+        }
+      ]
+    }
+  },
+  "note": "\"Done\" (10002) was reused, so it is not among the recorded objects"
+}

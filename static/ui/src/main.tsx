@@ -5,8 +5,9 @@ import { view } from '@forge/bridge';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { bridgeAdminApi, bridgeApi } from './bridgeApi';
-import { AdminHealth } from './pages/AdminHealth';
 import { ProjectPage } from './pages/ProjectPage';
+import { AdminPage } from './pages/admin/AdminPage';
+import { bridgeSampleApi } from './pages/admin/sampleApi';
 
 /** The admin page module key (manifest `jira:adminPage`); every other module renders the project page. */
 const ADMIN_MODULE = 'trodden-admin-page';
@@ -28,5 +29,9 @@ void view
     () => ({ admin: false, timeZone: undefined }),
   )
   .then(({ admin, timeZone }) =>
-    root.render(<StrictMode>{admin ? <AdminHealth api={bridgeAdminApi} {...(timeZone === undefined ? {} : { timeZone })} /> : <ProjectPage api={bridgeApi} />}</StrictMode>),
+    root.render(
+      <StrictMode>
+        {admin ? <AdminPage adminApi={bridgeAdminApi} sampleApi={bridgeSampleApi} {...(timeZone === undefined ? {} : { timeZone })} /> : <ProjectPage api={bridgeApi} />}
+      </StrictMode>,
+    ),
   );
