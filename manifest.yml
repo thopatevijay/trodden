@@ -51,6 +51,9 @@ modules:
     - key: conformance-check
       handler: handlers/consumers/conformance-check.handler
       timeoutSeconds: 120
+    # get-approved-procedure action (ADR-0009, M2-09): resolved as the calling user; p95 target 2 s.
+    - key: get-procedure
+      handler: handlers/action/get-approved-procedure.handler
   # Migrations on install and upgrade (ADR-0023). Forge sends upgraded:app for major versions only;
   # ensureMigrated covers every other path lazily.
   trigger:
@@ -90,6 +93,34 @@ modules:
     - key: conformance-consumer
       queue: conformance
       function: conformance-check
+  # The one agent read path (ADR-0009, M2-09); M2-10's skill and agent and M2-11's rovo:mcp reuse it.
+  # Inputs come from the model and are only selectors (BL-01 7654903570). Shape as deployed by M0-05.
+  action:
+    - key: get-approved-procedure
+      name: Get approved procedure
+      function: get-procedure
+      actionVerb: GET
+      description: >-
+        Returns the team's approved procedure (steps, branches, counts, version)
+        for a Jira work item, or for a project and work type. Read-only. Call it
+        before answering how to handle a work item; never invent steps.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: false
+          description: The key of the Jira work item the person is asking about, for
+            example REF-12.
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: The Jira project key, only when no work item key is given.
+        issueTypeId:
+          title: Work type ID
+          type: string
+          required: false
+          description: The ID of the work type, only with a project key.
   jira:projectPage:
     - key: trodden-project-page
       title: Trodden
