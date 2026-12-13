@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildDraft } from '../discovery/draft';
 import type { Draft } from '../draft';
-import type { FieldId, IssueId, IssueTypeId, ProcedureId, ProjectId, RunId, StatusId } from '../ids';
+import type { FieldId, IssueId, IssueTypeId, ProcedureId, ProjectId, RunId } from '../ids';
 import { HOUR, makeCase, repeat } from '../mining/testkit';
 import { buildVersionSteps, type VersionSteps } from '../procedure/version';
 import { groundTruthEventLog, type SampleIds } from '../sample/event-log';
@@ -114,7 +114,7 @@ describe('replay over the M2-04 ground truth (AC 2)', () => {
   const ids: SampleIds = {
     projectId: '10300' as ProjectId,
     issueTypeId: '10206' as IssueTypeId,
-    statusIds: { received: '10401', check: '10402', financeApproval: '10403', legalCheck: '10404', issueRefund: '10405', done: '10001' } as Record<string, StatusId> as SampleIds['statusIds'],
+    statusIds: { received: '10401', check: '10402', financeApproval: '10403', legalCheck: '10404', issueRefund: '10405', done: '10001' } as unknown as SampleIds['statusIds'],
     amountFieldId: 'customfield_10900' as FieldId,
     accountTypeFieldId: 'customfield_10901' as FieldId,
     teamFieldId: 'customfield_10902' as FieldId,

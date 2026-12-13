@@ -10,12 +10,13 @@ import { sqlRunStore, type RunStore } from '../../adapters/sql/runs';
 import { approveVersion, clearRetirement, findProcedure, getCurrent, listVersions, maxVersion, retireProcedure, setOwner, STALE_DRAFT, type ProcedureRow, type VersionRow } from '../../adapters/sql/versions';
 import { approvalKey, minuteBucket, ownerKey, retireKey } from '../../domain/audit';
 import type { Draft } from '../../domain/draft';
-import { parseAccountId, parseProcedureId, parseStatusId, type FieldId, type ProcedureId, type ProjectId } from '../../domain/ids';
+import { parseAccountId, parseProcedureId, parseStatusId, type ActivityId, type FieldId, type ProcedureId, type ProjectId } from '../../domain/ids';
+import { END, START } from '../../domain/mining/types';
 import { diff, type DiffRow, type StepSide } from '../../domain/procedure/diff';
 import { buildVersionSteps, parseEdits, type EditError, type VersionSteps } from '../../domain/procedure/version';
 import { displayActor, type ActorDisplay, type DisplaySettings } from '../../domain/privacy/display';
 import { isCompound, toPlain } from '../../domain/rules/condition';
-import type { RunResultV2 } from '../consumers/pipeline';
+import type { MiningAggregates, RunResultV2 } from '../consumers/pipeline';
 import type { ContextIds, ResolverRequest } from '../context';
 import { notFound, userPermissions, type NotFound, type Permissions } from '../guard';
 import { field } from './projectPage';
@@ -71,6 +72,12 @@ async function byProcedureId(req: ResolverRequest, ctx: ContextIds, deps: Proced
   return id === null || ctx.projectId === undefined ? null : findProcedure(id, ctx.projectId, deps.client);
 }
 
+/** Every activity the run observed, filtered ones included: the version's replay set (M3-03, ADR-0029). */
+function observedActivities(m: MiningAggregates): ActivityId[] {
+  const nodes = [...m.variants.flatMap((v) => v.trace), ...m.filteredEdges.flatMap((e) => [e.from, e.to])];
+  return [...new Set(nodes.filter((n): n is ActivityId => n !== START && n !== END))];
+}
+
 /** The run named by `runId`, its procedure, and its stored draft, inside the context project. */
 async function byRun(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps) {
   const runId = field(req.payload, 'runId');
@@ -81,8 +88,9 @@ async function byRun(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps)
   const json = run.state === 'drafted' ? await deps.store.getResult(runId) : null;
   const stored = json === null ? null : (JSON.parse(json) as RunResultV2 | { version: 1; draft: Draft });
   const draft = stored === null ? null : stored.version === 1 ? stored.draft : stored.kind === 'draft' ? stored.draft : null;
-  const exceptions = stored !== null && stored.version === 2 && stored.kind === 'draft' ? stored.mining.reworkLoops.length : 0;
-  return procedure === null ? null : { run, procedure, draft, exceptions };
+  const mining = stored !== null && stored.version === 2 && stored.kind === 'draft' ? stored.mining : null;
+  const exceptions = mining === null ? 0 : mining.reworkLoops.length;
+  return procedure === null ? null : { run, procedure, draft, exceptions, observed: mining === null ? [] : observedActivities(mining) };
 }
 
 async function actorOf(accountId: string, role: 'owner' | 'admin', p: ProcedureRow, ctx: ContextIds, deps: ProcedureDeps): Promise<ActorDisplay> {
@@ -172,7 +180,7 @@ async function versionFrom(req: ResolverRequest, ctx: ContextIds, deps: Procedur
   if (found === null || found.draft === null) return null;
   const edits = parseEdits(field(req.payload, 'edits'), found.draft.steps.map((s) => s.key));
   if (!edits.ok) return { found, error: edits.error };
-  const built = buildVersionSteps(found.draft, edits.edits);
+  const built = buildVersionSteps(found.draft, edits.edits, found.observed);
   return built.ok ? { found, steps: built.steps } : { found, error: built.error };
 }
 

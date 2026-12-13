@@ -4,6 +4,7 @@ import { replay, TRODJR, TRODJR_PROJECT, type Route } from '../../adapters/jira/
 import { memoryRunStore } from '../../adapters/sql/runs.fake';
 import { sqliteDb } from '../../adapters/sql/sqlite.testkit';
 import type { AccountId, ProjectId } from '../../domain/ids';
+import type { VersionSteps } from '../../domain/procedure/version';
 import { GUARD, guarded, NOT_FOUND, type Permissions } from '../guard';
 import { RESOLVERS } from './index';
 import { approve, assignOwner, getProcedure, previewApproval, retire, searchUsers, versions, type ApprovePreview, type ProcedureDeps, type VersionsView } from './procedure';
@@ -59,6 +60,15 @@ describe('procedure.approve', () => {
     expect(row).toMatchObject({ n: 1, approved_by: OWNER, from_cases: 60, run_id: 'run-trodjr', base_n: 0 });
     expect((JSON.parse(row?.steps_json ?? '{}') as { steps: { key: string; label: { owner: string | null } }[] }).steps.find((s) => s.key === 'status:10002')?.label.owner).toBe('Refund closed');
     expect(sql.all<{ idem_key: string; kind: string; version_n: number }>('SELECT idem_key, kind, version_n FROM audit')).toEqual([{ idem_key: expect.stringMatching(/^approval:proc-\d+:1$/) as string, kind: 'approval', version_n: 1 }]);
+  });
+
+  it('stores the replay graph with the version: every observed activity and the run edges (M3-03)', async () => {
+    const { deps, sql, as } = await setup();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0, edits: { rejected: ['status:3'] } } }, as(OWNER), deps);
+    const [row] = sql.all<{ steps_json: string }>('SELECT steps_json FROM version');
+    const steps = JSON.parse(row?.steps_json ?? '{}') as VersionSteps;
+    expect(steps.graph?.activities).toEqual(['status:10002', 'status:10032', 'status:10033', 'status:3']);
+    expect(steps.graph?.edges.map((e) => `${e.from}>${e.to}`)).toEqual(['status:10032>status:10033', 'status:10033>status:10002', 'status:10033>status:3', 'status:3>status:10002']);
   });
 
   it('two approvals from the same baseN: the second is STALE_DRAFT with the current n', async () => {
