@@ -14,6 +14,7 @@ const TABLES = [
   'CREATE TABLE sample (project_id TEXT PRIMARY KEY, project_key TEXT NOT NULL, state TEXT NOT NULL, seed_index INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL, ground_truth TEXT NOT NULL, generation INTEGER NOT NULL DEFAULT 1, schema_json TEXT NULL, error_code TEXT NULL, created_by TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)',
   'CREATE TABLE sample_case (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, seed_index INTEGER NOT NULL, issue_id TEXT NULL, steps_done INTEGER NOT NULL DEFAULT 0, claimed_gen INTEGER NOT NULL, claimed_at INTEGER NOT NULL, done_at INTEGER NULL)',
   'CREATE TABLE sample_object (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, kind TEXT NOT NULL, object_id TEXT NOT NULL, created_at INTEGER NOT NULL, removed_at INTEGER NULL)',
+  'CREATE TABLE conformance_check (id TEXT PRIMARY KEY, issue_id TEXT NOT NULL, resolved_at INTEGER NOT NULL, version_n INTEGER NOT NULL, procedure_id TEXT NOT NULL, verdict TEXT NOT NULL, deviations_json TEXT NOT NULL, created_at INTEGER NOT NULL, CONSTRAINT uq_conformance_check_issue_resolution_version UNIQUE (issue_id, resolved_at, version_n))',
   'CREATE TABLE audit (id TEXT PRIMARY KEY, idem_key TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, procedure_id TEXT NULL, version_n INTEGER NULL, actor_account_id TEXT NOT NULL, data_json TEXT NOT NULL, created_at INTEGER NOT NULL)',
 ];
 
@@ -34,7 +35,7 @@ export function sqliteDb(): SqliteDb {
       bindParams: (...params: SqlValue[]) => ({
         execute: () => {
           statements.push({ sql: q, params });
-          const stmt = db.prepare(q.replace(/^INSERT IGNORE/i, 'INSERT OR IGNORE')); // MySQL → SQLite dialect
+          const stmt = db.prepare(q.replace(/^INSERT IGNORE/i, 'INSERT OR IGNORE').replace(/ FROM DUAL /i, ' ')); // MySQL → SQLite dialect
           const args = params.map((p) => (typeof p === 'boolean' ? Number(p) : p));
           if (/^\s*select/i.test(q)) return Promise.resolve({ rows: stmt.all(...args) });
           try {
