@@ -251,7 +251,6 @@ export function DriftCard({ api, procedureId, onRevised, onFindAgain, timeZone }
     );
   } else {
     const view = load.view as DriftListView & { versionN: number };
-    const r = view.rate;
     body = (
       <>
         {view.workflowChange !== null && <WorkflowBanner change={view.workflowChange} version={view.versionN} canDecide={view.canDecide} onFindAgain={onFindAgain} openIssue={(k) => api.openIssue(k)} />}
