@@ -334,3 +334,27 @@ export async function pendingPublications(client: ClientOptions = {}): Promise<n
   const [row] = await query<{ n: unknown }>(HEALTH_SQL.pendingPublications, [], client);
   return row === undefined ? 0 : num(row.n);
 }
+
+/** LLM calls already made for a run (`run.llm_calls`): the harness's per-run call budget (M2-06). */
+export async function runLlmCalls(runId: string, client: ClientOptions = {}): Promise<number> {
+  const rows = await query<{ llm_calls: unknown }>('SELECT llm_calls FROM run WHERE id = ?', [runId], client);
+  return rows[0] === undefined ? 0 : num(rows[0].llm_calls ?? 0);
+}
+
+// ---- LLM wording (M2-06): `run_label`, one write-once row per run beside the write-once `run_result`.
+
+export const LABEL_SQL = {
+  insert: 'INSERT IGNORE INTO run_label (run_id, labels_json, created_at) VALUES (?, ?, ?)',
+  select: 'SELECT labels_json FROM run_label WHERE run_id = ?',
+} as const;
+
+/** Writes a run's LLM wording once; false when it already exists (a redelivered label event). */
+export async function writeRunLabels(runId: string, json: string, at: number, client: ClientOptions = {}): Promise<boolean> {
+  return (await execute(LABEL_SQL.insert, [runId, json, at], client)).affectedRows > 0;
+}
+
+export async function readRunLabels(runId: string, client: ClientOptions = {}): Promise<string | null> {
+  const rows = await query<{ labels_json: unknown }>(LABEL_SQL.select, [runId], client);
+  const v = rows[0]?.labels_json;
+  return v === undefined || v === null ? null : typeof v === 'string' ? v : JSON.stringify(v);
+}

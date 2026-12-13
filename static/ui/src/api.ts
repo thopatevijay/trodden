@@ -64,7 +64,8 @@ export interface HealthReady {
   state: 'ready';
   runs: HealthRun[];
   failures: { since: number; total: number; byCode: { code: string; count: number }[] };
-  spend: { day: string; tokensIn: number; tokensOut: number; calls: number; costUsd: number } | null;
+  /** Today's LLM use (UTC day) against the per-install daily cap (M2-06). */
+  spend: { day: string; tokensIn: number; tokensOut: number; calls: number; costUsd: number; cap: number } | null;
   pending: number;
   consoleUrl: string;
 }

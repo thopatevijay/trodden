@@ -29,6 +29,14 @@ const ALLOWED = {
   trigger: token,
   version: token,
   labelSource: token,
+  // LLM harness (M2-06): purpose, fallback reason and token counts; never prompt or response text.
+  purpose: token,
+  fallback: token,
+  input_tokens: count,
+  output_tokens: count,
+  calls: count,
+  dropped: count,
+  merges: count,
   // Sample workspace (M2-04): Jira IDs and object kinds only.
   projectId: token,
   kind: token,

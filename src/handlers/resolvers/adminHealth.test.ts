@@ -86,6 +86,7 @@ describe('adminHealth resolver (M1-04)', () => {
       consoleUrl: CONSOLE_URL,
     });
     expect((res as { spend: { costUsd: number } }).spend.costUsd).toBeCloseTo(0.0262, 4);
+    expect((res as { spend: { cap: number } }).spend.cap).toBe(400_000);
   });
 });
 

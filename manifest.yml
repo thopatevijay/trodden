@@ -5,6 +5,22 @@ app:
   id: ari:cloud:ecosystem::app/8811e08e-b4c6-47b8-8923-166d97e1d09a
   runtime:
     name: nodejs24.x
+  # The daily LLM token counter (ADR-0013, M2-06): an entity, because only entity writes take the
+  # conditions a retried-on-conflict KVS transaction needs. Key: llm:tokens:<YYYY-MM-DD UTC>.
+  storage:
+    entities:
+      - name: llm-tokens
+        attributes:
+          tokensIn:
+            type: integer
+          tokensOut:
+            type: integer
+          calls:
+            type: integer
+          version:
+            type: integer
+        indexes:
+          - version
 modules:
   function:
     - key: resolver

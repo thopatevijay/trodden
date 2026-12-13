@@ -173,7 +173,7 @@ const EXPECTED: Readonly<Record<string, { columns: string[]; primaryKey: string;
     primaryKey: 'id',
     unique: [],
     indexes: [['project_id'], ['kind']],
-  },
+  },  run_label: { columns: ['run_id', 'labels_json', 'created_at'], primaryKey: 'run_id', unique: [], indexes: [] },
 };
 
 const RESERVED = ['procedure', 'check', 'order', 'key', 'index', 'group'];

@@ -61,7 +61,7 @@ describe('domain invariants have teeth', () => {
 describe('no live LLM on the default path', () => {
   it('TRODDEN_EVAL_LIVE is not set, and the eval entry points never import @forge/llm', () => {
     expect(process.env.TRODDEN_EVAL_LIVE).not.toBe('1');
-    const entries = ['evals/discovery/discovery.eval.test.ts', 'evals/injection/domain.eval.test.ts', 'evals/injection/harness.ts'].map((p) => resolve(p));
+    const entries = ['evals/discovery/discovery.eval.test.ts', 'evals/injection/domain.eval.test.ts', 'evals/injection/labelling.eval.test.ts', 'evals/injection/harness.ts'].map((p) => resolve(p));
     const seen = new Set<string>();
     const bare = new Set<string>();
     const stack = [...entries];

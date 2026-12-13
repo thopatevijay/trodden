@@ -76,25 +76,16 @@
    "choices": [
     {
      "finish_reason": "tool_use",
-     "index": 0,
      "message": {
       "role": "assistant",
-      "content": "",
+      "content": [],
       "tool_calls": [
        {
         "id": "call_01",
         "type": "function",
-        "index": 0,
         "function": {
          "name": "map_sop_sentences",
-         "arguments": {
-          "mappings": [
-           {
-            "sentenceIndex": 4,
-            "stepKey": "step:issue-immediately"
-           }
-          ]
-         }
+         "arguments": "{\"mappings\":[{\"sentenceIndex\":4,\"stepKey\":\"step:issue-immediately\"}]}"
         }
        }
       ]

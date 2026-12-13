@@ -72,25 +72,16 @@
    "choices": [
     {
      "finish_reason": "tool_use",
-     "index": 0,
      "message": {
       "role": "assistant",
-      "content": "",
+      "content": [],
       "tool_calls": [
        {
         "id": "call_01",
         "type": "function",
-        "index": 0,
         "function": {
-         "name": "propose_step_labels",
-         "arguments": {
-          "labels": [
-           {
-            "stepKey": "step:auto-refund",
-            "label": "Auto refund (999 of 999 cases)"
-           }
-          ]
-         }
+         "name": "label_steps",
+         "arguments": "{\"steps\":[{\"key\":\"step:auto-refund\",\"label\":\"Auto refund (999 of 999 cases)\"}]}"
         }
        }
       ]

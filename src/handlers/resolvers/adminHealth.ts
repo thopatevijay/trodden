@@ -1,6 +1,7 @@
 import { consoleSink, logLine, type LogSink } from '../../adapters/log';
 import { forgeTransport, JiraError } from '../../adapters/jira/http';
 import { projectWorkTypes } from '../../adapters/jira/issueTypes';
+import { counterAsKvs, DEFAULT_DAILY_TOKEN_CAP, forgeCounterStore, getDailyTokenCap } from '../../adapters/kvs/settings';
 import { dailyTokens, forgeKvs, utcDay, type DailyTokens, type KeyValueStore } from '../../adapters/kvs/store';
 import { canBrowse } from '../../adapters/permissions';
 import { ensureMigrated, type MigrationState } from '../../adapters/sql/migrate';
@@ -44,7 +45,7 @@ export type AdminHealth =
       readonly state: 'ready';
       readonly runs: readonly HealthRun[];
       readonly failures: { readonly since: number; readonly total: number; readonly byCode: readonly { code: string; count: number }[] };
-      readonly spend: { readonly day: string; readonly tokensIn: number; readonly tokensOut: number; readonly calls: number; readonly costUsd: number } | null;
+      readonly spend: { readonly day: string; readonly tokensIn: number; readonly tokensOut: number; readonly calls: number; readonly costUsd: number; readonly cap: number } | null;
       readonly pending: number;
       readonly consoleUrl: string;
     };
@@ -55,6 +56,8 @@ export interface HealthDeps {
   readonly failuresSince: (since: number) => Promise<{ code: string; count: number }[]>;
   readonly pendingPublications: () => Promise<number>;
   readonly kvs: KeyValueStore;
+  /** The per-install daily token cap (M2-06); 400k when unset. */
+  readonly dailyCap?: () => Promise<number>;
   /** As the viewer: the projects they may browse, then a project's work types. */
   readonly canBrowse: (ids: readonly ProjectId[]) => Promise<Set<ProjectId>>;
   readonly workTypes: (projectId: ProjectId) => Promise<{ id: string; name: string }[]>;
@@ -69,7 +72,9 @@ export function forgeHealthDeps(): HealthDeps {
     recentRuns: () => recentRuns(),
     failuresSince: (since) => failuresSince(since),
     pendingPublications: () => pendingPublications(),
-    kvs: forgeKvs,
+    // The daily counter lives in the `llm-tokens` entity (M2-06: conditional KVS transactions).
+    kvs: counterAsKvs(forgeCounterStore),
+    dailyCap: () => getDailyTokenCap(forgeKvs),
     canBrowse: (ids) => canBrowse(ids),
     workTypes: (projectId) => projectWorkTypes(userJira, projectId),
     now: Date.now,
@@ -94,8 +99,8 @@ async function workTypeNames(runs: readonly RecentRun[], deps: HealthDeps): Prom
   return names;
 }
 
-const spendOf = (day: string, t: DailyTokens | null) =>
-  t === null ? null : { day, ...t, costUsd: t.tokensIn * USD_PER_INPUT_TOKEN + t.tokensOut * USD_PER_OUTPUT_TOKEN };
+const spendOf = (day: string, t: DailyTokens | null, cap: number) =>
+  t === null ? null : { day, ...t, costUsd: t.tokensIn * USD_PER_INPUT_TOKEN + t.tokensOut * USD_PER_OUTPUT_TOKEN, cap };
 
 export async function adminHealth(deps: HealthDeps): Promise<AdminHealth> {
   const m = await deps.migrated();
@@ -104,6 +109,7 @@ export async function adminHealth(deps: HealthDeps): Promise<AdminHealth> {
   const now = deps.now();
   const since = now - FAILURE_WINDOW_MS;
   const [runs, byCode, pending, tokens] = await Promise.all([deps.recentRuns(), deps.failuresSince(since), deps.pendingPublications(), dailyTokens(now, deps.kvs)]);
+  const cap = deps.dailyCap === undefined ? DEFAULT_DAILY_TOKEN_CAP : await deps.dailyCap();
   const names = await workTypeNames(runs, deps);
   return {
     state: 'ready',
@@ -121,7 +127,7 @@ export async function adminHealth(deps: HealthDeps): Promise<AdminHealth> {
       errorCode: r.errorCode,
     })),
     failures: { since, total: byCode.reduce((n, f) => n + f.count, 0), byCode },
-    spend: spendOf(utcDay(now), tokens),
+    spend: spendOf(utcDay(now), tokens, cap),
     pending,
     consoleUrl: CONSOLE_URL,
   };

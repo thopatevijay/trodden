@@ -118,8 +118,9 @@ function Sections({ health, api, when }: { health: HealthReady; api: AdminApi; w
           <p>{t('admin.health.spendNone')}</p>
         ) : (
           <>
-            <p className="health-value">{t('admin.health.spendValue', { used: spend.tokensIn + spend.tokensOut })}</p>
+            <p className="health-value">{t('admin.health.spendValue', { used: spend.tokensIn + spend.tokensOut, cap: spend.cap })}</p>
             <p>{t('admin.health.spendCost', { cost: usd.format(spend.costUsd) })}</p>
+            {spend.tokensIn + spend.tokensOut >= spend.cap && <p className="health-reason">{t('admin.health.spendCapped')}</p>}
             <p className="row-meta">{t('admin.health.spendDay', { day: utcDay.format(new Date(`${spend.day}T00:00:00Z`)) })}</p>
           </>
         )}

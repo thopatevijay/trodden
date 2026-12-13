@@ -14,7 +14,7 @@ const ready: HealthReady = {
     { runId: 'r2', projectId: '10215', workType: { id: '10005', name: null }, state: 'failed', createdAt: Date.UTC(2026, 11, 12, 15, 0), collectMs: null, mineMs: null, labelMs: null, casesN: null, tokens: 0, errorCode: 'JIRA_RATE_LIMITED' },
   ],
   failures: { since: 0, total: 3, byCode: [{ code: 'rate_limited', count: 2 }, { code: 'weird_code', count: 1 }] },
-  spend: { day: '2026-12-12', tokensIn: 51_400, tokensOut: 205, calls: 1, costUsd: 0.0262 },
+  spend: { day: '2026-12-12', tokensIn: 51_400, tokensOut: 205, calls: 1, costUsd: 0.0262, cap: 400_000 },
   pending: 1,
   consoleUrl: 'https://developer.atlassian.com/console/myapps/x/',
 };
@@ -41,7 +41,7 @@ describe('AdminHealth panel', () => {
     expect(screen.getAllByText('Jira limited how fast Trodden could read')).toHaveLength(2);
     expect(screen.getByText('Other error (weird_code)')).toBeTruthy();
     expect(screen.getByText('3 failed runs')).toBeTruthy();
-    expect(screen.getByText('51,605 tokens')).toBeTruthy();
+    expect(screen.getByText('51,605 of 400,000 tokens')).toBeTruthy();
     expect(screen.getByText(/about \$0\.03/)).toBeTruthy();
     expect(screen.getByText('1 version waiting')).toBeTruthy();
     // 16:00 UTC shown as 21:30 in the viewer's Jira time zone (Asia/Kolkata), in the browser's locale.
