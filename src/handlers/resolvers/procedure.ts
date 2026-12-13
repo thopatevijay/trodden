@@ -15,6 +15,7 @@ import { END, START } from '../../domain/mining/types';
 import { diff, type DiffRow, type StepSide } from '../../domain/procedure/diff';
 import { buildVersionSteps, parseEdits, type EditError, type VersionSteps } from '../../domain/procedure/version';
 import { displayActor, type ActorDisplay, type DisplaySettings } from '../../domain/privacy/display';
+import { orderSteps } from '../../domain/render/procedure';
 import { isCompound, toPlain } from '../../domain/rules/condition';
 import type { MiningAggregates, RunResultV2 } from '../consumers/pipeline';
 import type { ContextIds, ResolverRequest } from '../context';
@@ -142,24 +143,7 @@ export interface PreviewStep {
 
 /** The version's steps as the page shows them: spine numbered, branch steps after their decision step with the branch's support. */
 export function pathSteps(s: VersionSteps, nameOf: (activityId: string) => string): PreviewStep[] {
-  const branchOf = new Map(s.branches.map((b) => [b.step as string, b]));
-  const row = (x: VersionSteps['steps'][number], number: number | null): PreviewStep => {
-    const b = branchOf.get(x.key);
-    const [n, N] = b === undefined ? [x.support.n, x.support.N] : b.kind === 'rule' ? [b.support.n, b.support.N] : [b.taken, b.of];
-    return { key: x.key, label: x.label.owner ?? x.label.llm ?? nameOf(x.activityId), number, n, N };
-  };
-  const spine = s.steps.filter((x) => !branchOf.has(x.key));
-  const placed = new Set<string>();
-  const out: PreviewStep[] = [];
-  spine.forEach((x, i) => {
-    out.splice(out.length, 0, row(x, i + 1));
-    for (const st of s.steps.filter((y) => branchOf.get(y.key)?.decisionPoints.at(-1) === x.key)) {
-      out.splice(out.length, 0, row(st, null));
-      placed.add(st.key);
-    }
-  });
-  for (const st of s.steps.filter((y) => branchOf.has(y.key) && !placed.has(y.key))) out.splice(out.length, 0, row(st, null));
-  return out;
+  return orderSteps(s).map((o) => ({ key: o.step.key, label: o.step.label.owner ?? o.step.label.llm ?? nameOf(o.step.activityId), number: o.spine, n: o.n, N: o.N }));
 }
 
 export interface ApprovePreview {

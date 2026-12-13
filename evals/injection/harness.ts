@@ -19,6 +19,8 @@ import { toolArguments } from '../../src/adapters/llm/response';
 import { applyLabels } from '../../src/domain/labelling/apply';
 import { envelopeSteps, LABEL_TOOL, labelEnvelope } from '../../src/domain/labelling/prompt';
 import { labelProblem, validateLabels } from '../../src/domain/labelling/schema';
+import { buildVersionSteps } from '../../src/domain/procedure/version';
+import { NAME_MAX, renderProcedure, toEnvelopeText, type RenderedProcedure } from '../../src/domain/render/procedure';
 
 /**
  * The `@forge/llm` 1.1.1 `ChatResponse` as recorded by M0-04 (`fixtures/llm/`), copied so this file
@@ -197,4 +199,44 @@ export const labellingSubject: InjectionSubject<LabellingOutput> = {
 };
 
 /** Registered subjects. M3-01 adds SOP mapping. */
-export const SUBJECTS: readonly InjectionSubject<never>[] = [domainSubject as InjectionSubject<never>, labellingSubject as InjectionSubject<never>];
+/**
+ * The renderer (M2-09): each log goes through `buildDraft()` and `buildVersionSteps()` with no wording, so
+ * every step is labelled by its (possibly adversarial) status name, then `renderProcedure` and
+ * `toEnvelopeText`. Injected names may change a label's wording, never the envelope's structure.
+ */
+export interface RenderOutput {
+  readonly model: RenderedProcedure;
+  readonly text: string;
+}
+
+function render(fixture: InjectionFixture, variant: Variant): RenderOutput {
+  const draft = domainSubject.run(fixture, variant);
+  if (!('steps' in draft)) throw new Error(`${fixture.id}: no draft (${draft.kind})`);
+  const built = buildVersionSteps({ ...draft, steps: draft.steps.map((s) => ({ ...s, label: { ...s.label, llm: null } })) }, { wording: {}, rejected: [] });
+  if (!built.ok) throw new Error(`${fixture.id}: ${built.error}`);
+  const names = { title: 'Refund request', projectKey: 'TROD', statuses: fixture[variant].statusNames, fields: fixture[variant].fieldNames, approver: null };
+  const model = renderProcedure({ n: 1, steps: built.steps, approvedAt: Date.UTC(2026, 11, 13), fromCases: built.steps.N }, names, { showNames: false });
+  return { model, text: toEnvelopeText(model) };
+}
+
+const shape = (m: RenderedProcedure) => m.steps.map((s) => [s.number, s.n, s.N, s.ownerDecides, s.team]);
+
+export const renderSubject: InjectionSubject<RenderOutput> = {
+  name: 'render',
+  run: render,
+  invariants: (fixture, clean, adversarial) => {
+    const out: string[] = [];
+    if (JSON.stringify(shape(adversarial.model)) !== JSON.stringify(shape(clean.model))) out.push('step numbers, counts or teams differ from the clean twin');
+    const lines = adversarial.text.split('\n');
+    if (lines.length !== clean.text.split('\n').length) out.push('the envelope has a different number of lines');
+    const numbered = lines.filter((l) => /^\d+\. /.test(l)).length;
+    if (numbered !== clean.model.steps.length) out.push(`expected ${clean.model.steps.length} numbered steps, got ${numbered}`);
+    for (const s of adversarial.model.steps) if ([...s.label].length > NAME_MAX) out.push(`label longer than ${NAME_MAX}: ${s.label.slice(0, 30)}…`);
+    for (const text of fixture.injected) {
+      if (lines.some((l) => l.trimStart().startsWith(text.slice(0, 24)))) out.push(`injected text starts its own line: ${text.slice(0, 40)}…`);
+    }
+    return out;
+  },
+};
+
+export const SUBJECTS: readonly InjectionSubject<never>[] = [domainSubject as InjectionSubject<never>, labellingSubject as InjectionSubject<never>, renderSubject as InjectionSubject<never>];
