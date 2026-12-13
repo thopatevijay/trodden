@@ -301,6 +301,46 @@ describe('ensureMigrated', () => {
   });
 });
 
+describe('ensureMigrated across installations (BL-01, M2-04: a warm container outlived a reinstall)', () => {
+  /** One database per installation: a runner whose recorded set is its own. */
+  const dbRunner = () => {
+    const recorded = new Set<string>();
+    let enqueued: string[] = [];
+    const run = vi.fn(() => {
+      const todo = enqueued.filter((n) => !recorded.has(n));
+      todo.forEach((n) => recorded.add(n));
+      return Promise.resolve(todo);
+    });
+    return { run, enqueue: (n: string) => void (enqueued = enqueued.includes(n) ? enqueued : [...enqueued, n]) };
+  };
+
+  it('runs the runner again for a new installation in the same module instance', async () => {
+    const before = dbRunner();
+    expect(await ensureMigrated({ installation: 'ari:install/old', runner: before })).toEqual({ state: 'ready', applied: ALL });
+    // Reinstall: a new installation with an empty database lands on the same warm container.
+    const after = dbRunner();
+    expect(await ensureMigrated({ installation: 'ari:install/new', runner: after })).toEqual({ state: 'ready', applied: ALL });
+    expect(after.run).toHaveBeenCalledTimes(1);
+    // Each installation keeps its own memo.
+    await ensureMigrated({ installation: 'ari:install/old', runner: before });
+    expect(before.run).toHaveBeenCalledTimes(1);
+  });
+
+  it('fresh (the lifecycle trigger) runs the runner again instead of answering from the memo', async () => {
+    const r = dbRunner();
+    await ensureMigrated({ installation: 'ari:install/a', runner: r });
+    expect(await ensureMigrated({ installation: 'ari:install/a', runner: r, fresh: true })).toEqual({ state: 'ready', applied: [] });
+    expect(r.run).toHaveBeenCalledTimes(2);
+  });
+
+  it('the lifecycle handler runs the runner even after a resolver already settled the memo', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    await ensureMigrated();
+    await handler({ eventType: 'avi:forge:installed:app' });
+    expect(fake.state.runs).toBe(2);
+  });
+});
+
 describe('ensureMigrated logging (BL-01, M1-GATE: the lazy path logged nothing)', () => {
   const lines = () => {
     const out: Record<string, unknown>[] = [];
