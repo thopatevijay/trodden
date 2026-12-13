@@ -564,7 +564,8 @@
   "how": "studio.youtube.com → create a channel if you have none; uploads must be Public",
   "lands_in": "owner's channel",
   "required": true,
-  "status": "pending"
+  "status": "done",
+  "note": "Owner confirmed 2026-12-13: channel ready, can publish Public."
  },
  {
   "id": "P-28",
@@ -578,7 +579,8 @@
   "how": "Decide before M4-03; if AI, add the key name to .env.example",
   "lands_in": "decision",
   "required": true,
-  "status": "pending"
+  "status": "done",
+  "note": "Owner decision 2026-12-13: AI voice-over approved, OpenAI TTS; key name OPENAI_API_KEY in .env.example. Used only offline for the demo video (M4-03), never by the app (no egress)."
  },
  {
   "id": "P-29",
@@ -592,7 +594,8 @@
   "how": "Decide on issue M4-05; if yes: Atlassian Marketplace → Partner profile → create vendor",
   "lands_in": "decision",
   "required": true,
-  "status": "pending"
+  "status": "done",
+  "note": "Owner decision 2026-12-13: YES. Marketplace vendor \"Vijay Thopate\" created (vendor ID in .dev-refs.md). The second app ID is registered by M4-05 with `forge register` in the existing Developer Space."
  },
  {
   "id": "P-30",
