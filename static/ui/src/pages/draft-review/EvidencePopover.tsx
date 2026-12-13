@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { isNotFound, type Api } from '../../api';
 import { t } from '../../i18n/t';
+import { trapKeys } from './dialog';
 import type { Badge } from './model';
 import type { Evidence, EvidencePage, IssueRef } from './types';
 
@@ -45,29 +46,6 @@ function useEvidence(api: Api, runId: string, badge: Badge, page: number): { loa
     };
   }, [api, runId, badge.target, page, tick]);
   return { load, reload: () => setTick((n) => n + 1) };
-}
-
-const FOCUSABLE = 'button:not([disabled]), a[href]';
-
-/** Keeps Tab and Shift+Tab inside the dialog; Esc closes. */
-function trapKeys(e: KeyboardEvent<HTMLDivElement>, onClose: () => void): void {
-  if (e.key === 'Escape') {
-    e.stopPropagation();
-    onClose();
-    return;
-  }
-  if (e.key !== 'Tab') return;
-  const items = [...e.currentTarget.querySelectorAll<HTMLElement>(FOCUSABLE)];
-  const first = items[0];
-  const last = items[items.length - 1];
-  if (first === undefined || last === undefined) return;
-  if (e.shiftKey && document.activeElement === first) {
-    e.preventDefault();
-    last.focus();
-  } else if (!e.shiftKey && document.activeElement === last) {
-    e.preventDefault();
-    first.focus();
-  }
 }
 
 function IssueList({ api, items }: { api: Api; items: readonly IssueRef[] }) {

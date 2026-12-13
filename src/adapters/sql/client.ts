@@ -35,9 +35,17 @@ export interface ClientOptions {
 
 export const DEFAULT_SQL_TIMEOUT_MS = 10_000;
 
-function codeOf(err: unknown): string {
-  if (typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string' && err.code !== '') return err.code;
-  return 'UNKNOWN';
+const str = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
+const rec = (v: unknown): Record<string, unknown> | null => (typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : null);
+
+/**
+ * The error code. Forge SQL throws `ForgeSQLAPIError` with a generic `code` (`SQL_EXECUTION_ERROR`)
+ * and the MySQL code in `context.debug.code` (recorded: fixtures/sql/M2-08-duplicate-key-error.json),
+ * so the MySQL code wins when present: a UNIQUE collision is `ER_DUP_ENTRY`.
+ */
+export function codeOf(err: unknown): string {
+  const e = rec(err);
+  return str(rec(rec(e?.context)?.debug)?.code) ?? str(e?.code) ?? 'UNKNOWN';
 }
 
 async function run(statement: string, params: readonly SqlValue[], options: ClientOptions): Promise<unknown> {

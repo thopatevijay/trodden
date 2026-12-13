@@ -1,0 +1,41 @@
+{
+ "body": [],
+ "headers": {
+  "atl-paas-sp-origin-region": "us-east-1",
+  "atl-request-id": "e0cd8efa-05f0-4183-af72-bbf67b98a446",
+  "atl-traceid": "926cdfa5bb5c4543b87c585e798f0478",
+  "cache-control": "no-cache",
+  "connection": "keep-alive",
+  "content-encoding": "br",
+  "content-type": "application/json;charset=UTF-8",
+  "date": "Sat, 12 Dec 2026 17:58:18 GMT",
+  "forge-proxy-upstream-latency": "320",
+  "ratelimit": "\"jira-burst-based\";r=347;t=1",
+  "ratelimit-policy": "\"jira-burst-based\";q=100;w=1",
+  "server": "envoy",
+  "server-timing": "cdn-upstream-layer;desc=\"EDGE\",cdn-upstream-dns;dur=0,cdn-upstream-connect;dur=0,cdn-upstream-fbl;dur=303,atl-edge;dur=303,atl-edge-internal;dur=3,atl-edge-upstream;dur=300,atl-edge-pop;desc=\"aws-us-east-1\",cdn-cache-miss,cdn-pop;desc=\"IAD61-P1\",cdn-rid;desc=\"662ijEbTC05oCaPlqUH-t3JXwhS2a_NHjjgLPE4cgUk6gdGyHx0u7Q==\",cdn-downstream-fbl;dur=307",
+  "strict-transport-security": "max-age=63072000; preload",
+  "timing-allow-origin": "*",
+  "transfer-encoding": "chunked",
+  "vary": "Accept-Encoding",
+  "via": "1.1 6946167499a4b8f515865d62f0b0b284.cloudfront.net (CloudFront)",
+  "x-aaccountid": "acc-01",
+  "x-amz-cf-id": "662ijEbTC05oCaPlqUH-t3JXwhS2a_NHjjgLPE4cgUk6gdGyHx0u7Q==",
+  "x-amz-cf-pop": "IAD61-P1",
+  "x-arequestid": "dc292d65f7d737636ec0febe28ddd257",
+  "x-cache": "Miss from cloudfront",
+  "x-content-type-options": "nosniff",
+  "x-envoy-upstream-service-time": "326",
+  "x-frame-options": "SameOrigin",
+  "x-ratelimit-limit": "350",
+  "x-ratelimit-remaining": "347",
+  "x-trace-id": "926cdfa5bb5c4543b87c585e798f0478",
+  "x-xss-protection": "1; mode=block"
+ },
+ "recorded": "2026-12-13",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/user/assignable/search?project=TRODJR&query=zzzz-no-such-user&maxResults=10"
+ },
+ "status": 200
+}

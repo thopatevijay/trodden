@@ -7,6 +7,9 @@
  * Draft review (`state=draft-…`): draft-refund, draft-partial, draft-trodjr, draft-sample, draft-fallback,
  * draft-readonly, draft-running, draft-mining, draft-failed, draft-signal, draft-empty, draft-nopath,
  * draft-loading, draft-error, draft-evidence-error.
+ * Approval (M2-08): draft-admin, draft-v2, draft-approved, draft-approve-{stale,forbidden,error,loading,submitting},
+ * draft-owner-{searching,nomatch,searcherror,saveerror}, draft-history-{one,empty,error,loading}
+ * (open the dialog or the history from the page).
  */
 import '@atlaskit/css-reset';
 import 'virtual:trodden-tokens.css';
@@ -19,6 +22,7 @@ import { DraftReview } from './pages/draft-review';
 import refund from './pages/draft-review/fixtures/draft-get-refund.json';
 import trodjr from './pages/draft-review/fixtures/draft-get-trodjr.json';
 import type { DraftGet, Evidence } from './pages/draft-review/types';
+import type { ApprovePreview, BadRequest, DiffView, ReviewEdits, VersionsView } from './pages/draft-review/procedureTypes';
 import { ProjectPage } from './pages/ProjectPage';
 
 const params = new URLSearchParams(location.search);
@@ -83,6 +87,88 @@ function evidence(n: number, N: number, page: number): Evidence {
   return { n, N, page, pages, total: n, items, hidden: unlisted > 0 ? 1 : 0, deleted: unlisted > 1 ? 1 : 0, counter };
 }
 
+/** Preview answers for the M2-08 procedure resolvers, chosen by `state`; the dialog is derived from the edits it is sent. */
+function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versions' | 'searchUsers' | 'assignOwner'> {
+  const v2 = state === 'draft-v2' || state.startsWith('draft-history');
+  const approved = state === 'draft-approved';
+  const role = state === 'draft-admin' || state.startsWith('draft-owner') ? 'admin' : state === 'draft-readonly' ? 'user' : 'owner';
+  const proc = {
+    procedureId: 'proc-1',
+    baseN: v2 || approved ? 1 : 0,
+    current: v2 || approved ? 1 : null,
+    currentRunId: approved ? 'run-1' : v2 ? 'run-0' : null,
+    currentApproval: approved || v2 ? { approver: { kind: 'role', role: 'owner' } as const, fromCases: 50 } : null,
+    retired: false,
+    owner: role === 'owner' ? ({ kind: 'you' } as const) : ({ kind: 'role', role: 'owner' } as const),
+    viewer: { canApprove: role !== 'user', canAssign: role === 'admin', role },
+  } as const;
+  const r = REFUND.result?.kind === 'draft' ? REFUND.result : null;
+  // v1 as approved before this draft: Triage was worded "Case triage" and there was no Finance approval split.
+  const V1: Record<string, string> = { 'status:10001': 'Case opened', 'status:10002': 'Case triage', 'status:10004': 'Refund issued to customer' };
+  const preview = (edits: ReviewEdits): ApprovePreview | BadRequest => {
+    const kept = (r?.steps ?? []).filter((x) => !edits.rejected.includes(x.key));
+    if (kept.length === 0) return { ok: false, error: 'bad_request', reason: 'nothing_to_approve' };
+    const label = (x: (typeof kept)[number]) => edits.wording[x.key] ?? x.llm ?? x.name;
+    const branch = (key: string) => r?.branches.find((b) => b.step === key);
+    const spine = kept.filter((x) => !x.branch);
+    const steps = spine.flatMap((x, i) => [
+      { key: x.key, label: label(x), number: i + 1, n: x.n, N: x.N },
+      ...kept.filter((y) => y.branch && branch(y.key)?.from.includes(x.key)).map((y) => {
+        const b = branch(y.key);
+        return { key: y.key, label: label(y), number: null, n: b?.kind === 'rule' ? b.n : y.n, N: b?.kind === 'rule' ? b.N : y.N };
+      }),
+    ]);
+    const owner = kept.filter((x) => edits.wording[x.key] !== undefined).length;
+    const llm = kept.filter((x) => edits.wording[x.key] === undefined && x.llm !== null).length;
+    const side = (lbl: string, position: number, n: number, N: number) => ({ position, label: lbl, team: null, n, N, rule: null as string | null });
+    const changes = !v2
+      ? []
+      : steps.flatMap((x, i): DiffView[] => {
+          const before = V1[x.key];
+          if (before === undefined) return [{ kind: 'added' as const, key: x.key, step: x.label, before: null, after: { ...side(x.label, i + 1, x.n, x.N), rule: 'Amount > 500' } }];
+          return before === x.label ? [] : [{ kind: 'reworded' as const, key: x.key, step: x.label, before: side(before, i + 1, x.n, x.N), after: side(x.label, i + 1, x.n, x.N) }];
+        });
+    const splits = kept.filter((x) => x.branch).length;
+    return { ok: true, next: proc.baseN + 1, baseN: proc.baseN, N: r?.N ?? 50, counts: { steps: kept.length, splits, exceptions: r?.rework.length ?? 0, rejected: edits.rejected.length }, wording: { llm, owner, jira: kept.length - llm - owner }, changes, steps };
+  };
+  const at = Date.UTC(2026, 11, 12, 15, 4);
+  const history: VersionsView = {
+    versions: [
+      { n: 2, approvedAt: at, fromCases: 56, approver: { kind: 'role', role: 'owner' }, current: true },
+      { n: 1, approvedAt: at - 86_400_000, fromCases: 50, approver: { kind: 'role', role: 'admin' }, current: false },
+    ],
+    diff: {
+      from: 1,
+      to: 2,
+      rows: [
+        { kind: 'added', key: 'status:10003', step: 'Finance approval', before: null, after: { position: 3, label: 'Finance approval step', team: null, n: 9, N: 9, rule: 'Amount > 500' } },
+        { kind: 'reworded', key: 'status:10002', step: 'Triage', before: { position: 2, label: 'Case triage', team: null, n: 50, N: 50, rule: null }, after: { position: 2, label: 'Triage of case', team: null, n: 50, N: 50, rule: null } },
+      ],
+    },
+  };
+  const versions = state === 'draft-history-empty' ? { versions: [], diff: null } : state === 'draft-history-one' ? { versions: [{ ...history.versions[1]!, current: true }], diff: null } : history;
+  const people = ['Finance ops lead', 'Support lead', 'Payments analyst'];
+  return {
+    procedure: () => Promise.resolve(proc),
+    preview: (_runId, edits) => (state === 'draft-approve-loading' ? never() : Promise.resolve(preview(state === 'draft-approve-empty' ? { wording: {}, rejected: (r?.steps ?? []).map((x) => x.key) } : edits))),
+    approve: () => {
+      if (state === 'draft-approve-stale') return Promise.resolve({ ok: false, error: 'STALE_DRAFT', current: proc.baseN + 1 });
+      if (state === 'draft-approve-forbidden') return Promise.resolve({ ok: false, error: 'not_found' });
+      if (state === 'draft-approve-error') return Promise.reject(new Error('preview'));
+      if (state === 'draft-approve-submitting') return never();
+      return Promise.resolve({ ok: true, n: proc.baseN + 1 });
+    },
+    versions: () => (state === 'draft-history-loading' ? never() : state === 'draft-history-error' ? Promise.reject(new Error('preview')) : Promise.resolve(versions)),
+    searchUsers: (q) => {
+      if (state === 'draft-owner-searching') return never();
+      if (state === 'draft-owner-searcherror') return Promise.reject(new Error('preview'));
+      const found = state === 'draft-owner-nomatch' ? [] : people.filter((n) => n.toLowerCase().includes(q.toLowerCase()));
+      return Promise.resolve({ ok: true, users: found.map((n, i) => ({ accountId: `acc-${String(i + 10)}`, displayName: n })) });
+    },
+    assignOwner: () => (state === 'draft-owner-saveerror' ? Promise.reject(new Error('preview')) : Promise.resolve({ ok: true })),
+  };
+}
+
 function draftApi(): Api {
   const d = drafts[state];
   const st = statuses[state];
@@ -101,6 +187,7 @@ function draftApi(): Api {
       return Promise.resolve(evidence(n, N, page));
     },
     openIssue: () => undefined,
+    ...procedureApi(),
   };
 }
 
@@ -111,6 +198,7 @@ const homeApi: Api = {
   draft: () => Promise.resolve(REFUND),
   evidence: (_r, _t, page) => Promise.resolve(evidence(9, 9, page)),
   openIssue: () => undefined,
+  ...procedureApi(),
 };
 
 // Admin page (?page=admin&state=ready|empty|loading|error|settingUp|notFound): the health panel (M1-04).

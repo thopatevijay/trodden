@@ -1,0 +1,21 @@
+{
+ "label": "guarded-insert-base0",
+ "ok": true,
+ "recorded": "2026-12-13",
+ "result": {
+  "metadata": {
+   "dbExecutionTime": 5,
+   "fields": [],
+   "responseSize": 107
+  },
+  "rows": {
+   "affectedRows": 1,
+   "changedRows": 0,
+   "fieldCount": 0,
+   "info": "",
+   "insertId": 0,
+   "serverStatus": 2,
+   "warningStatus": 1
+  }
+ }
+}
