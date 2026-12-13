@@ -14,15 +14,16 @@ export interface ConformanceRate {
   readonly rate: number | null;
 }
 
+export type VerdictCounts = Readonly<Partial<Record<Verdict, number>>>;
+
+export function rateFromCounts(counts: VerdictCounts): ConformanceRate {
+  const conforming = counts.conforming ?? 0;
+  const checked = conforming + (counts.deviating ?? 0);
+  return { conforming, checked, workflowChanged: counts.workflow_changed ?? 0, rate: checked === 0 ? null : conforming / checked };
+}
+
 export function conformanceRate(verdicts: Iterable<Verdict>): ConformanceRate {
-  let conforming = 0;
-  let deviating = 0;
-  let workflowChanged = 0;
-  for (const v of verdicts) {
-    if (v === 'conforming') conforming++;
-    else if (v === 'deviating') deviating++;
-    else workflowChanged++;
-  }
-  const checked = conforming + deviating;
-  return { conforming, checked, workflowChanged, rate: checked === 0 ? null : conforming / checked };
+  const counts: Partial<Record<Verdict, number>> = {};
+  for (const v of verdicts) counts[v] = (counts[v] ?? 0) + 1;
+  return rateFromCounts(counts);
 }

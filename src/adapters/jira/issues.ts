@@ -1,5 +1,6 @@
 import { parseFieldId, parseIssueId, type FieldId, type IssueId } from '../../domain/ids';
 import { asArray, asString, isRecord, JiraError, jiraJson, type JiraTransport } from './http';
+import { parseIssue, type ResolvedIssue } from './search';
 import { NAME_CAP } from './issueTypes';
 
 /**
@@ -62,4 +63,31 @@ export async function optionNames(transport: JiraTransport, ids: readonly IssueI
     }
   }
   return out;
+}
+
+/** The fields a conformance check reads first: where the issue lives and when it was resolved. */
+export const CHECK_FIELDS = ['project', 'issuetype', 'status', 'resolutiondate', 'created'] as const;
+
+export interface CheckIssue {
+  readonly projectId: string;
+  readonly issue: ResolvedIssue;
+}
+
+/**
+ * One issue for a conformance check (M3-03), by `GET /rest/api/3/issue/{id}` (read-consistent, unlike
+ * the search index) with minimal fields plus the given attribute fields. `null` when the issue is
+ * gone or not resolved.
+ */
+export async function issueForCheck(transport: JiraTransport, issueId: IssueId, attributeFields: readonly FieldId[] = []): Promise<CheckIssue | null> {
+  const fields = [...CHECK_FIELDS, ...attributeFields].join(',');
+  let raw: unknown;
+  try {
+    raw = await jiraJson(transport, { method: 'GET', path: `/rest/api/3/issue/${issueId}?fields=${encodeURIComponent(fields)}` });
+  } catch (err: unknown) {
+    if (err instanceof JiraError && err.code === 'not_found') return null;
+    throw err;
+  }
+  const issue = parseIssue(raw, attributeFields);
+  const project = isRecord(raw) && isRecord(raw.fields) && isRecord(raw.fields.project) ? asString(raw.fields.project.id) : null;
+  return issue === null || project === null ? null : { projectId: project, issue };
 }

@@ -20,6 +20,10 @@ export const SQL = {
   maxN: 'SELECT MAX(n) AS n FROM version WHERE procedure_id = ?',
   procedure:
     'SELECT id, project_id, issue_type_id, owner_account_id, retired_at FROM work_procedure WHERE id = ? AND project_id = ?',
+  byWorkType: 'SELECT id FROM work_procedure WHERE project_id = ? AND issue_type_id = ?',
+  /** Each procedure's newest version (the reconciler's sweep list). */
+  approved:
+    'SELECT p.id, p.project_id, p.issue_type_id, p.retired_at, v.n, v.approved_at FROM work_procedure p JOIN version v ON v.procedure_id = p.id WHERE v.n = (SELECT MAX(n) FROM version WHERE procedure_id = p.id) ORDER BY p.id LIMIT 500',
   setOwner: 'UPDATE work_procedure SET owner_account_id = ? WHERE id = ?',
   retire: 'UPDATE work_procedure SET retired_at = ? WHERE id = ?',
   /** After an approval: un-retire only if the retirement came before it (best effort; reads never rely on it). */
@@ -130,4 +134,26 @@ export async function retireProcedure(id: ProcedureId, at: number, client: Clien
 /** Best-effort tidy-up after an approval, for readers that filter on `retired_at IS NULL`. */
 export async function clearRetirement(id: ProcedureId, approvedAt: number, client: ClientOptions = {}): Promise<void> {
   await execute(SQL.unretire, [id, approvedAt], client);
+}
+
+/** The procedure of a work type (ADR-0024: project ID × issue type ID), or null. */
+export async function procedureForWorkType(projectId: string, issueTypeId: string, client: ClientOptions = {}): Promise<ProcedureId | null> {
+  const [r] = await query<{ id: string }>(SQL.byWorkType, [projectId, issueTypeId], client);
+  return r === undefined ? null : (r.id as ProcedureId);
+}
+
+export interface ApprovedProcedure {
+  readonly procedureId: ProcedureId;
+  readonly projectId: string;
+  readonly issueTypeId: string;
+  readonly versionN: number;
+  readonly approvedAt: number;
+}
+
+/** Every procedure with a current version (newest, not retired after it): what conformance watches. */
+export async function approvedProcedures(client: ClientOptions = {}): Promise<ApprovedProcedure[]> {
+  const rows = await query<{ id: string; project_id: unknown; issue_type_id: unknown; retired_at: unknown; n: unknown; approved_at: unknown }>(SQL.approved, [], client);
+  return rows
+    .filter((r) => r.retired_at === null || r.retired_at === undefined || Number(r.retired_at) < Number(r.approved_at))
+    .map((r) => ({ procedureId: r.id as ProcedureId, projectId: String(r.project_id), issueTypeId: String(r.issue_type_id), versionN: Number(r.n), approvedAt: Number(r.approved_at) }));
 }

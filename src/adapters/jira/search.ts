@@ -23,7 +23,8 @@ export function resolvedJql(projectId: ProjectId, issueTypeId: IssueTypeId): str
   return `project = ${projectId} AND issuetype = ${issueTypeId} AND resolution IS NOT EMPTY ORDER BY resolutiondate DESC`;
 }
 
-function parseIssue(raw: unknown, attributeFields: readonly FieldId[]): ResolvedIssue | null {
+/** A resolved issue from a search or issue response; `null` when it is not resolved or not an issue. */
+export function parseIssue(raw: unknown, attributeFields: readonly FieldId[]): ResolvedIssue | null {
   if (!isRecord(raw) || !isRecord(raw.fields)) return null;
   const id = asString(raw.id);
   const resolved = asString(raw.fields.resolutiondate);
