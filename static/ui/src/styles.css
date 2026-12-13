@@ -419,3 +419,7 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .ip-step-mark { width: 12px; height: 12px; }
 .ip-arms { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ds-space-050, 4px); }
 .badge-icon-flow { border-radius: 1px; transform: rotate(45deg); }
+.ip-decides { display: flex; align-items: center; gap: var(--ds-space-075, 6px); margin: 0 0 var(--ds-space-050, 4px); color: var(--ds-text-subtle, #44546F); }
+.ip-decides-icon { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; font: var(--ds-font-body-small, 400 11px/1 ui-sans-serif, sans-serif); font-weight: var(--ds-font-weight-bold, 700); }
+.ip-step-decides .ip-step-mark { border-style: dotted; }
+

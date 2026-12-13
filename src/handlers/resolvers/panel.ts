@@ -79,10 +79,11 @@ export interface PanelView {
   readonly status: { readonly id: string; readonly name: string | null };
   readonly lastAgentRead: AgentRead | null;
   /**
-   * When the next move is an owner-decides split the item hasn't taken yet: each arm (the split's
-   * steps, then the next applicable step), so "Next" shows them all with "Owner decides". Else null.
+   * When the next move is an owner-decides split the item hasn't taken yet: the split's steps, each
+   * counted over the split itself (`taken` of `of` cases that reached it, from mining), and the step
+   * the item goes to otherwise (shown as "If not: …", with no count of its own). Else null.
    */
-  readonly split: readonly PanelStep[] | null;
+  readonly split: { readonly arms: readonly PanelStep[]; readonly otherwise: PanelStep | null } | null;
   /** The agent-read statement failed: the procedure still shows, the Agents section shows an error. */
   readonly readsError: boolean;
 }
@@ -141,14 +142,18 @@ function viewOf(procedure: PanelProcedure | null, issue: PanelIssue, issueId: Is
   return { ...base, versionN: current.n, position: pos, steps: stepsOf(current.steps, pos.applicable, issue), split: splitOf(current.steps, pos, issue) };
 }
 
-/** Untaken owner-decides steps whose decision point is the current step, plus the next applicable step. */
-function splitOf(version: VersionSteps, pos: Position, issue: PanelIssue): PanelStep[] | null {
+/** Untaken owner-decides steps whose decision point is the current step, counted over the split. */
+function splitOf(version: VersionSteps, pos: Position, issue: PanelIssue): PanelView['split'] {
   const at = pos.current;
   if (at === undefined) return null;
-  const open = version.branches.filter((b) => b.kind === 'owner-decides' && b.decisionPoints.map(String).includes(at) && !pos.applicable.includes(b.step)).map((b) => b.step);
+  const open = version.branches.flatMap((b) => (b.kind === 'owner-decides' && b.decisionPoints.map(String).includes(at) && !pos.applicable.includes(b.step) ? [b] : []));
   if (open.length === 0) return null;
+  const arms = stepsOf(version, open.map((b) => b.step), issue).map((st) => {
+    const b = open.find((o) => o.step === st.key);
+    return b === undefined ? st : { ...st, support: { n: b.taken, N: b.of } };
+  });
   const after = pos.applicable[pos.applicable.indexOf(at) + 1];
-  return stepsOf(version, after === undefined ? open : [...open, after], issue);
+  return { arms, otherwise: after === undefined ? null : (stepsOf(version, [after], issue)[0] ?? null) };
 }
 
 export async function getPanel(_req: ResolverRequest, ctx: ContextIds, deps: PanelDeps): Promise<PanelView | NotFound> {

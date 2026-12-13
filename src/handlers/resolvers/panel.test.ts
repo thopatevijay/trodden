@@ -179,7 +179,9 @@ describe('panel.get states', () => {
   it('at an untaken owner-decides split, Next lists each arm: the split step and the next applicable step', async () => {
     const view = ok(await getPanel({}, ctx, setup({ issue: issueAt(2, '10033') }).deps));
     expect(view.position?.current).toBe('status:10033');
-    expect(view.split?.map((st) => [st.key, st.ownerDecides, st.support.n])).toEqual([['status:3', true, 30], ['status:10002', false, 60]]);
+    // The arm is counted over the split (taken 30 of the 60 that reached it, from mining), not over the run.
+    expect(view.split?.arms.map((st) => [st.key, st.ownerDecides, st.support])).toEqual([['status:3', true, { n: 30, N: 60 }]]);
+    expect(view.split?.otherwise?.key).toBe('status:10002');
     expect(ok(await getPanel({}, ctx, setup().deps)).split).toBeNull(); // already through the split
   });
 

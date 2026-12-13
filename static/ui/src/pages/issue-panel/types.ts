@@ -44,7 +44,7 @@ export interface PanelView {
   steps: PanelStep[];
   status: { id: string; name: string | null };
   lastAgentRead: AgentRead | null;
-  split: PanelStep[] | null;
+  split: { arms: PanelStep[]; otherwise: PanelStep | null } | null;
   readsError: boolean;
 }
 

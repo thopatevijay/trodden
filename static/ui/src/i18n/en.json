@@ -393,5 +393,6 @@
   "issuePanel.reads.error": "Couldn't load agent reads.",
   "issuePanel.retired.title": "Procedure retired",
   "issuePanel.notFound.body": "This procedure isn't available, or you don't have access to the project.",
-  "issuePanel.retired.body": "Agents get no approved procedure until a new version is approved."
+  "issuePanel.retired.body": "Agents get no approved procedure until a new version is approved.",
+  "issuePanel.next.otherwise": "If not: {step}"
 }

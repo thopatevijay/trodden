@@ -64,18 +64,22 @@ function Next({ step }: { step: PanelStep }) {
   );
 }
 
-/** An owner-decides split: every arm with its own evidence count, "Owner decides" once, no because line. */
-function Split({ arms }: { arms: readonly PanelStep[] }) {
+/**
+ * An untaken owner-decides split: "Owner decides" first (it applies to the choice), then each split step
+ * counted over the split itself, then where the item goes otherwise. No because line.
+ */
+function Split({ split }: { split: NonNullable<PanelView['split']> }) {
   return (
     <div className="ip-next-block">
+      <p className="ip-decides"><span className="ip-decides-icon" aria-hidden="true">?</span>{t('path.branch.ownerDecides')}</p>
       <ul className="ip-arms">
-        {arms.map((arm) => (
+        {split.arms.map((arm) => (
           <li key={arm.key} className="ip-next">
             {stepName(arm)} <span className="badge badge-neutral ip-evidence">{t('evidence.badgeLong', { n: arm.support.n, total: arm.support.N })}</span>
           </li>
         ))}
       </ul>
-      <p className="ip-because">{t('path.branch.ownerDecides')}</p>
+      {split.otherwise !== null && <p className="ip-because">{t('issuePanel.next.otherwise', { step: stepName(split.otherwise) })}</p>}
     </div>
   );
 }
@@ -96,7 +100,7 @@ function Where({ view, version }: { view: PanelView; version: number }) {
       <h3 className="ip-h3">{current === undefined ? t('issuePanel.notStarted') : t('issuePanel.now', { current: at + 1, total: view.steps.length })}</h3>
       {current !== undefined && <p className="ip-current">{stepName(current)}</p>}
       <h3 className="ip-h3">{t('issuePanel.next')}</h3>
-      {view.split !== null && current !== undefined ? <Split arms={view.split} /> : next === undefined ? <p className="ip-body">{t('issuePanel.next.last')}</p> : <Next step={next} />}
+      {view.split !== null && current !== undefined ? <Split split={view.split} /> : next === undefined ? <p className="ip-body">{t('issuePanel.next.last')}</p> : <Next step={next} />}
     </>
   );
 }
@@ -121,7 +125,7 @@ function Main({ view }: { view: PanelView }) {
   return (
     <>
       <Where view={view} version={view.versionN} />
-      <StepProgress steps={view.steps} position={view.position} version={view.versionN} />
+      <StepProgress steps={view.steps} position={view.position} version={view.versionN} decides={view.split?.arms ?? []} />
     </>
   );
 }
