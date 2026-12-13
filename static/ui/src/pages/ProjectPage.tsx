@@ -4,6 +4,7 @@ import { Message, NotFoundPage } from '../components/Message';
 import { StatusBadge } from '../components/StatusBadge';
 import { t } from '../i18n/t';
 import { DraftReview } from './draft-review';
+import { DriftBadge, useDriftCounts, type DriftCounts } from '../screens/home/DriftBadge';
 
 /** Polling interval while setting up or while a run is active (docs/design/screens/home.md). */
 export const POLL_MS = 2_000;
@@ -33,7 +34,7 @@ function rowAction(row: WorkTypeRow, canStart: boolean, open: (row: WorkTypeRow)
   );
 }
 
-function WorkTypeList({ rows, canStart, open, find }: { rows: WorkTypeRow[]; canStart: boolean; open: (r: WorkTypeRow) => void; find: (r: WorkTypeRow) => void }) {
+function WorkTypeList({ rows, canStart, open, find, drift }: { rows: WorkTypeRow[]; canStart: boolean; open: (r: WorkTypeRow) => void; find: (r: WorkTypeRow) => void; drift: DriftCounts }) {
   const withRun = rows.filter((r) => r.run !== null);
   const without = rows.filter((r) => r.run === null);
   const group = (title: string, list: WorkTypeRow[], firstPrimary: boolean) =>
@@ -49,7 +50,7 @@ function WorkTypeList({ rows, canStart, open, find }: { rows: WorkTypeRow[]; can
           {list.map((row, i) => (
             <li key={row.id} className="row">
               <span className="row-name">{row.name}</span>
-              <span><StatusBadge run={row.run?.state ?? null} /></span>
+              <span className="row-status"><StatusBadge run={row.run?.state ?? null} /> <DriftBadge counts={drift} issueTypeId={row.id} /></span>
               <span>{rowAction(row, canStart, open, find, firstPrimary && i === list.findIndex((r) => r.run === null || r.run.state === 'drafted'))}</span>
             </li>
           ))}
@@ -95,6 +96,7 @@ function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
   const { data, slow, retry, setupTooLong } = useWorkTypes(api);
   const canStart = data !== 'loading' && data !== 'failed' && !isNotFound(data) && data.state === 'ready' && data.canStart;
   const [startError, setStartError] = useState(false);
+  const drift = useDriftCounts(api);
   if (data !== 'loading' && data !== 'failed' && isNotFound(data)) return <NotFoundPage />;
   const find = (row: WorkTypeRow) => {
     setStartError(false);
@@ -125,7 +127,7 @@ function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
     body = (
       <>
         {startError && <Message tone="danger" title={t('draft.run.failedTitle')} body={t('draft.run.reason.unknown')} />}
-        <WorkTypeList rows={data.workTypes} canStart={data.canStart} open={open} find={find} />
+        <WorkTypeList rows={data.workTypes} canStart={data.canStart} open={open} find={find} drift={drift} />
       </>
     );
   }

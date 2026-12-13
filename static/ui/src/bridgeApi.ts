@@ -2,6 +2,7 @@ import { invoke, router } from '@forge/bridge';
 import type { AdminApi, AdminHealth, Api, ListWorkTypes, NotFound, RunStatus, StartDiscovery } from './api';
 import type { DraftGet, Evidence } from './pages/draft-review/types';
 import type { PanelApi, PanelView } from './pages/issue-panel/types';
+import type { BadgeView, Decision, DriftListView } from './screens/procedure/drift/driftApi';
 import type { ApproveOutcome, ApprovePreview, BadRequest, ProcedureView, UserOption, VersionsView } from './pages/draft-review/procedureTypes';
 
 /** The live API through the Forge bridge. IDs come from the Forge context on the server, never from here. */
@@ -20,6 +21,16 @@ export const bridgeApi: Api = {
   versions: (procedureId, compare) => invoke('procedure.versions', { procedureId, ...compare }).then((r) => r as VersionsView | NotFound),
   searchUsers: (query) => invoke('procedure.searchUsers', { query }).then((r) => r as { ok: true; users: UserOption[] } | NotFound),
   assignOwner: (procedureId, accountId) => invoke('procedure.assignOwner', { procedureId, accountId }).then((r) => r as { ok: true } | BadRequest | NotFound),
+  drift: {
+    list: (procedureId) => invoke('drift.list', { procedureId }).then((r) => r as DriftListView | NotFound),
+    reconfirm: (procedureId, alertId) => invoke('drift.reconfirm', { procedureId, alertId }).then((r) => r as Decision | NotFound),
+    exception: (procedureId, alertId, note) => invoke('drift.exception', { procedureId, alertId, note }).then((r) => r as Decision | NotFound),
+    revise: (procedureId, alertId) => invoke('drift.revise', { procedureId, alertId }).then((r) => r as Decision | NotFound),
+    openIssue: (key) => {
+      router.open(`/browse/${encodeURIComponent(key)}`).catch(() => undefined);
+    },
+  },
+  driftBadge: () => invoke('drift.badge', {}).then((r) => r as BadgeView | NotFound),
 };
 
 /** The admin page's API: the health panel (M1-04). */

@@ -4,14 +4,15 @@ import { query, type ClientOptions } from './client';
 
 /**
  * The issue panel's two statements (M2-12; budget: at most 2 SQL statements per load).
- * 1. The work type's procedure and its newest version, in one statement (LEFT JOIN on max(n)).
+ * 1. The work type's procedure and its newest version, in one statement (LEFT JOIN on max(n)), with
+ *    the version's open drift alerts counted by a subquery (M3-04: "Drift open on vN").
  * 2. The latest `agent_read` audit row for the issue. The row contract M2-09/M2-11 write:
  *    `kind = 'agent_read'`, `version_n`, `actor_account_id`, `created_at`, and
  *    `data_json = { surface: 'action' | 'mcp' | 'skill_md', issueId?: string }`.
  */
 export const PANEL_SQL = {
   procedure:
-    'SELECT p.id, p.retired_at, v.n, v.steps_json, v.approved_at FROM work_procedure p LEFT JOIN version v ON v.procedure_id = p.id AND v.n = (SELECT MAX(n) FROM version WHERE procedure_id = p.id) WHERE p.project_id = ? AND p.issue_type_id = ?',
+    'SELECT p.id, p.retired_at, v.n, v.steps_json, v.approved_at, (SELECT COUNT(*) FROM drift_alert a WHERE a.procedure_id = p.id AND a.version_n = v.n AND NOT EXISTS (SELECT 1 FROM drift_alert_resolution r WHERE r.alert_id = a.id)) AS drift_open FROM work_procedure p LEFT JOIN version v ON v.procedure_id = p.id AND v.n = (SELECT MAX(n) FROM version WHERE procedure_id = p.id) WHERE p.project_id = ? AND p.issue_type_id = ?',
   latestRead:
     "SELECT procedure_id, version_n, actor_account_id, created_at, data_json FROM audit WHERE kind = 'agent_read' AND data_json->>'$.issueId' = ? ORDER BY created_at DESC LIMIT 1",
 } as const;
@@ -22,6 +23,8 @@ export interface PanelProcedure {
   readonly current: { readonly n: number; readonly steps: VersionSteps } | null;
   /** True when a version exists but the procedure was retired after it (same rule as `getCurrent`). */
   readonly retired: boolean;
+  /** Open drift alerts on the current version (M3-04); 0 when there is no current version. */
+  readonly driftOpen: number;
 }
 
 interface ProcedureSql {
@@ -30,6 +33,7 @@ interface ProcedureSql {
   n: unknown;
   steps_json: unknown;
   approved_at: unknown;
+  drift_open: unknown;
 }
 
 const num = (v: unknown): number | null => (v === null || v === undefined ? null : Number(v));
@@ -41,10 +45,10 @@ export async function panelProcedure(projectId: ProjectId, issueTypeId: IssueTyp
   const n = num(r.n);
   const retiredAt = num(r.retired_at);
   const approvedAt = num(r.approved_at);
-  if (n === null || approvedAt === null) return { id: r.id as ProcedureId, current: null, retired: false };
-  if (retiredAt !== null && retiredAt >= approvedAt) return { id: r.id as ProcedureId, current: null, retired: true };
+  if (n === null || approvedAt === null) return { id: r.id as ProcedureId, current: null, retired: false, driftOpen: 0 };
+  if (retiredAt !== null && retiredAt >= approvedAt) return { id: r.id as ProcedureId, current: null, retired: true, driftOpen: 0 };
   const steps = (typeof r.steps_json === 'string' ? JSON.parse(r.steps_json) : r.steps_json) as VersionSteps;
-  return { id: r.id as ProcedureId, current: { n, steps }, retired: false };
+  return { id: r.id as ProcedureId, current: { n, steps }, retired: false, driftOpen: num(r.drift_open) ?? 0 };
 }
 
 export const READ_SURFACES = ['action', 'mcp', 'skill_md'] as const;
