@@ -51,6 +51,9 @@ const ALLOWED = {
   procedures: count,
   swept: count,
   enqueued: count,
+  // Agent reads (M2-09): `evt` is the key M2-10's trajectory scorer reads; the surface is an enum (versionN above).
+  evt: token,
+  surface: token,
   ms: count,
   cases: count,
   steps: count,
