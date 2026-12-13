@@ -37,7 +37,7 @@ export function WorkflowBanner({ change, version, canDecide, onFindAgain, openIs
       {canDecide && onFindAgain !== undefined ? (
         <p className="actions"><button type="button" className="button" onClick={onFindAgain}>{t('draft.approved.findAgain')}</button></p>
       ) : (
-        <p className="muted">{t('drift.readOnly')}</p>
+        <p className="muted workflow-readonly">{t('drift.readOnly')}</p>
       )}
     </div>
   );

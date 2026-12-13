@@ -473,3 +473,4 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 .button.is-loading { cursor: progress; }
+.workflow-banner .workflow-readonly { margin-top: var(--ds-space-200, 16px); }

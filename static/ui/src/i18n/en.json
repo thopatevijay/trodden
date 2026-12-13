@@ -450,5 +450,5 @@
   "status.exception": "Exception",
   "home.partial.title": "Drift status couldn't load. Everything else is up to date.",
   "drift.empty.titleDecided": "No open alerts",
-  "drift.empty.bodyDecided": "{followed, number} of {checked, plural, one {# case} other {# cases}} checked since v{version} was approved followed it. The changes found in the others were decided below."
+  "drift.empty.bodyDecided": "{followed, number} of {checked, plural, one {# case} other {# cases}} checked since v{version} was approved followed it. The rest are covered by the decisions below."
 }

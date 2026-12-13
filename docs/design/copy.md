@@ -462,7 +462,7 @@ Defined in: `screens/drift.md`
 | `drift.error.title` | Couldn't load drift alerts |
 | `drift.error.body` | Jira didn't respond in time. Try again. |
 | `drift.empty.titleDecided` | No open alerts |
-| `drift.empty.bodyDecided` | {followed, number} of {checked, plural, one {# case} other {# cases}} checked since v{version} was approved followed it. The changes found in the others were decided below. |
+| `drift.empty.bodyDecided` | {followed, number} of {checked, plural, one {# case} other {# cases}} checked since v{version} was approved followed it. The rest are covered by the decisions below. |
 | `drift.title.wrongBranch` | {step} done when it didn't apply |
 | `drift.summary.wrongBranch` | {k, number} of the last {n, plural, one {# case} other {# cases}} resolved after v{version} was approved did {step}, although its condition didn't hold. |
 | `drift.rate` | {conforming, number} of {checked, plural, one {# case} other {# cases}} followed v{version} since it was approved. |
