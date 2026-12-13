@@ -3,6 +3,9 @@ import { addTokens, forgeCounterStore, getDailyTokenCap, getKillSwitch, tokensTo
 import { forgeKvs, type DailyTokens } from '../kvs/store';
 import { log as writeLog, type LogLevel } from '../log';
 import { recordRunStep, runLlmCalls } from '../sql/runs';
+import { errorReason, Timeout, toolArguments, type FallbackReason } from './response';
+
+export { errorReason, toolArguments, FALLBACK_REASONS, type FallbackReason } from './response';
 
 /**
  * The agent harness (ADR-0008, ADR-0012, ADR-0013): the one wrapper every LLM step goes through.
@@ -19,8 +22,6 @@ export const LLM_MODEL = 'claude-haiku-5-5';
 export const DEFAULT_TIMEOUT_MS = 20_000;
 export const DEFAULT_MAX_OUTPUT_TOKENS = 1_024;
 
-export const FALLBACK_REASONS = ['kill_switch', 'cap_reached', 'max_calls', 'timeout', 'moderated', 'invalid_output', 'llm_error'] as const;
-export type FallbackReason = (typeof FALLBACK_REASONS)[number];
 
 /** Which product step is calling: labelling here; SOP mapping (M3-01) and comment suggestions (M3-08) later. */
 export type LlmPurpose = 'label' | 'sop' | 'comments';
@@ -78,7 +79,6 @@ export function forgeHarnessDeps(): HarnessDeps {
   };
 }
 
-class Timeout extends Error {}
 
 function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -86,34 +86,6 @@ function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
     timer = setTimeout(() => reject(new Timeout('llm timeout')), ms);
   });
   return Promise.race([p, t]).finally(() => clearTimeout(timer));
-}
-
-const MODERATION = /moderat|content[_ ]?filter|guardrail|safety|harmful|refusal|blocked/i;
-
-/** A thrown error's reason: `timeout`, `moderated` (a moderation or guardrail code) or `llm_error`. */
-export function errorReason(err: unknown): FallbackReason {
-  if (err instanceof Timeout) return 'timeout';
-  const e = typeof err === 'object' && err !== null ? (err as { code?: unknown; status?: unknown; name?: unknown }) : {};
-  if (e.status === 451 || (typeof e.code === 'string' && MODERATION.test(e.code))) return 'moderated';
-  return 'llm_error';
-}
-
-/** The forced tool call's arguments, or the reason there are none. */
-export function toolArguments(res: ChatResponse, toolName: string): { args: unknown } | { reason: FallbackReason } {
-  const choice = res.choices[0];
-  if (choice === undefined) return { reason: 'invalid_output' };
-  if (MODERATION.test(choice.finish_reason)) return { reason: 'moderated' };
-  // `max_tokens` comes with a truncated call whose arguments are "{}" (M0-04 L10): never accepted.
-  if (choice.finish_reason !== 'tool_use') return { reason: 'invalid_output' };
-  const call = choice.message.tool_calls?.find((c) => c.function.name === toolName);
-  if (call === undefined) return { reason: 'invalid_output' };
-  const raw: unknown = call.function.arguments;
-  if (typeof raw !== 'string') return { args: raw };
-  try {
-    return { args: JSON.parse(raw) as unknown };
-  } catch {
-    return { reason: 'invalid_output' };
-  }
 }
 
 const whole = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : 0);

@@ -76,7 +76,6 @@
    "choices": [
     {
      "finish_reason": "end_turn",
-     "index": 0,
      "message": {
       "role": "assistant",
       "content": [
