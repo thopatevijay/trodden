@@ -465,3 +465,11 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .skeleton-title { width: 40%; height: 20px; }
 .skeleton-short { width: 60%; }
 .skeleton { background: var(--ds-skeleton, #091E420F); }
+
+.drift-cases li, .drift-cases li + li, .drift-actions li, .drift-actions li + li { margin: 0; }
+.workflow-banner .actions { margin-top: var(--ds-space-200, 16px); }
+.skeleton { background: var(--ds-skeleton, #091E4224); }
+.spinner { display: inline-block; width: 12px; height: 12px; margin-right: var(--ds-space-100, 8px); border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; vertical-align: -2px; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+.button.is-loading { cursor: progress; }

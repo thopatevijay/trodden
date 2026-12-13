@@ -130,6 +130,10 @@ describe('DriftCard states (drift.md)', () => {
     expect(screen.getByText(`Reconfirmed by ${t('common.roleOwner')} on ${day(Date.UTC(2026, 11, 14, 12))}`)).toBeTruthy();
     expect(screen.getByText(`Marked as exception by ${t('common.roleAdmin')} on ${day(Date.UTC(2026, 11, 13, 12))}`)).toBeTruthy();
     expect(screen.getByText(t('status.exception'))).toBeTruthy();
+    // With decided alerts the empty block never says "no change reached the threshold".
+    expect(screen.getByText(t('drift.empty.titleDecided'))).toBeTruthy();
+    expect(screen.getByText(t('drift.empty.bodyDecided', { checked: 10, followed: 4, version: 1 }))).toBeTruthy();
+    expect(container.textContent).not.toContain('no change reached the alert threshold');
     await expectAccessible(container);
   });
 
@@ -181,12 +185,17 @@ describe('decisions', () => {
   });
 
   it('conflict and failure keep the alert open with a message inside the dialog', async () => {
-    const { container } = await show(LEGAL_ALERT, { reconfirm: () => Promise.resolve({ ok: false, error: 'CONFLICT' } as const) });
+    const { container, calls } = await show(LEGAL_ALERT, { reconfirm: () => Promise.resolve({ ok: false, error: 'CONFLICT' } as const) });
     fireEvent.click(screen.getByRole('button', { name: 'Reconfirm v1' }));
     fireEvent.click(screen.getAllByRole('button', { name: 'Reconfirm v1' })[0] as HTMLElement);
     await flush();
     expect(screen.getByRole('alertdialog').textContent).toContain(t('drift.decide.conflict'));
     await expectAccessible(container);
+    // The conflict's primary is Reload: it refetches the alerts instead of deciding again.
+    expect(screen.queryAllByRole('button', { name: 'Reconfirm v1' })).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: t('common.reload') }));
+    await flush();
+    expect(calls.filter((c) => c.startsWith('list'))).toHaveLength(2);
     cleanup();
     await show(LEGAL_ALERT, { reconfirm: () => Promise.reject(new Error('down')) });
     fireEvent.click(screen.getByRole('button', { name: 'Reconfirm v1' }));

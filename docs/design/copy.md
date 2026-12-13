@@ -444,9 +444,9 @@ Defined in: `screens/drift.md`
 | `drift.flag.reconfirmed` | v{version} reconfirmed |
 | `drift.flag.exception` | Marked as exception |
 | `drift.flag.reviseDraft` | Draft v{next} created |
-| `drift.resolved.reconfirmed` | Reconfirmed by {role} on {date, date, medium} |
-| `drift.resolved.revised` | Revised to v{next} by {role} on {date, date, medium} |
-| `drift.resolved.exception` | Marked as exception by {role} on {date, date, medium} |
+| `drift.resolved.reconfirmed` | Reconfirmed by {role} on {date} |
+| `drift.resolved.revised` | Revise to v{next} started by {role} on {date} |
+| `drift.resolved.exception` | Marked as exception by {role} on {date} |
 | `drift.resolved.history` | View version history |
 | `drift.workflow.title` | Workflow changed since v{version} |
 | `drift.workflow.body` | This is not drift. The Jira workflow for this work type changed, so some cases can't be compared with v{version}. Find the procedure again to include the change. |
@@ -461,6 +461,8 @@ Defined in: `screens/drift.md`
 | `drift.decide.conflict` | Someone already decided on this alert. Reload to see the outcome. |
 | `drift.error.title` | Couldn't load drift alerts |
 | `drift.error.body` | Jira didn't respond in time. Try again. |
+| `drift.empty.titleDecided` | No open alerts |
+| `drift.empty.bodyDecided` | {followed, number} of {checked, plural, one {# case} other {# cases}} checked since v{version} was approved followed it. The changes found in the others were decided below. |
 | `drift.title.wrongBranch` | {step} done when it didn't apply |
 | `drift.summary.wrongBranch` | {k, number} of the last {n, plural, one {# case} other {# cases}} resolved after v{version} was approved did {step}, although its condition didn't hold. |
 | `drift.rate` | {conforming, number} of {checked, plural, one {# case} other {# cases}} followed v{version} since it was approved. |

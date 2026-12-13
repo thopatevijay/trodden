@@ -48,6 +48,8 @@ interface ConfirmProps {
   readonly error: MessageKey | null;
   readonly onConfirm: (note: string) => void;
   readonly onCancel: () => void;
+  /** Someone else decided first: the primary becomes Reload. */
+  readonly onReload: () => void;
 }
 
 const CONFIRM: Readonly<Record<Choice, { title: MessageKey; body: MessageKey; action: MessageKey }>> = {
@@ -57,7 +59,7 @@ const CONFIRM: Readonly<Record<Choice, { title: MessageKey; body: MessageKey; ac
 };
 
 /** The confirm step for one decision: names its consequence; focus moves in, Cancel and Esc return. */
-function Confirm({ choice, alert, version, busy, error, onConfirm, onCancel }: ConfirmProps) {
+function Confirm({ choice, alert, version, busy, error, onConfirm, onCancel, onReload }: ConfirmProps) {
   const titleId = useId();
   const bodyId = useId();
   const noteId = useId();
@@ -78,9 +80,16 @@ function Confirm({ choice, alert, version, busy, error, onConfirm, onCancel }: C
           <span id={helpId} className="muted">{t('drift.exception.noteHelp')}</span>
         </p>
       )}
-      {error !== null && <p className="field-error" role="alert">{t(error)}</p>}
+      {error !== null && <p className="field-error" role="alert"><span className="status-icon status-icon-error" aria-hidden="true" />{t(error)}</p>}
       <p className="actions">
-        <button type="button" className="button button-primary" disabled={busy} aria-busy={busy} onClick={() => onConfirm(note)}>{t(c.action, vars)}</button>
+        {error === 'drift.decide.conflict' ? (
+          <button type="button" className="button button-primary" onClick={onReload}>{t('common.reload')}</button>
+        ) : (
+          <button type="button" className={busy ? 'button button-primary is-loading' : 'button button-primary'} aria-disabled={busy} aria-busy={busy} onClick={() => !busy && onConfirm(note)}>
+            {busy && <span className="spinner" aria-hidden="true" />}
+            {t(c.action, vars)}
+          </button>
+        )}
         <button type="button" className="button" disabled={busy} onClick={onCancel}>{t('common.cancel')}</button>
       </p>
     </div>
@@ -93,6 +102,7 @@ interface CardProps {
   readonly api: DriftApi;
   readonly onDecided: (flag: string) => void;
   readonly onRevised: (runId: string) => void;
+  readonly onReload: () => void;
 }
 
 function decisionError(r: Decision | { ok: false; error: 'not_found' }): MessageKey {
@@ -100,7 +110,7 @@ function decisionError(r: Decision | { ok: false; error: 'not_found' }): Message
   return r.error === 'CONFLICT' ? 'drift.decide.conflict' : r.error === 'bad_request' ? 'drift.decide.badNote' : 'drift.decide.error';
 }
 
-function AlertCard({ alert, view, api, onDecided, onRevised }: CardProps) {
+function AlertCard({ alert, view, api, onDecided, onRevised, onReload }: CardProps) {
   const version = view.versionN;
   const [choice, setChoice] = useState<Choice | null>(null);
   const [busy, setBusy] = useState(false);
@@ -151,7 +161,7 @@ function AlertCard({ alert, view, api, onDecided, onRevised }: CardProps) {
       {!view.canDecide ? (
         <p className="muted">{t('drift.readOnly')}</p>
       ) : choice !== null ? (
-        <Confirm choice={choice} alert={alert} version={version} busy={busy} error={error} onConfirm={confirm} onCancel={cancel} />
+        <Confirm choice={choice} alert={alert} version={version} busy={busy} error={error} onConfirm={confirm} onCancel={cancel} onReload={onReload} />
       ) : (
         <ul className="drift-actions">
           {actions.map((a) => (
@@ -164,6 +174,17 @@ function AlertCard({ alert, view, api, onDecided, onRevised }: CardProps) {
       )}
     </article>
   );
+}
+
+/**
+ * The empty block's body. With decided alerts on this version, "no change reached the threshold" would
+ * be false (a reconfirmed 6 of 10 did): say only how many followed, and point to Resolved.
+ */
+function emptyBody(view: DriftListView & { versionN: number }): string {
+  const r = view.rate;
+  if (r === null || r.checked === 0) return t('drift.empty.noneChecked', { version: view.versionN });
+  if (view.resolved.length > 0) return t('drift.empty.bodyDecided', { checked: r.checked, followed: r.conforming, version: view.versionN });
+  return t('drift.empty.body', { checked: r.checked, followed: r.conforming, version: view.versionN });
 }
 
 function Rate({ view }: { view: DriftListView & { versionN: number } }) {
@@ -236,13 +257,13 @@ export function DriftCard({ api, procedureId, onRevised, onFindAgain, timeZone }
         {view.workflowChange !== null && <WorkflowBanner change={view.workflowChange} version={view.versionN} canDecide={view.canDecide} onFindAgain={onFindAgain} openIssue={(k) => api.openIssue(k)} />}
         {view.alerts.length === 0 ? (
           <div className="message message-neutral empty-block">
-            <h3 className="drift-h3">{t('drift.empty.title')}</h3>
-            <p>{r !== null && r.checked > 0 ? t('drift.empty.body', { checked: r.checked, followed: r.conforming, version: view.versionN }) : t('drift.empty.noneChecked', { version: view.versionN })}</p>
+            <h3 className="drift-h3">{t(view.resolved.length > 0 ? 'drift.empty.titleDecided' : 'drift.empty.title')}</h3>
+            <p>{emptyBody(view)}</p>
           </div>
         ) : (
           <>
             <Rate view={view} />
-            {view.alerts.map((a) => <AlertCard key={a.id} alert={a} view={view} api={api} onDecided={(f) => (setFlag(f), reload())} onRevised={onRevised} />)}
+            {view.alerts.map((a) => <AlertCard key={a.id} alert={a} view={view} api={api} onDecided={(f) => (setFlag(f), reload())} onRevised={onRevised} onReload={reload} />)}
           </>
         )}
         {view.resolved.length > 0 && <Resolved items={view.resolved} version={view.versionN} timeZone={timeZone} />}

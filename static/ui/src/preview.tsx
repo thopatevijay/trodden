@@ -312,6 +312,7 @@ const driftViews: Record<string, () => Promise<DriftListView>> = {
   'drift-empty': () => Promise.resolve({ ...LEGAL_ALERT, alerts: [], rate: { conforming: 8, checked: 10, workflowChanged: 0, rate: 0.8 } }),
   'drift-none': () => Promise.resolve({ ...LEGAL_ALERT, alerts: [], rate: { conforming: 0, checked: 0, workflowChanged: 0, rate: null } }),
   'drift-workflow': () => Promise.resolve({ ...LEGAL_ALERT, alerts: [], rate: { conforming: 8, checked: 8, workflowChanged: 2, rate: 1 }, workflowChange: { statuses: [{ id: '10500', name: 'Fraud review' }], firstSeenAt: 0, checks: 2, cases: [{ id: '70070', key: 'TROD-70' }, { id: '70071', key: 'TROD-71' }] } }),
+  'drift-workflow-readonly': () => Promise.resolve({ ...LEGAL_ALERT, alerts: [], canDecide: false, rate: { conforming: 8, checked: 8, workflowChanged: 2, rate: 1 }, workflowChange: { statuses: [{ id: '10500', name: 'Fraud review' }], firstSeenAt: 0, checks: 2, cases: [{ id: '70070', key: 'TROD-70' }, { id: '70071', key: 'TROD-71' }] } }),
   'drift-loading': never,
   'drift-error': () => Promise.reject(new Error('preview')),
 };
