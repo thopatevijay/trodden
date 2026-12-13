@@ -4,15 +4,16 @@
  */
 import type { PanelStep, PanelView } from './types';
 
-const step = (statusId: string, label: string | null, labelSource: PanelStep['labelSource'] = 'llm'): PanelStep => ({ key: `status:${statusId}`, statusId, label, labelSource });
+const step = (statusId: string, label: string | null, n: number, extra: Partial<PanelStep> = {}): PanelStep => ({ key: `status:${statusId}`, statusId, label, labelSource: 'llm', support: { n, N: 50 }, because: null, ownerDecides: false, ...extra });
 
+/** v1 of the sample procedure as the $720 Enterprise item sees it: both rule steps apply (counts from M2-04). */
 export const REFUND_STEPS: PanelStep[] = [
-  step('10401', 'Receive the refund request'),
-  step('10402', 'Check order and amount', 'deterministic'),
-  step('10403', 'Get finance approval'),
-  step('10404', 'Run the legal check'),
-  step('10405', 'Issue the refund'),
-  step('10001', null),
+  step('10401', 'Receive the refund request', 50),
+  step('10402', 'Check order and amount', 50, { labelSource: 'deterministic' }),
+  step('10403', 'Get finance approval', 9, { support: { n: 9, N: 9 }, because: [{ field: 'Amount', value: '720', op: 'gt', threshold: '500 USD' }] }),
+  step('10404', 'Run the legal check', 7, { support: { n: 7, N: 7 }, because: [{ field: 'Account type', value: 'Enterprise', op: 'eq', threshold: null }] }),
+  step('10405', 'Issue the refund', 50),
+  step('10001', 'Close the request', 50),
 ];
 
 /** 10:42 UTC on 13 Dec 2026. */
@@ -27,6 +28,7 @@ export const APPROVED: PanelView = {
   steps: REFUND_STEPS,
   status: { id: '10402', name: 'Check order and amount' },
   lastAgentRead: { at: READ_AT, surface: 'action', versionN: 1 },
+  readsError: false,
 };
 
 /** Jumped from Check straight to Issue refund: Finance approval and Legal check are "not done yet". */
@@ -45,3 +47,11 @@ export const WORKFLOW_CHANGED: PanelView = {
 export const NO_VERSION: PanelView = { ...APPROVED, versionN: null, position: null, steps: [], lastAgentRead: null };
 export const RETIRED: PanelView = { ...NO_VERSION, retired: true };
 export const NO_READS: PanelView = { ...APPROVED, lastAgentRead: null };
+export const PARTIAL: PanelView = { ...APPROVED, lastAgentRead: null, readsError: true };
+/** At "Issue the refund": the last step is next. */
+export const AT_LAST: PanelView = { ...APPROVED, position: { completed: REFUND_STEPS.slice(0, 4).map((s) => s.key), current: 'status:10001', skipped: [], applicable: REFUND_STEPS.map((s) => s.key) }, status: { id: '10001', name: 'Done' } };
+/** A split with no rule: "Owner decides", no because line. */
+export const OWNER_DECIDES: PanelView = { ...APPROVED, steps: REFUND_STEPS.map((s) => (s.statusId === '10403' ? { ...s, because: null, ownerDecides: true, support: { n: 9, N: 50 } } : s)) };
+/** Before the first step (no status event read yet). */
+export const NOT_STARTED: PanelView = { ...APPROVED, position: { completed: [], skipped: [], applicable: REFUND_STEPS.map((s) => s.key) } };
+

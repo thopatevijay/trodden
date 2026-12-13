@@ -12,7 +12,8 @@
  * draft-owner-{searching,nomatch,searcherror,saveerror}, draft-history-{one,empty,error,loading}
  * (open the dialog or the history from the page).
  * Issue panel (M2-12, `state=panel-…`): panel-approved, panel-skipped, panel-names, panel-older, panel-noreads,
- * panel-changed, panel-noversion, panel-retired, panel-loading, panel-slow, panel-error, panel-notfound.
+ * panel-changed, panel-noversion, panel-retired, panel-loading, panel-slow, panel-error, panel-notfound,
+ * panel-partial, panel-last, panel-ownerdecides, panel-notstarted, panel-unnamed.
  */
 import '@atlaskit/css-reset';
 import 'virtual:trodden-tokens.css';
@@ -27,7 +28,7 @@ import type { DraftGet, Evidence } from './pages/draft-review/types';
 import type { ApprovePreview, BadRequest, DiffView, ReviewEdits, VersionsView } from './pages/draft-review/procedureTypes';
 import { ProjectPage } from './pages/ProjectPage';
 import { IssuePanel } from './pages/issue-panel';
-import { APPROVED, NO_READS, NO_VERSION, READ_AT, RETIRED, SKIPPED, WORKFLOW_CHANGED } from './pages/issue-panel/fixtures';
+import { APPROVED, AT_LAST, NO_READS, NO_VERSION, NOT_STARTED, OWNER_DECIDES, PARTIAL, READ_AT, RETIRED, SKIPPED, WORKFLOW_CHANGED } from './pages/issue-panel/fixtures';
 import type { PanelApi, PanelView } from './pages/issue-panel/types';
 import { AdminPage } from './pages/admin/AdminPage';
 import type { SampleApi, SampleResponse } from './pages/admin/sampleApi';
@@ -286,6 +287,11 @@ const panels: Record<string, () => Promise<PanelView | { ok: false; error: 'not_
   'panel-slow': never,
   'panel-error': () => Promise.reject(new Error('preview')),
   'panel-notfound': () => Promise.resolve({ ok: false, error: 'not_found' }),
+  'panel-partial': () => Promise.resolve(PARTIAL),
+  'panel-last': () => Promise.resolve(AT_LAST),
+  'panel-ownerdecides': () => Promise.resolve(OWNER_DECIDES),
+  'panel-notstarted': () => Promise.resolve(NOT_STARTED),
+  'panel-unnamed': () => Promise.resolve({ ...APPROVED, steps: APPROVED.steps.map((st) => (st.statusId === '10001' ? { ...st, label: null } : st)) }),
 };
 const panelApi: PanelApi = { get: panels[state] ?? never };
 

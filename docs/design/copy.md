@@ -518,6 +518,7 @@ Defined in: `screens/issue-panel.md`
 | `issuePanel.now` | Now: step {current, number} of {total, number} |
 | `issuePanel.next` | Next |
 | `issuePanel.next.because` | Because {field} is {value} ({operator} {threshold}) |
+| `issuePanel.next.becauseIs` | Because {field} is {value} |
 | `issuePanel.next.otherwise` | If not: {step} |
 | `issuePanel.next.last` | This is the last step. |
 | `issuePanel.steps` | Steps in v{version} |
@@ -543,6 +544,8 @@ Defined in: `screens/issue-panel.md`
 | `issuePanel.resolved.followed` | Resolved. Followed v{version}. |
 | `issuePanel.resolved.deviated` | Resolved. Differed from v{version}: {step} skipped. |
 | `issuePanel.resolved.notChecked` | Resolved before v{version} was approved, so it isn't checked. |
+| `issuePanel.retired.title` | Procedure retired |
+| `issuePanel.notFound.body` | This procedure isn't available, or you don't have access to the project. |
 | `issuePanel.error.title` | Couldn't load the procedure |
 | `issuePanel.error.body` | Jira didn't respond in time. |
 | `issuePanel.paused` | Agent responses are paused by an admin. |

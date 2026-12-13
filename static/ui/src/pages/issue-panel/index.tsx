@@ -4,7 +4,7 @@ import { Message } from '../../components/Message';
 import { t } from '../../i18n/t';
 import { AgentReadLine } from './AgentReadLine';
 import { StepProgress, stepName } from './StepProgress';
-import type { PanelApi, PanelView } from './types';
+import type { Because, PanelApi, PanelStep, PanelView } from './types';
 
 /** Loading budget (docs/design/screens/issue-panel.md): a caption at 2 s, the error state at 8 s. */
 export const SLOW_MS = 2_000;
@@ -45,6 +45,26 @@ function Badge({ view }: { view: PanelView }) {
   return <span className="badge badge-success"><span className="badge-icon" aria-hidden="true" />{t('status.approved', { version: view.versionN })}</span>;
 }
 
+const OPERATOR: Readonly<Record<Because['op'], string>> = { gt: '>', gte: '≥', lt: '<', lte: '≤', eq: '=', in: '∈' };
+
+/** "Because Amount is 720 (> 500 USD)": why a rule step applies to this item, from its own field values. */
+function becauseText(b: Because): string {
+  return b.threshold === null ? t('issuePanel.next.becauseIs', { field: b.field, value: b.value }) : t('issuePanel.next.because', { field: b.field, value: b.value, operator: OPERATOR[b.op], threshold: b.threshold });
+}
+
+/** The next step: its name, its evidence count, and why it applies (a rule) or that the owner decides. */
+function Next({ step }: { step: PanelStep }) {
+  return (
+    <div className="ip-next-block">
+      <p className="ip-next">
+        {stepName(step)} <span className="badge badge-neutral ip-evidence">{t('evidence.badgeLong', { n: step.support.n, total: step.support.N })}</span>
+      </p>
+      {step.ownerDecides && <p className="ip-because">{t('path.branch.ownerDecides')}</p>}
+      {(step.because ?? []).map((b) => <p key={`${b.field}-${b.op}`} className="ip-because">{becauseText(b)}</p>)}
+    </div>
+  );
+}
+
 /** Now / Next for an item on the approved path; "workflow changed" when its status isn't in the version. */
 function Where({ view, version }: { view: PanelView; version: number }) {
   const pos = view.position;
@@ -61,13 +81,20 @@ function Where({ view, version }: { view: PanelView; version: number }) {
       <h3 className="ip-h3">{current === undefined ? t('issuePanel.notStarted') : t('issuePanel.now', { current: at + 1, total: view.steps.length })}</h3>
       {current !== undefined && <p className="ip-current">{stepName(current)}</p>}
       <h3 className="ip-h3">{t('issuePanel.next')}</h3>
-      <p className="ip-next">{next === undefined ? t('issuePanel.next.last') : stepName(next)}</p>
+      {next === undefined ? <p className="ip-body">{t('issuePanel.next.last')}</p> : <Next step={next} />}
     </>
   );
 }
 
 function Main({ view }: { view: PanelView }) {
-  if (view.versionN === null && view.retired) return <p className="ip-body">{t('history.retired')}</p>;
+  if (view.versionN === null && view.retired) {
+    return (
+      <>
+        <h3 className="ip-h3">{t('issuePanel.retired.title')}</h3>
+        <p className="ip-body">{t('history.retired')}</p>
+      </>
+    );
+  }
   if (view.versionN === null || view.position === null) {
     return (
       <>
@@ -112,7 +139,7 @@ export function IssuePanel({ api, timeZone }: { api: PanelApi; timeZone?: string
     );
   }
   if (load.kind === 'error') return <Shell><Message tone="danger" level={3} title={t('issuePanel.error.title')} body={t('issuePanel.error.body')} action={{ label: t('common.retry'), onClick: retry }} /></Shell>;
-  if (load.kind === 'notFound') return <Shell><Message tone="neutral" level={3} title={t('common.notFound.title')} body={t('common.notFound.body')} /></Shell>;
+  if (load.kind === 'notFound') return <Shell><Message tone="neutral" level={3} title={t('common.notFound.title')} body={t('issuePanel.notFound.body')} /></Shell>;
   const { view } = load;
   return (
     <Shell badge={<Badge view={view} />}>
@@ -121,7 +148,14 @@ export function IssuePanel({ api, timeZone }: { api: PanelApi; timeZone?: string
         {view.procedureId !== null && (
           <aside className="ip-side" aria-labelledby="ip-agents">
             <h3 id="ip-agents" className="ip-h3">{t('issuePanel.agents')}</h3>
-            <AgentReadLine read={view.lastAgentRead} timeZone={timeZone} />
+            {view.readsError ? (
+              <>
+                <p className="ip-body">{t('issuePanel.reads.error')}</p>
+                <p className="ip-actions"><button type="button" className="button" onClick={retry}>{t('common.retry')}</button></p>
+              </>
+            ) : (
+              <AgentReadLine read={view.lastAgentRead} timeZone={timeZone} />
+            )}
           </aside>
         )}
       </div>

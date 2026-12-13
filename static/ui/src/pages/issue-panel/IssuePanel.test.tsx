@@ -4,7 +4,7 @@ import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import en from '../../i18n/en.json';
 import { t } from '../../i18n/t';
-import { APPROVED, NO_READS, NO_VERSION, READ_AT, RETIRED, SKIPPED, WORKFLOW_CHANGED } from './fixtures';
+import { APPROVED, AT_LAST, NO_READS, NO_VERSION, NOT_STARTED, OWNER_DECIDES, PARTIAL, READ_AT, RETIRED, SKIPPED, WORKFLOW_CHANGED } from './fixtures';
 import { AgentReadLine } from './AgentReadLine';
 import { IssuePanel, SLOW_MS, TIMEOUT_MS } from './index';
 import type { PanelApi, PanelView } from './types';
@@ -32,7 +32,10 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
     expect(screen.getByText(t('status.approved', { version: 1 }))).toBeTruthy();
     expect(screen.getByRole('heading', { level: 3, name: t('issuePanel.now', { current: 2, total: 6 }) })).toBeTruthy();
     expect(screen.getByRole('heading', { level: 3, name: en['issuePanel.next'] })).toBeTruthy();
-    expect(container.querySelector('.ip-next')?.textContent).toBe('Get finance approval');
+    expect(container.querySelector('.ip-next')?.textContent).toBe(`Get finance approval ${t('evidence.badgeLong', { n: 9, total: 9 })}`);
+    // The storyboard's 2:15 beat: why the next step applies to this item.
+    expect(screen.getByText(t('issuePanel.next.because', { field: 'Amount', value: '720', operator: '>', threshold: '500 USD' }))).toBeTruthy();
+    expect(screen.getByText('Because Amount is 720 (> 500 USD)')).toBeTruthy();
     await expectAccessible(container);
   });
 
@@ -40,12 +43,45 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
     render(<IssuePanel api={api(() => Promise.resolve(APPROVED))} timeZone="UTC" />);
     const list = await screen.findByRole('list');
     const items = within(list).getAllByRole('listitem');
-    expect(items.map((li) => li.querySelector('.ip-step-name')?.textContent)).toEqual(['Receive the refund request', 'Check order and amount', 'Get finance approval', 'Run the legal check', 'Issue the refund', t('issuePanel.step.unnamed', { id: '10001' })]);
+    expect(items.map((li) => li.querySelector('.ip-step-name')?.textContent)).toEqual(['Receive the refund request', 'Check order and amount', 'Get finance approval', 'Run the legal check', 'Issue the refund', 'Close the request']);
     expect(items[0]?.textContent).toContain(en['issuePanel.step.done']);
     expect(items[1]?.getAttribute('aria-current')).toBe('step');
     expect(items[1]?.textContent).toContain(en['issuePanel.step.current']);
     expect(items[2]?.textContent).toContain(en['issuePanel.step.upcoming']);
     expect(screen.getByRole('heading', { level: 3, name: t('issuePanel.steps', { version: 1 }) })).toBeTruthy();
+  });
+
+  it('a step with no wording and no live name falls back to its status ID (never guessed, ADR-0024)', async () => {
+    const steps = APPROVED.steps.map((st) => (st.statusId === '10001' ? { ...st, label: null } : st));
+    render(<IssuePanel api={api(() => Promise.resolve({ ...APPROVED, steps }))} timeZone="UTC" />);
+    expect(await screen.findByText(t('issuePanel.step.unnamed', { id: '10001' }))).toBeTruthy();
+  });
+
+  it('owner decides: the next split shows "Owner decides" and no because line', async () => {
+    render(<IssuePanel api={api(() => Promise.resolve(OWNER_DECIDES))} timeZone="UTC" />);
+    expect(await screen.findByText(en['path.branch.ownerDecides'])).toBeTruthy();
+    expect(screen.queryByText(/^Because /)).toBeNull();
+  });
+
+  it('at the last step: "This is the last step."; before any step: "Not started yet" with the first step next', async () => {
+    render(<IssuePanel api={api(() => Promise.resolve(AT_LAST))} timeZone="UTC" />);
+    expect(await screen.findByText(en['issuePanel.next.last'])).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: t('issuePanel.now', { current: 6, total: 6 }) })).toBeTruthy();
+    cleanup();
+    const { container } = render(<IssuePanel api={api(() => Promise.resolve(NOT_STARTED))} timeZone="UTC" />);
+    expect(await screen.findByRole('heading', { level: 3, name: en['issuePanel.notStarted'] })).toBeTruthy();
+    expect(container.querySelector('.ip-next')?.textContent).toContain('Receive the refund request');
+  });
+
+  it('partial: the procedure shows, Agents shows the reads error with Try again', async () => {
+    const a = api(() => Promise.resolve(PARTIAL));
+    const { container } = render(<IssuePanel api={a} timeZone="UTC" />);
+    expect(await screen.findByText(en['issuePanel.reads.error'])).toBeTruthy();
+    expect(screen.getByText(t('status.approved', { version: 1 }))).toBeTruthy();
+    await expectAccessible(container);
+    fireEvent.click(screen.getByRole('button', { name: en['common.retry'] }));
+    await screen.findByText(en['issuePanel.reads.error']);
+    expect(a.calls).toBe(2);
   });
 
   it('a skipped step is marked "Not done yet", without blame', async () => {
@@ -87,7 +123,8 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
 
   it('retired: says agents get no approved procedure', async () => {
     render(<IssuePanel api={api(() => Promise.resolve(RETIRED))} timeZone="UTC" />);
-    expect(await screen.findByText(en['history.retired'])).toBeTruthy();
+    expect(await screen.findByRole('heading', { level: 3, name: en['issuePanel.retired.title'] })).toBeTruthy();
+    expect(screen.getByText(en['history.retired'])).toBeTruthy();
   });
 
   it('no agent reads: "No agent has read the procedure for this item."', async () => {
@@ -127,6 +164,7 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
   it('not found (no access): the neutral not-found message, never the procedure', async () => {
     render(<IssuePanel api={api(() => Promise.resolve({ ok: false, error: 'not_found' }))} timeZone="UTC" />);
     expect(await screen.findByText(en['common.notFound.title'])).toBeTruthy();
+    expect(screen.getByText(en['issuePanel.notFound.body'])).toBeTruthy();
     expect(screen.queryByRole('list')).toBeNull();
   });
 });

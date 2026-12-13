@@ -1,7 +1,21 @@
 # Issue panel
 
 Jira module: `jira:issuePanel` (Custom UI), with a display condition so it only appears on work
-types that have a procedure (ADR-0010). Built in M3-02 (first version in M1-04).
+types that have a procedure (ADR-0010). First built in M2-12; see *Delivery* below for what later
+tickets add.
+
+## Delivery (which ticket builds what)
+
+| Part | Ticket |
+|---|---|
+| Header and status, Now / Next with the evidence count, the because line (categorical: `issuePanel.next.becauseIs`), owner decides, the step list, the agent-read line (latest read), workflow changed, no approved version, retired, not started, last step, Partial, loading, error, not found | M2-12 |
+| Drift badge (`status.driftOpen`) | M3-04 |
+| Resolved: `issuePanel.resolved.*` (conformance) | M3-03 |
+| Kill switch (`issuePanel.paused`) | the ticket that adds the agent kill switch |
+| Team lines (`path.team`), the evidence popover, `issuePanel.viewProcedure`, `issuePanel.reads.more`, up to 3 reads, `issuePanel.empty.action` / `issuePanel.unknown.action`, refresh on `view.refresh` | not built yet: BL-01 (M2-12 gap entry) |
+
+In M2-12 the evidence count is a plain badge (no popover yet), so the only interactive stop is Try
+again (error and Partial). The 2-column layout starts at a panel width of 760 px.
 
 ## Purpose and the one job
 
@@ -110,6 +124,7 @@ is on (`issuePanel.reads.onBehalf`). No durations.
 | `issuePanel.now` | Now: step {current, number} of {total, number} |
 | `issuePanel.next` | Next |
 | `issuePanel.next.because` | Because {field} is {value} ({operator} {threshold}) |
+| `issuePanel.next.becauseIs` | Because {field} is {value} |
 | `issuePanel.next.otherwise` | If not: {step} |
 | `issuePanel.next.last` | This is the last step. |
 | `issuePanel.steps` | Steps in v{version} |
@@ -135,6 +150,8 @@ is on (`issuePanel.reads.onBehalf`). No durations.
 | `issuePanel.resolved.followed` | Resolved. Followed v{version}. |
 | `issuePanel.resolved.deviated` | Resolved. Differed from v{version}: {step} skipped. |
 | `issuePanel.resolved.notChecked` | Resolved before v{version} was approved, so it isn't checked. |
+| `issuePanel.retired.title` | Procedure retired |
+| `issuePanel.notFound.body` | This procedure isn't available, or you don't have access to the project. |
 | `issuePanel.error.title` | Couldn't load the procedure |
 | `issuePanel.error.body` | Jira didn't respond in time. |
 | `issuePanel.paused` | Agent responses are paused by an admin. |

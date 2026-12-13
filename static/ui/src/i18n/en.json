@@ -387,5 +387,10 @@
   "issuePanel.unknown.body": "This item is in {status}, which v{version} doesn't include. The workflow may have changed since v{version}.",
   "issuePanel.notStarted": "Not started yet",
   "issuePanel.error.title": "Couldn't load the procedure",
-  "issuePanel.error.body": "Jira didn't respond in time."
+  "issuePanel.error.body": "Jira didn't respond in time.",
+  "issuePanel.next.because": "Because {field} is {value} ({operator} {threshold})",
+  "issuePanel.next.becauseIs": "Because {field} is {value}",
+  "issuePanel.reads.error": "Couldn't load agent reads.",
+  "issuePanel.retired.title": "Procedure retired",
+  "issuePanel.notFound.body": "This procedure isn't available, or you don't have access to the project."
 }

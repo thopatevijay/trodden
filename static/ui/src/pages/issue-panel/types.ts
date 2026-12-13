@@ -16,6 +16,16 @@ export interface PanelStep {
   statusId: string | null;
   label: string | null;
   labelSource: 'owner' | 'llm' | 'deterministic';
+  support: { n: number; N: number };
+  because: Because[] | null;
+  ownerDecides: boolean;
+}
+
+export interface Because {
+  field: string;
+  value: string;
+  op: 'gt' | 'gte' | 'lt' | 'lte' | 'eq' | 'in';
+  threshold: string | null;
 }
 
 export interface AgentRead {
@@ -34,6 +44,7 @@ export interface PanelView {
   steps: PanelStep[];
   status: { id: string; name: string | null };
   lastAgentRead: AgentRead | null;
+  readsError: boolean;
 }
 
 export interface PanelApi {
