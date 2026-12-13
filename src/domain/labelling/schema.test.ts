@@ -1,24 +1,11 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { LABEL_MAX_CHARS, labelProblem, validateLabels } from './schema';
 import { recordedDraft } from './testkit';
 
-const recordedArgs = (file: string): unknown => {
-  const f = JSON.parse(readFileSync(`fixtures/llm/${file}.json`, 'utf8')) as { response: { choices: { message: { tool_calls: { function: { arguments: string } }[] } }[] } };
-  return JSON.parse(f.response.choices[0]?.message.tool_calls[0]?.function.arguments ?? 'null');
-};
-
 describe('validateLabels', () => {
   const draft = recordedDraft();
 
-  it('accepts every label of the recorded L1 response', () => {
-    const r = validateLabels(recordedArgs('L1-label-steps-forced-tool'), draft);
-    if (!('ok' in r)) throw new Error(r.error);
-    expect(r.ok.labels).toHaveLength(8);
-    expect(r.ok.dropped).toBe(0);
-    expect(r.ok.labels[0]).toEqual({ stepKey: 'status:10001', label: 'Case opened' });
-  });
-
+  // The recorded L1/L2/L9 responses go through validateLabels in src/adapters/llm/harness.test.ts (domain tests do no I/O).
   it('drops an unknown key, a 2,000-character label and a label with a link, item by item', () => {
     const r = validateLabels(
       {

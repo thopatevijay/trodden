@@ -2,7 +2,7 @@ import { guarded, type GuardedResolver } from '../guard';
 import { instrumentAll } from '../instrument';
 import { adminHealth, forgeHealthDeps, type HealthDeps } from './adminHealth';
 import { sampleResolvers } from './sample';
-import { settingsResolvers } from './settings';
+import { killSwitchResolver, settingsResolvers } from './settings';
 import { start, status } from './discovery';
 import { forgeDraftDeps, getDraft, getEvidence, type DraftDeps } from './draft';
 import { approve, assignOwner, forgeProcedureDeps, getProcedure, previewApproval, retire, searchUsers, versions, type ProcedureDeps } from './procedure';
@@ -49,4 +49,6 @@ export const RESOLVERS: Readonly<Record<string, GuardedResolver<unknown>>> = ins
   adminHealth: guarded('site_admin', () => adminHealth(liveHealth())),
   // Admin page: the sample workspace, site admins only (ADR-0021, M2-04).
   ...sampleResolvers(),
+  // Admin page: the LLM and agent kill switch with today's use (ADR-0013, M2-06); site admins, else 403.
+  ...killSwitchResolver(),
 });

@@ -79,7 +79,7 @@ describe('daily token counter (KVS transaction, retried on conflict)', () => {
         if (reads <= 2) await bothRead;
         return v;
       },
-      commit: store.commit,
+      commit: (k, n, e) => store.commit(k, n, e),
     };
     await Promise.all([addTokens(AT, { tokensIn: 10, tokensOut: 1 }, racing), addTokens(AT, { tokensIn: 30, tokensOut: 3 }, racing)]);
     expect(conflicts()).toBe(1);

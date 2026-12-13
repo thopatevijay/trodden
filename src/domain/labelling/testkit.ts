@@ -41,7 +41,7 @@ export function recordedDraft(): Draft {
     N,
     steps,
     edges,
-    branches: [{ kind: 'owner-decides', step: 'status:10009' as StepKey, activityId: 'status:10009' as ActivityId, decisionPoints: ['status:10008'], taken: 3, of: N, evidenceKeys: ids(1000, 3) }],
+    branches: [{ kind: 'owner-decides', step: 'status:10009' as StepKey, activityId: 'status:10009' as ActivityId, decisionPoints: ['status:10008' as ActivityId], taken: 3, of: N, evidenceKeys: ids(1000, 3) }],
     exceptions: [],
   };
 }

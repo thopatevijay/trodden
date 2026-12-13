@@ -71,12 +71,19 @@ export const GUARD = Symbol('trodden.guard');
 
 export type GuardedResolver<R> = ((req: ResolverRequest) => Promise<R | NotFound>) & { readonly [GUARD]: Policy };
 
-/** Wraps a resolver: it runs only when `policy` holds for the context IDs, else `NOT_FOUND`. */
-export function guarded<R>(policy: Policy, handler: (req: ResolverRequest, ctx: ContextIds) => Promise<R> | R, perms?: () => Permissions): GuardedResolver<R> {
+/**
+ * The denial for install-wide settings (M2-06 kill switch): no object exists to hide there, so a
+ * non-admin gets an explicit 403. Object reads keep `NOT_FOUND`.
+ */
+export type Forbidden = { readonly ok: false; readonly error: 'forbidden'; readonly status: 403 };
+export const FORBIDDEN: Forbidden = Object.freeze({ ok: false, error: 'forbidden', status: 403 });
+
+/** Wraps a resolver: it runs only when `policy` holds for the context IDs, else `denied` (`NOT_FOUND` by default). */
+export function guarded<R>(policy: Policy, handler: (req: ResolverRequest, ctx: ContextIds) => Promise<R> | R, perms?: () => Permissions, denied: R | NotFound = NOT_FOUND): GuardedResolver<R> {
   const run = async (req: ResolverRequest): Promise<R | NotFound> => {
     const ctx = contextIds(req);
     const allowed = await REQUIRE[policy](ctx, perms === undefined ? userPermissions() : perms());
-    return allowed ? handler(req, ctx) : NOT_FOUND;
+    return allowed ? handler(req, ctx) : denied;
   };
   return Object.assign(run, { [GUARD]: policy });
 }

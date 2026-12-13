@@ -3,8 +3,10 @@ import { sqliteDb } from '../../adapters/sql/sqlite.testkit';
 import type { KeyValueStore } from '../../adapters/kvs/store';
 import { NOT_FOUND, type Permissions } from '../guard';
 import type { ResolverRequest } from '../context';
-import { settingsResolvers } from './settings';
+import { killSwitchResolver, settingsResolvers } from './settings';
+import type { CounterRow, CounterStore } from '../../adapters/kvs/settings';
 
+vi.mock('@forge/kvs', () => ({ kvs: {}, Filter: class {}, FilterConditions: {} }));
 vi.mock('@forge/api', () => ({ default: { asUser: () => ({ requestJira: () => Promise.reject(new Error('no live calls')) }) }, route: () => '' }));
 
 const OWNER = '712020:owner';
@@ -62,5 +64,35 @@ describe('settings.getShowNames / settings.setShowNames (ADR-0026, ADR-0011)', (
     expect(await make(OWNER, { browse: false })['settings.setShowNames'](req(OWNER, { procedureId: 'proc-1', showNames: true }))).toBe(NOT_FOUND);
     expect(await make(OWNER)['settings.getShowNames'](req(OWNER, { procedureId: 'nope' }))).toBe(NOT_FOUND);
     expect(await make(OWNER)['settings.setShowNames'](req(OWNER, { procedureId: 'proc-1', showNames: 'yes' }))).toEqual({ ok: false, error: 'bad_request' });
+  });
+});
+
+describe('settings.killSwitch (ADR-0013): site admins only, 403 otherwise', () => {
+  const AT = Date.UTC(2026, 11, 13, 12);
+  function ks(siteAdmin: boolean, accountId: string | null = ADMIN) {
+    const data = new Map<string, unknown>();
+    const store: KeyValueStore = { get: <T>(k: string) => Promise.resolve(data.get(k) as T | undefined), set: <T>(k: string, v: T) => Promise.resolve(void data.set(k, v)) };
+    const rows = new Map<string, CounterRow>([['llm:tokens:2026-12-13', { tokensIn: 5000, tokensOut: 300, calls: 1, version: 1 }]]);
+    const counter: CounterStore = { read: (k) => Promise.resolve(rows.get(k)), commit: () => Promise.resolve('ok') };
+    const perms = (): Permissions => ({ canBrowse: () => Promise.resolve(new Set()), isProjectAdmin: () => Promise.resolve(false), isSiteAdmin: () => Promise.resolve(siteAdmin) });
+    const resolver = killSwitchResolver({ perms, store, counter, now: () => AT })['settings.killSwitch'];
+    const call = (payload: unknown) => resolver({ payload, context: { accountId } });
+    return { data, call };
+  }
+
+  it('a site admin reads it (off by default, with today\'s use and the cap) and sets it', async () => {
+    const { data, call } = ks(true);
+    expect(await call({})).toEqual({ ok: true, killSwitch: false, cap: 400_000, used: 5300 });
+    expect(await call({ killSwitch: true })).toEqual({ ok: true, killSwitch: true, cap: 400_000, used: 5300 });
+    expect(data.get('settings:killSwitch')).toBe(true);
+    expect(await call({ killSwitch: 'yes' })).toEqual({ ok: false, error: 'bad_request' });
+  });
+
+  it('anyone else gets 403 and nothing changes', async () => {
+    for (const { call, data } of [ks(false), ks(true, null)]) {
+      expect(await call({ killSwitch: true })).toEqual({ ok: false, error: 'forbidden', status: 403 });
+      expect(await call({})).toEqual({ ok: false, error: 'forbidden', status: 403 });
+      expect(data.size).toBe(0);
+    }
   });
 });

@@ -370,3 +370,12 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .page-admin > .admin-layout { max-width: 1200px; display: grid; gap: var(--ds-space-400, 32px); grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 1024px) { .page-admin > .admin-layout { grid-template-columns: minmax(0, 760px) 360px; } }
 .sample-section .confirm { margin-top: var(--ds-space-200, 16px); }
+
+/* Admin settings (M2-06): the kill switch row. */
+.settings-section { margin-top: var(--ds-space-400, 32px); }
+.setting-row { display: flex; align-items: center; justify-content: space-between; gap: var(--ds-space-200, 16px); min-height: 44px; max-width: 760px; }
+.setting-label { font: var(--ds-font-body, 400 14px/20px ui-sans-serif, sans-serif); color: var(--ds-text, #172B4D); padding: var(--ds-space-150, 12px) 0; cursor: pointer; }
+.setting-status { margin: 0 0 var(--ds-space-050, 4px); }
+.setting .muted { margin: 0; }
+.setting .confirm { margin-top: var(--ds-space-200, 16px); }
+.setting-saved { color: var(--ds-text-success, #4C6B1F); margin: var(--ds-space-100, 8px) 0 0; }

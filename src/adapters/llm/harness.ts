@@ -94,7 +94,7 @@ const MODERATION = /moderat|content[_ ]?filter|guardrail|safety|harmful|refusal|
 export function errorReason(err: unknown): FallbackReason {
   if (err instanceof Timeout) return 'timeout';
   const e = typeof err === 'object' && err !== null ? (err as { code?: unknown; status?: unknown; name?: unknown }) : {};
-  if (e.status === 451 || MODERATION.test(String(e.code ?? ''))) return 'moderated';
+  if (e.status === 451 || (typeof e.code === 'string' && MODERATION.test(e.code))) return 'moderated';
   return 'llm_error';
 }
 
@@ -183,6 +183,6 @@ export async function runTool<T>(args: RunToolArgs<T>, deps: HarnessDeps = forge
 }
 
 const errCode = (err: unknown): string => {
-  const c = typeof err === 'object' && err !== null && 'code' in err ? (err as { code: unknown }).code : undefined;
+  const c = typeof err === 'object' && err !== null && 'code' in err ? err.code : undefined;
   return typeof c === 'string' ? c : err instanceof Timeout ? 'TIMEOUT' : 'UNKNOWN';
 };

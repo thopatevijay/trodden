@@ -54,7 +54,7 @@ export interface CounterStore {
 
 /** Forge KVS rejects a transaction whose condition fails; any such rejection is a conflict to retry. */
 const isConflict = (err: unknown): boolean => {
-  const code = typeof err === 'object' && err !== null && 'code' in err ? String((err as { code: unknown }).code) : '';
+  const code = typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string' ? err.code : '';
   return /CONDITION|CONFLICT|TRANSACTION|PRECONDITION/i.test(code);
 };
 

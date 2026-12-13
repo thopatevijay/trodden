@@ -1,4 +1,3 @@
-import type { ToolSchema } from '@forge/llm';
 import type { JiraTransport } from '../../adapters/jira/http';
 import { statusNames } from '../../adapters/jira/issueTypes';
 import { forgeHarnessDeps, runTool, type FallbackReason, type HarnessDeps } from '../../adapters/llm/harness';
@@ -68,7 +67,7 @@ export function llmLabels(deps: LlmLabelDeps): LabelDraft {
           purpose: 'label',
           system: LABEL_PROMPT_V1,
           dataEnvelope: labelEnvelope(envelopeSteps(result.draft, nameOf)),
-          tool: LABEL_TOOL as unknown as ToolSchema,
+          tool: LABEL_TOOL,
           validate: (args) => validateLabels(args, result.draft),
           maxCalls: LABEL_MAX_CALLS,
         },

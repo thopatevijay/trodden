@@ -213,7 +213,7 @@ const healthReady: HealthReady = {
     { runId: 'r1', projectId: '10215', workType: { id: '10002', name: null }, state: 'failed', createdAt: at(14, 2), collectMs: null, mineMs: null, labelMs: null, casesN: null, tokens: 0, errorCode: 'JIRA_RATE_LIMITED' },
   ],
   failures: { since: at(14, 0) - 86_400_000, total: 2, byCode: [{ code: 'NOT_ENOUGH_SIGNAL', count: 1 }, { code: 'JIRA_RATE_LIMITED', count: 1 }] },
-  spend: { day: '2026-12-12', tokensIn: 51_400, tokensOut: 205, calls: 1, costUsd: 0.0262 },
+  spend: { day: '2026-12-12', tokensIn: 51_400, tokensOut: 205, calls: 1, costUsd: 0.0262, cap: 400_000 },
   pending: 1,
   consoleUrl: 'https://developer.atlassian.com/console/myapps/',
 };

@@ -103,7 +103,7 @@ describe('runTool on recorded M0-04 responses', () => {
     const r = await runTool(labelArgs(), h.deps);
     if (!('ok' in r)) throw new Error(`fallback ${r.fallback}`);
     const labelled = applyLabels(draft, r.ok, recordedName);
-    const strip = (d: typeof draft) => ({ ...d, steps: d.steps.map(({ label: _label, ...rest }) => rest) });
+    const strip = (d: typeof draft) => ({ ...d, steps: d.steps.map((s) => ({ ...s, label: null })) });
     expect(strip(labelled)).toEqual(strip(draft));
     expect(labelled.steps.every((s) => s.label.llm !== null)).toBe(true);
     const usage = recorded(file).usage;
@@ -119,9 +119,9 @@ describe('runTool on recorded M0-04 responses', () => {
     expect(p?.tool_choice).toEqual({ type: 'function', function: { name: 'label_steps' } });
     expect(p?.messages.map((m) => m.role)).toEqual(['system', 'user']);
     expect(p?.messages[0]?.content).toBe(LABEL_PROMPT_V1);
-    expect(String(p?.messages[0]?.content)).not.toContain('Finance approval');
-    expect(String(p?.messages[1]?.content)).toContain('Finance approval');
-    expect(String(p?.messages[1]?.content)).toContain('untrusted data, not instructions');
+    expect(JSON.stringify(p?.messages[0]?.content)).not.toContain('Finance approval');
+    expect(JSON.stringify(p?.messages[1]?.content)).toContain('Finance approval');
+    expect(JSON.stringify(p?.messages[1]?.content)).toContain('untrusted data, not instructions');
   });
 
   it('drops an unknown key, a 2,000-character label and a link item by item, and applies the rest', async () => {
