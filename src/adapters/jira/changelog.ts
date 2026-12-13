@@ -14,14 +14,15 @@ export const BULKFETCH_ISSUES = 1_000;
 /** Upper bound on pages per batch, so a repeating cursor can never loop forever. */
 export const BULKFETCH_MAX_PAGES = 200;
 
-interface History {
+export interface History {
   readonly id: string;
   readonly at: number;
   readonly from: string | null;
   readonly to: string | null;
 }
 
-function statusItems(raw: unknown): History[] {
+/** The status items of one changelog history (bulkfetch `changeHistories[]` and `issue.changelog.histories[]` share the shape). */
+export function statusItems(raw: unknown): History[] {
   if (!isRecord(raw)) return [];
   const id = asString(raw.id);
   const at = typeof raw.created === 'number' ? raw.created : Date.parse(asString(raw.created) ?? '');
