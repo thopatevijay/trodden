@@ -3,8 +3,8 @@ import type { SqliteDb } from '../../adapters/sql/sqlite.testkit';
 import { DAY_MS } from '../../domain/privacy/retention';
 
 export const NOW = Date.UTC(2026, 11, 12, 12);
-export const CLOSED = '5be24ba3f91c106033269289'; // the docs' closed test account
-export const ACTIVE = '5be24ad8b1653240376955d2'; // the docs' active test account
+export const CLOSED = 'test-account-closed-0002'; // synthetic; stands in for the docs' closed test account
+export const ACTIVE = 'test-account-active-0001'; // synthetic; stands in for the docs' active test account
 
 export function seed(t: SqliteDb): void {
   const run = (sql: string, ...p: (string | number | null)[]) => t.db.prepare(sql).run(...p);

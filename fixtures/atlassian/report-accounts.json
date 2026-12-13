@@ -1,15 +1,15 @@
 {
  "kind": "documented",
- "source": "https://developer.atlassian.com/platform/forge/user-privacy-guidelines/ (read 2026-12-12): Personal data reporting API, POST https://api.atlassian.com/app/report-accounts/; ≤ 90 accounts per request; default cycle 7 days. Account IDs below are the page's published test accounts.",
+ "source": "https://developer.atlassian.com/platform/forge/user-privacy-guidelines/ (read 2026-12-12): Personal data reporting API, POST https://api.atlassian.com/app/report-accounts/; ≤ 90 accounts per request; default cycle 7 days. Account IDs below replace the page's published test accounts with synthetic IDs (fixture scrub rule, M0-GATE).",
  "request": {
   "method": "POST",
   "path": "/app/report-accounts",
-  "body": { "accounts": [ { "accountId": "5be24ad8b1653240376955d2", "updatedAt": "2026-12-01T10:00:00.000Z" }, { "accountId": "5be24ba3f91c106033269289", "updatedAt": "2026-12-01T10:00:00.000Z" } ] }
+  "body": { "accounts": [ { "accountId": "test-account-active-0001", "updatedAt": "2026-12-01T10:00:00.000Z" }, { "accountId": "test-account-closed-0002", "updatedAt": "2026-12-01T10:00:00.000Z" } ] }
  },
  "responses": {
-  "actionRequired": { "status": 200, "body": { "accounts": [ { "accountId": "5be24ba3f91c106033269289", "status": "closed" } ] } },
+  "actionRequired": { "status": 200, "body": { "accounts": [ { "accountId": "test-account-closed-0002", "status": "closed" } ] } },
   "noAction": { "status": 204 },
   "rateLimited": { "status": 429, "headers": { "Retry-After": "60" } }
  },
- "testAccounts": { "active": "5be24ad8b1653240376955d2", "closed": "5be24ba3f91c106033269289" }
+ "testAccounts": { "active": "test-account-active-0001", "closed": "test-account-closed-0002" }
 }
