@@ -9,8 +9,9 @@ import { t } from '../../i18n/t';
  */
 export type DriftCounts = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; byIssueType: ReadonlyMap<string, number> };
 
-export function useDriftCounts(api: Api): DriftCounts {
+export function useDriftCounts(api: Api): [DriftCounts, () => void] {
   const [counts, setCounts] = useState<DriftCounts>({ kind: 'loading' });
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (api.driftBadge === undefined) return;
     api.driftBadge().then(
@@ -21,13 +22,31 @@ export function useDriftCounts(api: Api): DriftCounts {
       },
       () => setCounts({ kind: 'failed' }),
     );
-  }, [api]);
-  return counts;
+  }, [api, attempt]);
+  return [counts, () => (setCounts({ kind: 'loading' }), setAttempt((n) => n + 1))];
 }
 
-/** "Drift: 1 open alert" for a work type with open alerts; nothing otherwise. */
-export function DriftBadge({ counts, issueTypeId }: { counts: DriftCounts; issueTypeId: string }) {
-  if (counts.kind === 'failed') return <span className="badge badge-neutral">{t('home.partial.drift')}</span>;
+/** home.md, Partial: drift counts failed; statuses and actions still work. */
+export function DriftPartial({ retry }: { retry: () => void }) {
+  return (
+    <div className="message message-warning drift-partial" role="status">
+      <p><span className="status-icon status-icon-unknown" aria-hidden="true" />{t('home.partial.title')}</p>
+      <p className="actions"><button type="button" className="button" onClick={retry}>{t('common.retry')}</button></p>
+    </div>
+  );
+}
+
+/** "Drift: 1 open alert" for a work type with open alerts; nothing otherwise, or for a work type with no procedure. */
+export function DriftBadge({ counts, issueTypeId, hasProcedure = true }: { counts: DriftCounts; issueTypeId: string; hasProcedure?: boolean }) {
+  if (!hasProcedure) return null;
+  if (counts.kind === 'failed') {
+    return (
+      <span className="badge badge-neutral">
+        <span className="badge-icon badge-icon-unknown" aria-hidden="true">?</span>
+        {t('home.partial.drift')}
+      </span>
+    );
+  }
   const open = counts.kind === 'ready' ? (counts.byIssueType.get(issueTypeId) ?? 0) : 0;
   if (open === 0) return null;
   return (

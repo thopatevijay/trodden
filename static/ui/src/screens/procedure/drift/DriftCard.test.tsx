@@ -44,7 +44,7 @@ describe('DriftCard states (drift.md)', () => {
   it('loading: skeletons under the Drift heading', async () => {
     const { container } = await show(never);
     expect(screen.getByRole('heading', { level: 2, name: t('drift.section') })).toBeTruthy();
-    expect(container.querySelectorAll('.skeleton')).toHaveLength(2);
+    expect(container.querySelectorAll('.skeleton')).toHaveLength(3);
     await expectAccessible(container);
   });
 
@@ -64,7 +64,8 @@ describe('DriftCard states (drift.md)', () => {
     const { container } = await show({ ...LEGAL_ALERT, alerts: [], rate: { conforming: 8, checked: 10, workflowChanged: 0, rate: 0.8 } });
     expect(screen.getByText(t('drift.empty.title'))).toBeTruthy();
     expect(screen.getByText(t('drift.empty.body', { checked: 10, followed: 8, version: 1 }))).toBeTruthy();
-    expect(screen.getByText('8 of 10 cases followed v1 since it was approved.')).toBeTruthy();
+    // The rate repeats the empty body, so it is shown only beside alerts.
+    expect(screen.queryByText('8 of 10 cases followed v1 since it was approved.')).toBeNull();
     await expectAccessible(container);
     cleanup();
     await show({ ...LEGAL_ALERT, alerts: [], rate: { conforming: 0, checked: 0, workflowChanged: 0, rate: null } });
@@ -98,12 +99,37 @@ describe('DriftCard states (drift.md)', () => {
     await expectAccessible(container);
   });
 
-  it('workflow changed: the banner names the new status, and is never shown as an alert', async () => {
-    const { container } = await show({ ...LEGAL_ALERT, alerts: [], workflowChange: { statuses: [{ id: '10500', name: 'Fraud review' }, { id: '10501', name: null }], firstSeenAt: 1, checks: 2 } });
+  it('workflow changed: the banner names the new status, lists the cases not compared, offers Find again; never an alert', async () => {
+    const change = { statuses: [{ id: '10500', name: 'Fraud review' }, { id: '10501', name: null }], firstSeenAt: 1, checks: 2, cases: [{ id: '70070', key: 'TROD-70' }, { id: '70071', key: null }] };
+    const made = apiWith({ ...LEGAL_ALERT, alerts: [], workflowChange: change });
+    const onFindAgain = vi.fn();
+    const { container } = render(<DriftCard api={made.api} procedureId="proc-1" onRevised={vi.fn()} onFindAgain={onFindAgain} />);
+    await flush();
     expect(screen.getByRole('heading', { name: t('drift.workflow.title', { version: 1 }) })).toBeTruthy();
     expect(screen.getByText('New status: Fraud review')).toBeTruthy();
     expect(screen.getByText('New status: Status 10501')).toBeTruthy();
+    expect(screen.getByText(t('drift.workflow.cases', { count: 2 }))).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'TROD-70' }));
+    expect(made.calls).toContain('open:TROD-70');
+    fireEvent.click(screen.getByRole('button', { name: t('draft.approved.findAgain') }));
+    expect(onFindAgain).toHaveBeenCalledTimes(1);
     expect(screen.getByText(t('drift.empty.title'))).toBeTruthy();
+    await expectAccessible(container);
+    cleanup();
+    await show({ ...LEGAL_ALERT, alerts: [], canDecide: false, workflowChange: change });
+    expect(screen.queryByRole('button', { name: t('draft.approved.findAgain') })).toBeNull();
+    expect(screen.getByText(t('drift.readOnly'))).toBeTruthy();
+  });
+
+  it('resolved: each decided alert with its outcome, the decider as a role, and the date in the viewer time zone', async () => {
+    const made = apiWith({ ...LEGAL_ALERT, alerts: [], resolved: [{ id: 'a1', kind: 'skipped', label: 'Legal check', statusId: '10404', resolution: 'reconfirmed', role: 'owner', at: Date.UTC(2026, 11, 14, 12) }, { id: 'a2', kind: 'order', label: 'Issue refund', statusId: '10405', resolution: 'exception', role: 'admin', at: Date.UTC(2026, 11, 13, 12) }] });
+    const { container } = render(<DriftCard api={made.api} procedureId="proc-1" onRevised={vi.fn()} timeZone="UTC" />);
+    await flush();
+    expect(screen.getByText(t('drift.list.resolved', { count: 2 }))).toBeTruthy();
+    const day = (ms: number) => new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(ms);
+    expect(screen.getByText(`Reconfirmed by ${t('common.roleOwner')} on ${day(Date.UTC(2026, 11, 14, 12))}`)).toBeTruthy();
+    expect(screen.getByText(`Marked as exception by ${t('common.roleAdmin')} on ${day(Date.UTC(2026, 11, 13, 12))}`)).toBeTruthy();
+    expect(screen.getByText(t('status.exception'))).toBeTruthy();
     await expectAccessible(container);
   });
 
@@ -172,7 +198,7 @@ describe('decisions', () => {
 
 describe('WorkflowBanner', () => {
   it('is a status message, not an alert', async () => {
-    const { container } = render(<WorkflowBanner change={{ statuses: [{ id: '1', name: 'Fraud review' }], firstSeenAt: 0, checks: 1 }} version={2} />);
+    const { container } = render(<WorkflowBanner change={{ statuses: [{ id: '1', name: 'Fraud review' }], firstSeenAt: 0, checks: 1, cases: [] }} version={2} canDecide={false} openIssue={() => undefined} />);
     expect(screen.getByRole('status').textContent).toContain(t('drift.workflow.title', { version: 2 }));
     await expectAccessible(container);
   });

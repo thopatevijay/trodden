@@ -446,3 +446,22 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .workflow-banner h3 { margin: 0 0 var(--ds-space-100, 8px); }
 .row-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-100, 8px); }
 .ip-badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-100, 8px); }
+.drift-h3 { margin: var(--ds-space-200, 16px) 0 var(--ds-space-100, 8px); font: var(--ds-font-heading-xsmall, 653 14px/16px ui-sans-serif, sans-serif); }
+.empty-block { text-align: center; }
+.empty-block .drift-h3 { margin-top: 0; }
+.drift-resolved { list-style: none; margin: 0; padding: 0; }
+.drift-resolved li { padding: var(--ds-space-100, 8px) 0; border-bottom: var(--ds-border-width, 1px) solid var(--ds-border, #091E4224); }
+.drift-outcome { display: block; margin-top: var(--ds-space-050, 4px); }
+.drift-cases .link-button, .drift-actions .button { margin: 0; line-height: 20px; vertical-align: top; }
+.drift-actions li { display: flex; flex-direction: column; align-items: flex-start; }
+.drift-actions li > .button { margin: 0; }
+@media (max-width: 767px) { .drift-actions li { align-items: stretch; } }
+.drift-card .confirm { margin-bottom: 0; }
+.status-icon { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: var(--ds-space-100, 8px); vertical-align: middle; background: currentColor; }
+.status-icon-error { background: var(--ds-icon-danger, #C9372C); }
+.status-icon-flow { background: var(--ds-icon-warning, #E06C00); }
+.status-icon-unknown { background: var(--ds-icon-subtle, #626F86); }
+.badge-icon-unknown { display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; border-radius: 50%; border: 1px solid currentColor; font-size: 9px; line-height: 1; margin-right: 4px; }
+.skeleton-title { width: 40%; height: 20px; }
+.skeleton-short { width: 60%; }
+.skeleton { background: var(--ds-skeleton, #091E420F); }

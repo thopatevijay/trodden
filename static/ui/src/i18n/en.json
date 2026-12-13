@@ -441,5 +441,12 @@
   "drift.workflow.newStatus": "New status: {status}",
   "drift.workflow.cases": "Cases not compared ({count, number})",
   "drift.section": "Drift",
-  "issuePanel.driftOpen": "Drift open on v{version}"
+  "issuePanel.driftOpen": "Drift open on v{version}",
+  "drift.list.resolved": "Resolved ({count, number})",
+  "drift.resolved.reconfirmed": "Reconfirmed by {role} on {date}",
+  "drift.resolved.revised": "Revise to v{next} started by {role} on {date}",
+  "drift.resolved.exception": "Marked as exception by {role} on {date}",
+  "status.alertResolved": "Resolved",
+  "status.exception": "Exception",
+  "home.partial.title": "Drift status couldn't load. Everything else is up to date."
 }

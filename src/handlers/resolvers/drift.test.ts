@@ -96,6 +96,15 @@ describe('drift.list', () => {
     expect(a?.followed.find((c) => c.id === HIDDEN)?.key).toBeNull();
   });
 
+  it('workflow changed: the unknown status (named now) and the cases not compared, with their keys; never an alert', async () => {
+    const { sql, deps, as } = await setup();
+    const issue = RECORDED[20];
+    sql.db.exec(`INSERT INTO conformance_check (id, issue_id, resolved_at, version_n, procedure_id, verdict, deviations_json, created_at) VALUES ('wc', '${issue?.id ?? ''}', ${Date.UTC(2026, 11, 3)}, 1, '${P}', 'workflow_changed', '{"deviations":[],"unknownActivities":["status:10033"]}', 7)`);
+    const view = (await listDrift(req({ procedureId: P }), as(OWNER), deps)) as DriftListView;
+    expect(view.workflowChange).toMatchObject({ statuses: [{ id: '10033', name: expect.any(String) as string }], checks: 1, cases: [{ id: issue?.id, key: issue?.key }] });
+    expect(view.alerts.map((a) => a.id)).toEqual(['alert-1']);
+  });
+
   it('a user who is neither owner nor admin reads it with canDecide false; another project or a bad ID is not found', async () => {
     const { deps, as } = await setup([]);
     expect(await listDrift(req({ procedureId: P }), as(OTHER), deps)).toMatchObject({ canDecide: false });
@@ -126,7 +135,9 @@ describe('decisions: owner or project admin only', () => {
     expect(sql.all('SELECT resolution, role, resolved_by FROM drift_alert_resolution')).toEqual([{ resolution: 'reconfirmed', role: 'owner', resolved_by: OWNER }]);
     expect(sql.all('SELECT idem_key, kind FROM audit')).toEqual([{ idem_key: 'drift_decision:alert-1', kind: 'drift_decision' }]);
     expect(await exception(req({ procedureId: P, alertId: 'alert-1' }), as(ADMIN), deps)).toEqual({ ok: false, error: 'CONFLICT' });
-    expect(((await listDrift(req({ procedureId: P }), as(OWNER), deps)) as DriftListView).alerts).toEqual([]);
+    const after = (await listDrift(req({ procedureId: P }), as(OWNER), deps)) as DriftListView;
+    expect(after.alerts).toEqual([]);
+    expect(after.resolved).toEqual([{ id: 'alert-1', kind: 'order', label: 'In Progress', statusId: '3', resolution: 'reconfirmed', role: 'owner', at: Date.UTC(2026, 11, 10) }]);
   });
 
   it('a project admin takes an exception with a note (stored as plain text); a bad note is refused', async () => {

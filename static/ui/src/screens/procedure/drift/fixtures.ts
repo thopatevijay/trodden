@@ -24,6 +24,7 @@ export const LEGAL_ALERT: DriftListView = {
     },
   ],
   rate: { conforming: 4, checked: 10, workflowChanged: 0, rate: 0.4 },
+  resolved: [],
   workflowChange: null,
   canDecide: true,
 };

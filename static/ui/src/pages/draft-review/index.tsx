@@ -200,7 +200,7 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
         <>
           <p className="approved-meta">{t('draft.approved.meta', { approver: approved !== null ? t('common.you') : proc?.currentApproval === null || proc === null ? t('common.roleOwner') : actorText(proc.currentApproval.approver), count: approved !== null ? draft.N : (proc?.currentApproval?.fromCases ?? draft.N) })}</p>
           <p className="message message-information">{t('draft.approved.readOnly', { version: approvedHere })}</p>
-          {api.drift !== undefined && proc !== null && <DriftCard api={api.drift} procedureId={proc.procedureId} onRevised={onRestart} />}
+          {api.drift !== undefined && proc !== null && <DriftCard api={api.drift} procedureId={proc.procedureId} onRevised={onRestart} onFindAgain={restart} />}
         </>
       )}
       <p className="visually-hidden" aria-live="polite">{draft !== null ? t('draft.run.doneLive', { count: draft.stepCount }) : ''}</p>

@@ -17,6 +17,9 @@ export const SQL = {
   insertAlert: `INSERT INTO drift_alert (id, procedure_id, version_n, deviation_key, window_end, k, window_n, created_at) SELECT ?, ?, ?, ?, ?, ?, ?, ? FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM drift_alert a WHERE a.procedure_id = ? AND a.version_n = ? AND a.deviation_key = ? AND ${OPEN})`,
   open: `SELECT a.id, a.deviation_key, a.window_end, a.k, a.window_n, a.created_at FROM drift_alert a WHERE a.procedure_id = ? AND a.version_n = ? AND ${OPEN} ORDER BY a.created_at, a.id LIMIT 100`,
   alert: 'SELECT a.id, a.procedure_id, a.version_n, a.deviation_key, a.window_end, a.k, a.window_n, a.created_at, r.resolution FROM drift_alert a LEFT JOIN drift_alert_resolution r ON r.alert_id = a.id WHERE a.id = ? AND a.procedure_id = ?',
+  /** The version's decided alerts, newest decision first. */
+  resolved:
+    'SELECT a.id, a.deviation_key, r.resolution, r.role, r.created_at, r.run_id FROM drift_alert a JOIN drift_alert_resolution r ON r.alert_id = a.id WHERE a.procedure_id = ? AND a.version_n = ? ORDER BY r.created_at DESC LIMIT 20',
   resolutions: 'SELECT deviation_key, resolution, created_at FROM drift_alert_resolution WHERE procedure_id = ? AND version_n = ? ORDER BY created_at LIMIT 1000',
   resolve:
     'INSERT INTO drift_alert_resolution (id, alert_id, procedure_id, version_n, deviation_key, resolution, role, resolved_by, note, run_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
@@ -73,6 +76,27 @@ export async function openAlerts(procedureId: ProcedureId, versionN: number, cli
 export interface FoundAlert extends AlertRow {
   readonly versionN: number;
   readonly resolution: Resolution | null;
+}
+
+export interface ResolvedAlertRow {
+  readonly id: string;
+  readonly deviationKey: string;
+  readonly resolution: Resolution;
+  readonly role: DeciderRole;
+  readonly at: number;
+  readonly runId: string | null;
+}
+
+/** The version's decided alerts (at most 20), newest first: the outcome lines. Deciders as roles only. */
+export async function resolvedAlerts(procedureId: ProcedureId, versionN: number, client: ClientOptions = {}): Promise<ResolvedAlertRow[]> {
+  return (await query<Raw>(SQL.resolved, [procedureId, versionN], client)).map((r) => ({
+    id: String(r.id),
+    deviationKey: String(r.deviation_key),
+    resolution: String(r.resolution) as Resolution,
+    role: String(r.role) as DeciderRole,
+    at: Number(r.created_at),
+    runId: typeof r.run_id === 'string' ? r.run_id : null,
+  }));
 }
 
 /** One alert, only inside `procedureId` (already scoped to the context project by the caller). */

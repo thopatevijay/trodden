@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { isNotFound } from '../../../api';
 import { t, type MessageKey } from '../../../i18n/t';
-import type { AlertView, Decision, DriftApi, DriftCase, DriftListView } from './driftApi';
+import type { AlertView, Decision, DriftApi, DriftCase, DriftListView, ResolvedView } from './driftApi';
 import { WorkflowBanner } from './WorkflowBanner';
 
 /**
@@ -16,7 +16,7 @@ type Choice = 'reconfirm' | 'revise' | 'exception';
 const TITLE: Readonly<Record<AlertView['kind'], MessageKey>> = { skipped: 'drift.title.skipped', extra: 'drift.title.added', order: 'drift.title.order', wrong_branch: 'drift.title.wrongBranch' };
 const SUMMARY: Readonly<Record<AlertView['kind'], MessageKey>> = { skipped: 'drift.summary.skipped', extra: 'drift.summary.added', order: 'drift.summary.order', wrong_branch: 'drift.summary.wrongBranch' };
 
-const stepOf = (a: AlertView): string => a.label ?? t('issuePanel.step.unnamed', { id: a.statusId ?? a.deviationKey });
+const stepOf = (a: Pick<AlertView, 'label' | 'statusId' | 'deviationKey'>): string => a.label ?? t('issuePanel.step.unnamed', { id: a.statusId ?? a.deviationKey });
 
 function useDrift(api: DriftApi, procedureId: string): [Load, () => void] {
   const [load, setLoad] = useState<Load>({ kind: 'loading' });
@@ -137,7 +137,8 @@ function AlertCard({ alert, view, api, onDecided, onRevised }: CardProps) {
   return (
     <article className="drift-card" aria-labelledby={`${alert.id}-title`}>
       <h3 id={`${alert.id}-title`} className="drift-title">
-        {t(TITLE[alert.kind], vars)} <span className="badge badge-warning">{t('status.driftOpen', { count: 1 })}</span>
+        {t(TITLE[alert.kind], vars)}{' '}
+        <span className="badge badge-warning"><span className="badge-icon" aria-hidden="true" />{t('status.driftOpen', { count: 1 })}</span>
       </h3>
       <p>{t(SUMMARY[alert.kind], vars)}</p>
       <p className="muted">{t('drift.threshold', { k: view.threshold.k, n: view.threshold.n })}</p>
@@ -167,8 +168,32 @@ function AlertCard({ alert, view, api, onDecided, onRevised }: CardProps) {
 
 function Rate({ view }: { view: DriftListView & { versionN: number } }) {
   const r = view.rate;
-  if (r === null || r.checked === 0) return <p className="muted">{t('drift.empty.noneChecked', { version: view.versionN })}</p>;
+  if (r === null || r.checked === 0) return null;
   return <p className="drift-rate">{t('drift.rate', { conforming: r.conforming, checked: r.checked, version: view.versionN })}</p>;
+}
+
+const OUTCOME: Readonly<Record<ResolvedView['resolution'], MessageKey>> = { reconfirmed: 'drift.resolved.reconfirmed', revised: 'drift.resolved.revised', exception: 'drift.resolved.exception' };
+
+/** Decided alerts on this version: title, outcome badge, and who (as a role) decided when (viewer's time zone). */
+function Resolved({ items, version, timeZone }: { items: readonly ResolvedView[]; version: number; timeZone: string | undefined }) {
+  const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', ...(timeZone === undefined ? {} : { timeZone }) });
+  return (
+    <>
+      <h3 className="drift-h3">{t('drift.list.resolved', { count: items.length })}</h3>
+      <ul className="drift-resolved">
+        {items.map((r) => {
+          const step = stepOf({ ...r, deviationKey: r.id });
+          return (
+            <li key={r.id}>
+              <span className="drift-resolved-title">{t(TITLE[r.kind], { step, status: step })}</span>{' '}
+              <span className={r.resolution === 'exception' ? 'badge badge-neutral' : 'badge badge-success'}><span className="badge-icon" aria-hidden="true" />{t(r.resolution === 'exception' ? 'status.exception' : 'status.alertResolved')}</span>
+              <span className="muted drift-outcome">{t(OUTCOME[r.resolution], { role: t(r.role === 'owner' ? 'common.roleOwner' : 'common.roleAdmin'), date: date.format(r.at), next: version + 1 })}</span>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
 }
 
 export interface DriftCardProps {
@@ -176,25 +201,29 @@ export interface DriftCardProps {
   readonly procedureId: string;
   /** "Revise to vN+1" started a run: open its draft. */
   readonly onRevised: (runId: string) => void;
+  /** "Find the procedure again" after a workflow change (owner or admin). */
+  readonly onFindAgain?: () => void;
+  readonly timeZone?: string;
 }
 
 /** The drift section on an approved procedure. Renders nothing before v1 or without access. */
-export function DriftCard({ api, procedureId, onRevised }: DriftCardProps) {
+export function DriftCard({ api, procedureId, onRevised, onFindAgain, timeZone }: DriftCardProps) {
   const [load, reload] = useDrift(api, procedureId);
   const [flag, setFlag] = useState('');
   let body;
   if (load.kind === 'notFound' || (load.kind === 'ready' && load.view.versionN === null)) return null;
   if (load.kind === 'loading') {
     body = (
-      <div aria-busy="true">
+      <div aria-busy="true" className="drift-skeleton">
+        <div className="skeleton skeleton-title" />
         <div className="skeleton" />
-        <div className="skeleton" />
+        <div className="skeleton skeleton-short" />
       </div>
     );
   } else if (load.kind === 'error') {
     body = (
       <div className="message message-danger" role="alert">
-        <h3>{t('drift.error.title')}</h3>
+        <h3><span className="status-icon status-icon-error" aria-hidden="true" />{t('drift.error.title')}</h3>
         <p>{t('drift.error.body')}</p>
         <p className="actions"><button type="button" className="button" onClick={reload}>{t('common.retry')}</button></p>
       </div>
@@ -204,16 +233,19 @@ export function DriftCard({ api, procedureId, onRevised }: DriftCardProps) {
     const r = view.rate;
     body = (
       <>
-        {view.workflowChange !== null && <WorkflowBanner change={view.workflowChange} version={view.versionN} />}
-        <Rate view={view} />
+        {view.workflowChange !== null && <WorkflowBanner change={view.workflowChange} version={view.versionN} canDecide={view.canDecide} onFindAgain={onFindAgain} openIssue={(k) => api.openIssue(k)} />}
         {view.alerts.length === 0 ? (
-          <div className="message message-neutral">
-            <h3>{t('drift.empty.title')}</h3>
-            {r !== null && r.checked > 0 && <p>{t('drift.empty.body', { checked: r.checked, followed: r.conforming, version: view.versionN })}</p>}
+          <div className="message message-neutral empty-block">
+            <h3 className="drift-h3">{t('drift.empty.title')}</h3>
+            <p>{r !== null && r.checked > 0 ? t('drift.empty.body', { checked: r.checked, followed: r.conforming, version: view.versionN }) : t('drift.empty.noneChecked', { version: view.versionN })}</p>
           </div>
         ) : (
-          view.alerts.map((a) => <AlertCard key={a.id} alert={a} view={view} api={api} onDecided={(f) => (setFlag(f), reload())} onRevised={onRevised} />)
+          <>
+            <Rate view={view} />
+            {view.alerts.map((a) => <AlertCard key={a.id} alert={a} view={view} api={api} onDecided={(f) => (setFlag(f), reload())} onRevised={onRevised} />)}
+          </>
         )}
+        {view.resolved.length > 0 && <Resolved items={view.resolved} version={view.versionN} timeZone={timeZone} />}
       </>
     );
   }

@@ -7,7 +7,7 @@ import { forgeKvs } from '../../adapters/kvs/store';
 import { appendAudit, type AuditDeps } from '../../adapters/sql/audit';
 import { checksByVersion, openWorkflowChange, recentChecks } from '../../adapters/sql/checks';
 import type { ClientOptions } from '../../adapters/sql/client';
-import { decisionsFor, findAlert, NOTE_MAX, openAlerts, openCounts, resolveAlert, type DeciderRole, type FoundAlert, type Resolution } from '../../adapters/sql/drift';
+import { decisionsFor, findAlert, NOTE_MAX, openAlerts, openCounts, resolveAlert, resolvedAlerts, type DeciderRole, type FoundAlert, type Resolution } from '../../adapters/sql/drift';
 import { newId as newRunId, sqlRunStore, type RunStore } from '../../adapters/sql/runs';
 import { findProcedure, getCurrent, type ProcedureRow, type VersionRow } from '../../adapters/sql/versions';
 import { conformanceRate, effectiveVerdict, windowFor, type ConformanceRate, type DriftThreshold } from '../../domain/conformance';
@@ -80,6 +80,17 @@ export interface AlertView {
   readonly hidden: number;
 }
 
+export interface ResolvedView {
+  readonly id: string;
+  readonly kind: DeviationKind;
+  readonly label: string | null;
+  readonly statusId: string | null;
+  readonly resolution: Resolution;
+  /** The decider as a role, never a person (ADR-0026). */
+  readonly role: DeciderRole;
+  readonly at: number;
+}
+
 export interface DriftListView {
   readonly ok: true;
   readonly procedureId: string;
@@ -87,9 +98,11 @@ export interface DriftListView {
   readonly versionN: number | null;
   readonly threshold: DriftThreshold;
   readonly alerts: readonly AlertView[];
+  /** Decided alerts on this version (at most 20), newest first. */
+  readonly resolved: readonly ResolvedView[];
   /** Conforming ÷ checked since vN, exceptions counted as conforming; null before v1. */
   readonly rate: ConformanceRate | null;
-  readonly workflowChange: { readonly statuses: readonly { readonly id: string; readonly name: string | null }[]; readonly firstSeenAt: number; readonly checks: number } | null;
+  readonly workflowChange: { readonly statuses: readonly { readonly id: string; readonly name: string | null }[]; readonly firstSeenAt: number; readonly checks: number; readonly cases: readonly DriftCase[] } | null;
   readonly canDecide: boolean;
 }
 
@@ -134,17 +147,18 @@ export async function listDrift(req: ResolverRequest, ctx: ContextIds, deps: Dri
   if (p === null || ctx.projectId === undefined) return notFound();
   const [current, threshold, role] = await Promise.all([getCurrent(p.id, deps.client), deps.threshold(), roleOf(p, ctx, deps)]);
   const base = { ok: true as const, procedureId: p.id, threshold, canDecide: role !== null };
-  if (current === null) return { ...base, versionN: null, alerts: [], rate: null, workflowChange: null };
-  const [open, recent, all, decisions, change] = await Promise.all([
+  if (current === null) return { ...base, versionN: null, alerts: [], resolved: [], rate: null, workflowChange: null };
+  const [open, recent, all, decisions, change, decided] = await Promise.all([
     openAlerts(p.id, current.n, deps.client),
     recentChecks(p.id, current.n, deps.client),
     checksByVersion(p.id, current.n, deps.client),
     decisionsFor(p.id, current.n, deps.client),
     openWorkflowChange(p.id, current.n, deps.client),
+    resolvedAlerts(p.id, current.n, deps.client),
   ]);
   const checks = recent.map(toDriftCheck);
   const windows = open.map((a) => ({ a, w: windowFor(a.deviationKey, checks, current.approvedAt, decisions, threshold.n) }));
-  const ids = [...new Set(windows.flatMap(({ w }) => w.checks.map((c) => c.issueId)))];
+  const ids = [...new Set([...windows.flatMap(({ w }) => w.checks.map((c) => c.issueId)), ...(change?.issueIds ?? [])])];
   const [keys, names] = await Promise.all([refsOf(ids, deps), statusNames(deps.userJira, ctx.projectId).then((m): ReadonlyMap<string, string> => m, () => new Map<string, string>())]);
   const asCase = (id: string): DriftCase => ({ id, key: keys.get(id as IssueId) ?? null });
   const alerts: AlertView[] = windows.map(({ a, w }) => {
@@ -157,8 +171,17 @@ export async function listDrift(req: ResolverRequest, ctx: ContextIds, deps: Dri
   const workflowChange =
     change === null
       ? null
-      : { statuses: change.unknownActivities.map((a) => statusOf(a) ?? a).map((id) => ({ id, name: names.get(id) ?? null })), firstSeenAt: change.firstSeenAt, checks: change.checks };
-  return { ...base, versionN: current.n, alerts, rate, workflowChange };
+      : {
+          statuses: change.unknownActivities.map((a) => statusOf(a) ?? a).map((id) => ({ id, name: names.get(id) ?? null })),
+          firstSeenAt: change.firstSeenAt,
+          checks: change.checks,
+          cases: change.issueIds.map(asCase),
+        };
+  const resolved: ResolvedView[] = decided.map((r) => {
+    const { kind, ref } = splitKey(r.deviationKey);
+    return { id: r.id, kind, label: labelFor(ref, current, names), statusId: statusOf(ref), resolution: r.resolution, role: r.role, at: r.at };
+  });
+  return { ...base, versionN: current.n, alerts, resolved, rate, workflowChange };
 }
 
 /** Plain text, ≤ 280 characters, no control characters except line breaks; empty → null. */

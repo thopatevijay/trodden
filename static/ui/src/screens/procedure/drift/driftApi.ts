@@ -22,6 +22,16 @@ export interface AlertView {
   hidden: number;
 }
 
+export interface ResolvedView {
+  id: string;
+  kind: DeviationKind;
+  label: string | null;
+  statusId: string | null;
+  resolution: 'reconfirmed' | 'revised' | 'exception';
+  role: 'owner' | 'admin';
+  at: number;
+}
+
 export interface ConformanceRate {
   conforming: number;
   checked: number;
@@ -35,8 +45,9 @@ export interface DriftListView {
   versionN: number | null;
   threshold: { k: number; n: number };
   alerts: AlertView[];
+  resolved: ResolvedView[];
   rate: ConformanceRate | null;
-  workflowChange: { statuses: { id: string; name: string | null }[]; firstSeenAt: number; checks: number } | null;
+  workflowChange: { statuses: { id: string; name: string | null }[]; firstSeenAt: number; checks: number; cases: DriftCase[] } | null;
   canDecide: boolean;
 }
 

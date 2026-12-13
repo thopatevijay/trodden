@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Api, ListWorkTypes } from '../../api';
@@ -24,7 +24,8 @@ describe('DriftBadge', () => {
     expect(t('status.driftOpen', { count: 2 })).toBe('Drift: 2 open alerts');
     await expectAccessible(container);
   });
-  it('empty and loading: nothing', () => {
+  it('empty, loading, or a work type with no procedure: nothing', () => {
+    expect(render(<DriftBadge counts={{ kind: 'failed' }} issueTypeId="10005" hasProcedure={false} />).container.innerHTML).toBe('');
     expect(render(<DriftBadge counts={ready({})} issueTypeId="10206" />).container.innerHTML).toBe('');
     expect(render(<DriftBadge counts={{ kind: 'loading' }} issueTypeId="10206" />).container.innerHTML).toBe('');
   });
@@ -49,11 +50,21 @@ describe('on the project page work-type list', () => {
     expect(screen.queryByText(t('status.driftOpen', { count: 2 }))).toBeNull();
     await expectAccessible(container);
   });
-  it('a failed badge call leaves statuses and actions working', async () => {
-    render(<ProjectPage api={api(() => Promise.reject(new Error('down')))} />);
+  it('a failed badge call shows the partial message with Try again; "Drift unknown" only on work types with a procedure', async () => {
+    let fail = true;
+    const badge: BadgeView = { ok: true, projectId: '10300', total: 0, procedures: [] };
+    const { container } = render(<ProjectPage api={api(() => (fail ? Promise.reject(new Error('down')) : Promise.resolve(badge)))} />);
     await act(() => Promise.resolve());
     await act(() => Promise.resolve());
+    expect(screen.getByText(t('home.partial.title'))).toBeTruthy();
     expect(screen.getAllByText(t('home.partial.drift'))).toHaveLength(2);
+    await expectAccessible(container);
+    fail = false;
+    fireEvent.click(screen.getByRole('button', { name: t('common.retry') }));
+    await act(() => Promise.resolve());
+    await act(() => Promise.resolve());
+    expect(screen.queryByText(t('home.partial.title'))).toBeNull();
+    expect(screen.queryByText(t('home.partial.drift'))).toBeNull();
     expect(screen.getAllByRole('button', { name: t('home.row.review') }).length).toBeGreaterThan(0);
   });
 });
