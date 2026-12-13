@@ -3,7 +3,7 @@ import { forgeTransport, JiraError, type JiraTransport } from '../../adapters/ji
 import { issueRefs, optionNames, type IssueRef } from '../../adapters/jira/issues';
 import { consoleSink, logLine } from '../../adapters/log';
 import { statusNames } from '../../adapters/jira/issueTypes';
-import { sqlRunStore, type ResolvedRange, type RunStore } from '../../adapters/sql/runs';
+import { readRunLabels, sqlRunStore, type ResolvedRange, type RunStore } from '../../adapters/sql/runs';
 import type { Draft } from '../../domain/draft';
 import { parseStatusId, type FieldId, type IssueId, type ProjectId } from '../../domain/ids';
 import { isCompound, toPlain, type Condition } from '../../domain/rules/condition';
@@ -34,11 +34,13 @@ export interface DraftDeps {
   /** Sample data (ADR-0021): durations and the date range are hidden. */
   readonly isSample: (projectId: ProjectId) => Promise<boolean>;
   readonly log?: (line: string) => void;
+  /** The run's LLM wording (`run_label`, M2-06), or null. */
+  readonly labels?: (runId: string) => Promise<string | null>;
 }
 
 export function forgeDraftDeps(): DraftDeps {
   // A live sample project (M2-04) hides durations and the date range (seed-time timestamps).
-  return { store: sqlRunStore(), userJira: forgeTransport('user'), appJira: forgeTransport('app'), isSample: (projectId) => isSampleProject(projectId) };
+  return { store: sqlRunStore(), userJira: forgeTransport('user'), appJira: forgeTransport('app'), isSample: (projectId) => isSampleProject(projectId), labels: (runId) => readRunLabels(runId) };
 }
 
 export type LabelFallback = 'unavailable' | 'cap' | 'paused';
@@ -123,16 +125,30 @@ export interface DraftGet {
 
 type StoredResult = RunResultV2 | { version: 1; draft: Draft };
 
-/** Parses the label step's recorded outcome (contract for M2-06: `llm`, `deterministic`, `fallback:<reason>`). */
+/** Harness fallback reasons (M2-06) the screen names: the daily cap and the kill switch; the rest are "unavailable". */
+const FALLBACK_SHOWN: Readonly<Record<string, LabelFallback>> = { cap: 'cap', cap_reached: 'cap', paused: 'paused', kill_switch: 'paused' };
+
+/** Parses the label step's recorded outcome (M2-06 writes `llm`, `deterministic` or `fallback:<harness reason>`). */
 export function labelInfo(outcome: string | null): LabelInfo | null {
   if (outcome === null) return null;
   if (outcome === 'llm') return { source: 'llm', fallback: null };
   if (outcome === 'deterministic') return { source: 'deterministic', fallback: null };
   if (outcome.startsWith('fallback:')) {
-    const reason = outcome.slice('fallback:'.length);
-    return { source: 'deterministic', fallback: reason === 'cap' || reason === 'paused' ? reason : 'unavailable' };
+    return { source: 'deterministic', fallback: FALLBACK_SHOWN[outcome.slice('fallback:'.length)] ?? 'unavailable' };
   }
   return null;
+}
+
+/** Accepted LLM labels by step key from `run_label`; empty when there are none or the row is unreadable. */
+export function storedLabels(json: string | null): ReadonlyMap<string, string> {
+  if (json === null) return new Map();
+  try {
+    const v = JSON.parse(json) as { labels?: unknown };
+    const labels = typeof v.labels === 'object' && v.labels !== null ? (v.labels as Record<string, unknown>) : {};
+    return new Map(Object.entries(labels).filter((e): e is [string, string] => typeof e[1] === 'string'));
+  } catch {
+    return new Map();
+  }
 }
 
 /** Reads a run of the context project, or null (another project, missing, or a malformed ID). */
@@ -174,7 +190,8 @@ export async function getDraft(req: ResolverRequest, ctx: ContextIds, deps: Draf
   }
   // A draft is shown only once labelled: before that the run is still in progress.
   if (run.state !== 'drafted') return { ...base, result: null };
-  return { ...base, result: await draftResult(stored.draft, stored.mining, projectId, deps) };
+  const llm = outcome === 'llm' && deps.labels !== undefined ? storedLabels(await deps.labels(run.id)) : new Map<string, string>();
+  return { ...base, result: await draftResult(stored.draft, stored.mining, projectId, deps, llm) };
 }
 
 interface Names {
@@ -244,7 +261,7 @@ function branchRow(b: BranchRule, draft: Draft, names: Names): BranchRow {
   };
 }
 
-async function draftResult(draft: Draft, mining: MiningAggregates | null, projectId: ProjectId, deps: DraftDeps): Promise<DraftResult> {
+async function draftResult(draft: Draft, mining: MiningAggregates | null, projectId: ProjectId, deps: DraftDeps, llm: ReadonlyMap<string, string> = new Map()): Promise<DraftResult> {
   const names = await resolveNames(draft, projectId, deps);
   const loops = mining?.reworkLoops ?? [];
   const branchSteps = new Set<string>(draft.branches.map((b) => b.step));
@@ -252,7 +269,7 @@ async function draftResult(draft: Draft, mining: MiningAggregates | null, projec
     key: s.key,
     activityId: s.activityId,
     name: names.status(s.activityId),
-    llm: s.label.llm,
+    llm: llm.get(s.key) ?? s.label.llm,
     team: s.team,
     n: s.support.n,
     N: s.support.N,

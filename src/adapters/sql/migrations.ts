@@ -256,6 +256,18 @@ export const MIGRATIONS: readonly Migration[] = [
       ')',
     ]),
   },
+  {
+    // LLM wording for a run (M2-06, ADR-0008): accepted labels and merge proposals, written once.
+    // Kept beside run_result, which is write-once and never changes (steps and counts are mined).
+    id: 'v014_run_label',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS run_label (',
+      'run_id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'labels_json JSON NOT NULL,',
+      'created_at BIGINT NOT NULL',
+      ')',
+    ]),
+  },
 ];
 
 /** The subset of `MigrationRunner` this module uses; lets tests pass a fake. */

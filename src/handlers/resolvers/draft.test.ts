@@ -11,7 +11,7 @@ import { collectRun, resultFor } from '../consumers/discovery-collect';
 import { labelRun } from '../consumers/discovery-label';
 import { GUARD, guarded, NOT_FOUND } from '../guard';
 import { start } from './discovery';
-import { EVIDENCE_PAGE, getDraft, getEvidence, labelInfo, type DraftDeps, type DraftGet, type Evidence } from './draft';
+import { EVIDENCE_PAGE, getDraft, getEvidence, labelInfo, storedLabels, type DraftDeps, type DraftGet, type Evidence } from './draft';
 import { RESOLVERS } from './index';
 
 vi.mock('@forge/api', () => ({ default: {}, assumeTrustedRoute: (p: string) => p }));
@@ -211,6 +211,11 @@ describe('draft.get on the refund log (M2-02 rule) with recorded names and wordi
     expect(res.result.outliers).toEqual([expect.objectContaining({ steps: ['Open', 'Triage', 'Legal check', 'Refund issued'], cases: 1, N: 50 })]);
     expect(res.result.steps.find((s) => s.name === 'Triage')?.rework).toBe(4);
     matchesFixture('draft-get-refund', res);
+    // M2-06 stores wording in run_label (run_result is write-once): it is overlaid by step key.
+    const overlaid = await getDraft({ payload: { runId: 'run-1' } }, ctx, { ...d, labels: () => Promise.resolve(JSON.stringify({ version: 1, labels: { [`status:${TRIAGE}`]: 'Triage the request' } })) });
+    if (!('result' in overlaid) || overlaid.result?.kind !== 'draft') throw new Error('expected a draft');
+    expect(overlaid.result.steps.map((s) => s.llm)).toEqual(['Case opened', 'Triage the request', 'Refund issued to customer', 'Finance approval step']);
+    expect(overlaid.result.steps.map((s) => s.n)).toEqual([50, 50, 50, 9]);
   });
 });
 
@@ -223,5 +228,15 @@ describe('labelInfo (contract with M2-06)', () => {
     expect(labelInfo('fallback:paused')).toEqual({ source: 'deterministic', fallback: 'paused' });
     expect(labelInfo('fallback:moderation')).toEqual({ source: 'deterministic', fallback: 'unavailable' });
     expect(labelInfo('INTERNAL')).toBeNull();
+    // The harness reasons M2-06 records.
+    expect(labelInfo('fallback:kill_switch')).toEqual({ source: 'deterministic', fallback: 'paused' });
+    expect(labelInfo('fallback:cap_reached')).toEqual({ source: 'deterministic', fallback: 'cap' });
+    for (const r of ['max_calls', 'timeout', 'moderated', 'invalid_output', 'llm_error']) expect(labelInfo(`fallback:${r}`)).toEqual({ source: 'deterministic', fallback: 'unavailable' });
+  });
+
+  it('storedLabels reads run_label JSON and ignores junk', () => {
+    expect([...storedLabels(JSON.stringify({ labels: { a: 'A', b: 3 } }))]).toEqual([['a', 'A']]);
+    expect(storedLabels('not json').size).toBe(0);
+    expect(storedLabels(null).size).toBe(0);
   });
 });
