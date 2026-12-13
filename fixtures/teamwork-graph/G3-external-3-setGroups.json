@@ -1,0 +1,46 @@
+{
+  "op": "setGroups",
+  "mode": "asApp",
+  "at": "2026-12-13T02:48:14.669Z",
+  "ms": 251,
+  "result": {
+    "request": {
+      "groups": [
+        {
+          "externalId": "spike-group-in",
+          "displayName": "Spike group in",
+          "members": [
+            {
+              "externalId": "spike-user-owner",
+              "type": "USER"
+            }
+          ]
+        },
+        {
+          "externalId": "spike-group-empty",
+          "displayName": "Spike group empty",
+          "members": []
+        }
+      ],
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": true,
+      "results": {
+        "success": [
+          {
+            "externalId": "spike-group-in",
+            "statusCode": 200,
+            "message": "Group ingested successfully"
+          },
+          {
+            "externalId": "spike-group-empty",
+            "statusCode": 200,
+            "message": "Group ingested successfully"
+          }
+        ],
+        "failures": []
+      }
+    }
+  }
+}

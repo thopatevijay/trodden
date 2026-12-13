@@ -1,0 +1,68 @@
+{
+  "op": "G8",
+  "mode": "asApp",
+  "at": "2026-12-13T05:04:05.494Z",
+  "ms": 7692,
+  "result": {
+    "request": {
+      "objects": [
+        {
+          "schemaVersion": "1.0",
+          "id": "twg-spike-g8-unconnected",
+          "updateSequenceNumber": 1,
+          "displayName": "Ashgrove spike procedure",
+          "description": "Fictional spike procedure twg-spike-g8-unconnected, revision 1",
+          "url": "https://trodden.example/spike/procedures/twg-spike-g8-unconnected",
+          "createdAt": "2026-12-12T00:00:00.000Z",
+          "lastUpdatedAt": "2026-12-13T05:04:05.495Z",
+          "permissions": {
+            "accessControls": [
+              {
+                "principals": [
+                  {
+                    "type": "USER",
+                    "atlassianAccountId": "acc-owner"
+                  }
+                ]
+              }
+            ]
+          },
+          "atlassian:document": {
+            "type": {
+              "category": "DOCUMENT",
+              "mimeType": "text/markdown"
+            },
+            "content": {
+              "mimeType": "text/markdown",
+              "text": "# Ashgrove spike procedure\n\nRevision 1. Fictional spike procedure; no real data.\n\n1. Log the handover request with the asset tag (seen in 39 of 40 cases)\n2. Facilities checks the laptop condition (seen in 36 of 40 cases)\n3. IT wipes the disk and reimages (seen in 33 of 40 cases)\n4. Security revokes device certificates (seen in 30 of 40 cases)\n5. Facilities shelves the laptop in the spares cage (seen in 27 of 40 cases)\n6. Close the request with the shelf location (seen in 24 of 40 cases)"
+            }
+          }
+        }
+      ],
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": false,
+      "error": "Failed to set objects: Bad Request - Connection not found (Trace ID: b11773f45cc34f3d94fa9efe3fc47694)",
+      "originalError": {
+        "name": "ForgeTeamWorkGraphAPIError",
+        "message": "Bad Request - Connection not found (Trace ID: b11773f45cc34f3d94fa9efe3fc47694)",
+        "code": "API_ERROR",
+        "details": {
+          "status": 400,
+          "responseBody": {
+            "message": "Connection not found",
+            "code": 400
+          },
+          "traceId": "b11773f45cc34f3d94fa9efe3fc47694"
+        },
+        "status": 400,
+        "responseBody": {
+          "message": "Connection not found",
+          "code": 400
+        },
+        "traceId": "b11773f45cc34f3d94fa9efe3fc47694"
+      }
+    }
+  }
+}

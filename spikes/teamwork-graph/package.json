@@ -1,0 +1,18 @@
+{
+  "name": "trodden-spike-twg",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Throwaway M0-06 spike: Teamwork Graph connector, principals, setObjects and Rovo search visibility on the dev site",
+  "license": "UNLICENSED",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@forge/api": "8.6.0",
+    "@forge/kvs": "2.1.4",
+    "@forge/teamwork-graph": "5.4.2"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

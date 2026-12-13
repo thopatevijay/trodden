@@ -1,0 +1,60 @@
+{
+  "op": "G4",
+  "mode": "asApp",
+  "at": "2026-12-13T02:14:59.646Z",
+  "ms": 272,
+  "result": {
+    "request": {
+      "objects": [
+        {
+          "schemaVersion": "1.0",
+          "id": "twg-spike-g4-marrowpine",
+          "updateSequenceNumber": 1,
+          "displayName": "Marrowpine badge return procedure",
+          "description": "Fictional spike procedure twg-spike-g4-marrowpine, revision 1",
+          "url": "https://trodden.example/spike/procedures/twg-spike-g4-marrowpine",
+          "createdAt": "2026-12-12T00:00:00.000Z",
+          "lastUpdatedAt": "2026-12-13T02:14:59.646Z",
+          "permissions": {
+            "accessControls": [
+              {
+                "principals": [
+                  {
+                    "type": "GROUP",
+                    "id": "group-out-01"
+                  }
+                ]
+              }
+            ]
+          },
+          "atlassian:document": {
+            "type": {
+              "category": "DOCUMENT",
+              "mimeType": "text/markdown"
+            },
+            "content": {
+              "mimeType": "text/markdown",
+              "text": "# Marrowpine badge return procedure\n\nRevision 1. Fictional spike procedure; no real data.\n\n1. Log the handover request with the asset tag (seen in 39 of 40 cases)\n2. Facilities checks the laptop condition (seen in 36 of 40 cases)\n3. IT wipes the disk and reimages (seen in 33 of 40 cases)\n4. Security revokes device certificates (seen in 30 of 40 cases)\n5. Facilities shelves the laptop in the spares cage (seen in 27 of 40 cases)\n6. Close the request with the shelf location (seen in 24 of 40 cases)"
+            }
+          }
+        }
+      ],
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": true,
+      "results": {
+        "accepted": [
+          {
+            "entityType": "atlassian:document",
+            "entityId": {
+              "entityId": "twg-spike-g4-marrowpine"
+            },
+            "thirdPartyAri": "ari:third-party:app-key-01.trodden-spike-twg-connector::document/twg-spike-g4-marrowpine"
+          }
+        ],
+        "rejected": []
+      }
+    }
+  }
+}

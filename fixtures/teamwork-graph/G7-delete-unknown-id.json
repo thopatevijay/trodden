@@ -1,0 +1,18 @@
+{
+  "op": "G7",
+  "mode": "asApp",
+  "at": "2026-12-13T02:52:56.854Z",
+  "ms": 173,
+  "result": {
+    "request": {
+      "objectType": "atlassian:document",
+      "externalIds": [
+        "twg-spike-never-existed"
+      ],
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": true
+    }
+  }
+}

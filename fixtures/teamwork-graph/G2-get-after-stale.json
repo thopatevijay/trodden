@@ -1,0 +1,85 @@
+{
+  "op": "get",
+  "mode": "asApp",
+  "at": "2026-12-13T02:14:44.077Z",
+  "ms": 184,
+  "result": {
+    "request": {
+      "objectType": "atlassian:document",
+      "externalId": "twg-spike-g1-quillfeather",
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": true,
+      "object": {
+        "truncatedDisplayName": false,
+        "type": {
+          "category": "DOCUMENT",
+          "mimeType": "text/markdown"
+        },
+        "content": {
+          "mimeType": "text/markdown",
+          "representation": "plaintext",
+          "text": "# Quillfeather laptop handover procedure\n\nRevision 2. Fictional spike procedure; no real data.\n\n1. Log the handover request with the asset tag (seen in 38 of 40 cases)\n2. Facilities checks the laptop condition (seen in 35 of 40 cases)\n3. IT wipes the disk and reimages (seen in 32 of 40 cases)\n4. Security revokes device certificates (seen in 29 of 40 cases)\n5. Facilities shelves the laptop in the spares cage (seen in 26 of 40 cases)\n6. Close the request with the shelf location (seen in 23 of 40 cases)"
+        },
+        "connectorType": "f",
+        "createdAt": "2026-12-12T00:00:00.000Z",
+        "dataSourceId": "id-01",
+        "description": "Fictional spike procedure twg-spike-g1-quillfeather, revision 2",
+        "displayName": "Quillfeather laptop handover procedure",
+        "id": "twg-spike-g1-quillfeather",
+        "lastUpdated": "2026-12-13T02:14:32.874Z",
+        "observabilityContext": [
+          {
+            "key": "data_depot_received_at",
+            "value": "2026-12-13T02:14:33.026436196Z"
+          },
+          {
+            "key": "cloudId",
+            "value": "cloud-01"
+          },
+          {
+            "key": "correlationId",
+            "value": "document::app-key-01::cloud-01::twg-spike-g1-quillfeather::2"
+          },
+          {
+            "key": "connectorName",
+            "value": "forge-connector"
+          },
+          {
+            "key": "thirdPartyLastUpdatedTimestamp",
+            "value": "2026-12-13T02:14:32.874Z"
+          },
+          {
+            "key": "actionType",
+            "value": "ENTITY"
+          },
+          {
+            "key": "providerIngestedAt",
+            "value": "2026-12-13T02:14:32.978917138Z"
+          }
+        ],
+        "permissions": [
+          {
+            "accessControls": [
+              {
+                "principals": [
+                  {
+                    "type": "USER",
+                    "ari": "ari:cloud:identity::user/acc-owner"
+                  }
+                ]
+              }
+            ],
+            "alwaysSkipRemoteChecks": false,
+            "action": "read"
+          }
+        ],
+        "schemaVersion": "1.0",
+        "updateSequenceNumber": 2,
+        "url": "https://trodden.example/spike/procedures/twg-spike-g1-quillfeather",
+        "ari": "ari:cloud:graph::document/activation/id-02/id-03"
+      }
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "op": "get",
+  "mode": "asApp",
+  "at": "2026-12-13T02:52:55.102Z",
+  "ms": 165,
+  "result": {
+    "request": {
+      "objectType": "atlassian:document",
+      "externalId": "twg-spike-g1-quillfeather",
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": true,
+      "object": null
+    }
+  }
+}

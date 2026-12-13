@@ -1,0 +1,23 @@
+{
+  "op": "getGroup",
+  "mode": "asApp",
+  "at": "2026-12-13T02:48:15.459Z",
+  "ms": 212,
+  "result": {
+    "request": {
+      "externalId": "spike-group-in",
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": true,
+      "group": {
+        "id": "ari:cloud:identity::third-party-group/id-04/id-05",
+        "externalId": "spike-group-in",
+        "meta": {
+          "resourceType": "Group",
+          "location": "/api/ingestion/2.0/scim/groups/ari%3Acloud%3Aidentity%3A%3Athird-party-group%2Fid-04%2Fid-05"
+        }
+      }
+    }
+  }
+}

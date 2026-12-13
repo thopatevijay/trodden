@@ -1,0 +1,27 @@
+{
+  "op": "G7",
+  "mode": "asApp",
+  "at": "2026-12-13T02:52:54.161Z",
+  "ms": 192,
+  "result": {
+    "request": {
+      "objectType": "atlassian:document",
+      "externalIds": [
+        "twg-spike-g1-quillfeather",
+        "twg-spike-g4-marrowpine",
+        "twg-spike-g3-group-atlassian-id",
+        "twg-spike-g3-group-atlassian-ari",
+        "twg-spike-g3-everyone",
+        "twg-spike-g3-workspace",
+        "twg-spike-g3-project-role-as-group",
+        "twg-spike-g3-user-and-group",
+        "twg-spike-g3-group-external-member",
+        "twg-spike-g3-group-external-empty"
+      ],
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": true
+    }
+  }
+}

@@ -1,0 +1,40 @@
+# Throwaway M0-06 spike: Teamwork Graph connector (ADR-0025, ADR-0026). Not product code; never deploy to production.
+modules:
+  graph:connector:
+    - key: trodden-spike-twg-connector
+      name: Trodden spike procedures
+      icons:
+        light: resource:icons;light.svg
+        dark: resource:icons;dark.svg
+      objectTypes:
+        - atlassian:document
+      datasource:
+        onConnectionChange:
+          function: on-connection-change
+  webtrigger:
+    - key: trodden-spike-twg-wt
+      function: wt
+      response:
+        type: dynamic
+  function:
+    - key: on-connection-change
+      handler: index.onConnectionChange
+    - key: wt
+      handler: index.run
+resources:
+  - key: icons
+    path: icons
+app:
+  runtime:
+    name: nodejs24.x
+  id: ari:cloud:ecosystem::app/12f75646-5625-4d24-a5f7-4565e3631963
+permissions:
+  scopes:
+    - read:jira-work
+    - storage:app
+    - write:object:jira
+    - read:object:jira
+    - delete:object:jira
+    # Beyond the ticket's list: looking up the owner's account ID and group IDs asApp for the
+    # principal probes. No Confluence scopes, no licensing.
+    - read:jira-user

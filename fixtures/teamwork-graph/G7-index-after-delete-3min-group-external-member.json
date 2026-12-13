@@ -1,0 +1,22 @@
+{
+  "op": "G5",
+  "mode": "asApp",
+  "at": "2026-12-13T02:56:06.339Z",
+  "ms": 210,
+  "result": {
+    "request": {
+      "objectType": "atlassian:document",
+      "externalId": "twg-spike-g3-group-external-member",
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": true,
+      "objectType": "atlassian:document",
+      "externalId": "twg-spike-g3-group-external-member",
+      "entityId": "twg-spike-g3-group-external-member",
+      "status": "INDEXED",
+      "checkedAt": "2026-12-13T02:52:30.463371510Z",
+      "lastIndexedModifiedDate": "2026-12-13T02:48:16Z"
+    }
+  }
+}

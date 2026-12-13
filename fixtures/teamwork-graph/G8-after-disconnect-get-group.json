@@ -1,0 +1,35 @@
+{
+  "op": "getGroup",
+  "mode": "asApp",
+  "at": "2026-12-13T05:04:13.906Z",
+  "ms": 78,
+  "result": {
+    "request": {
+      "externalId": "spike-group-in",
+      "connectionId": "connection-01"
+    },
+    "response": {
+      "success": false,
+      "error": "Failed to get group by external ID: Bad Request - Connection not found (Trace ID: f4f787af39ae47d1a1533df1eda26eca)",
+      "originalError": {
+        "name": "ForgeTeamWorkGraphAPIError",
+        "message": "Bad Request - Connection not found (Trace ID: f4f787af39ae47d1a1533df1eda26eca)",
+        "code": "API_ERROR",
+        "details": {
+          "status": 400,
+          "responseBody": {
+            "message": "Connection not found",
+            "code": 400
+          },
+          "traceId": "f4f787af39ae47d1a1533df1eda26eca"
+        },
+        "status": 400,
+        "responseBody": {
+          "message": "Connection not found",
+          "code": 400
+        },
+        "traceId": "f4f787af39ae47d1a1533df1eda26eca"
+      }
+    }
+  }
+}
