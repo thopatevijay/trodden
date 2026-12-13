@@ -186,6 +186,8 @@ KVS holds the per-install daily LLM token counter (updated in a KVS transaction)
   - Structured JSON logs carry `runId`.
   - The `run` table records timings, token use and failures.
   - The admin health panel shows recent runs, failures, today's spend and pending publications.
+- **Delivery ([ADR-0016](adr/0016-ci-and-deploy.md)):**
+  - Production deploys run only from `main` (`scripts/deploy-guard.sh`), so code reaches production only after its PR merges. A ticket or gate that must prove itself in production (M1-03, the M1–M3 gates) runs in this order: merge with the development proof, deploy production from `main` with `deploy.yml`, then land the production evidence in a follow-up PR before the issue closes.
 
 ## 10. Agent architecture
 
