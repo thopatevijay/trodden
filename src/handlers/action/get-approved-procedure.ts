@@ -2,6 +2,7 @@ import { fieldNames } from '../../adapters/jira/fields';
 import { asArray, asString, forgeTransport, isRecord, JiraError, jiraJson, type JiraTransport } from '../../adapters/jira/http';
 import { statusNames } from '../../adapters/jira/issueTypes';
 import { lookupNames } from '../../adapters/jira/users';
+import { getKillSwitch } from '../../adapters/kvs/settings';
 import { forgeKvs, getProcedureSettings, type KeyValueStore } from '../../adapters/kvs/store';
 import { consoleSink, log, type LogSink } from '../../adapters/log';
 import { canBrowse, type PermissionOptions } from '../../adapters/permissions';
@@ -20,8 +21,8 @@ import { isCompound } from '../../domain/rules/condition';
  * selectors: the key is resolved **as the calling user** (`context.principal.accountId`), Browse is
  * checked, and anything the user cannot see answers the same `not_found` (ADR-0011). The result is
  * rendered by the one renderer inside the "data, not instructions" envelope (ADR-0012), and every
- * served read is audited and logged (ADR-0013). Budget: ≤ 2 Jira calls to resolve and authorize,
- * ≤ 3 SQL statements; name lookups are separate (see `namesFor`).
+ * served read is audited and logged (ADR-0013). Budget (AC 7 as amended): ≤ 5 Jira calls (≤ 2 to resolve and authorize,
+ * ≤ 3 for names, see `namesFor`) and ≤ 3 SQL statements.
  */
 
 export const TEXT = {
@@ -84,16 +85,9 @@ export interface ActionDeps {
   readonly log: LogSink;
 }
 
-/**
- * The kill switch as stored in KVS. M2-06 owns the setting (`src/adapters/kvs/settings.ts`); until it
- * lands this reads the same `settings:killSwitch` boolean, failing closed (paused) on a read error.
- */
-export const KILL_SWITCH_KEY = 'settings:killSwitch';
-export async function readKillSwitch(store: KeyValueStore = forgeKvs): Promise<boolean> {
-  return store.get<boolean>(KILL_SWITCH_KEY).then(
-    (v) => v === true,
-    () => true,
-  );
+/** The admin kill switch (M2-06 `getKillSwitch`), failing closed: an unreadable switch counts as on. */
+export function isPaused(store: KeyValueStore = forgeKvs): Promise<boolean> {
+  return getKillSwitch(store).catch(() => true);
 }
 
 export function forgeActionDeps(): ActionDeps {
@@ -102,7 +96,7 @@ export function forgeActionDeps(): ActionDeps {
     permissions: {},
     sql: {},
     store: forgeKvs,
-    isPaused: () => readKillSwitch(forgeKvs),
+    isPaused: () => isPaused(forgeKvs),
     names: (ids) => lookupNames(ids),
     now: Date.now,
     log: consoleSink,

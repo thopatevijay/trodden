@@ -7,7 +7,8 @@ vi.mock('@forge/api', () => ({ default: {}, route: () => '', assumeTrustedRoute:
 
 const { fixture, replay } = await import('../../adapters/jira/replay');
 const { sqliteDb } = await import('../../adapters/sql/sqlite.testkit');
-const { runAction, parseInput, TEXT, KILL_SWITCH_KEY, readKillSwitch } = await import('./get-approved-procedure');
+const { runAction, parseInput, TEXT, isPaused } = await import('./get-approved-procedure');
+const { KILL_SWITCH_KEY } = await import('../../adapters/kvs/settings');
 type Deps = Parameters<typeof runAction>[2];
 type Recorded = ReturnType<typeof fixture>;
 type JiraReq = { method: string; path: string };
@@ -102,7 +103,7 @@ function harness(opts: { routes?: ((r: JiraReq) => string | Recorded | null)[]; 
     permissions: { transport: perms.transport },
     sql: { driver: db.driver },
     store: { get: <T>(k: string) => Promise.resolve(kv.get(k) as T | undefined), set: (k, v) => Promise.resolve(void kv.set(k, v)) },
-    isPaused: () => readKillSwitch({ get: <T>(k: string) => Promise.resolve(kv.get(k) as T | undefined), set: () => Promise.resolve() }),
+    isPaused: () => isPaused({ get: <T>(k: string) => Promise.resolve(kv.get(k) as T | undefined), set: () => Promise.resolve() }),
     names,
     now: () => (t += 7),
     log: (l) => lines.push(l),
@@ -196,8 +197,8 @@ describe('get-approved-procedure: none and paused (AC 3)', () => {
   });
 
   it('a kill switch that cannot be read fails closed (paused)', async () => {
-    expect(await readKillSwitch({ get: () => Promise.reject(new Error('kvs down')), set: () => Promise.resolve() })).toBe(true);
-    expect(await readKillSwitch({ get: () => Promise.resolve(undefined), set: () => Promise.resolve() })).toBe(false);
+    expect(await isPaused({ get: () => Promise.reject(new Error('kvs down')), set: () => Promise.resolve() })).toBe(true);
+    expect(await isPaused({ get: () => Promise.resolve(undefined), set: () => Promise.resolve() })).toBe(false);
   });
 });
 
@@ -295,7 +296,7 @@ describe('get-approved-procedure: audit and log (AC 6)', () => {
   });
 });
 
-describe('get-approved-procedure: call budget (AC 7)', () => {
+describe('get-approved-procedure: call budget (AC 7: at most 5 Jira calls, 3 SQL statements)', () => {
   const wordedNoRules = { ...STEPS, steps: STEPS.steps.map((s) => ({ ...s, label: { owner: null, llm: `Step ${s.key}`, source: 'llm' } })), branches: [] };
   const resolveCalls = (h: Harness) => h.jira.calls.filter((c) => !NAME_PATHS.includes(c.path)).length + h.perms.calls.length;
 
@@ -320,7 +321,24 @@ describe('get-approved-procedure: call budget (AC 7)', () => {
     const h = harness();
     await runAction(mcpCall.payload, mcpCall.context, h.deps);
     expect(resolveCalls(h)).toBe(1);
+    expect(h.jira.calls.length + h.perms.calls.length).toBeLessThanOrEqual(5);
     expect(h.jira.calls.map((c) => c.path).sort()).toEqual(['/rest/api/3/field', '/rest/api/3/issue/TRODJR-5?fields=project,issuetype', '/rest/api/3/project/10214/statuses']);
+    expect(h.db.statements).toHaveLength(3);
+  });
+
+  it('worst case (project form, unworded step, rule branch, Show names on): at most 5 Jira calls and 3 SQL statements (AC 7 as amended)', async () => {
+    const h = harness({ routes: [JIRA.projectTrodjr, JIRA.statuses, JIRA.fields] });
+    h.kv.set(`settings:procedure:${PROC}`, { showNames: true });
+    let nameCalls = 0;
+    const names = (ids: readonly string[]) => {
+      nameCalls += 1;
+      return Promise.resolve(new Map(ids.map((id) => [id, `User ${id}`])));
+    };
+    const call = withInput({ projectKey: 'TRODJR', issueTypeId: '10002' });
+    expect((await runAction(call.payload, call.context, { ...h.deps, names })).status).toBe('ok');
+    const jiraCalls = h.jira.calls.length + h.perms.calls.length + nameCalls;
+    expect(jiraCalls).toBeLessThanOrEqual(5);
+    expect(jiraCalls).toBe(5); // the worst case is exactly the amended cap
     expect(h.db.statements).toHaveLength(3);
   });
 });
