@@ -348,3 +348,6 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .back-compact { display: none; }
 @media (max-width: 767px) { .breadcrumbs { display: none; } .back-compact { display: block; } }
 .approved-meta { color: var(--ds-text-subtle, #44546F); margin: 0 0 var(--ds-space-150, 12px); }
+/* Fresh review (M2-08): the approve bar is the top layer of the page; nothing in the path draws over it. */
+.approve-bar { z-index: 500; }
+.step-actions { z-index: auto; position: static; }
