@@ -180,7 +180,6 @@ const EXPECTED: Readonly<Record<string, { columns: string[]; primaryKey: string;
     unique: [['alert_id']],
     indexes: [['procedure_id', 'version_n']],
   },
-  run_label: { columns: ['run_id', 'labels_json', 'created_at'], primaryKey: 'run_id', unique: [], indexes: [] },
   sample_batch: {
     columns: ['id', 'project_id', 'batch_seed', 'size', 'state', 'done_n', 'error_code', 'created_by', 'created_at', 'updated_at'],
     primaryKey: 'id',
