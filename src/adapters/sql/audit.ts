@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import type { AuditKind } from '../../domain/audit';
-import { execute, type ClientOptions } from './client';
+import { agentReadKey, secondBucket, type AgentSurface, type AuditKind } from '../../domain/audit';
+import { execute, SqlError, type ClientOptions } from './client';
 
 /**
  * The append-only audit writer (ADR-0004, ADR-0006). One `INSERT IGNORE` on the UNIQUE `idem_key`:
@@ -61,4 +61,38 @@ export async function appendAudit(entry: AuditEntry, deps: AuditDeps = {}): Prom
     client,
   );
   return affectedRows > 0 ? 'inserted' : 'duplicate';
+}
+
+/** One agent read of an approved version (M2-09, ADR-0013). Expires after 90 days (M3-07's purge). */
+export interface AgentRead {
+  readonly surface: AgentSurface;
+  readonly accountId: string;
+  /** The work item asked about; absent for the project + work type form. */
+  readonly issueId?: string;
+  readonly procedureId: string;
+  readonly versionN: number;
+}
+
+/**
+ * Appends the `agent_read` row: `actor_account_id` = the reader, `created_at` = `at`, and
+ * `data_json` = `{ surface, issueId? }`. A retry within the same second has the same idem key and is a
+ * no-op; a UNIQUE collision raised as an error (`ER_DUP_ENTRY`) is a duplicate too, never a failure.
+ */
+export async function appendAgentRead(read: AgentRead, deps: AuditDeps = {}): Promise<AuditResult> {
+  const at = (deps.now ?? Date.now)();
+  const subject = read.issueId ?? read.procedureId;
+  const entry: AuditEntry = {
+    kind: 'agent_read',
+    idemKey: agentReadKey(read.surface, read.accountId, subject, secondBucket(at)),
+    actorAccountId: read.accountId,
+    procedureId: read.procedureId,
+    versionN: read.versionN,
+    data: read.issueId === undefined ? { surface: read.surface } : { surface: read.surface, issueId: read.issueId },
+  };
+  try {
+    return await appendAudit(entry, { ...deps, now: () => at });
+  } catch (err: unknown) {
+    if (err instanceof SqlError && err.code === 'ER_DUP_ENTRY') return 'duplicate';
+    throw err;
+  }
 }
