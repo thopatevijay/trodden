@@ -41,7 +41,7 @@ export function forgeDeps(): PageDeps {
     enqueue: async (event) => {
       await queue.push({ body: { runId: event.runId } });
     },
-    migrated: () => ensureMigrated(),
+    migrated: () => ensureMigrated({ source: 'projectPage' }),
     now: Date.now,
   };
 }

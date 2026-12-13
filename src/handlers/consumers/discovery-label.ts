@@ -46,7 +46,7 @@ export async function labelRun(runId: string, deps: PipelineDeps, labelDraft: La
 export async function handler(event: { body?: unknown }): Promise<void> {
   const runId = runIdOf(event);
   if (runId === null) return;
-  const migrated = await ensureMigrated({ waitMs: 20_000 });
+  const migrated = await ensureMigrated({ waitMs: 20_000, source: 'discovery-label' });
   if (migrated.state !== 'ready') throw new Error(`migrations not ready: ${migrated.state}`);
   await labelRun(runId, forgePipelineDeps());
 }

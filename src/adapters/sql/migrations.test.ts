@@ -301,27 +301,99 @@ describe('ensureMigrated', () => {
   });
 });
 
+describe('ensureMigrated across installations (BL-01, M2-04: a warm container outlived a reinstall)', () => {
+  /** One database per installation: a runner whose recorded set is its own. */
+  const dbRunner = () => {
+    const recorded = new Set<string>();
+    let enqueued: string[] = [];
+    const run = vi.fn(() => {
+      const todo = enqueued.filter((n) => !recorded.has(n));
+      todo.forEach((n) => recorded.add(n));
+      return Promise.resolve(todo);
+    });
+    return { run, enqueue: (n: string) => void (enqueued = enqueued.includes(n) ? enqueued : [...enqueued, n]) };
+  };
+
+  it('runs the runner again for a new installation in the same module instance', async () => {
+    const before = dbRunner();
+    expect(await ensureMigrated({ installation: 'ari:install/old', runner: before })).toEqual({ state: 'ready', applied: ALL });
+    // Reinstall: a new installation with an empty database lands on the same warm container.
+    const after = dbRunner();
+    expect(await ensureMigrated({ installation: 'ari:install/new', runner: after })).toEqual({ state: 'ready', applied: ALL });
+    expect(after.run).toHaveBeenCalledTimes(1);
+    // Each installation keeps its own memo.
+    await ensureMigrated({ installation: 'ari:install/old', runner: before });
+    expect(before.run).toHaveBeenCalledTimes(1);
+  });
+
+  it('fresh (the lifecycle trigger) runs the runner again instead of answering from the memo', async () => {
+    const r = dbRunner();
+    await ensureMigrated({ installation: 'ari:install/a', runner: r });
+    expect(await ensureMigrated({ installation: 'ari:install/a', runner: r, fresh: true })).toEqual({ state: 'ready', applied: [] });
+    expect(r.run).toHaveBeenCalledTimes(2);
+  });
+
+  it('the lifecycle handler runs the runner even after a resolver already settled the memo', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    await ensureMigrated();
+    await handler({ eventType: 'avi:forge:installed:app' });
+    expect(fake.state.runs).toBe(2);
+  });
+});
+
+describe('ensureMigrated logging (BL-01, M1-GATE: the lazy path logged nothing)', () => {
+  const lines = () => {
+    const out: Record<string, unknown>[] = [];
+    return { out, sink: (l: string) => out.push(JSON.parse(l) as Record<string, unknown>) };
+  };
+
+  it('logs one migrations_run line, from the caller that started the run, naming it', async () => {
+    const { out, sink } = lines();
+    await Promise.all([ensureMigrated({ source: 'projectPage', sink }), ensureMigrated({ source: 'adminHealth', sink })]);
+    await ensureMigrated({ source: 'sample', sink });
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ level: 'info', event: 'migrations_run', state: 'ready', applied: ALL, trigger: 'projectPage' });
+    expect(typeof out[0]?.['ms']).toBe('number');
+  });
+
+  it('logs a failed run at error level with its source, and the retry logs again', async () => {
+    const { out, sink } = lines();
+    let clock = 0;
+    fake.state.failNext = true;
+    await ensureMigrated({ source: 'discovery-collect', sink, now: () => clock });
+    clock += 30_000;
+    await ensureMigrated({ source: 'discovery-label', sink, now: () => clock });
+    expect(out).toMatchObject([
+      { level: 'error', event: 'migrations_run', state: 'error', code: 'Error', trigger: 'discovery-collect' },
+      { level: 'info', event: 'migrations_run', state: 'ready', applied: ALL, trigger: 'discovery-label' },
+    ]);
+  });
+});
+
 describe('lifecycle handler', () => {
   it('logs one migrations JSON line with the state and applied IDs', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     await handler({ eventType: 'avi:forge:installed:app', app: { version: '2.0.0' } });
-    expect(log).toHaveBeenCalledTimes(1);
-    const line = JSON.parse(String(log.mock.calls[0]?.[0])) as Record<string, unknown>;
+    // The run it started logs migrations_run first, then the trigger's own migrations line.
+    expect(log).toHaveBeenCalledTimes(2);
+    const [run, line] = log.mock.calls.map((c) => JSON.parse(String(c[0])) as Record<string, unknown>);
+    expect(run).toMatchObject({ event: 'migrations_run', state: 'ready', applied: ALL, trigger: 'avi:forge:installed:app' });
     expect(line).toMatchObject({ event: 'migrations', state: 'ready', applied: ALL, trigger: 'avi:forge:installed:app', version: '2.0.0' });
-    expect(typeof line['ms']).toBe('number');
+    expect(typeof line?.['ms']).toBe('number');
   });
 
   it('logs applied: [] when everything is already migrated', async () => {
     ALL.forEach((id) => fake.state.recorded.add(id));
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     await handler({ eventType: 'avi:forge:upgraded:app' });
-    expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toMatchObject({ event: 'migrations', state: 'ready', applied: [] });
+    expect(JSON.parse(String(log.mock.calls[1]?.[0]))).toMatchObject({ event: 'migrations', state: 'ready', applied: [] });
   });
 
   it('logs migrations_failed and rethrows on error', async () => {
     fake.state.failNext = true;
     const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     await expect(handler({})).rejects.toThrow('migrations failed');
-    expect(JSON.parse(String(err.mock.calls[0]?.[0]))).toMatchObject({ event: 'migrations_failed', trigger: 'unknown' });
+    expect(JSON.parse(String(err.mock.calls[0]?.[0]))).toMatchObject({ event: 'migrations_run', state: 'error', trigger: 'unknown' });
+    expect(JSON.parse(String(err.mock.calls[1]?.[0]))).toMatchObject({ event: 'migrations_failed', trigger: 'unknown' });
   });
 });

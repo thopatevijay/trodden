@@ -1,3 +1,5 @@
+import { getAppContext } from '@forge/api';
+import { log, type LogSink } from '../log';
 import { runMigrations, type Runner } from './migrations';
 
 /**
@@ -5,9 +7,16 @@ import { runMigrations, type Runner } from './migrations';
  * upgrades; every resolver and consumer that touches SQL calls it first, because a resolver can run
  * before the lifecycle event finishes and `upgraded:app` fires on major versions only.
  *
- * `migrationRunner.run()` starts at most once per invocation: the run is memoised at module level and
- * every caller awaits the same promise. A failure is kept for `retryAfterMs` (longer than a 25 s
+ * `migrationRunner.run()` starts at most once per installation in a container: the run is memoised at
+ * module level, keyed by the installation, and every caller awaits the same promise. The key matters
+ * because a warm container outlives an uninstall + reinstall, whose new installation has an empty
+ * database (BL-01, M2-04). The install/upgrade trigger passes `fresh` and always runs the runner. A failure is kept for `retryAfterMs` (longer than a 25 s
  * resolver) before a later call may retry, so a warm container does not keep a failure forever.
+ *
+ * The call that starts a run logs one `migrations_run` line when it settles, naming its `source` (the
+ * trigger, resolver or consumer), so the logs show which path applied which migrations (BL-01: the lazy
+ * resolver path used to log nothing). Two containers may run concurrently: every step is an
+ * `IF NOT EXISTS`-guarded CREATE TABLE, so both succeed (`migrate.concurrency.test.ts`).
  */
 export type MigrationState =
   | { readonly state: 'ready'; readonly applied: readonly string[] }
@@ -22,8 +31,16 @@ export interface EnsureOptions {
   readonly retryAfterMs?: number;
   /** Test seam: the migration runner. Defaults to `@forge/sql`'s. */
   readonly runner?: Runner;
+  /** Discard a settled memo and run the runner again (the lifecycle trigger). An in-flight run is joined. */
+  readonly fresh?: boolean;
+  /** Test seam: the installation key. Defaults to the invocation's installation ARI. */
+  readonly installation?: string;
+  /** Who asked: the trigger, resolver or consumer name, logged on the run it starts. Default `unknown`. */
+  readonly source?: string;
   /** Test seam: the clock. */
   readonly now?: () => number;
+  /** Test seam: where the `migrations_run` line goes. */
+  readonly sink?: LogSink;
 }
 
 export const DEFAULT_WAIT_MS = 8_000;
@@ -35,17 +52,33 @@ interface Memo {
   failedAt: number | null;
 }
 
-let memo: Memo | null = null;
+const memos = new Map<string, Memo>();
+
+/** The invocation's installation; one shared key where there is no Forge runtime (tests, local tools). */
+function currentInstallation(): string {
+  try {
+    return getAppContext().installationAri.toString();
+  } catch {
+    return 'no-runtime';
+  }
+}
 
 const errorText = (err: unknown): string => (err instanceof Error ? `${err.name}: ${err.message}` : 'unknown error').slice(0, 300);
 
-function start(runner: Runner | undefined, now: () => number): Memo {
+function start(options: EnsureOptions, now: () => number): Memo {
   const m: Memo = { done: Promise.resolve({ state: 'pending' }), settled: null, failedAt: null };
-  m.done = (runner === undefined ? runMigrations() : runMigrations(runner)).then(
-    (applied): MigrationState => (m.settled = { state: 'ready', applied }),
+  const started = now();
+  const trigger = options.source ?? 'unknown';
+  m.done = (options.runner === undefined ? runMigrations() : runMigrations(options.runner)).then(
+    (applied): MigrationState => {
+      log('info', 'migrations_run', { state: 'ready', applied, ms: now() - started, trigger }, options.sink);
+      return (m.settled = { state: 'ready', applied });
+    },
     (err: unknown): MigrationState => {
       m.failedAt = now();
-      return (m.settled = { state: 'error', error: errorText(err) });
+      m.settled = { state: 'error', error: errorText(err) };
+      log('error', 'migrations_run', { state: 'error', code: err instanceof Error ? err.name : 'unknown', ms: m.failedAt - started, trigger }, options.sink);
+      return m.settled;
     },
   );
   return m;
@@ -61,13 +94,19 @@ const timeout = (ms: number): Promise<MigrationState> =>
 export async function ensureMigrated(options: EnsureOptions = {}): Promise<MigrationState> {
   const now = options.now ?? Date.now;
   const retryAfter = options.retryAfterMs ?? DEFAULT_RETRY_AFTER_MS;
-  if (memo?.failedAt != null && now() - memo.failedAt >= retryAfter) memo = null;
-  memo ??= start(options.runner, now);
+  const key = options.installation ?? currentInstallation();
+  let memo = memos.get(key);
+  if (memo?.failedAt != null && now() - memo.failedAt >= retryAfter) memo = undefined;
+  if (options.fresh === true && memo?.settled != null) memo = undefined;
+  if (memo === undefined) {
+    memo = start(options, now);
+    memos.set(key, memo);
+  }
   if (memo.settled !== null) return memo.settled;
   return Promise.race([memo.done, timeout(options.waitMs ?? DEFAULT_WAIT_MS)]);
 }
 
-/** Test seam: forget the memoised run. */
+/** Test seam: forget every memoised run. */
 export function resetMigrateForTests(): void {
-  memo = null;
+  memos.clear();
 }

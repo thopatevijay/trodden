@@ -20,6 +20,25 @@ describe('instrumented resolvers (M1-04)', () => {
     expect(lines.join()).not.toMatch(/secret text|a@b\.c|557058/);
   });
 
+  it('logs the payload runId on start and done when it is a UUID (BL-01: discovery.status polls)', async () => {
+    const lines: string[] = [];
+    const runId = '0b6f1a52-3c1e-4d7a-9f53-2a0c8e4b9d10';
+    const fn = instrumented('discovery.status', guarded('site_admin', () => ({ state: 'running', step: 'collect' }), () => admin), (l) => lines.push(l));
+    await fn({ ...req, payload: { runId } });
+    expect(parse(lines)).toMatchObject([
+      { event: 'resolver_start', step: 'discovery.status', runId },
+      { event: 'resolver_done', step: 'discovery.status', outcome: 'ok', runId },
+    ]);
+  });
+
+  it('never logs a payload runId that is not a UUID', async () => {
+    const lines: string[] = [];
+    const fn = instrumented('discovery.status', guarded('site_admin', () => ({ state: 'running' }), () => admin), (l) => lines.push(l));
+    await fn({ ...req, payload: { runId: 'Refund_for_Jane' } });
+    expect(parse(lines).every((l) => !('runId' in l))).toBe(true);
+    expect(lines.join()).not.toContain('Jane');
+  });
+
   it('logs not_found as the outcome of a refused call', async () => {
     const lines: string[] = [];
     const fn = instrumented('adminHealth', guarded('site_admin', () => ({ ok: true }), () => ({ ...admin, isSiteAdmin: () => Promise.resolve(false) })), (l) => lines.push(l));

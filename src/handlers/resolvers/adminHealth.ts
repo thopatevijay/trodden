@@ -65,7 +65,7 @@ export interface HealthDeps {
 export function forgeHealthDeps(): HealthDeps {
   const userJira = forgeTransport('user');
   return {
-    migrated: () => ensureMigrated(),
+    migrated: () => ensureMigrated({ source: 'adminHealth' }),
     recentRuns: () => recentRuns(),
     failuresSince: (since) => failuresSince(since),
     pendingPublications: () => pendingPublications(),

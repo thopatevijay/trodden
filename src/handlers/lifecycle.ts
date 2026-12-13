@@ -13,12 +13,13 @@ export const LIFECYCLE_WAIT_MS = 20_000;
 /**
  * Trigger for app installed and upgraded (ADR-0023): applies pending migrations before any resolver
  * needs them, and logs one JSON line `{"event":"migrations","state":…,"applied":[…],"ms":…}`.
+ * It always runs the runner (`fresh`), never a warm container's earlier answer (BL-01, M2-04).
  * A failure is logged and rethrown; the lazy path (`ensureMigrated` in resolvers) retries later.
  */
 export async function handler(event: LifecycleEvent): Promise<void> {
   const started = Date.now();
   const trigger = event.eventType ?? 'unknown';
-  const result = await ensureMigrated({ waitMs: LIFECYCLE_WAIT_MS });
+  const result = await ensureMigrated({ waitMs: LIFECYCLE_WAIT_MS, source: trigger, fresh: true });
   const ms = Date.now() - started;
   if (result.state === 'error') {
     log('error', 'migrations_failed', { code: result.error, ms, trigger });

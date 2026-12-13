@@ -140,7 +140,7 @@ export async function collectRun(runId: string, deps: PipelineDeps): Promise<Col
 export async function handler(event: { body?: unknown }): Promise<void> {
   const runId = runIdOf(event);
   if (runId === null) return;
-  const migrated = await ensureMigrated({ waitMs: 20_000 });
+  const migrated = await ensureMigrated({ waitMs: 20_000, source: 'discovery-collect' });
   if (migrated.state !== 'ready') throw new Error(`migrations not ready: ${migrated.state}`);
   await collectRun(runId, forgePipelineDeps());
 }
