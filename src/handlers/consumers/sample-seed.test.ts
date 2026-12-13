@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
+import { AdminError } from '../../adapters/jira/admin';
 import { getSample, listCases } from '../../adapters/sql/sample';
 import { SAMPLE_TOTAL, planCase } from '../../domain/sample/plan';
 import { parseSampleSchema, type SampleSchema } from '../../domain/sample/schema';
@@ -175,6 +176,26 @@ describe('remove and adopt', () => {
     expect(h.site.projects.size).toBe(0);
     expect(h.site.issues.size).toBe(0);
     expect(await loadSample(h.deps, ADMIN)).toMatchObject({ state: 'seeding', key: 'TROD' });
+  });
+
+  it('a project delete that times out is retried, and the retry finds it gone (live run: 52 items)', async () => {
+    const { h } = await loaded();
+    await drain(h);
+    let first = true;
+    h.site.failWhen = (q) => {
+      if (first && q.method === 'DELETE' && q.path.startsWith('/rest/api/3/project/')) {
+        first = false;
+        h.site.projects.clear();
+        return new AdminError('timeout', null, q.path);
+      }
+      return null;
+    };
+    await removeSample(h.deps, ADMIN);
+    const next = h.pushes.shift();
+    expect(await runSampleJob(h.deps, { body: { projectId: next?.body.projectId } })).toBe('requeued');
+    expect(h.pushes.at(-1)).toEqual({ body: { projectId: PROJECT }, delay: 15 });
+    expect((await drain(h)).at(-1)).toBe('ready');
+    expect(await sampleStatus(h.deps)).toEqual({ ok: true, state: 'removed', key: 'TROD' });
   });
 
   it('Remove refuses to delete a project holding items Trodden did not create', async () => {

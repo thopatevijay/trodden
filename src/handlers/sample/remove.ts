@@ -14,6 +14,8 @@ import type { RoundResult } from './seed';
  */
 
 export const REMOVE_ROUND_MS = 45_000;
+/** Wait before retrying a delete that timed out (the project delete runs on in Jira). */
+export const REMOVE_RETRY_S = 15;
 
 const order = (o: SampleObjectRow): number => OBJECT_KINDS.indexOf(o.kind as ObjectKind);
 
@@ -42,9 +44,12 @@ export async function removeRound(deps: SampleDeps, row: SampleRow): Promise<Rou
       await heartbeat(row.projectId, removed, deps.now(), deps.sql);
     }
   } catch (err: unknown) {
-    if (err instanceof AdminError && err.code === 'rate_limited') {
+    // Deletes are idempotent, so a 429 or a timeout just tries again. A project with ~50 items takes
+    // Jira longer than one call's timeout to delete; it finishes anyway, and the retry sees 404 (live run).
+    if (err instanceof AdminError && (err.code === 'rate_limited' || err.code === 'timeout')) {
       await heartbeat(row.projectId, removed, deps.now(), deps.sql);
-      await deps.push({ projectId: row.projectId }, Math.min(120, Math.max(5, err.retryAfter ?? 10)));
+      await deps.push({ projectId: row.projectId }, err.code === 'timeout' ? REMOVE_RETRY_S : Math.min(120, Math.max(5, err.retryAfter ?? 10)));
+      logEvent(deps, 'sample-seed', 'sample_remove_retry', { projectId: row.projectId, code: err.code });
       return 'requeued';
     }
     return failRemoval(deps, row, err instanceof AdminError ? err.code : 'other');

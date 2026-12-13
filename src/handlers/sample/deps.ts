@@ -44,7 +44,8 @@ export function forgePush(queue: Pick<Queue, 'push'> = new Queue({ key: SAMPLE_Q
 export function forgeSampleDeps(): SampleDeps {
   return {
     user: forgeAdminTransport('user'),
-    app: forgeAdminTransport('app'),
+    // The consumer has a 300 s budget: a project delete with ~50 items outlasts 10 s (live run).
+    app: forgeAdminTransport('app', 30_000),
     sql: {},
     push: forgePush(),
     migrate: () => ensureMigrated(),
