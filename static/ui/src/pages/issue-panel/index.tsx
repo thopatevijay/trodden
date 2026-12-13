@@ -86,13 +86,15 @@ function Main({ view }: { view: PanelView }) {
 
 function Shell({ badge, children }: { badge?: ReactNode; children: ReactNode }) {
   return (
-    <section className="ip" aria-labelledby="ip-title">
+    // The iframe is its own document, so it carries its own main landmark; the title stays an h2 because
+    // Jira's issue view owns the page's h1 (issue-panel.md, Accessibility).
+    <main className="ip" aria-labelledby="ip-title">
       <header className="ip-head">
         <h2 id="ip-title" className="ip-title">{t('issuePanel.title')}</h2>
         {badge}
       </header>
       {children}
-    </section>
+    </main>
   );
 }
 

@@ -383,7 +383,7 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 
 /* Issue panel (M2-12, docs/design/screens/issue-panel.md): the panel's own width drives the layout. */
 .badge-warning { background: var(--ds-background-warning, #FFF7D6); color: var(--ds-text-warning, #A54800); padding: 2px var(--ds-space-075, 6px); }
-.ip { container-type: inline-size; padding: var(--ds-space-200, 16px) 0; max-width: 760px; }
+.ip { container-type: inline-size; padding: var(--ds-space-200, 16px); max-width: 760px; box-sizing: border-box; }
 .ip-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--ds-space-100, 8px); margin: 0 0 var(--ds-space-150, 12px); }
 .ip-title { font: var(--ds-font-heading-small, 653 16px/20px ui-sans-serif, sans-serif); margin: 0; }
 .ip-h3 { font: var(--ds-font-heading-xsmall, 653 14px/16px ui-sans-serif, sans-serif); margin: var(--ds-space-150, 12px) 0 var(--ds-space-050, 4px); }
