@@ -50,6 +50,17 @@ describe('KillSwitchSection', () => {
     expect(document.activeElement).toBe(toggle());
   });
 
+  it('Esc cancels the confirm', async () => {
+    const { api, sets } = apiFor(ready(false));
+    render(<KillSwitchSection api={api} />);
+    await flush();
+    fireEvent.click(toggle());
+    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' });
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(sets).toEqual([]);
+    expect(document.activeElement).toBe(toggle());
+  });
+
   it('turning it off does not ask', async () => {
     const { api, sets } = apiFor(ready(true));
     render(<KillSwitchSection api={api} />);
