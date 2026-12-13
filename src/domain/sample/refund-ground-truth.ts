@@ -64,7 +64,7 @@ interface Slot {
 }
 
 /** mulberry32: a small seeded PRNG, so the same seed always gives the same truth. */
-function prng(seed: number): () => number {
+export function prng(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;

@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { t, type MessageKey } from '../../i18n/t';
+import { SimulateWork } from '../../screens/admin/sample/SimulateWork';
 import type { FailureReason, SampleApi, SampleError, SampleResponse, SampleStatus } from './sampleApi';
 
 /**
  * The admin page's sample workspace (docs/design/screens/admin.md, ADR-0021, M2-04): none,
  * seeding, ready, failed (resumable), removing, removed, and a previous install's sample. The
  * server decides every state; this only renders it and polls while work is running. "Simulate new
- * work" arrives with M3-05.
+ * work" (M3-05) is the ready state's primary action, polled while a batch runs.
  */
 
 export const POLL_MS = 2_000;
@@ -24,6 +25,8 @@ const ERROR_KEY: Readonly<Record<Exclude<SampleError['error'], 'not_found' | 'se
   no_free_key: 'admin.sample.error.noFreeKey',
   not_allowed: 'admin.sample.error.notAllowed',
   jira: 'admin.sample.error.jira',
+  no_version: 'admin.sample.error.noVersion',
+  not_ready: 'admin.sample.error.notReady',
 };
 
 const REASON_KEY: Readonly<Record<Exclude<FailureReason, 'foreign_items'>, MessageKey>> = {
@@ -33,7 +36,8 @@ const REASON_KEY: Readonly<Record<Exclude<FailureReason, 'foreign_items'>, Messa
   other: 'admin.sample.failed.reasonOther',
 };
 
-const running = (l: Load): boolean => l.kind === 'settingUp' || (l.kind === 'ready' && (l.status.state === 'seeding' || l.status.state === 'removing'));
+const simulating = (s: SampleStatus): boolean => s.state === 'ready' && s.simulation.available && s.simulation.batch?.state === 'running';
+const running = (l: Load): boolean => l.kind === 'settingUp' || (l.kind === 'ready' && (l.status.state === 'seeding' || l.status.state === 'removing' || simulating(l.status)));
 
 function toLoad(r: SampleResponse): Load {
   if (r.ok) return { kind: 'ready', status: r };
@@ -195,10 +199,13 @@ function Ready({ status, api, busy, act, confirm, setConfirm }: StateProps) {
           onCancel={() => setConfirm(null)}
         />
       ) : (
-        <Buttons>
-          <Btn label={t('admin.sample.open')} onClick={() => void api.openProject(status.key)} />
-          <Btn label={t('admin.sample.remove')} onClick={() => setConfirm('remove')} disabled={busy} />
-        </Buttons>
+        <>
+          <SimulateWork simulation={status.simulation} busy={busy} onSimulate={() => act(() => api.simulate())} />
+          <Buttons>
+            <Btn label={t('admin.sample.open')} onClick={() => void api.openProject(status.key)} />
+            <Btn label={t('admin.sample.remove')} onClick={() => setConfirm('remove')} disabled={busy || simulating(status)} />
+          </Buttons>
+        </>
       )}
     </>
   );

@@ -3,13 +3,17 @@ import { forgeAdminTransport, type AdminTransport } from '../../adapters/jira/ad
 import type { ClientOptions } from '../../adapters/sql/client';
 import { logLine, type LogFields } from '../../adapters/log';
 import { ensureMigrated, type MigrationState } from '../../adapters/sql/migrate';
+import { pushChecks } from '../consumers/conformance-check';
 
 /**
  * What the sample module needs from the outside, so tests can replay recorded Jira responses and
- * run the real SQL statements on SQLite. Queue bodies carry only `{ projectId }` (ADR-0005).
+ * run the real SQL statements on SQLite. Queue bodies carry only IDs:
+ * `{ projectId }`, or `{ projectId, batchSeed }` for a simulate batch (ADR-0005).
  */
 export interface SampleJob {
   readonly projectId: string;
+  /** Set only for a "Simulate new work" batch (M3-05): the batch's first seed index. */
+  readonly batchSeed?: number;
 }
 
 export interface SampleDeps {
@@ -19,6 +23,8 @@ export interface SampleDeps {
   readonly app: AdminTransport;
   readonly sql: ClientOptions;
   readonly push: (job: SampleJob, delaySeconds?: number) => Promise<void>;
+  /** Queues a resolved case's conformance check: `{ issueId }` on M3-03's `conformance` queue. */
+  readonly check: (issueId: string) => Promise<void>;
   readonly migrate: () => Promise<MigrationState>;
   readonly now: () => number;
   readonly log: (line: string) => void;
@@ -32,7 +38,7 @@ export const SAMPLE_QUEUE = 'sample-queue';
  */
 export function forgePush(queue: Pick<Queue, 'push'> = new Queue({ key: SAMPLE_QUEUE })): SampleDeps['push'] {
   return async (job, delaySeconds) => {
-    const body: SampleJob = { projectId: job.projectId };
+    const body: SampleJob = job.batchSeed === undefined ? { projectId: job.projectId } : { projectId: job.projectId, batchSeed: job.batchSeed };
     await queue.push({
       body: { ...body },
       concurrency: { key: `sample-${job.projectId}`, limit: 1 },
@@ -48,6 +54,7 @@ export function forgeSampleDeps(): SampleDeps {
     app: forgeAdminTransport('app', 30_000),
     sql: {},
     push: forgePush(),
+    check: (issueId) => pushChecks([issueId]),
     migrate: () => ensureMigrated({ source: 'sample' }),
     now: () => Date.now(),
     log: (line) => console.log(line),

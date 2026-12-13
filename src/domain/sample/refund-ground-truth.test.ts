@@ -56,7 +56,8 @@ describe('seed plan', () => {
     expect(demo).toMatchObject({ kind: 'refund', amount: 720, accountType: 'Enterprise', resolved: false });
     expect(demo?.steps.at(-1)?.activity).not.toBe('done');
     expect(planCase(DEMO_OTHER_INDEX)).toMatchObject({ kind: 'other', summary: 'Vendor payment exception', resolved: false });
-    expect(planCase(SAMPLE_TOTAL)).toBeNull();
+    expect(planCase(SAMPLE_TOTAL)).toMatchObject({ index: SAMPLE_TOTAL, kind: 'refund', resolved: true }); // simulated work (M3-05)
+    expect(planCase(1.5)).toBeNull();
     expect(planCase(-1)).toBeNull();
   });
 

@@ -380,3 +380,8 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .setting .muted { margin: 0; }
 .setting .confirm { margin-top: var(--ds-space-200, 16px); }
 .setting-saved { color: var(--ds-text-success, #4C6B1F); margin: var(--ds-space-100, 8px) 0 0; }
+
+/* "Simulate new work" (M3-05): the ready sample's primary action, its one-line help under it. */
+.simulate { margin: var(--ds-space-200, 16px) 0; }
+.simulate > .muted { margin: var(--ds-space-050, 4px) 0 0; }
+.simulate > .message { margin-bottom: var(--ds-space-150, 12px); }

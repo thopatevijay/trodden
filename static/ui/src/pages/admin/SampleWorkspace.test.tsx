@@ -23,6 +23,7 @@ function apiFor(status: SampleResponse | (() => Promise<SampleResponse>), overri
     resume: track('resume', never),
     remove: track('remove', never),
     adopt: track('adopt', never),
+    simulate: track('simulate', never),
     openProject: (key) => (calls.push(`open:${key}`), Promise.resolve()),
     ...overrides,
   };
@@ -79,7 +80,7 @@ describe('SampleWorkspace states (admin.md)', () => {
   });
 
   it('ready: count, key and the sample badge; Remove asks first and names the key', async () => {
-    const { container, calls } = await show({ ok: true, state: 'ready', key: 'TROD', cases: 50, workType: 'Refund over policy limit' });
+    const { container, calls } = await show({ ok: true, state: 'ready', key: 'TROD', cases: 50, workType: 'Refund over policy limit', simulation: { available: true, size: 10, skips: 6, batch: null } });
     expect(screen.getByText(t('admin.sample.ready', { workType: 'Refund over policy limit', key: 'TROD', count: 50 }), { exact: false })).toBeTruthy();
     expect(screen.getByText(t('common.sampleData'))).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: t('admin.sample.open') }));

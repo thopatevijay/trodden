@@ -568,11 +568,18 @@ Defined in: `screens/admin.md`
 | `admin.sample.ready` | {workType} ({key}): {count, plural, one {# case} other {# cases}} created. Fictional data. |
 | `admin.sample.open` | Open sample project |
 | `admin.sample.simulate` | Simulate new work |
-| `admin.sample.simulateHelp` | Resolves {count, plural, one {# new sample case} other {# new sample cases}}, some skipping a step, and checks them against the approved version. |
+| `admin.sample.simulateHelp` | Resolves {count, plural, one {# new sample refund} other {# new sample refunds}}; {skips, number} of them skip the legal check. Each one is then checked against the approved version. |
 | `admin.sample.simulateNeedsApproval` | Approve v1 of the sample procedure first. New work is only checked against an approved version. |
 | `admin.sample.simulating` | Resolving new sample cases: {done, number} of {total, number} |
 | `admin.sample.simulated` | {count, plural, one {# sample case} other {# sample cases}} resolved and queued for checking. |
 | `admin.sample.simulatedLink` | View drift |
+| `admin.sample.simulateProgressLabel` | Simulated work progress |
+| `admin.sample.simulateResume` | Resume simulating |
+| `admin.sample.simulateFailed.title` | Simulating new work stopped |
+| `admin.sample.simulateFailed.body` | Stopped at {done, number} of {total, number}: {reason} |
+| `admin.sample.simulateFailed.stalled` | Trodden stopped hearing from the job that resolves the new cases. |
+| `admin.sample.error.noVersion` | Approve v1 of the sample procedure first. New work is only checked against an approved version. |
+| `admin.sample.error.notReady` | The sample isn't ready. Reload to see where it is. |
 | `admin.sample.remove` | Remove sample |
 | `admin.sample.removeConfirm.title` | Remove the sample? |
 | `admin.sample.removeConfirm.body` | This deletes project {key}, its fields' sample values and its procedure. Other projects are not touched. |

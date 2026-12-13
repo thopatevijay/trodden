@@ -9,6 +9,9 @@ import {
   setCaseIssue,
   setStepsDone,
   transitionSample,
+  batchProgress,
+  getBatch,
+  transitionBatch,
   type SampleCaseRow,
   type SampleRow,
 } from '../../adapters/sql/sample';
@@ -39,6 +42,10 @@ interface Round {
   /** Cases this round created or moved; a round that moves nothing fails instead of looping. */
   moved: number;
   found: Promise<Map<number, FoundSampleIssue>> | null;
+  /** Records progress (cases complete) and liveness. */
+  readonly progress: (done: number) => Promise<void>;
+  /** Called once a case is complete, before it is marked done (M3-05: queue its conformance check). */
+  readonly onComplete: (issueId: string) => Promise<void>;
 }
 
 const outOfTime = (r: Round): boolean => r.deps.now() > r.deadline;
@@ -115,9 +122,10 @@ async function seedCase(r: Round, spec: CaseSpec, c: SampleCaseRow | undefined):
     await setStepsDone(row.projectId, spec.index, stepsDone, deps.sql);
   }
   if (!isComplete(spec, stepsDone)) return false;
+  await r.onComplete(ready.issueId);
   await markCaseDone(row.projectId, spec.index, deps.now(), deps.sql);
   r.done++;
-  await heartbeat(row.projectId, r.done, deps.now(), deps.sql);
+  await r.progress(r.done);
   return true;
 }
 
@@ -147,22 +155,34 @@ async function fail(deps: SampleDeps, row: SampleRow, code: string): Promise<Rou
   return 'failed';
 }
 
+/** Walks the pending seed indexes with bounded concurrency until done or out of time. */
+async function walk(r: Round, pending: readonly number[], cases: ReadonlyMap<number, SampleCaseRow>): Promise<void> {
+  await pool(pending, SEED_CONCURRENCY, async (i) => {
+    const spec = planCase(i);
+    if (spec !== null && !outOfTime(r)) await seedCase(r, spec, cases.get(i));
+  });
+}
+
+const retryDelay = (err: AdminError): number => Math.min(MAX_RETRY_DELAY_S, Math.max(5, err.retryAfter ?? 10));
+
+function newRound(deps: SampleDeps, row: SampleRow, schema: SampleSchema, done: number, hooks: Pick<Round, 'progress' | 'onComplete'>): Round {
+  return { deps, row, schema, deadline: deps.now() + SEED_ROUND_MS, done, moved: 0, found: null, ...hooks };
+}
+
 /** One round for a sample in `seeding`. Errors become a resumable `failed`; a 429 requeues with a delay. */
 export async function seedRound(deps: SampleDeps, row: SampleRow): Promise<RoundResult> {
   const schema = parseSampleSchema(row.schemaJson === null ? null : (JSON.parse(row.schemaJson) as unknown));
   if (schema === null) return fail(deps, row, 'other');
   const cases = new Map((await listCases(row.projectId, deps.sql)).map((c) => [c.seedIndex, c]));
-  const r: Round = { deps, row, schema, deadline: deps.now() + SEED_ROUND_MS, done: [...cases.values()].filter((c) => c.done).length, moved: 0, found: null };
+  const done = [...cases.values()].filter((c) => c.done && c.seedIndex < row.total).length;
+  const r = newRound(deps, row, schema, done, { progress: (n) => heartbeat(row.projectId, n, deps.now(), deps.sql), onComplete: () => Promise.resolve() });
   const pending = Array.from({ length: row.total }, (_, i) => i).filter((i) => cases.get(i)?.done !== true);
   try {
-    await pool(pending, SEED_CONCURRENCY, async (i) => {
-      const spec = planCase(i);
-      if (spec !== null && !outOfTime(r)) await seedCase(r, spec, cases.get(i));
-    });
+    await walk(r, pending, cases);
   } catch (err: unknown) {
     if (err instanceof AdminError && err.code === 'rate_limited') {
       await heartbeat(row.projectId, r.done, deps.now(), deps.sql);
-      await deps.push({ projectId: row.projectId }, Math.min(MAX_RETRY_DELAY_S, Math.max(5, err.retryAfter ?? 10)));
+      await deps.push({ projectId: row.projectId }, retryDelay(err));
       logEvent(deps, 'sample-seed', 'sample_seed_rate_limited', { projectId: row.projectId, delaySec: err.retryAfter ?? undefined });
       return 'requeued';
     }
@@ -176,5 +196,46 @@ export async function seedRound(deps: SampleDeps, row: SampleRow): Promise<Round
   if (r.moved === 0) return fail(deps, row, 'stalled');
   await heartbeat(row.projectId, r.done, deps.now(), deps.sql);
   await deps.push({ projectId: row.projectId });
+  return 'requeued';
+}
+
+/** Ends a simulate batch as `failed` (resumable by the next click). */
+async function failBatch(deps: SampleDeps, row: SampleRow, batchSeed: number, code: string): Promise<RoundResult> {
+  await transitionBatch(row.projectId, batchSeed, 'running', 'failed', deps.now(), code, deps.sql);
+  logEvent(deps, 'sample-seed', 'sample_simulate_failed', { projectId: row.projectId, code });
+  return 'failed';
+}
+
+/**
+ * One round of a "Simulate new work" batch (M3-05) on a `ready` sample: the batch's seed indexes go
+ * through the same claims as seeding (resumable, never twice per index), and each case's `{ issueId }`
+ * is queued for its conformance check as soon as it resolves. The job carries `{ projectId, batchSeed }`.
+ */
+export async function simulateRound(deps: SampleDeps, row: SampleRow, batchSeed: number): Promise<RoundResult> {
+  const batch = await getBatch(row.projectId, batchSeed, deps.sql);
+  if (batch === null || batch.state !== 'running' || row.state !== 'ready') return 'skipped';
+  const schema = parseSampleSchema(row.schemaJson === null ? null : (JSON.parse(row.schemaJson) as unknown));
+  if (schema === null) return failBatch(deps, row, batchSeed, 'other');
+  const indexes = Array.from({ length: batch.size }, (_, i) => batchSeed + i);
+  const cases = new Map((await listCases(row.projectId, deps.sql)).filter((c) => indexes.includes(c.seedIndex)).map((c) => [c.seedIndex, c]));
+  const progress = (n: number): Promise<void> => batchProgress(row.projectId, batchSeed, n, deps.now(), deps.sql);
+  const r = newRound(deps, row, schema, [...cases.values()].filter((c) => c.done).length, { progress, onComplete: (issueId) => deps.check(issueId) });
+  try {
+    await walk(r, indexes.filter((i) => cases.get(i)?.done !== true), cases);
+  } catch (err: unknown) {
+    if (!(err instanceof AdminError && err.code === 'rate_limited')) return failBatch(deps, row, batchSeed, err instanceof AdminError ? err.code : 'other');
+    await progress(r.done);
+    await deps.push({ projectId: row.projectId, batchSeed }, retryDelay(err));
+    logEvent(deps, 'sample-seed', 'sample_simulate_rate_limited', { projectId: row.projectId, delaySec: err.retryAfter ?? undefined });
+    return 'requeued';
+  }
+  logEvent(deps, 'sample-seed', 'sample_simulate_round', { projectId: row.projectId, cases: r.done, count: batch.size });
+  await progress(r.done);
+  if (r.done >= batch.size) {
+    await transitionBatch(row.projectId, batchSeed, 'running', 'done', deps.now(), null, deps.sql);
+    return 'ready';
+  }
+  if (r.moved === 0) return failBatch(deps, row, batchSeed, 'stalled');
+  await deps.push({ projectId: row.projectId, batchSeed });
   return 'requeued';
 }

@@ -7,11 +7,16 @@ export type SampleStatus =
   | { ok: true; state: 'none' }
   | { ok: true; state: 'previous'; key: string; canAdopt: boolean }
   | { ok: true; state: 'seeding' | 'removing'; key: string; done: number; total: number }
-  | { ok: true; state: 'ready'; key: string; cases: number; workType: string }
+  | { ok: true; state: 'ready'; key: string; cases: number; workType: string; simulation: SimulationView }
   | { ok: true; state: 'failed'; key: string; done: number; total: number; reason: FailureReason; during: 'seeding' | 'removing' }
   | { ok: true; state: 'removed'; key: string };
 
-export type SampleError = { ok: false; error: 'not_found' | 'setting_up' | 'exists' | 'no_free_key' | 'not_allowed' | 'jira' };
+/** "Simulate new work" (M3-05): unavailable before v1 is approved; otherwise the newest batch, if any. */
+export type SimulationView =
+  | { available: false; reason: 'no_version' }
+  | { available: true; size: number; skips: number; batch: { state: 'running' | 'done' | 'failed'; done: number; total: number; failed: FailureReason | null } | null };
+
+export type SampleError = { ok: false; error: 'not_found' | 'setting_up' | 'exists' | 'no_free_key' | 'not_allowed' | 'jira' | 'not_ready' | 'no_version' };
 export type SampleResponse = SampleStatus | SampleError;
 
 export interface SampleApi {
@@ -20,6 +25,7 @@ export interface SampleApi {
   resume(): Promise<SampleResponse>;
   remove(): Promise<SampleResponse>;
   adopt(): Promise<SampleResponse>;
+  simulate(): Promise<SampleResponse>;
   openProject(key: string): Promise<void>;
 }
 
@@ -32,5 +38,6 @@ export const bridgeSampleApi: SampleApi = {
   resume: call('sample.resume'),
   remove: call('sample.remove'),
   adopt: call('sample.adopt'),
+  simulate: call('sample.simulate'),
   openProject: (key) => router.navigate(`/browse/${encodeURIComponent(key)}`),
 };

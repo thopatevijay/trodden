@@ -42,7 +42,7 @@ describe('sample-seed consumer', () => {
     const { h, schema } = await loaded();
     const results = await drain(h);
     expect(results.at(-1)).toBe('ready');
-    expect(await sampleStatus(h.deps)).toEqual({ ok: true, state: 'ready', key: 'TROD', cases: 50, workType: 'Refund over policy limit' });
+    expect(await sampleStatus(h.deps)).toEqual({ ok: true, state: 'ready', key: 'TROD', cases: 50, workType: 'Refund over policy limit', simulation: { available: false, reason: 'no_version' } });
     // The Validation Gate greps the Forge log for "sample-seed"; lines carry IDs and counts only.
     expect(h.logs.filter((l) => l.includes('"step":"sample-seed"')).length).toBeGreaterThan(0);
     expect(h.logs.join('\n')).not.toMatch(/Refund over policy|Vendor payment/);
