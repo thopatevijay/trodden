@@ -50,17 +50,23 @@ def ticket_needs(tid: str) -> list[str]:
     sys.exit(2)
 
 
-def env_path() -> Path:
-    """The checkout's .env; in a git worktree without one, the main checkout's (never read here, only sourced by bash)."""
-    local = ROOT / ".env"
+def env_path(root: Path = ROOT) -> Path:
+    """The .env to load: this checkout's, else the main worktree's (BL-01, M2-10).
+
+    A linked git worktree has no .env of its own, so every credential would read MISSING there.
+    `git rev-parse --git-common-dir` names the main checkout's .git; its parent holds the .env.
+    Only the path is resolved here: the file is never read or printed by this script.
+    """
+    local = root / ".env"
     if local.exists():
         return local
-    try:
-        common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT,
-                                capture_output=True, text=True, timeout=10).stdout.strip()
-    except (OSError, subprocess.SubprocessError):
-        return local
-    return Path(common).parent / ".env" if common else local
+    common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                            cwd=root, capture_output=True, text=True).stdout.strip()
+    if common:
+        main = Path(common).parent / ".env"
+        if main.exists():
+            return main
+    return local
 
 
 def check(entry: dict) -> bool:
