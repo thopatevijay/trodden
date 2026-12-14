@@ -367,6 +367,41 @@ export const MIGRATIONS: readonly Migration[] = [
       ')',
     ]),
   },
+  {
+    // Comment suggestions (M3-08, ADR-0026): one write-once row per run beside run_result, like run_label.
+    // IDs and offsets only, never comment text. outcome: 'llm' | 'fallback:<reason>'.
+    id: 'v020_run_suggestion',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS run_suggestion (',
+      'run_id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'suggestions_json JSON NOT NULL,',
+      'outcome VARCHAR(48) NOT NULL,',
+      'sampled INT NOT NULL,',
+      'created_at BIGINT NOT NULL',
+      ')',
+    ]),
+  },
+  {
+    // The owner's decision per suggestion, one item per call (M3-08); append-only, the latest per item
+    // wins. Only an accept stores text: the quote (at most 280 characters) and its source IDs.
+    id: 'v021_suggestion_decision',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS suggestion_decision (',
+      'id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'idem_key VARCHAR(191) NOT NULL,',
+      'run_id VARCHAR(64) NOT NULL,',
+      'item_idx INT NOT NULL,',
+      "action ENUM('accept','reject','undo') NOT NULL,",
+      'quote VARCHAR(280) NULL,',
+      'sources_json JSON NULL,',
+      'decided_by VARCHAR(128) NOT NULL,',
+      "role ENUM('owner','admin') NOT NULL,",
+      'created_at BIGINT NOT NULL,',
+      'CONSTRAINT uq_suggestion_decision_idem UNIQUE (idem_key),',
+      'INDEX idx_suggestion_decision_run (run_id)',
+      ')',
+    ]),
+  },
 ];
 
 /** The subset of `MigrationRunner` this module uses; lets tests pass a fake. */

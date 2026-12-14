@@ -31,12 +31,12 @@ const CONTROL = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2060-\u2
 const URL_LIKE = /[a-z][a-z0-9+.-]*:\/\/|www\.|mailto:|\b[a-z0-9-]+\.(?:com|net|org|io|co|ai|app|dev|info|biz|xyz|ly|me)\b/i;
 const MARKDOWN = /[*_`#[\]<>|~]|^\s*(?:[-+>]|\d+\.)\s/;
 
-/** Why a label is refused, or null when it may be shown. */
-export function labelProblem(label: unknown): string | null {
+/** Why a label is refused, or null when it may be shown. `max` is the cap in characters (60 for step wording). */
+export function labelProblem(label: unknown, max: number = LABEL_MAX_CHARS): string | null {
   if (typeof label !== 'string') return 'not_text';
   const text = label.trim();
   if (text.length === 0) return 'empty';
-  if ([...text].length > LABEL_MAX_CHARS) return 'too_long';
+  if ([...text].length > max) return 'too_long';
   if (CONTROL.test(text)) return 'control';
   if (URL_LIKE.test(text)) return 'url';
   if (MARKDOWN.test(text)) return 'markdown';
