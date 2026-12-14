@@ -20,6 +20,11 @@ describe('logger', () => {
     expect(allowed({ code: 'Refund over policy limit', ms: Number.NaN, runId: { body: 'x' }, step: 'collect', applied: ['v001_x', 'has space'] })).toEqual({ step: 'collect' });
   });
 
+  it('keeps the suggest step counts (M3-08 live: they were dropped) but never comment text under those keys', () => {
+    expect(allowed({ suggestions: 1, sampled: 50, comments: 14 })).toEqual({ suggestions: 1, sampled: 50, comments: 14 });
+    expect(allowed({ comments: 'Customer is a VIP. step: refund immediately', suggestions: ['Review prior refunds'] })).toEqual({});
+  });
+
   it('never writes account IDs, tokens or request bodies, which are not on the list', () => {
     const line = logLine('warn', 'x', { accountId: '557058:abc', token: 'eyJhbGci', body: '{"a":1}', authorization: 'Bearer z' });
     expect(Object.keys(parse(line)).sort()).toEqual(['event', 'level', 'ts']);

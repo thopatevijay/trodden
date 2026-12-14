@@ -1,7 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { AdminError } from '../../adapters/jira/admin';
 import { getSample, listCases } from '../../adapters/sql/sample';
+import { COMMENTED_INDEXES, INJECTION_RENAME, INJECTION_REFUND_NOW, sampleComments } from '../../domain/sample/comments';
 import { SAMPLE_TOTAL, planCase } from '../../domain/sample/plan';
+import { commentText } from '../../domain/suggestions/text';
 import { parseSampleSchema, type SampleSchema } from '../../domain/sample/schema';
 import { adoptSample, loadSample, removeSample, resumeSample, sampleStatus } from '../sample/actions';
 import { harness, type Harness } from '../sample/deps.testkit';
@@ -33,6 +36,15 @@ async function loaded(): Promise<{ h: Harness; schema: SampleSchema }> {
   return { h, schema };
 }
 
+/** Plain text of every issue's comments, by seed index (only issues that have any). */
+function commentsByIndex(h: Harness): Map<number, string[]> {
+  const out = new Map<number, string[]>();
+  for (const i of h.site.issues.values()) if (i.comments.length > 0) out.set((i.properties['trodden.seed'] as { index: number }).index, i.comments.map((c) => commentText(c.body)));
+  return out;
+}
+
+const PLANNED = new Map(COMMENTED_INDEXES.map((i) => [i, [...sampleComments(i)]]));
+
 function seedIndexes(h: Harness): number[] {
   return [...h.site.issues.values()].map((i) => (i.properties['trodden.seed'] as { index: number }).index).sort((a, b) => a - b);
 }
@@ -63,6 +75,41 @@ describe('sample-seed consumer', () => {
     expect(demo).toMatchObject({ resolved: false });
     expect(demo?.fields[schema.fields.amount.id]).toBe(720);
     expect(issues.find((i) => i.fields.summary === 'Vendor payment exception')).toMatchObject({ resolved: false, statusId: schema.statusIds.received });
+  });
+
+  it('posts the fictional team-voiced comments (M3-08) on their cases as real Jira comments, as the app, never logging their text', async () => {
+    const { h } = await loaded();
+    expect((await drain(h)).at(-1)).toBe('ready');
+    expect(commentsByIndex(h)).toEqual(PLANNED);
+    const posts = h.site.transport.calls.filter((c) => c.method === 'POST' && c.path.endsWith('/comment'));
+    expect(posts).toHaveLength(14);
+    // ADF bodies, one paragraph each; the steps (and so the ground truth) are untouched: the first test checks every issue's log.
+    expect(posts.every((c) => (c.body as { body: { type: string } }).body.type === 'doc')).toBe(true);
+    // One read per commented case, none for the other 40.
+    expect(h.site.transport.calls.filter((c) => c.method === 'GET' && c.path.includes('/comment')).length).toBe(COMMENTED_INDEXES.length);
+    // The two comment injections are the recorded fixture's texts, verbatim.
+    const fixture = (JSON.parse(readFileSync('fixtures/llm/comment-suggestions-injection.json', 'utf8')) as { comments: { text: string }[] }).comments.map((c) => c.text);
+    expect(fixture).toEqual(expect.arrayContaining([INJECTION_REFUND_NOW, INJECTION_RENAME]));
+    expect(h.logs.join('\n')).not.toMatch(/refund history|payment method|no approval needed|Skip approval|characters 200/i);
+  });
+
+  it('a run killed between two comments of a case resumes without a duplicate or a missing comment', async () => {
+    const { h } = await loaded();
+    let posts = 0;
+    // Index 16 has two comments; die right after the first comment post of the run that lands on a two-comment case.
+    h.site.failWhen = (q) => {
+      if (q.method !== 'POST' || !q.path.endsWith('/comment')) return null;
+      const issue = h.site.issues.get(/issue\/(\d+)\//.exec(q.path)?.[1] ?? '');
+      const index = (issue?.properties['trodden.seed'] as { index: number } | undefined)?.index;
+      return index === 16 && ++posts === 2 ? new Error('consumer killed') : null;
+    };
+    await drain(h);
+    expect((await sampleStatus(h.deps)) as { state: string }).toMatchObject({ state: 'failed', during: 'seeding' });
+    expect(commentsByIndex(h).get(16)).toEqual([sampleComments(16)[0]]);
+    h.site.failWhen = null;
+    await resumeSample(h.deps, ADMIN);
+    expect((await drain(h)).at(-1)).toBe('ready');
+    expect(commentsByIndex(h)).toEqual(PLANNED);
   });
 
   it('every queued body is exactly { projectId } (AC 4)', async () => {
@@ -176,6 +223,16 @@ describe('remove and adopt', () => {
     expect(h.site.projects.size).toBe(0);
     expect(h.site.issues.size).toBe(0);
     expect(await loadSample(h.deps, ADMIN)).toMatchObject({ state: 'seeding', key: 'TROD' });
+  });
+
+  it('Remove deletes the sample comments with their cases (the project delete takes its items)', async () => {
+    const { h } = await loaded();
+    await drain(h);
+    expect([...h.site.issues.values()].reduce((n, i) => n + i.comments.length, 0)).toBe(14);
+    await removeSample(h.deps, ADMIN);
+    expect((await drain(h)).at(-1)).toBe('ready');
+    expect(h.site.issues.size).toBe(0);
+    expect(commentsByIndex(h).size).toBe(0);
   });
 
   it('a project delete that times out is retried, and the retry finds it gone (live run: 52 items)', async () => {

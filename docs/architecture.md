@@ -133,6 +133,7 @@ Schema v1 is created by the append-only migrations in `src/adapters/sql/migratio
 - **IDs.** Jira IDs are `VARCHAR(32)`, app IDs `VARCHAR(64)`, Atlassian account IDs `VARCHAR(128)`; there are no email or name columns.
 - **Times** are epoch milliseconds.
 - **Indexes:** `run(procedure_id)`, `run(created_at)`, `version(twg_status)`, `conformance_check(procedure_id, resolved_at)` and `audit(kind, created_at)`.
+- **Agent reads.** An `agent_read` audit row keeps `surface` and `issueId` in `data_json`, not in columns. The issue panel's "latest agent read" query (`PANEL_SQL` in `src/adapters/sql/panel.ts`) filters `kind = 'agent_read'` over `audit(kind, created_at)` and matches the issue in JSON. There is no index on the issue: at the M2 gate `panel.get` measured p95 541 ms (target ≤ 2 s, `docs/evidence/m2-gate.md`). Add an `issue_id` column and index only if a measured query is slow (BL-01).
 
 KVS holds the per-install daily LLM token counter (updated in a KVS transaction), settings (kill switch, show names, drift k/N) and the discovery concurrency lease. Idempotency records are the UNIQUE keys above; there is no separate outbox table, because the hourly reconciler finds approved versions whose `twg_status` is not `done`.
 
@@ -191,6 +192,7 @@ KVS holds the per-install daily LLM token counter (updated in a KVS transaction)
 - **Delivery ([ADR-0016](adr/0016-ci-and-deploy.md)):**
   - Production deploys run only from `main` (`scripts/deploy-guard.sh`), so code reaches production only after its PR merges. A ticket or gate that must prove itself in production (M1-03, the M1–M3 gates) runs in this order: merge with the development proof, deploy production from `main` with `deploy.yml`, then land the production evidence in a follow-up PR before the issue closes.
   - A scope or egress change makes a Forge **major** version. `forge deploy --non-interactive` refuses it without `--approve MAJOR_VERSION_RULE`: `deploy.yml` passes it on development automatically and takes an `approve_major` input (default off) for staging and production. Every installed site's admin must then accept the upgrade, so a judge would keep the old version: the final production scopes are settled before the first judge install (M4-01) and no major version ships after the 22 Dec freeze ([ADR-0011](adr/0011-authorization.md)).
+  - **Per-installation owner steps.** Three steps can't be scripted and repeat on every fresh install, including every gate's clean-state install: Expose tools for `rovo:mcp` (P-15; it is off again after each reinstall), MCP client OAuth (P-16; once per app ID, so usually not again) and the Teamwork Graph connection (P-17; "Not connected" is acceptable at a gate). The M3 and M4 gates list P-15 and P-16 in `needs:`; a gate waits for the owner at that step, so gates are scheduled when the owner is present. The judges' guide (M4-01) repeats them for a judge's install. After `forge install`, the `installed` lifecycle event (and its migrations) arrives about 45–65 s later (`docs/evidence/m2-gate.md`) (BL-01).
 
 ## 10. Agent architecture
 

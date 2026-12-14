@@ -28,6 +28,22 @@ export async function setShowNames(id: ProcedureId, showNames: boolean, store: K
 }
 
 /**
+ * "Suggest from comments" (M3-08, ADR-0020, ADR-0026): per procedure, off by default, under its own key
+ * `settings:procedure:<procedureId>:comments` so it never overwrites the display settings above.
+ */
+export const suggestSettingKey = (id: ProcedureId): string => `${procedureSettingsKey(id)}:comments`;
+
+export async function getSuggestFromComments(id: ProcedureId, store: KeyValueStore = forgeKvs): Promise<boolean> {
+  const v = await store.get<{ on?: unknown }>(suggestSettingKey(id));
+  return v?.on === true;
+}
+
+export async function setSuggestFromComments(id: ProcedureId, on: boolean, store: KeyValueStore = forgeKvs): Promise<boolean> {
+  await store.set(suggestSettingKey(id), { on });
+  return on;
+}
+
+/**
  * The daily LLM token counter (ADR-0013, ADR-0015): `llm:tokens:<YYYY-MM-DD>`, UTC day. The one
  * definition of the key: M2-06 writes it (in its KVS transaction) and the health panel reads it
  * (BL-01 7649328500: no `llm-tokens:` variant).
