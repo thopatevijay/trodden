@@ -1,0 +1,402 @@
+/**
+ * The points report (M3-11, ADR-0020): turns `forge logs` output into points per flow, the latency
+ * SLO timings and the scaling arithmetic, and checks that ADR-0020's Measured section reproduces
+ * from the JSON. Pure: the CLI (`points-report.mjs`) does the file I/O.
+ *
+ * Input lines are the app's allow-listed JSON log lines (`src/adapters/log`), wherever they sit in a
+ * `forge logs` line: `jira_call` (one per Jira call, `src/adapters/jira/points.ts`), `collect` (cases),
+ * `label` (`wallMs`: run created → drafted), `conformance` (`lagMs`: resolved → verdict) and
+ * `reconcile` (`enqueued`, `procedures`). Points are derived (no points header exists, M0-03) in two
+ * readings: `lean` and `authors` (embedded user objects at 2 points). The headline is `authors`.
+ */
+
+export type Reading = 'lean' | 'authors';
+export const READINGS: readonly Reading[] = ['lean', 'authors'];
+
+export const FLOW_NAMES = ['discovery50', 'discovery500Off', 'discovery500On', 'conformance', 'reconciler0', 'reconciler20', 'agentRead'] as const;
+export type FlowName = (typeof FLOW_NAMES)[number];
+/** Flows the JSON must have for a complete run; `discovery500On` may equal Off when no comments are fetched. */
+export const REQUIRED_FLOWS: readonly FlowName[] = ['discovery50', 'discovery500Off', 'conformance', 'reconciler0', 'reconciler20', 'agentRead'];
+
+export interface Call {
+  readonly ts: string;
+  readonly runId: string;
+  readonly flow: string;
+  readonly endpoint: string;
+  readonly httpStatus: number;
+  readonly objects: number;
+  readonly lean: number;
+  readonly authors: number;
+  readonly pointsHeader: boolean;
+}
+
+type Event = Readonly<Record<string, unknown>>;
+
+const num = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const str = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
+
+/** Every JSON log line in the text, wherever it starts in its line; other lines are skipped. */
+export function parseLog(text: string): { calls: Call[]; events: Event[] } {
+  const calls: Call[] = [];
+  const events: Event[] = [];
+  for (const line of text.split('\n')) {
+    const at = line.indexOf('{');
+    if (at < 0) continue;
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(line.slice(at));
+    } catch {
+      continue;
+    }
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) continue;
+    const e = parsed as Event;
+    if (str(e.event) === null) continue;
+    if (e.event !== 'jira_call') {
+      events.push(e);
+      continue;
+    }
+    const runId = str(e.runId);
+    const flow = str(e.flow);
+    const lean = num(e.points);
+    const authors = num(e.pointsAuthors);
+    if (runId === null || flow === null || lean === null || authors === null) continue;
+    calls.push({ ts: str(e.ts) ?? '', runId, flow, endpoint: str(e.endpoint) ?? 'other', httpStatus: num(e.httpStatus) ?? 0, objects: num(e.objects) ?? 0, lean, authors, pointsHeader: e.pointsHeader === true });
+  }
+  return { calls, events };
+}
+
+export interface RunTotals {
+  readonly runId: string;
+  readonly flow: string;
+  readonly calls: number;
+  readonly objects: number;
+  readonly points: Readonly<Record<Reading, number>>;
+  readonly byEndpoint: Readonly<Record<string, { calls: number; objects: number; lean: number; authors: number }>>;
+  readonly commentCalls: number;
+  readonly permissionCalls: number;
+  readonly cases: number | null;
+  readonly wallMs: number | null;
+  readonly lagMs: number | null;
+  readonly enqueued: number | null;
+  readonly procedures: number | null;
+  readonly outcome: string | null;
+}
+
+/** Totals per runId, joined with that run's own events (cases, wall time, lag, reconciler counts). */
+export function runTotals(calls: readonly Call[], events: readonly Event[]): RunTotals[] {
+  const byRun = new Map<string, Call[]>();
+  for (const c of calls) byRun.set(c.runId, [...(byRun.get(c.runId) ?? []), c]);
+  const eventsOf = (runId: string, name: string): Event[] => events.filter((e) => e.runId === runId && e.event === name);
+  return [...byRun].map(([runId, cs]) => {
+    const byEndpoint: Record<string, { calls: number; objects: number; lean: number; authors: number }> = {};
+    for (const c of cs) {
+      const e = (byEndpoint[c.endpoint] ??= { calls: 0, objects: 0, lean: 0, authors: 0 });
+      e.calls++;
+      e.objects += c.objects;
+      e.lean += c.lean;
+      e.authors += c.authors;
+    }
+    const collect = eventsOf(runId, 'collect').find((e) => num(e.cases) !== null);
+    const drafted = eventsOf(runId, 'label').find((e) => e.outcome === 'drafted');
+    const check = eventsOf(runId, 'conformance').at(-1);
+    const reconcile = eventsOf(runId, 'reconcile').find((e) => e.sweep === 'conformance');
+    return {
+      runId,
+      flow: cs[0]?.flow ?? 'other',
+      calls: cs.length,
+      objects: cs.reduce((n, c) => n + c.objects, 0),
+      points: { lean: cs.reduce((n, c) => n + c.lean, 0), authors: cs.reduce((n, c) => n + c.authors, 0) },
+      byEndpoint,
+      commentCalls: cs.filter((c) => c.endpoint === 'search_comments' || c.endpoint === 'comments').length,
+      permissionCalls: cs.filter((c) => c.endpoint === 'permissions_check').length,
+      cases: num(collect?.cases),
+      wallMs: num(drafted?.wallMs),
+      lagMs: num(check?.lagMs),
+      enqueued: num(reconcile?.enqueued),
+      procedures: num(reconcile?.procedures),
+      outcome: str(check?.outcome) ?? str(drafted?.outcome) ?? null,
+    };
+  });
+}
+
+/** Which run measures which flow: explicit `labels` first, then by shape. */
+export function classify(runs: readonly RunTotals[], labels: Readonly<Partial<Record<FlowName, string>>> = {}): Partial<Record<FlowName, RunTotals>> {
+  const out: Partial<Record<FlowName, RunTotals>> = {};
+  const last = (pred: (r: RunTotals) => boolean): RunTotals | undefined => runs.filter(pred).at(-1);
+  const discovery = (r: RunTotals) => r.flow === 'discovery' && r.cases !== null;
+  const pick: Record<FlowName, () => RunTotals | undefined> = {
+    discovery50: () => last((r) => discovery(r) && (r.cases ?? 0) <= 100),
+    discovery500Off: () => last((r) => discovery(r) && (r.cases ?? 0) >= 400 && r.commentCalls === 0),
+    discovery500On: () => last((r) => discovery(r) && (r.cases ?? 0) >= 400 && r.commentCalls > 0),
+    conformance: () => last((r) => r.flow === 'conformance' && r.outcome === 'checked'),
+    reconciler0: () => last((r) => r.flow === 'reconciler' && r.enqueued === 0),
+    reconciler20: () =>
+      runs
+        .filter((r) => r.flow === 'reconciler' && (r.enqueued ?? 0) > 0)
+        .sort((a, b) => Math.abs((a.enqueued ?? 0) - 20) - Math.abs((b.enqueued ?? 0) - 20))
+        .at(0),
+    agentRead: () => last((r) => r.flow === 'agent' && r.permissionCalls > 0) ?? last((r) => r.flow === 'agent'),
+  };
+  for (const name of FLOW_NAMES) {
+    const id = labels[name];
+    const run = id === undefined ? pick[name]() : runs.find((r) => r.runId === id);
+    if (run !== undefined) out[name] = run;
+  }
+  return out;
+}
+
+export interface FlowPoints {
+  readonly runId: string;
+  readonly calls: number;
+  readonly objects: number;
+  readonly lean: number;
+  readonly authors: number;
+  readonly cases?: number;
+  readonly enqueued?: number;
+  readonly procedures?: number;
+  readonly commentCalls: number;
+  readonly permissionCalls: number;
+  readonly byEndpoint: RunTotals['byEndpoint'];
+}
+
+export interface Assumptions {
+  readonly budgetPerHour: number;
+  readonly proceduresPerSite: number;
+  readonly rediscoveriesPerProcedurePerMonth: number;
+  readonly daysPerMonth: number;
+  readonly checksPerSitePerDay: number;
+  readonly agentReadsPerSitePerDay: number;
+  readonly reconcilerPassesPerDay: number;
+  readonly peakFactor: number;
+}
+
+/** Architecture §1 load (≤ 20 procedures, monthly re-discovery, ≤ 1,000 agent reads) and M0-03's medium check rate. */
+export const DEFAULT_ASSUMPTIONS: Assumptions = {
+  budgetPerHour: 65_000,
+  proceduresPerSite: 20,
+  rediscoveriesPerProcedurePerMonth: 1,
+  daysPerMonth: 30,
+  checksPerSitePerDay: 240,
+  agentReadsPerSitePerDay: 1_000,
+  reconcilerPassesPerDay: 24,
+  peakFactor: 5,
+};
+
+export interface ReadingArithmetic {
+  readonly discoveryPerDay: number;
+  readonly checksPerDay: number;
+  readonly reconcilerPerDay: number;
+  readonly agentReadsPerDay: number;
+  readonly perSitePerDay: number;
+  readonly perSitePerHour: number;
+  readonly sitesEvenSpread: number;
+  readonly sitesPeakHour: number;
+  /** Active sites at which the per-tenant points tier is needed: the peak-hour figure. */
+  readonly tierNeededAt: number;
+}
+
+export type Arithmetic = Readonly<Record<Reading, ReadingArithmetic>>;
+
+type Flows = Partial<Record<FlowName, FlowPoints>>;
+
+const round1 = (n: number): number => Math.round(n * 10) / 10;
+
+/** Points per site per day and sites supported, from the measured flows. Deterministic (rounded once). */
+export function arithmetic(flows: Flows, a: Assumptions): Arithmetic {
+  const discovery = flows.discovery500On ?? flows.discovery500Off;
+  const need = (f: FlowPoints | undefined, name: string): FlowPoints => {
+    if (f === undefined) throw new Error(`arithmetic needs the ${name} flow`);
+    return f;
+  };
+  const d = need(discovery, 'discovery500');
+  const c = need(flows.conformance, 'conformance');
+  const r = need(flows.reconciler0, 'reconciler0');
+  const g = need(flows.agentRead, 'agentRead');
+  const per = (reading: Reading): ReadingArithmetic => {
+    const discoveryPerDay = Math.round(((a.proceduresPerSite * a.rediscoveriesPerProcedurePerMonth) / a.daysPerMonth) * d[reading]);
+    const checksPerDay = Math.round(a.checksPerSitePerDay * c[reading]);
+    const reconcilerPerDay = Math.round(a.reconcilerPassesPerDay * a.proceduresPerSite * (r[reading] / Math.max(1, r.procedures ?? 1)));
+    const agentReadsPerDay = Math.round(a.agentReadsPerSitePerDay * g[reading]);
+    const perSitePerDay = discoveryPerDay + checksPerDay + reconcilerPerDay + agentReadsPerDay;
+    const perSitePerHour = round1(perSitePerDay / 24);
+    const sitesEvenSpread = Math.floor(a.budgetPerHour / (perSitePerDay / 24));
+    const sitesPeakHour = Math.floor(a.budgetPerHour / ((perSitePerDay / 24) * a.peakFactor));
+    return { discoveryPerDay, checksPerDay, reconcilerPerDay, agentReadsPerDay, perSitePerDay, perSitePerHour, sitesEvenSpread, sitesPeakHour, tierNeededAt: sitesPeakHour };
+  };
+  return { lean: per('lean'), authors: per('authors') };
+}
+
+export interface Timings {
+  readonly discovery50Ms: number | null;
+  readonly discovery500Ms: number | null;
+  readonly resolveToVerdictMs: number | null;
+}
+
+export const SLO = { discovery500Ms: 5 * 60_000, resolveToVerdictMs: 2 * 60_000 } as const;
+
+export interface Report {
+  readonly v: 1;
+  readonly date: string;
+  readonly appVersion: string;
+  readonly pointsSource: 'derived' | 'header-seen';
+  readonly flows: Flows;
+  readonly timings: Timings;
+  readonly slo: { readonly discovery500: boolean | null; readonly resolveToVerdict: boolean | null };
+  readonly assumptions: Assumptions;
+  readonly arithmetic: Arithmetic;
+  readonly notes: readonly string[];
+}
+
+function flowPoints(r: RunTotals): FlowPoints {
+  return {
+    runId: r.runId,
+    calls: r.calls,
+    objects: r.objects,
+    lean: r.points.lean,
+    authors: r.points.authors,
+    ...(r.cases === null ? {} : { cases: r.cases }),
+    ...(r.enqueued === null ? {} : { enqueued: r.enqueued }),
+    ...(r.procedures === null ? {} : { procedures: r.procedures }),
+    commentCalls: r.commentCalls,
+    permissionCalls: r.permissionCalls,
+    byEndpoint: r.byEndpoint,
+  };
+}
+
+/** Builds the report, or the list of what the logs are missing for a complete run. */
+export function buildReport(text: string, opts: { appVersion: string; labels?: Partial<Record<FlowName, string>>; assumptions?: Assumptions }): { report: Report } | { missing: string[] } {
+  const { calls, events } = parseLog(text);
+  const picked = classify(runTotals(calls, events), opts.labels);
+  const missing: string[] = REQUIRED_FLOWS.filter((f) => picked[f] === undefined).map((f) => `flow ${f}`);
+  const d50 = picked.discovery50?.wallMs ?? null;
+  const d500 = picked.discovery500On?.wallMs ?? picked.discovery500Off?.wallMs ?? null;
+  const lag = picked.conformance?.lagMs ?? null;
+  if (d50 === null) missing.push('timing discovery50 (label drafted wallMs)');
+  if (d500 === null) missing.push('timing discovery500 (label drafted wallMs)');
+  if (opts.appVersion === '' || opts.appVersion === 'unknown') missing.push('app version (--app-version or TRODDEN_APP_VERSION)');
+  if (missing.length > 0) return { missing };
+  const flows: Flows = Object.fromEntries(Object.entries(picked).map(([k, r]) => [k, flowPoints(r)]));
+  const assumptions = opts.assumptions ?? DEFAULT_ASSUMPTIONS;
+  const notes = [
+    'Points are derived (1 per call + 1 per object + 2 per user object), not observed: Jira sends no points header (M0-03).',
+    'Cross-tenant figures are arithmetic from one dev site, not a multi-site measurement.',
+    ...(picked.discovery500On === undefined ? ['No discovery fetched comments (suggestions on = off): M3-08 comment sampling had not landed.'] : []),
+  ];
+  return {
+    report: {
+      v: 1,
+      date: (calls[0]?.ts ?? '').slice(0, 10),
+      appVersion: opts.appVersion,
+      pointsSource: calls.some((c) => c.pointsHeader) ? 'header-seen' : 'derived',
+      flows,
+      timings: { discovery50Ms: d50, discovery500Ms: d500, resolveToVerdictMs: lag },
+      slo: { discovery500: d500 === null ? null : d500 <= SLO.discovery500Ms, resolveToVerdict: lag === null ? null : lag <= SLO.resolveToVerdictMs },
+      assumptions,
+      arithmetic: arithmetic(flows, assumptions),
+      notes,
+    },
+  };
+}
+
+const fmt = (n: number): string => n.toLocaleString('en-US');
+const secs = (ms: number | null): string => (ms === null ? 'n/a' : `${round1(ms / 1000)} s`);
+
+/** The ADR-0020 "Measured" tables; `--check` requires every line of it in the ADR, verbatim. */
+export function measuredMarkdown(r: Report): string[] {
+  const label: Record<FlowName, string> = {
+    discovery50: 'Discovery, 50 sample cases',
+    discovery500Off: 'Discovery, 500 load cases, suggestions off',
+    discovery500On: 'Discovery, 500 load cases, suggestions on',
+    conformance: 'One conformance check',
+    reconciler0: 'Reconciler pass, 0 missing checks',
+    reconciler20: 'Reconciler pass, missing checks enqueued',
+    agentRead: 'One agent read (with the permission call)',
+  };
+  const flows = FLOW_NAMES.flatMap((f) => {
+    const p = r.flows[f];
+    return p === undefined ? [] : [`| ${label[f]} | ${fmt(p.calls)} | ${fmt(p.objects)} | ${fmt(p.lean)} | ${fmt(p.authors)} |`];
+  });
+  const a = r.arithmetic;
+  const row = (name: string, k: keyof ReadingArithmetic) => `| ${name} | ${fmt(a.lean[k])} | ${fmt(a.authors[k])} |`;
+  return [
+    '| Flow | Jira calls | Objects | Points, lean | Points, with authors |',
+    '|---|---|---|---|---|',
+    ...flows,
+    '',
+    '| Per site per day | lean | with authors |',
+    '|---|---|---|',
+    row('Discovery (re-discovery of each procedure monthly)', 'discoveryPerDay'),
+    row('Conformance checks', 'checksPerDay'),
+    row('Reconciler passes', 'reconcilerPerDay'),
+    row('Agent reads', 'agentReadsPerDay'),
+    row('**Total points per site per day**', 'perSitePerDay'),
+    row('Sites inside 65,000 points per hour, even spread', 'sitesEvenSpread'),
+    row(`Sites inside 65,000 points per hour, ${r.assumptions.peakFactor}× peak hour`, 'sitesPeakHour'),
+    row('Active sites at which the per-tenant tier is needed', 'tierNeededAt'),
+    '',
+    `| Timing | Measured | SLO |`,
+    '|---|---|---|',
+    `| Discovery wall time, 50 cases | ${secs(r.timings.discovery50Ms)} | n/a |`,
+    `| Discovery wall time, 500 cases | ${secs(r.timings.discovery500Ms)} | ≤ 300 s |`,
+    `| Resolve to verdict | ${secs(r.timings.resolveToVerdictMs)} | ≤ 120 s |`,
+  ];
+}
+
+/** Recomputes the arithmetic from the JSON's flows and assumptions and checks the ADR carries the tables. */
+export function check(json: unknown, adr: string): string[] {
+  const problems: string[] = [];
+  const r = json as Report;
+  if (typeof json !== 'object' || json === null || r.v !== 1) return ['not a v1 points report'];
+  for (const f of REQUIRED_FLOWS) if (r.flows?.[f] === undefined) problems.push(`JSON lacks flow ${f}`);
+  if (r.timings?.discovery50Ms == null || r.timings?.discovery500Ms == null) problems.push('JSON lacks a discovery timing');
+  if (typeof r.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) problems.push('JSON lacks the run date');
+  if (typeof r.appVersion !== 'string' || r.appVersion === '' || r.appVersion === 'unknown') problems.push('JSON lacks the app version');
+  if (problems.length > 0) return problems;
+  const again = arithmetic(r.flows, r.assumptions);
+  for (const reading of READINGS) {
+    for (const [k, v] of Object.entries(again[reading])) {
+      const stored = (r.arithmetic?.[reading] as unknown as Record<string, unknown> | undefined)?.[k];
+      if (stored !== v) problems.push(`arithmetic.${reading}.${k}: JSON says ${String(stored)}, recomputed ${v}`);
+    }
+  }
+  const section = adr.split(/^## /m).find((s) => s.startsWith('Measured') && s.includes(r.date));
+  if (section === undefined) return [...problems, `ADR has no "## Measured" section dated ${r.date}`];
+  for (const line of measuredMarkdown(r)) if (line !== '' && !section.includes(line)) problems.push(`ADR Measured section lacks: ${line}`);
+  return problems;
+}
+
+export interface CliArgs {
+  readonly mode: 'report' | 'check' | 'markdown';
+  readonly files: readonly string[];
+  readonly out?: string;
+  readonly appVersion?: string;
+  readonly labels: Partial<Record<FlowName, string>>;
+  readonly checksPerDay?: number;
+}
+
+export function parseCli(argv: readonly string[]): CliArgs | { error: string } {
+  const files: string[] = [];
+  const labels: Partial<Record<FlowName, string>> = {};
+  let mode: CliArgs['mode'] = 'report';
+  let out: string | undefined;
+  let appVersion: string | undefined;
+  let checksPerDay: number | undefined;
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i] ?? '';
+    if (a === '--check') mode = 'check';
+    else if (a === '--markdown') mode = 'markdown';
+    else if (a === '--out') out = argv[++i];
+    else if (a === '--app-version') appVersion = argv[++i];
+    else if (a === '--checks-per-day') checksPerDay = Number(argv[++i]);
+    else if (a === '--label') {
+      const [name, id] = (argv[++i] ?? '').split('=');
+      if (!FLOW_NAMES.includes(name as FlowName) || !id) return { error: `--label takes <flow>=<runId>, flow one of ${FLOW_NAMES.join(', ')}` };
+      labels[name as FlowName] = id;
+    } else if (a.startsWith('--')) return { error: `unknown option ${a}` };
+    else files.push(a);
+  }
+  const need = mode === 'check' ? 2 : 1;
+  if (files.length !== need) return { error: mode === 'check' ? 'usage: --check <points-load-test.json> <adr.md>' : mode === 'markdown' ? 'usage: --markdown <points-load-test.json>' : 'usage: <forge-logs.txt> --out <json> [--app-version v] [--label flow=runId]…' };
+  if (checksPerDay !== undefined && (!Number.isFinite(checksPerDay) || checksPerDay < 0)) return { error: '--checks-per-day must be a number ≥ 0' };
+  return { mode, files, labels, ...(out === undefined ? {} : { out }), ...(appVersion === undefined ? {} : { appVersion }), ...(checksPerDay === undefined ? {} : { checksPerDay }) };
+}
