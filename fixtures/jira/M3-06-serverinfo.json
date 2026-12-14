@@ -1,0 +1,15 @@
+{
+ "recorded": "derived",
+ "source": "DERIVED, not a live recording (M3-06, offline run 2026-12-14; the dev site was held for the M2 gate). GET /serverInfo: only baseUrl is read (the document's url). Host scrubbed as in the other fixtures. Live recording owed.",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/serverInfo"
+ },
+ "status": 200,
+ "headers": {},
+ "body": {
+  "baseUrl": "https://example.atlassian.net",
+  "deploymentType": "Cloud",
+  "serverTitle": "Jira"
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "recorded": "derived",
+ "source": "DERIVED, not a live recording (M3-06, offline run 2026-12-14; the dev site was held for the M2 gate). GET /project/{id}/issuesecuritylevelscheme for a project with no issue security scheme: 404 with Jira's errorMessages shape (as in P7-issue-nonexistent.json). The message text is not read; live recording owed.",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/project/10214/issuesecuritylevelscheme"
+ },
+ "status": 404,
+ "headers": {},
+ "body": {
+  "errorMessages": [
+   "No issue security scheme is associated with the project."
+  ],
+  "errors": {}
+ }
+}

@@ -1,0 +1,124 @@
+{
+ "recorded": "derived",
+ "source": "DERIVED, not a live recording (M3-06, offline run 2026-12-14; the dev site was held for the M2 gate). Body = the 10 user objects recorded by M2-08 (M2-08-user-assignable-search.json, 2 of them accountType app), as GET /user/permission/search returns the same user shape. Live recording owed: as the app on the sample project.",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/user/permission/search?permissions=BROWSE_PROJECTS&projectKey=TRODJR&startAt=0&maxResults=1000"
+ },
+ "status": 200,
+ "headers": {},
+ "body": [
+  {
+   "accountId": "acc-02",
+   "accountType": "app",
+   "active": true,
+   "appType": "agent",
+   "avatarUrls": {},
+   "displayName": "User acc-02",
+   "emailAddress": "REDACTED-EMAIL",
+   "guest": false,
+   "locale": "en_US",
+   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-02"
+  },
+  {
+   "accountId": "acc-03",
+   "accountType": "atlassian",
+   "active": true,
+   "avatarUrls": {},
+   "displayName": "User acc-03",
+   "emailAddress": "REDACTED-EMAIL",
+   "guest": false,
+   "locale": "en_US",
+   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-03"
+  },
+  {
+   "accountId": "acc-04",
+   "accountType": "atlassian",
+   "active": true,
+   "avatarUrls": {},
+   "displayName": "User acc-04",
+   "emailAddress": "REDACTED-EMAIL",
+   "guest": false,
+   "locale": "en_US",
+   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-04"
+  },
+  {
+   "accountId": "acc-05",
+   "accountType": "atlassian",
+   "active": true,
+   "avatarUrls": {},
+   "displayName": "User acc-05",
+   "emailAddress": "REDACTED-EMAIL",
+   "guest": false,
+   "locale": "en_US",
+   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-05"
+  },
+  {
+   "accountId": "acc-06",
+   "accountType": "atlassian",
+   "active": true,
+   "avatarUrls": {},
+   "displayName": "User acc-06",
+   "emailAddress": "REDACTED-EMAIL",
+   "guest": false,
+   "locale": "en_US",
+   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-06"
+  },
+  {
+   "accountId": "acc-07",
+   "accountType": "atlassian",
+   "active": true,
+   "avatarUrls": {},
+   "displayName": "User acc-07",
+   "emailAddress": "REDACTED-EMAIL",
+   "guest": false,
+   "locale": "en_US",
+   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-07"
+  },
+  {
+   "accountId": "acc-08",
+   "accountType": "app",
+   "active": true,
+   "appType": "agent",
+   "avatarUrls": {},
+   "displayName": "User acc-08",
+   "emailAddress": "REDACTED-EMAIL",
+   "guest": false,
+   "locale": "en_US",
+   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-08"
+  },
+  {
+   "accountId": "acc-09",
+   "accountType": "atlassian",
+   "active": true,
+   "avatarUrls": {},
+   "displayName": "User acc-09",
+   "emailAddress": "REDACTED-EMAIL",
+   "guest": false,
+   "locale": "en_US",
+   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-09"
+  },
+  {
+   "accountId": "acc-10",
+   "accountType": "atlassian",
+   "active": true,
+   "avatarUrls": {},
+   "displayName": "User acc-10",
+   "emailAddress": "REDACTED-EMAIL",
+   "guest": false,
+   "locale": "en_US",
+   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-10"
+  },
+  {
+   "accountId": "acc-11",
+   "accountType": "atlassian",
+   "active": true,
+   "avatarUrls": {},
+   "displayName": "User acc-11",
+   "emailAddress": "REDACTED-EMAIL",
+   "guest": false,
+   "locale": "en_US",
+   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-11"
+  }
+ ]
+}
