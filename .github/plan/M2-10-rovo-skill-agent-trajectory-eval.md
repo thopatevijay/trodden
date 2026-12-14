@@ -133,7 +133,7 @@ npx vitest run evals/trajectory
 python3 scripts/check-prereqs.py
 forge deploy -e development --non-interactive
 # after the 20 runs in Rovo Chat:
-forge logs -e development --since 2h > docs/evidence/trajectory/logs.txt
+forge logs -e development --since 2h -n 2000 > docs/evidence/trajectory/logs.txt   # without -n the CLI returns only 20 lines (BL-01)
 node evals/trajectory/score.mjs docs/evidence/trajectory   # exits non-zero if any threshold fails
 ls docs/evidence/trajectory/run-*.json | wc -l | awk '{ if ($1 < 20) { print "need >= 20 runs"; exit 1 } }'
 npm run typecheck
