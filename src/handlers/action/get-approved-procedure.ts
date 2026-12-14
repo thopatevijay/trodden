@@ -38,11 +38,11 @@ export type ActionResult =
   | { readonly status: 'ok'; readonly text: string; readonly procedure: ReturnType<typeof toJson> }
   | { readonly status: RefusalStatus; readonly text: string };
 
-const refuse = (status: RefusalStatus): ActionResult => ({ status, text: TEXT[status] });
+export const refuse = (status: RefusalStatus): { readonly status: RefusalStatus; readonly text: string } => ({ status, text: TEXT[status] });
 
 /** Jira keys: an uppercase letter, then letters, digits or underscores (2–10), then `-<number>`. */
-const PROJECT_KEY = /^[A-Z][A-Z0-9_]{1,9}$/;
-const ISSUE_KEY = /^[A-Z][A-Z0-9_]{1,9}-[1-9][0-9]{0,9}$/;
+export const PROJECT_KEY = /^[A-Z][A-Z0-9_]{1,9}$/;
+export const ISSUE_KEY = /^[A-Z][A-Z0-9_]{1,9}-[1-9][0-9]{0,9}$/;
 
 export type ActionInput = { readonly kind: 'issue'; readonly issueKey: string } | { readonly kind: 'type'; readonly projectKey: string; readonly issueTypeId: IssueTypeId };
 
@@ -63,7 +63,7 @@ export function parseInput(payload: unknown): ActionInput | null {
 }
 
 /** What the input resolved to, as the user. */
-interface Subject {
+export interface Subject {
   readonly projectId: ProjectId;
   readonly projectKey: string;
   readonly issueTypeId: IssueTypeId;
@@ -127,7 +127,7 @@ async function resolveIssue(jira: JiraTransport, issueKey: string): Promise<Subj
 }
 
 /** `GET /project/{key}` (a 200 even for a site admin without Browse, recorded P7), then Browse (M1-05). */
-async function resolveType(jira: JiraTransport, permissions: PermissionOptions, input: { projectKey: string; issueTypeId: IssueTypeId }): Promise<Subject | null> {
+export async function resolveType(jira: JiraTransport, permissions: PermissionOptions, input: { projectKey: string; issueTypeId: IssueTypeId }): Promise<Subject | null> {
   const body = await visible(jiraJson(jira, { method: 'GET', path: `/rest/api/3/project/${input.projectKey}` }));
   const projectId = isRecord(body) ? parseProjectId(asString(body.id)) : null;
   if (!isRecord(body) || projectId === null) return null;
@@ -142,7 +142,7 @@ async function resolveType(jira: JiraTransport, permissions: PermissionOptions, 
  * step has no owner or LLM wording, field names when a branch has a rule, and the approver's name
  * when "Show names" is on. Each fails soft (the renderer falls back to IDs or "the procedure owner").
  */
-async function namesFor(v: VersionRow, s: Subject, showNames: boolean, deps: ActionDeps): Promise<RenderNames> {
+export async function namesFor(v: VersionRow, s: Subject, showNames: boolean, deps: ActionDeps): Promise<RenderNames> {
   const needsStatus = v.steps.steps.some((x) => x.label.owner === null && x.label.llm === null);
   const fieldIds = [...new Set(v.steps.branches.flatMap((b) => (b.kind !== 'rule' ? [] : isCompound(b.rule) ? b.rule.all.map((c) => c.fieldId) : [b.rule.fieldId])))] as FieldId[];
   const none = new Map<string, string>();
@@ -155,7 +155,7 @@ async function namesFor(v: VersionRow, s: Subject, showNames: boolean, deps: Act
   return { title: s.title, projectKey: s.projectKey, statuses: byActivity, fields: Object.fromEntries(fields), approver: people.get(v.approvedBy) ?? null };
 }
 
-async function resolveSubject(input: ActionInput, deps: ActionDeps): Promise<Subject | null> {
+export async function resolveSubject(input: ActionInput, deps: ActionDeps): Promise<Subject | null> {
   return input.kind === 'issue' ? resolveIssue(deps.jira, input.issueKey) : resolveType(deps.jira, deps.permissions, input);
 }
 
@@ -167,6 +167,14 @@ export async function getApprovedProcedure(payload: unknown, accountId: AccountI
   if (accountId === null) return refuse('not_found');
   const subject = await resolveSubject(input, deps);
   if (subject === null) return refuse('not_found');
+  return servedProcedure(subject, accountId, surface, deps);
+}
+
+/**
+ * The read after authorization, shared with `skill.md` (M2-11): the subject was resolved and its Browse
+ * checked as `accountId`. Renders the current version and audits the read for `surface`.
+ */
+export async function servedProcedure(subject: Subject, accountId: AccountId, surface: AgentSurface, deps: ActionDeps): Promise<ActionResult> {
   const procedureId = await findProcedureByType(subject.projectId, subject.issueTypeId, deps.sql);
   const version = procedureId === null ? null : await getCurrent(procedureId, deps.sql);
   if (procedureId === null || version === null) return refuse('none');
@@ -188,20 +196,32 @@ export function principalOf(context: unknown): AccountId | null {
   return parseAccountId(isRecord(principal) ? principal.accountId : undefined);
 }
 
-/** Runs the core, never throws, and logs one allow-listed line per call. */
-export async function runAction(payload: unknown, context: unknown, deps: ActionDeps): Promise<ActionResult> {
+/**
+ * Runs a tool core (this action, or an M2-11 MCP tool), never throws, and logs one allow-listed
+ * `agent_read` line per call; MCP tools add their `tool` key.
+ */
+export async function runTool<R extends { readonly status: string }>(
+  core: () => Promise<R>,
+  opts: { readonly surface: AgentSurface; readonly versionOf: (r: R) => number | undefined; readonly tool?: string },
+  deps: Pick<ActionDeps, 'now' | 'log'>,
+): Promise<R | ReturnType<typeof refuse>> {
   const started = deps.now();
-  const surface = surfaceOf(payload);
-  let result: ActionResult;
+  let result: R | ReturnType<typeof refuse>;
   try {
-    result = await getApprovedProcedure(payload, principalOf(context), surface, deps);
+    result = await core();
   } catch (err: unknown) {
-    log('warn', 'agent_read_failed', { code: err instanceof JiraError ? err.code : err instanceof Error ? err.name : 'UNKNOWN' }, deps.log);
+    log('warn', 'agent_read_failed', { code: err instanceof JiraError ? err.code : err instanceof Error ? err.name : 'UNKNOWN', tool: opts.tool }, deps.log);
     result = refuse('error');
   }
-  const versionN = result.status === 'ok' ? result.procedure.version : undefined;
-  log('info', 'agent_read', { evt: 'agent_read', surface, outcome: result.status, versionN, ms: deps.now() - started }, deps.log);
+  const versionN = result.status === 'error' ? undefined : opts.versionOf(result as R);
+  log('info', 'agent_read', { evt: 'agent_read', surface: opts.surface, tool: opts.tool, outcome: result.status, versionN, ms: deps.now() - started }, deps.log);
   return result;
+}
+
+/** Runs the core, never throws, and logs one allow-listed line per call. */
+export function runAction(payload: unknown, context: unknown, deps: ActionDeps): Promise<ActionResult> {
+  const surface = surfaceOf(payload);
+  return runTool(() => getApprovedProcedure(payload, principalOf(context), surface, deps), { surface, versionOf: (r) => (r.status === 'ok' ? r.procedure.version : undefined) }, deps);
 }
 
 /** The Forge function (`manifest.yml`: function `get-approved-procedure`). */

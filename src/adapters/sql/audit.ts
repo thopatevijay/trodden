@@ -89,10 +89,30 @@ export async function appendAgentRead(read: AgentRead, deps: AuditDeps = {}): Pr
     versionN: read.versionN,
     data: read.issueId === undefined ? { surface: read.surface } : { surface: read.surface, issueId: read.issueId },
   };
+  return appendAt(entry, at, deps);
+}
+
+/** Appends at `at`; a UNIQUE collision raised as `ER_DUP_ENTRY` is a duplicate, never a failure. */
+async function appendAt(entry: AuditEntry, at: number, deps: AuditDeps): Promise<AuditResult> {
   try {
     return await appendAudit(entry, { ...deps, now: () => at });
   } catch (err: unknown) {
     if (err instanceof SqlError && err.code === 'ER_DUP_ENTRY') return 'duplicate';
     throw err;
   }
+}
+
+/**
+ * An MCP read that names no single procedure (M2-11 `list-procedures`): an `agent_read` row with no
+ * procedure or version, `data_json` = `{ surface, tool, count }`. Same idempotency as `appendAgentRead`.
+ */
+export async function appendToolRead(read: { readonly surface: AgentSurface; readonly accountId: string; readonly tool: string; readonly count: number }, deps: AuditDeps = {}): Promise<AuditResult> {
+  const at = (deps.now ?? Date.now)();
+  const entry: AuditEntry = {
+    kind: 'agent_read',
+    idemKey: agentReadKey(read.surface, read.accountId, read.tool, secondBucket(at)),
+    actorAccountId: read.accountId,
+    data: { surface: read.surface, tool: read.tool, count: read.count },
+  };
+  return appendAt(entry, at, deps);
 }
