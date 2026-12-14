@@ -8,6 +8,7 @@
 import type { BranchRule } from '../rules/decision-rules';
 import { isCompound, toPlain, type Rule } from '../rules/condition';
 import type { VersionStep, VersionSteps } from '../procedure/version';
+import { orderedSteps } from '../replay/position';
 
 /** ADR-0012: each label or name is capped at 80 characters. */
 export const NAME_MAX = 80;
@@ -43,27 +44,23 @@ export interface OrderedStep {
   readonly N: number;
 }
 
-/** Spine steps in order, each followed by the branch steps decided at it; unplaced branch steps last. */
+/**
+ * The version's steps in process order, with their support. The order is `orderedSteps()` (M2-12),
+ * the one ordering source in `src/domain`: each branch step sits right after the latest of its
+ * decision points, branch steps included, so a branch decided at another branch step (M2-04: Legal
+ * check, decided at Check and Finance approval) follows it; unplaced branch steps go last.
+ */
 export function orderSteps(s: VersionSteps): OrderedStep[] {
   const branchOf = new Map(s.branches.map((b) => [b.step as string, b]));
-  const row = (step: VersionStep, spine: number | null): OrderedStep => {
+  const stepOf = new Map(s.steps.map((x) => [x.key as string, x]));
+  let spine = 0;
+  return orderedSteps(s).flatMap((key): OrderedStep[] => {
+    const step = stepOf.get(key);
+    if (step === undefined) return [];
     const b = branchOf.get(step.key) ?? null;
     const [n, N] = b === null ? [step.support.n, step.support.N] : b.kind === 'rule' ? [b.support.n, b.support.N] : [b.taken, b.of];
-    return { step, branch: b, spine, n, N };
-  };
-  const out: OrderedStep[] = [];
-  const placed = new Set<string>();
-  s.steps
-    .filter((x) => !branchOf.has(x.key))
-    .forEach((x, i) => {
-      out.push(row(x, i + 1));
-      for (const st of s.steps.filter((y) => branchOf.get(y.key)?.decisionPoints.at(-1) === x.key)) {
-        out.push(row(st, null));
-        placed.add(st.key);
-      }
-    });
-  for (const st of s.steps.filter((y) => branchOf.has(y.key) && !placed.has(y.key))) out.push(row(st, null));
-  return out;
+    return [{ step, branch: b, spine: b === null ? ++spine : null, n, N }];
+  });
 }
 
 /** Names resolved at read time, as the caller. All untrusted. */
