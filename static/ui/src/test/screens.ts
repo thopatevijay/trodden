@@ -1,0 +1,109 @@
+/**
+ * Every screen × state the axe suite (screens.a11y.test.tsx) and the pseudo-locale suite
+ * (i18n/pseudo.test.tsx) render, from the preview harness's fixed answers (previewApp.tsx).
+ * **Adding a screen or state is one line here.** `press` names buttons to click after the page
+ * settles (for dialogs and popovers); names are computed with `t()` so they follow the catalogue.
+ */
+import { t } from '../i18n';
+
+export interface ScreenCase {
+  readonly screen: string;
+  readonly state: string;
+  readonly search: string;
+  readonly press?: () => readonly (string | RegExp)[];
+}
+
+const approve = () => [t('draft.approve', { version: 1 })];
+const evidence = () => [new RegExp(escape(t('evidence.badgeAria', { n: 50, total: 50 })))];
+const history = () => [t('history.open')];
+const reconfirm = () => [t('drift.action.reconfirm', { version: 1 })];
+function escape(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+export const SCREENS: readonly ScreenCase[] = [
+  // Home (project page)
+  { screen: 'home', state: 'loading', search: '?state=loading' },
+  { screen: 'home', state: 'error', search: '?state=error' },
+  { screen: 'home', state: 'empty', search: '?state=empty' },
+  { screen: 'home', state: 'empty read-only', search: '?state=emptyReadOnly' },
+  { screen: 'home', state: 'setting up', search: '?state=settingUp' },
+  { screen: 'home', state: 'not found', search: '?state=notFound' },
+  { screen: 'home', state: 'populated', search: '?state=list' },
+  { screen: 'home', state: 'running', search: '?state=running' },
+  { screen: 'home', state: 'failed', search: '?state=failed' },
+  { screen: 'home', state: 'approved + drift badge', search: '?state=approved&drift=open' },
+  { screen: 'home', state: 'drift badge error', search: '?state=approved&drift=error' },
+  // Draft review
+  { screen: 'draft review', state: 'loading', search: '?state=draft-loading' },
+  { screen: 'draft review', state: 'error', search: '?state=draft-error' },
+  { screen: 'draft review', state: 'running', search: '?state=draft-running' },
+  { screen: 'draft review', state: 'mining', search: '?state=draft-mining' },
+  { screen: 'draft review', state: 'empty', search: '?state=draft-empty' },
+  { screen: 'draft review', state: 'not enough signal', search: '?state=draft-signal' },
+  { screen: 'draft review', state: 'no dominant path', search: '?state=draft-nopath' },
+  { screen: 'draft review', state: 'failed', search: '?state=draft-failed' },
+  { screen: 'draft review', state: 'populated', search: '?state=draft-refund' },
+  { screen: 'draft review', state: 'partial wording', search: '?state=draft-partial' },
+  { screen: 'draft review', state: 'deterministic fallback', search: '?state=draft-fallback' },
+  { screen: 'draft review', state: 'sample with teams', search: '?state=draft-teams' },
+  { screen: 'draft review', state: 'read-only', search: '?state=draft-readonly' },
+  { screen: 'draft review', state: 'admin owner picker', search: '?state=draft-admin' },
+  { screen: 'evidence popover', state: 'populated', search: '?state=draft-refund', press: evidence },
+  { screen: 'evidence popover', state: 'error', search: '?state=draft-evidence-error', press: evidence },
+  // Approve dialog
+  { screen: 'approve', state: 'loading', search: '?state=draft-approve-loading', press: approve },
+  { screen: 'approve', state: 'populated', search: '?state=draft-refund', press: approve },
+  { screen: 'approve', state: 'v2 with changes', search: '?state=draft-v2', press: () => [t('draft.approve', { version: 2 })] },
+  { screen: 'approve', state: 'approved', search: '?state=draft-approved' },
+  // Version history
+  { screen: 'history', state: 'loading', search: '?state=draft-history-loading', press: history },
+  { screen: 'history', state: 'error', search: '?state=draft-history-error', press: history },
+  { screen: 'history', state: 'empty', search: '?state=draft-history-empty', press: history },
+  { screen: 'history', state: 'one version', search: '?state=draft-history-one', press: history },
+  { screen: 'history', state: 'populated', search: '?state=draft-v2', press: history },
+  // Suggested from comments (on the draft)
+  { screen: 'suggestions', state: 'loading', search: '?state=draft-refund&sugg=loading' },
+  { screen: 'suggestions', state: 'error', search: '?state=draft-refund&sugg=error' },
+  { screen: 'suggestions', state: 'empty', search: '?state=draft-refund&sugg=empty' },
+  { screen: 'suggestions', state: 'off', search: '?state=draft-refund&sugg=off' },
+  { screen: 'suggestions', state: 'unavailable', search: '?state=draft-refund&sugg=unavailable' },
+  { screen: 'suggestions', state: 'populated', search: '?state=draft-refund&sugg=ready' },
+  { screen: 'suggestions', state: 'decided', search: '?state=draft-refund&sugg=accepted' },
+  // SOP gaps (on the draft)
+  { screen: 'sop', state: 'empty', search: '?state=draft-refund&sop=empty' },
+  { screen: 'sop', state: 'loading', search: '?state=draft-refund&sop=loading' },
+  { screen: 'sop', state: 'error', search: '?state=draft-refund&sop=error' },
+  { screen: 'sop', state: 'populated', search: '?state=draft-refund&sop=populated' },
+  { screen: 'sop', state: 'pending', search: '?state=draft-refund&sop=pending' },
+  { screen: 'sop', state: 'llm off', search: '?state=draft-refund&sop=llmoff' },
+  // Drift
+  { screen: 'drift', state: 'loading', search: '?state=drift-loading' },
+  { screen: 'drift', state: 'error', search: '?state=drift-error' },
+  { screen: 'drift', state: 'empty', search: '?state=drift-empty' },
+  { screen: 'drift', state: 'nothing checked', search: '?state=drift-none' },
+  { screen: 'drift', state: 'populated', search: '?state=drift-open' },
+  { screen: 'drift', state: 'read-only', search: '?state=drift-readonly' },
+  { screen: 'drift', state: 'workflow changed', search: '?state=drift-workflow' },
+  { screen: 'drift', state: 'resolved', search: '?state=drift-resolved' },
+  { screen: 'drift', state: 'confirm dialog', search: '?state=drift-reconfirm', press: reconfirm },
+  // Issue panel
+  { screen: 'issue panel', state: 'loading', search: '?state=panel-loading' },
+  { screen: 'issue panel', state: 'error', search: '?state=panel-error' },
+  { screen: 'issue panel', state: 'empty (no version)', search: '?state=panel-noversion' },
+  { screen: 'issue panel', state: 'not found', search: '?state=panel-notfound' },
+  { screen: 'issue panel', state: 'populated', search: '?state=panel-approved' },
+  { screen: 'issue panel', state: 'skipped step', search: '?state=panel-skipped' },
+  { screen: 'issue panel', state: 'workflow changed', search: '?state=panel-changed' },
+  { screen: 'issue panel', state: 'drift', search: '?state=panel-drift' },
+  { screen: 'issue panel', state: 'owner decides', search: '?state=panel-ownerdecides' },
+  // Admin (health, sample workspace, kill switch)
+  { screen: 'admin', state: 'loading', search: '?page=admin&state=loading&kill=loading' },
+  { screen: 'admin', state: 'error', search: '?page=admin&state=error&kill=error' },
+  { screen: 'admin', state: 'empty', search: '?page=admin&state=none' },
+  { screen: 'admin', state: 'populated', search: '?page=admin&state=ready' },
+  { screen: 'admin', state: 'seeding', search: '?page=admin&state=seeding' },
+  { screen: 'admin', state: 'simulating', search: '?page=admin&state=simulating' },
+  { screen: 'admin', state: 'failed', search: '?page=admin&state=failed' },
+  { screen: 'admin', state: 'kill switch on', search: '?page=admin&state=ready&kill=on' },
+];

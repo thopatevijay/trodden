@@ -12,7 +12,7 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p . && npm run typecheck -w static/ui",
-    "lint": "eslint .",
+    "lint": "eslint . && node scripts/check-i18n.mjs",
     "test": "vitest run",
     "build:ui": "npm run build -w static/ui",
     "secrets": "gitleaks detect --no-banner --redact",

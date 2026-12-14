@@ -44,6 +44,8 @@ export interface FakeIssue {
   fields: Record<string, unknown>;
   /** Every write in order: `team:<optionId>` or `status:<statusId>`. */
   log: string[];
+  /** Comments posted on the issue (M3-08), oldest first, with their ADF bodies as sent. */
+  comments: { id: string; body: unknown }[];
 }
 
 export interface FakeSite {
@@ -195,6 +197,27 @@ function roleRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
   return res(200, { ...(base.body as object), actors });
 }
 
+/**
+ * Comments on sample issues (M3-08). GET answers in the recorded P4 page shape
+ * (`fixtures/jira/P4-comments-endpoint.json`) with this issue's comments. UNRECORDED: the POST's 201
+ * (OpenAPI Comment); its body is not read by the seeder.
+ */
+function commentRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
+  const hit = /^\/rest\/api\/3\/issue\/(\d+)\/comment(\?.*)?$/.exec(req.path);
+  if (hit === null) return null;
+  const issue = site.issues.get(hit[1] ?? '');
+  if (issue === undefined) return res(404, { errorMessages: ['Issue does not exist'] });
+  if (req.method === 'POST') {
+    const id = String(90000 + [...site.issues.values()].reduce((n, i) => n + i.comments.length, 0));
+    issue.comments.push({ id, body: structuredClone(body(req).body) });
+    return res(201, { id, body: body(req).body });
+  }
+  const page = JSON.parse(readFileSync('fixtures/jira/P4-comments-endpoint.json', 'utf8')) as { body: { comments: Record<string, unknown>[] } & Record<string, unknown> };
+  const template = page.body.comments[0] ?? {};
+  const list = issue.comments.map((c) => ({ ...template, id: c.id, body: c.body }));
+  return res(200, { ...page.body, comments: list, startAt: 0, total: list.length, maxResults: 50 });
+}
+
 function issueRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
   const { method: m, path: p } = req;
   if (m === 'POST' && p === '/rest/api/3/issue') {
@@ -202,9 +225,11 @@ function issueRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
     const r = recorded('A5.asUser.run1.json', 'POST', /issue$/);
     const id = String(66400 + site.issues.size);
     const f = b.fields as { project: { id: string }; issuetype: { id: string }; labels: string[] };
-    site.issues.set(id, { id, projectId: f.project.id, issueTypeId: f.issuetype.id, statusId: site.initialStatusId, resolved: false, labels: f.labels, properties: Object.fromEntries(b.properties.map((x) => [x.key, x.value])), fields: b.fields, log: [] });
+    site.issues.set(id, { id, projectId: f.project.id, issueTypeId: f.issuetype.id, statusId: site.initialStatusId, resolved: false, labels: f.labels, properties: Object.fromEntries(b.properties.map((x) => [x.key, x.value])), fields: b.fields, log: [], comments: [] });
     return res(r.status, { id, key: `TROD-${site.issues.size}` });
   }
+  const comments = commentRoutes(site, req);
+  if (comments !== null) return comments;
   const one = /^\/rest\/api\/3\/issue\/(\d+)(\/transitions)?(\?fields=status)?$/.exec(p);
   const issue = one === null ? undefined : site.issues.get(one[1] ?? '');
   if (one === null) return null;

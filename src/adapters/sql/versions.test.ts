@@ -5,6 +5,7 @@ import recorded from '../../../fixtures/runs/TRODJR-run-result.json';
 import type { Draft } from '../../domain/draft';
 import type { ProcedureId, ProjectId } from '../../domain/ids';
 import { buildVersionSteps } from '../../domain/procedure/version';
+import { PANEL_SQL } from './panel';
 import { sqliteDb } from './sqlite.testkit';
 
 vi.mock('@forge/sql', () => ({ sql: {}, migrationRunner: {} }));
@@ -116,5 +117,23 @@ describe('versions on a real SQL engine (sqlite testkit)', () => {
     expect(await setOwner(P, 'acc-07', client)).toBe(true);
     expect(await findProcedure(P, '10214' as ProjectId, client)).toMatchObject({ ownerAccountId: 'acc-07', retiredAt: null });
     expect(await findProcedure(P, '10016' as ProjectId, client)).toBeNull();
+  });
+});
+
+/**
+ * BL-01 7700893272: on Forge SQL (11.52.0) the derived MAX(n) table joined back to `version` gave home
+ * no current version for a procedure whose v1 `getCurrent` (a plain `JOIN version … ORDER BY n DESC`)
+ * served on the same site at the same time. SQLite answers both shapes the same, so the shape itself
+ * is pinned: every current-version read joins `version` on its key only, with no derived aggregate.
+ */
+describe('current-version reads use the plain key join that getCurrent uses', () => {
+  const derivedAggregate = /JOIN\s*\(\s*SELECT[^)]*\b(?:MAX|MIN|COUNT)\s*\(/i;
+  it.each([
+    ['SQL.procedures', SQL.procedures],
+    ['SQL.proceduresInProject', SQL.proceduresInProject],
+    ['PANEL_SQL.procedure', PANEL_SQL.procedure],
+  ])('%s joins no derived aggregate table', (_name, statement) => {
+    expect(statement).not.toMatch(derivedAggregate);
+    expect(statement).toMatch(/JOIN version v ON v\.procedure_id = p\.id\b/);
   });
 });

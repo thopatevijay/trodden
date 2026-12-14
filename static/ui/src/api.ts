@@ -1,6 +1,8 @@
 /** Response shapes of the project-page resolvers (src/handlers/resolvers/projectPage.ts, draft.ts). */
 import type { DraftGet, Evidence, EvidenceTarget } from './pages/draft-review/types';
 import type { BadgeView, DriftApi } from './screens/procedure/drift/driftApi';
+import type { SuggestionsApi } from './screens/draft/suggestions/suggestionsApi';
+import type { SopApi } from './screens/procedure/sop/sopApi';
 import type { ApproveOutcome, ApprovePreview, BadRequest, ProcedureView, ReviewEdits, SkillMdView, UserOption, VersionsView } from './pages/draft-review/procedureTypes';
 
 export type RunState = 'queued' | 'collecting' | 'mining' | 'labelling' | 'drafted' | 'failed';
@@ -12,7 +14,7 @@ export interface WorkTypeRow {
   name: string;
   run: { runId: string; state: RunState } | null;
   /** The current approved version and the run it was approved from (its page is the approved view). */
-  current: { n: number; runId: string } | null;
+  current: { n: number; runId: string | null } | null;
 }
 export type ListWorkTypes = NotReady | NotFound | { state: 'ready'; canStart: boolean; workTypes: WorkTypeRow[] };
 export type StartDiscovery = NotReady | NotFound | { state: 'started'; runId: string; existing: boolean };
@@ -49,6 +51,10 @@ export interface Api {
   drift?: DriftApi;
   /** `drift.badge` (M3-04): open alerts across browsable projects. Absent → no badges. */
   driftBadge?(): Promise<BadgeView | NotFound>;
+  /** `suggestions.*` (M3-08): "Suggested from comments" on the draft. Absent → the section is not shown. */
+  suggestions?: SuggestionsApi;
+  /** `sop.*` (M3-01/M3-02): the SOP comparison on the procedure page. Absent → the panel is not shown. */
+  sop?: SopApi;
 }
 
 /** Exactly the guard's "not found" (no access or missing); other `{ ok: false }` answers (STALE_DRAFT, bad_request) are not it. */
@@ -68,6 +74,8 @@ export interface HealthRun {
   casesN: number | null;
   tokens: number;
   errorCode: string | null;
+  /** The newest version approved from this run, or null. */
+  approvedN: number | null;
 }
 export interface HealthReady {
   state: 'ready';

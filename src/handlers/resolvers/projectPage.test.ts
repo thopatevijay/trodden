@@ -2,8 +2,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { replay, TRODJR, TRODJR_PROJECT } from '../../adapters/jira/replay';
 import { memoryRunStore } from '../../adapters/sql/runs.fake';
 import { sqliteDb } from '../../adapters/sql/sqlite.testkit';
-import { listProcedures } from '../../adapters/sql/versions';
-import type { AccountId, ProjectId } from '../../domain/ids';
+import { getCurrent, listProcedures } from '../../adapters/sql/versions';
+import type { AccountId, ProcedureId, ProjectId } from '../../domain/ids';
 import type { DiscoveryEvent } from '../consumers/pipeline';
 import { start as startDiscovery } from './discovery';
 import { NOT_FOUND } from '../guard';
@@ -91,5 +91,39 @@ describe('listWorkTypes', () => {
     };
     expect(await approved(null)).toEqual({ current: { n: 2, runId: 'run-b' }, statements: 1 });
     expect((await approved(500)).current).toBeNull();
+  });
+
+  /**
+   * BL-01 7700893272 (live, 11.52.0): home said "Draft · Review draft" while the run page (getCurrent)
+   * said "Approved v1" and MCP list-procedures said v1. Home must report exactly what getCurrent
+   * reports, whichever run is newest and whether or not the version row links its run.
+   */
+  it('home reports the same current version as the run page (getCurrent) in every approval history (BL-01 7700893272)', async () => {
+    type V = readonly [n: number, at: number, runId: string | null];
+    const home = async (versions: readonly V[], retiredAt: number | null = null) => {
+      const sql = sqliteDb();
+      sql.db.exec(`INSERT INTO work_procedure (id, project_id, issue_type_id, owner_account_id, created_by, created_at, retired_at) VALUES ('proc-1', '${TRODJR_PROJECT}', '10002', 'acc-02', 'acc-01', 1, ${retiredAt ?? 'NULL'})`);
+      const insert = sql.db.prepare("INSERT INTO version (id, procedure_id, n, steps_json, approved_by, approved_at, from_cases, run_id, base_n) VALUES (?, 'proc-1', ?, '{}', 'acc-02', ?, 50, ?, ?)");
+      for (const [n, at, runId] of versions) insert.run(`v-${n}`, n, at, runId, n - 1);
+      // The newest run is always a later draft (re-discovery after the approval), never the approved one.
+      const { d, store } = deps({ procedures: (p) => listProcedures(p, { driver: sql.driver }) });
+      store.latestRuns = () => Promise.resolve([{ issueTypeId: '10002', runId: 'run-z', state: 'drafted' }]);
+      const res = (await listWorkTypes(ctx, d)) as unknown as { workTypes: { id: string; current: { n: number; runId: string | null } | null }[] };
+      const runPage = await getCurrent('proc-1' as ProcedureId, { driver: sql.driver });
+      return { home: res.workTypes.find((w) => w.id === '10002')?.current ?? null, runPage: runPage === null ? null : { n: runPage.n, runId: runPage.runId } };
+    };
+    const cases: { versions: readonly V[]; retiredAt?: number; want: { n: number; runId: string | null } | null }[] = [
+      { versions: [[1, 100, 'run-a']], want: { n: 1, runId: 'run-a' } },
+      { versions: [[1, 100, null]], want: { n: 1, runId: null } },
+      { versions: [[1, 100, 'run-a'], [2, 200, 'run-b']], want: { n: 2, runId: 'run-b' } },
+      { versions: [[1, 100, 'run-a'], [2, 200, 'run-a']], want: { n: 2, runId: 'run-a' } },
+      { versions: [[1, 100, 'run-a'], [2, 200, 'run-b']], retiredAt: 300, want: null },
+      { versions: [[1, 100, 'run-a'], [2, 200, 'run-b'], [3, 400, 'run-c']], retiredAt: 300, want: { n: 3, runId: 'run-c' } },
+    ];
+    for (const c of cases) {
+      const got = await home(c.versions, c.retiredAt ?? null);
+      expect(got.runPage).toEqual(c.want);
+      expect(got.home).toEqual(c.want);
+    }
   });
 });

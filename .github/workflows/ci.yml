@@ -59,6 +59,31 @@ jobs:
       - name: Landing checks (full)
         run: ./scripts/landing-checks.sh
 
+  # Accessibility and i18n (ADR-0010, M3-09): the axe suite over every screen x state (vitest project
+  # `a11y`, jsdom), the i18n catalogue check and the token contrast check, light and dark.
+  a11y:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node (npm cache keyed on package-lock.json)
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: a11y (axe on every screen x state, check-i18n, check-contrast)
+        run: |
+          npx vitest run static/ui/src --project a11y
+          node scripts/check-i18n.mjs
+          node scripts/check-contrast.mjs
+
   # Evals (ADR-0014, M2-05): discovery precision/recall per noise level and injection fixtures, on
   # recorded fixtures only. Live LLM runs need TRODDEN_EVAL_LIVE=1 and never happen in CI.
   eval:

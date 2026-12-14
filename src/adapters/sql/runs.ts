@@ -273,12 +273,14 @@ export interface RecentRun {
   readonly tokensIn: number;
   readonly tokensOut: number;
   readonly errorCode: string | null;
+  /** The newest version approved from this run, or null (BL-01 7700893272: approved runs read "Draft"). */
+  readonly approvedN: number | null;
 }
 
 export const RECENT_RUNS = 20;
 
 export const HEALTH_SQL = {
-  recentRuns: `SELECT r.id, r.state, r.created_at, r.updated_at, r.collect_ms, r.mine_ms, r.label_ms, r.cases_n, r.llm_calls, r.tokens_in, r.tokens_out, r.error_code, p.project_id, p.issue_type_id FROM run r JOIN work_procedure p ON p.id = r.procedure_id ORDER BY r.created_at DESC LIMIT ${RECENT_RUNS}`,
+  recentRuns: `SELECT r.id, r.state, r.created_at, r.updated_at, r.collect_ms, r.mine_ms, r.label_ms, r.cases_n, r.llm_calls, r.tokens_in, r.tokens_out, r.error_code, p.project_id, p.issue_type_id, (SELECT MAX(v.n) FROM version v WHERE v.run_id = r.id) AS approved_n FROM run r JOIN work_procedure p ON p.id = r.procedure_id ORDER BY r.created_at DESC LIMIT ${RECENT_RUNS}`,
   failuresSince: "SELECT error_code, COUNT(*) AS n FROM run WHERE state = 'failed' AND updated_at >= ? GROUP BY error_code",
   pendingPublications: "SELECT COUNT(*) AS n FROM version WHERE twg_status = 'pending'",
 } as const;
@@ -298,6 +300,7 @@ interface RecentRunSqlRow {
   error_code: unknown;
   project_id: unknown;
   issue_type_id: unknown;
+  approved_n: unknown;
 }
 
 /** The newest `RECENT_RUNS` runs on the site, newest first. */
@@ -318,6 +321,7 @@ export async function recentRuns(client: ClientOptions = {}): Promise<RecentRun[
     tokensIn: num(r.tokens_in ?? 0),
     tokensOut: num(r.tokens_out ?? 0),
     errorCode: strOrNull(r.error_code),
+    approvedN: numOrNull(r.approved_n),
   }));
 }
 

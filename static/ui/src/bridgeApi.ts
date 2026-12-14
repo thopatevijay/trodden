@@ -3,6 +3,8 @@ import type { AdminApi, AdminHealth, Api, ListWorkTypes, NotFound, RunStatus, St
 import type { DraftGet, Evidence } from './pages/draft-review/types';
 import type { PanelApi, PanelView } from './pages/issue-panel/types';
 import type { BadgeView, Decision, DriftListView } from './screens/procedure/drift/driftApi';
+import type { DecideBad, SettingView, SuggestionsView } from './screens/draft/suggestions/suggestionsApi';
+import type { SopBadRequest, SopStatus, SopView } from './screens/procedure/sop/sopApi';
 import type { ApproveOutcome, ApprovePreview, BadRequest, ProcedureView, SkillMdView, UserOption, VersionsView } from './pages/draft-review/procedureTypes';
 
 /** The live API through the Forge bridge. IDs come from the Forge context on the server, never from here. */
@@ -32,6 +34,18 @@ export const bridgeApi: Api = {
     },
   },
   driftBadge: () => invoke('drift.badge', {}).then((r) => r as BadgeView | NotFound),
+  suggestions: {
+    list: (runId) => invoke('suggestions.list', { runId }).then((r) => r as SuggestionsView | NotFound),
+    decide: (runId, idx, action) => invoke('suggestions.decide', { runId, idx, action }).then((r) => r as SuggestionsView | DecideBad | NotFound),
+    setting: (runId, on) => invoke('suggestions.setting', on === undefined ? { runId } : { runId, on }).then((r) => r as SettingView | DecideBad | NotFound),
+    },
+  sop: {
+    status: (procedureId) => invoke('sop.status', { procedureId }).then((r) => r as SopStatus | NotFound),
+    get: (procedureId) => invoke('sop.get', { procedureId }).then((r) => r as SopView | NotFound),
+    save: (procedureId, text) => invoke('sop.save', { procedureId, text }).then((r) => r as SopStatus | SopBadRequest | NotFound),
+    decide: (procedureId, rev, sentence, decision) => invoke('sop.decide', { procedureId, rev, sentence, ...decision }).then((r) => r as SopView | SopBadRequest | NotFound),
+    clear: (procedureId) => invoke('sop.clear', { procedureId }).then((r) => r as { ok: true } | NotFound),
+  },
 };
 
 /** The admin page's API: the health panel (M1-04). */

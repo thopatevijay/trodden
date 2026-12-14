@@ -128,7 +128,7 @@ forge uninstall -e development --site "$FORGE_DEV_SITE" --product jira --non-int
 forge deploy -e development --non-interactive
 forge install -e development --site "$FORGE_DEV_SITE" --product jira --non-interactive
 # ... run Scope steps 2–11 through the UI, Rovo Chat and the MCP client ...
-forge logs -e development --since 2h > "$TMPDIR/m2-gate-logs.txt"
+forge logs -e development --since 2h -n 2000 > "$TMPDIR/m2-gate-logs.txt"   # without -n the CLI returns only 20 lines (BL-01)
 grep -q 'migrationRunner' "$TMPDIR/m2-gate-logs.txt"
 grep -q '"evt":"agent_read"' "$TMPDIR/m2-gate-logs.txt"
 grep '"surface":"mcp"' "$TMPDIR/m2-gate-logs.txt" | head -1
