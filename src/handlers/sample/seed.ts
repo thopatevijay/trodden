@@ -1,5 +1,5 @@
 import { AdminError } from '../../adapters/jira/admin';
-import { createSampleIssue, issueStatus, searchSampleIssues, setOption, transitionIssue, type FoundSampleIssue } from '../../adapters/jira/sample-issues';
+import { addSampleComment, createSampleIssue, issueStatus, sampleCommentTexts, searchSampleIssues, setOption, transitionIssue, type FoundSampleIssue } from '../../adapters/jira/sample-issues';
 import {
   claimCase,
   heartbeat,
@@ -15,6 +15,7 @@ import {
   type SampleCaseRow,
   type SampleRow,
 } from '../../adapters/sql/sample';
+import { missingComments, sampleComments } from '../../domain/sample/comments';
 import { SAMPLE_LABEL, SEED_PROPERTY, isComplete, planCase, reconcileStepsDone, remainingSteps, stepsDoneFromActivity, type CaseSpec } from '../../domain/sample/plan';
 import { TRANSITION_IDS, activityOfStatus, parseSampleSchema, type SampleSchema } from '../../domain/sample/schema';
 import { logEvent, type SampleDeps } from './deps';
@@ -107,6 +108,17 @@ async function prepare(r: Round, spec: CaseSpec, c: SampleCaseRow | undefined): 
   return { issueId: c.issueId, stepsDone };
 }
 
+/**
+ * Posts the case's fictional comments (M3-08) once its steps are walked. Resumable: it reads the
+ * issue's comments and posts only the planned ones still missing, so a crash between a post and
+ * `markCaseDone` never duplicates one. Cases with no planned comments make no call.
+ */
+async function comment(r: Round, spec: CaseSpec, issueId: string): Promise<void> {
+  const planned = sampleComments(spec.index);
+  if (planned.length === 0) return;
+  for (const text of missingComments(planned, await sampleCommentTexts(r.deps.app, issueId))) await addSampleComment(r.deps.app, issueId, text);
+}
+
 /** Creates (or continues) one case; `true` when it is complete. */
 async function seedCase(r: Round, spec: CaseSpec, c: SampleCaseRow | undefined): Promise<boolean> {
   const { deps, row, schema } = r;
@@ -122,6 +134,7 @@ async function seedCase(r: Round, spec: CaseSpec, c: SampleCaseRow | undefined):
     await setStepsDone(row.projectId, spec.index, stepsDone, deps.sql);
   }
   if (!isComplete(spec, stepsDone)) return false;
+  await comment(r, spec, ready.issueId);
   await r.onComplete(ready.issueId);
   await markCaseDone(row.projectId, spec.index, deps.now(), deps.sql);
   r.done++;
