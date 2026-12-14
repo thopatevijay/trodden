@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { replay, TRODJR, TRODJR_PROJECT } from '../../adapters/jira/replay';
 import { memoryRunStore } from '../../adapters/sql/runs.fake';
+import { sqliteDb } from '../../adapters/sql/sqlite.testkit';
+import { listProcedures } from '../../adapters/sql/versions';
 import type { AccountId, ProjectId } from '../../domain/ids';
 import type { DiscoveryEvent } from '../consumers/pipeline';
 import { start as startDiscovery } from './discovery';
@@ -75,5 +77,19 @@ describe('listWorkTypes', () => {
     const task = (res as unknown as { workTypes: { id: string; run: unknown }[] }).workTypes.find((w) => w.id === '10002');
     expect(task?.run).toMatchObject({ state: 'queued' });
     expect(await listWorkTypes(ctx, deps({ migrated: () => Promise.resolve({ state: 'pending' }) }).d)).toEqual({ state: 'setting_up' });
+  });
+
+  it('an approved work type carries its current version and the run it was approved from; retired → null (BL-01, M2-GATE: home showed "Draft")', async () => {
+    const approved = async (retiredAt: number | null) => {
+      const sql = sqliteDb();
+      sql.db.exec(`INSERT INTO work_procedure (id, project_id, issue_type_id, owner_account_id, created_by, created_at, retired_at) VALUES ('proc-1', '${TRODJR_PROJECT}', '10002', 'acc-02', 'acc-01', 1, ${retiredAt ?? 'NULL'})`);
+      const insert = sql.db.prepare('INSERT INTO version (id, procedure_id, n, steps_json, approved_by, approved_at, from_cases, run_id, base_n) VALUES (?, ?, ?, ?, ?, ?, 50, ?, ?)');
+      insert.run('v-1', 'proc-1', 1, '{}', 'acc-02', 100, 'run-a', 0);
+      insert.run('v-2', 'proc-1', 2, '{}', 'acc-02', 200, 'run-b', 1);
+      const res = (await listWorkTypes(ctx, deps({ procedures: (p) => listProcedures(p, { driver: sql.driver }) }).d)) as unknown as { workTypes: { id: string; current: unknown }[] };
+      return { current: res.workTypes.find((w) => w.id === '10002')?.current, statements: sql.statements.length };
+    };
+    expect(await approved(null)).toEqual({ current: { n: 2, runId: 'run-b' }, statements: 1 });
+    expect((await approved(500)).current).toBeNull();
   });
 });

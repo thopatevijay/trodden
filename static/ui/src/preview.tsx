@@ -4,7 +4,7 @@
  * the production build (vite.config.ts builds index.html only) and never deployed.
  *
  * Admin page: page=admin&state=…&kill=off|on|loading|error|saveError (kill switch, M2-06).
- * Home states: loading, settingUp, error, notFound, empty, emptyReadOnly, list, running, failed.
+ * Home states: loading, settingUp, error, notFound, empty, emptyReadOnly, list, running, failed, approved.
  * Draft review (`state=draft-…`): draft-refund, draft-partial, draft-trodjr, draft-sample, draft-fallback,
  * draft-readonly, draft-running, draft-mining, draft-failed, draft-signal, draft-empty, draft-nopath,
  * draft-loading, draft-error, draft-evidence-error.
@@ -82,11 +82,11 @@ const SKILL_MD = [
   'Latest version: call `get-approved-procedure` on the Trodden MCP server (`https://mcp.atlassian.com/forge/8811e08e-b4c6-47b8-8923-166d97e1d09a`)',
   '',
 ].join('\n');
-const types = (run: 'none' | 'queued' | 'drafted' | 'failed') => [
-  { id: '10005', name: 'Bug', run: null },
-  { id: '10000', name: 'Epic', run: null },
-  { id: '10022', name: 'Story', run: null },
-  { id: '10002', name: 'Task', run: run === 'none' ? null : { runId: 'run-1', state: run } },
+const types = (run: 'none' | 'queued' | 'drafted' | 'failed' | 'approved') => [
+  { id: '10005', name: 'Bug', run: null, current: null },
+  { id: '10000', name: 'Epic', run: null, current: null },
+  { id: '10022', name: 'Story', run: null, current: null },
+  { id: '10002', name: 'Task', run: run === 'none' ? null : { runId: 'run-1', state: run === 'approved' ? 'drafted' as const : run }, current: run === 'approved' ? { n: 1, runId: 'run-1' } : null },
 ];
 const lists: Record<string, () => Promise<ListWorkTypes>> = {
   loading: never,
@@ -98,6 +98,7 @@ const lists: Record<string, () => Promise<ListWorkTypes>> = {
   list: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('drafted') }),
   running: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('queued') }),
   failed: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('failed') }),
+  approved: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('approved') }),
 };
 
 const REFUND = refund as DraftGet;
