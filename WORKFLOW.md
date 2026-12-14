@@ -36,6 +36,7 @@ Every ticket labelled `frontend` passes the `ui-reviewer` agent against `docs/de
 - Never print or read secret values; never commit private paths
 - Gates never defer features; a failing gate means fix, then re-run
 - Production deploys freeze before 22 Dec 2026 (ADR-0009, ADR-0016)
+- `forge logs` returns only the newest 20 lines unless given `-n`: every gate or evidence command that reads logs passes `-n 2000` (or more), or it under-reports (BL-01)
 - The Devpost forum (`codegeist2026.devpost.com/forum_topics/*`) returns HTTP 403 to agent fetches: any step that needs a Devpost thread (organiser replies, the rule re-check in M4-01 / M4-SUBMIT, judge questions) is an **owner step**; agents read Atlassian Developer Community (Discourse) threads directly
 
 ## How a cold session resumes
