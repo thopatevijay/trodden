@@ -44,6 +44,12 @@ export interface EnsureOptions {
 }
 
 export const DEFAULT_WAIT_MS = 8_000;
+/**
+ * How long a page's first resolver waits for a lazy run before answering `pending`: under the UI's
+ * 2 s "slow" message, so a fresh install shows "Setting up…" and polls instead of "Still loading"
+ * for the whole run (BL-01, M2-GATE: a ~8 s run outlasted the 2 s slow timer, so it never showed).
+ */
+export const PAGE_WAIT_MS = 1_500;
 export const DEFAULT_RETRY_AFTER_MS = 30_000;
 
 interface Memo {
@@ -53,6 +59,9 @@ interface Memo {
 }
 
 const memos = new Map<string, Memo>();
+
+/** `component` on every migration log line, so the gate's `grep -q 'migrationRunner'` finds the run (M2-GATE, owner decision). */
+export const MIGRATION_COMPONENT = 'migrationRunner';
 
 /** The invocation's installation; one shared key where there is no Forge runtime (tests, local tools). */
 function currentInstallation(): string {
@@ -71,13 +80,13 @@ function start(options: EnsureOptions, now: () => number): Memo {
   const trigger = options.source ?? 'unknown';
   m.done = (options.runner === undefined ? runMigrations() : runMigrations(options.runner)).then(
     (applied): MigrationState => {
-      log('info', 'migrations_run', { state: 'ready', applied, ms: now() - started, trigger }, options.sink);
+      log('info', 'migrations_run', { state: 'ready', applied, ms: now() - started, trigger, component: MIGRATION_COMPONENT }, options.sink);
       return (m.settled = { state: 'ready', applied });
     },
     (err: unknown): MigrationState => {
       m.failedAt = now();
       m.settled = { state: 'error', error: errorText(err) };
-      log('error', 'migrations_run', { state: 'error', code: err instanceof Error ? err.name : 'unknown', ms: m.failedAt - started, trigger }, options.sink);
+      log('error', 'migrations_run', { state: 'error', code: err instanceof Error ? err.name : 'unknown', ms: m.failedAt - started, trigger, component: MIGRATION_COMPONENT }, options.sink);
       return m.settled;
     },
   );

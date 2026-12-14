@@ -37,7 +37,7 @@ export interface PanelStep {
   readonly key: StepKey;
   /** The status this step is keyed by, for the "Status <id>" fallback when no name is known. */
   readonly statusId: string | null;
-  /** Owner wording, else LLM wording, else the live name when it is the item's current status; else null. */
+  /** Owner wording, else LLM wording, else the status's live name from the panel's one Jira read; else null. */
   readonly label: string | null;
   readonly labelSource: LabelSource;
   /** "n of N cases": the cases of the run that contain this step (copied from the version). */
@@ -116,7 +116,7 @@ function stepsOf(version: VersionSteps, applicable: readonly StepKey[], issue: P
     const s = byKey.get(key);
     if (s === undefined) return [];
     const statusId = s.activityId.startsWith('status:') ? s.activityId.slice('status:'.length) : null;
-    const live = statusId === issue.status.id ? issue.status.name : null;
+    const live = statusId === null ? null : (issue.statusNames[statusId] ?? null);
     const branch = branchOf.get(key);
     return [{ key, statusId, label: s.label.owner ?? s.label.llm ?? live, labelSource: s.label.source, support: { n: s.support.n, N: s.support.N }, because: becauseOf(branch, issue), ownerDecides: branch?.kind === 'owner-decides' }];
   });

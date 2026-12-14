@@ -188,4 +188,14 @@ describe('drift.badge', () => {
     expect(await badge(req({}), as(OWNER), counting)).toEqual({ ok: true, projectId: TRODJR_PROJECT, total: 1, procedures: [{ procedureId: P, projectId: TRODJR_PROJECT, issueTypeId: TRODJR_TASK, versionN: 1, open: 1 }] });
     expect(calls).toBe(1);
   });
+
+  it('before migrations finish (pending or failed) it is empty and reads no table (BL-01, M2-GATE: ER_NO_SUCH_TABLE)', async () => {
+    const { sql, deps, as } = await setup();
+    for (const state of [{ state: 'pending' as const }, { state: 'error' as const, error: 'x' }]) {
+      const before = sql.statements.length;
+      expect(await badge(req({}), as(OWNER), { ...deps, migrated: () => Promise.resolve(state) })).toEqual({ ok: true, projectId: TRODJR_PROJECT, total: 0, procedures: [] });
+      expect(sql.statements.length).toBe(before);
+    }
+    expect((await badge(req({}), as(OWNER), { ...deps, migrated: () => Promise.resolve({ state: 'ready', applied: [] }) })) as { total: number }).toMatchObject({ total: 1 });
+  });
 });

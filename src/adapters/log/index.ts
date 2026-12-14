@@ -27,6 +27,8 @@ const ALLOWED = {
   state: token,
   check: token,
   trigger: token,
+  // The module a line comes from, e.g. 'migrationRunner' on every migration line (M2-GATE owner decision).
+  component: token,
   version: token,
   labelSource: token,
   // LLM harness (M2-06): purpose, fallback reason and token counts; never prompt or response text.

@@ -51,6 +51,8 @@ export interface BranchVM {
   readonly stepKey: string;
   readonly stepName: string;
   readonly stepLlm: string | null;
+  /** The branch step's team line, as on spine steps ("Team: Finance approvals"; ADR-0031). */
+  readonly stepTeam: string;
   readonly counter: string | null;
   /** "Rule from the Amount field, found in the event log"; null for owner decides. */
   readonly source: string | null;
@@ -110,10 +112,13 @@ export function ruleText(conditions: readonly ConditionRow[], locale: string): s
   return b === undefined ? (a ?? '') : t('cond.and', { a: a ?? '', b });
 }
 
+const teamText = (team: string | null): string => (team === null ? t('path.teamUnknown') : t('path.team', { team }));
+
 function branchVM(b: BranchRow, steps: readonly StepRow[], locale: string): BranchVM {
-  const llm = steps.find((s) => s.key === b.step)?.llm ?? null;
+  const step = steps.find((s) => s.key === b.step);
+  const llm = step?.llm ?? null;
   const otherwise = { heading: t(b.kind === 'rule' ? 'path.branch.otherwise' : 'path.branch.otherCases'), badge: badge(b.otherwise.n, b.otherwise.N, { ruleId: b.otherwise.id }, 'evidence.title') };
-  const base = { id: b.id, stepKey: b.step, stepName: b.stepName, stepLlm: llm, otherwise };
+  const base = { id: b.id, stepKey: b.step, stepName: b.stepName, stepLlm: llm, stepTeam: teamText(step?.team ?? null), otherwise };
   if (b.kind === 'owner-decides') {
     return {
       ...base,
@@ -157,7 +162,7 @@ function stepRows(r: DraftOnly, locale: string): StepVM[] {
     number: i + 1,
     name: s.name,
     llm: s.llm,
-    team: s.team === null ? t('path.teamUnknown') : t('path.team', { team: s.team }),
+    team: teamText(s.team),
     rework: s.rework > 0 ? t('path.rework', { count: s.rework }) : null,
     weight: pathWeight(s.n, s.N),
     badge: badge(s.n, s.N, { stepKey: s.key }, 'evidence.title'),
