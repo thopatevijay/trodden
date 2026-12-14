@@ -1,6 +1,7 @@
 /** Response shapes of the project-page resolvers (src/handlers/resolvers/projectPage.ts, draft.ts). */
 import type { DraftGet, Evidence, EvidenceTarget } from './pages/draft-review/types';
 import type { BadgeView, DriftApi } from './screens/procedure/drift/driftApi';
+import type { SuggestionsApi } from './screens/draft/suggestions/suggestionsApi';
 import type { ApproveOutcome, ApprovePreview, BadRequest, ProcedureView, ReviewEdits, SkillMdView, UserOption, VersionsView } from './pages/draft-review/procedureTypes';
 
 export type RunState = 'queued' | 'collecting' | 'mining' | 'labelling' | 'drafted' | 'failed';
@@ -47,6 +48,8 @@ export interface Api {
   drift?: DriftApi;
   /** `drift.badge` (M3-04): open alerts across browsable projects. Absent → no badges. */
   driftBadge?(): Promise<BadgeView | NotFound>;
+  /** `suggestions.*` (M3-08): "Suggested from comments" on the draft. Absent → the section is not shown. */
+  suggestions?: SuggestionsApi;
 }
 
 /** Exactly the guard's "not found" (no access or missing); other `{ ok: false }` answers (STALE_DRAFT, bad_request) are not it. */

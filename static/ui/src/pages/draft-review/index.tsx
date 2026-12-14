@@ -15,6 +15,7 @@ import { VersionHistory } from './VersionHistory';
 import { DriftCard } from '../../screens/procedure/drift/DriftCard';
 import { McpSetup } from './McpSetup';
 import { SkillMdDownload } from './SkillMdDownload';
+import { SuggestionsSection } from '../../screens/draft/suggestions/SuggestionsSection';
 
 /**
  * Draft review (docs/design/screens/draft-review.md), M2-07: run progress, then the draft with the
@@ -90,6 +91,7 @@ function Draft({ api, runId, view, canStart, restart, review, readOnly }: { api:
         <StepList api={api} runId={runId} runN={view.N} rows={view.rows} review={review} />
       </section>
       <Exceptions api={api} runId={runId} runN={view.N} rework={view.rework} outliers={view.outliers} />
+      {api.suggestions !== undefined && <SuggestionsSection api={api.suggestions} runId={runId} editable={review !== null} />}
       {canStart && (
         <p className="actions"><button type="button" className="button" onClick={restart}>{t('draft.approved.findAgain')}</button></p>
       )}

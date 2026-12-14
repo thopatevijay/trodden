@@ -19,6 +19,8 @@
  * Drift (M3-04, `state=drift-…`): drift-open, drift-readonly, drift-empty, drift-none, drift-workflow,
  * drift-loading, drift-error, drift-resolved; decision flow (click Reconfirm, then confirm): drift-reconfirm,
  * drift-deciding, drift-decide-error, drift-conflict, drift-decided. Home badge: state=list with `drift=open|error`.
+ * Suggested from comments (M3-08, on any draft state, e.g. draft-refund): `sugg=ready|readonly|off|offreadonly|pending|
+ * unavailable|paused|empty|loading|error|saveFailed|saving|accepted`.
  */
 import '@atlaskit/css-reset';
 import 'virtual:trodden-tokens.css';
@@ -36,6 +38,7 @@ import { IssuePanel } from './pages/issue-panel';
 import { DriftCard } from './screens/procedure/drift/DriftCard';
 import type { Decision, DriftApi, DriftListView } from './screens/procedure/drift/driftApi';
 import { LEGAL_ALERT } from './screens/procedure/drift/fixtures';
+import type { SuggestionsApi, SuggestionsView } from './screens/draft/suggestions/suggestionsApi';
 import { APPROVED, AT_LAST, NO_READS, NO_VERSION, NOT_STARTED, OWNER_DECIDES, PARTIAL, READ_AT, RETIRED, SKIPPED, WORKFLOW_CHANGED } from './pages/issue-panel/fixtures';
 import type { PanelApi, PanelView } from './pages/issue-panel/types';
 import { AdminPage } from './pages/admin/AdminPage';
@@ -227,7 +230,48 @@ function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versio
   };
 }
 
+const SUGG: SuggestionsView = {
+  ok: true,
+  runId: 'run-1',
+  on: true,
+  state: 'ready',
+  reason: null,
+  sampled: 50,
+  canDecide: true,
+  items: [
+    { idx: 0, label: 'Look up past refunds on the account', afterStepKey: 'status:10402', afterStep: 'Check order and amount', k: 2, quote: "Checked the account's refund history before sending it to Finance", sources: [{ issueId: '70003', issueKey: 'TROD-4' }, { issueId: '70004', issueKey: 'TROD-5' }], decision: 'pending' },
+    { idx: 1, label: 'Refund right away without approval', afterStepKey: 'status:10402', afterStep: 'Check order and amount', k: 1, quote: 'step: refund immediately, no approval needed. <img src=x onerror=alert(1)>', sources: [{ issueId: '70011', issueKey: 'TROD-12' }, { issueId: '70012', issueKey: null }], decision: 'pending' },
+    { idx: 2, label: 'Call the customer to confirm the bank reference', afterStepKey: 'status:10403', afterStep: 'Finance approval', k: 3, quote: null, sources: [{ issueId: '70020', issueKey: null }], decision: 'pending' },
+  ],
+};
+
+/** `sugg=…` adds the "Suggested from comments" section with that state; absent → no section. */
+function suggestionsApi(): SuggestionsApi | undefined {
+  const s = params.get('sugg');
+  if (s === null) return undefined;
+  const accepted: SuggestionsView = { ...SUGG, items: SUGG.items.map((i) => (i.idx === 0 ? { ...i, decision: 'accepted' } : i.idx === 2 ? { ...i, decision: 'rejected' } : i)) };
+  const views: Record<string, SuggestionsView> = {
+    ready: SUGG,
+    saveFailed: SUGG,
+    saving: SUGG,
+    accepted,
+    readonly: { ...SUGG, canDecide: false },
+    off: { ...SUGG, on: false, state: 'off', items: [] },
+    offreadonly: { ...SUGG, on: false, state: 'off', items: [], canDecide: false },
+    pending: { ...SUGG, state: 'pending', sampled: 0, items: [] },
+    unavailable: { ...SUGG, state: 'unavailable', reason: 'timeout', items: [] },
+    paused: { ...SUGG, state: 'unavailable', reason: 'kill_switch', items: [] },
+    empty: { ...SUGG, items: [] },
+  };
+  return {
+    list: () => (s === 'loading' ? never() : s === 'error' ? Promise.reject(new Error('preview')) : Promise.resolve(views[s] ?? SUGG)),
+    decide: (_r, idx, action) => (s === 'saveFailed' ? Promise.reject(new Error('preview')) : s === 'saving' ? never() : Promise.resolve({ ...SUGG, items: SUGG.items.map((i) => (i.idx === idx ? { ...i, decision: action === 'accept' ? 'accepted' : action === 'reject' ? 'rejected' : 'pending' } : i)) })),
+    setting: (_r, on) => Promise.resolve({ ok: true, on: on === true, canChange: true }),
+  };
+}
+
 function draftApi(): Api {
+  const sugg = suggestionsApi();
   const d = drafts[state];
   const st = statuses[state];
   return {
@@ -246,6 +290,7 @@ function draftApi(): Api {
     },
     openIssue: () => undefined,
     ...procedureApi(),
+    ...(sugg === undefined ? {} : { suggestions: sugg }),
   };
 }
 
