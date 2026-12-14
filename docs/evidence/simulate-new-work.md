@@ -58,4 +58,13 @@ page; the alert itself is M3-04's and is proven at M3-GATE once that fix lands.
 
 ## Remove sample (AC 5)
 
-See the section appended below after the live removal.
+1. The first "Remove sample" **stopped by design**: "Project TROD has work items Trodden didn't
+   create". The only untagged items were two `trodden-eval` items made by another ticket's eval
+   (TROD-53, TROD-54). The 10 simulated cases are all labelled `trodden-sample` and did not trigger
+   the foreign-items guard. Those two were deleted by their owner, then:
+2. "Try removing again" → **Sample removed**. Afterwards:
+   - `GET /rest/api/3/project/10253` → "No project could be found with id '10253'."
+   - `GET /rest/api/3/issue/66712` (TROD-55) → "Issue does not exist or you do not have permission to see it."
+   - JQL `id in (66712 … 66721)` → **0 issues**: every simulated case is gone with the project.
+
+A fresh sample was then loaded and v1 approved again for the next tickets (see the release note on #36).
