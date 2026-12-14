@@ -45,7 +45,8 @@ jobs:
     if: >-
       github.event_name == 'workflow_run' &&
       github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.event == 'push'
+      github.event.workflow_run.event == 'push' &&
+      vars.DEV_SITE_LOCK == ''
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -67,6 +68,25 @@ jobs:
           start=$(date +%s)
           forge install --upgrade --non-interactive --site "$FORGE_DEV_SITE" --product jira -e development
           echo "install_upgrade_seconds=$(( $(date +%s) - start ))" | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # DEV_SITE_LOCK set (ADR-0016 amendment): a session holds the dev site for a live run, so the
+  # automatic deploy above is skipped. This job makes the skip visible in the Actions UI.
+  development-locked:
+    if: >-
+      github.event_name == 'workflow_run' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      vars.DEV_SITE_LOCK != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Report the skipped development deploy
+        env:
+          DEV_SITE_LOCK: ${{ vars.DEV_SITE_LOCK }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          echo "::notice title=Development deploy skipped::DEV_SITE_LOCK is set (${DEV_SITE_LOCK}); ${HEAD_SHA} was not deployed to development. Release with: gh variable delete DEV_SITE_LOCK"
+          echo "Development deploy of \`${HEAD_SHA}\` skipped: DEV_SITE_LOCK = \`${DEV_SITE_LOCK}\`" >> "$GITHUB_STEP_SUMMARY"
 
   staging:
     if: github.event_name == 'workflow_dispatch' && inputs.environment == 'staging'
