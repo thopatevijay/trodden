@@ -3,7 +3,7 @@ import type { AdminApi, AdminHealth, Api, ListWorkTypes, NotFound, RunStatus, St
 import type { DraftGet, Evidence } from './pages/draft-review/types';
 import type { PanelApi, PanelView } from './pages/issue-panel/types';
 import type { BadgeView, Decision, DriftListView } from './screens/procedure/drift/driftApi';
-import type { ApproveOutcome, ApprovePreview, BadRequest, ProcedureView, UserOption, VersionsView } from './pages/draft-review/procedureTypes';
+import type { ApproveOutcome, ApprovePreview, BadRequest, ProcedureView, SkillMdView, UserOption, VersionsView } from './pages/draft-review/procedureTypes';
 
 /** The live API through the Forge bridge. IDs come from the Forge context on the server, never from here. */
 export const bridgeApi: Api = {
@@ -21,6 +21,7 @@ export const bridgeApi: Api = {
   versions: (procedureId, compare) => invoke('procedure.versions', { procedureId, ...compare }).then((r) => r as VersionsView | NotFound),
   searchUsers: (query) => invoke('procedure.searchUsers', { query }).then((r) => r as { ok: true; users: UserOption[] } | NotFound),
   assignOwner: (procedureId, accountId) => invoke('procedure.assignOwner', { procedureId, accountId }).then((r) => r as { ok: true } | BadRequest | NotFound),
+  skillMd: (procedureId) => invoke('procedure.skillMd', { procedureId }).then((r) => r as SkillMdView | NotFound),
   drift: {
     list: (procedureId) => invoke('drift.list', { procedureId }).then((r) => r as DriftListView | NotFound),
     reconfirm: (procedureId, alertId) => invoke('drift.reconfirm', { procedureId, alertId }).then((r) => r as Decision | NotFound),

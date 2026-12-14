@@ -126,6 +126,30 @@ run-progress bar, per-item accept control, empty-state block, error block, versi
 
 No durations anywhere on this screen. Teams come from the Team field (`path.team`); no person names.
 
+## Agent surfaces (M2-11)
+
+Shown on the procedure header whenever the work type has a current approved version, and in the
+**Approved (read-only variant)**. No new screen: two additions built from existing components.
+
+- **skill.md download.** A secondary button `skill.download` (accessible name `skill.downloadAria`)
+  in the procedure bar after `history.open`. Full width at 375, auto from 768. Nothing is fetched until it
+  is pressed (each press is an audited `skill_md` read).
+  - Loading: the button is disabled with `aria-busy` and reads `skill.preparing`.
+  - Success: the file `<slug>-v<N>.skill.md` saves through a Blob; a polite status line
+    `skill.downloaded` follows, then a link button `skill.showCopy` / `skill.hideCopy` that discloses a
+    read-only code textarea (`font.code`, label `skill.copyLabel`) with `skill.copy` and the status
+    `skill.copied` / `skill.copyFailed`. The copy panel is always offered, because a download blocked by
+    the iframe fails silently.
+  - Empty (no approved version any more, or not found): information message `skill.none`.
+  - Paused (kill switch): information message `skill.paused`.
+  - Error: danger message, heading `skill.error.title`, body `skill.error.body`, `common.retry`.
+- **Use with MCP clients.** A bordered section (h2 `mcp.title`, max 760 px) after the approved
+  meta and the drift card: `mcp.body`; the server URL in a read-only code input (label `mcp.urlLabel`)
+  with `mcp.copyUrl` and the status `mcp.copied` / `mcp.copyFailed`; then an ordered list,
+  `mcp.adminNote` (Expose tools comes first: an MCP client can't sign in before it) and `mcp.clientNote`.
+  Without a URL: information message `mcp.unavailable`, the steps still listed. At 375 the input and
+  button stack; from 768 they share a row.
+
 ## Interactions and keyboard
 
 - Skip links at the top (visible on focus): `draft.skip.path`, `draft.skip.sop`, `draft.skip.approve`.
