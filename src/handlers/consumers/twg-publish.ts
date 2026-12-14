@@ -14,7 +14,7 @@ import { procedureById, type ProcedureRow } from '../../adapters/sql/versions';
 import { audienceText, mapPrincipals, schemeReason, USER_CAP, type Audience } from '../../domain/delivery/principals';
 import { statusLabel, type TwgStatus } from '../../domain/delivery/status';
 import { twgDocument } from '../../domain/delivery/twg-document';
-import { parseProjectId, type ProjectId } from '../../domain/ids';
+import { parseIssueTypeId, parseProjectId, type ProjectId } from '../../domain/ids';
 import { namesFor } from '../action/get-approved-procedure';
 import { jsonLog, MAX_DELAY_SEC } from './pipeline';
 
@@ -107,8 +107,10 @@ async function publish(v: TwgVersion, p: ProcedureRow, projectId: ProjectId, jir
   }
   if (connectionId === null) return v.status.kind === 'not_connected' ? { outcome: 'duplicate' } : { outcome: 'not_connected', status: { kind: 'not_connected' } };
   const { showNames } = await getProcedureSettings(p.id, deps.store);
+  const issueTypeId = parseIssueTypeId(p.issueTypeId);
+  if (issueTypeId === null) return { outcome: 'not_found' };
   const title = resolved.project.issueTypes.get(p.issueTypeId) ?? '';
-  const names = await namesFor(v, { projectId, projectKey: resolved.project.key, title }, showNames, { jira, names: deps.names });
+  const names = await namesFor(v, { projectId, issueTypeId, projectKey: resolved.project.key, title }, showNames, { jira, names: deps.names });
   const doc = twgDocument(p.id, { n: v.n, steps: v.steps, approvedAt: v.approvedAt, fromCases: v.fromCases }, names, { showNames });
   const base = await siteBaseUrl(jira);
   const at = now();
