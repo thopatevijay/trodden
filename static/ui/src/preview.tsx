@@ -19,6 +19,9 @@
  * Drift (M3-04, `state=drift-…`): drift-open, drift-readonly, drift-empty, drift-none, drift-workflow,
  * drift-loading, drift-error, drift-resolved; decision flow (click Reconfirm, then confirm): drift-reconfirm,
  * drift-deciding, drift-decide-error, drift-conflict, drift-decided. Home badge: state=list with `drift=open|error`.
+ * Teamwork Graph on history (M3-06, with state=draft-v2 then History): `twg=done|pending|not_connected|failed|retired|
+ * anyone|issue_security|role_on_issue|unknown_holder|too_many_users`, plus `twgview=readonly` (no Retry) or
+ * `twgview=retryerror` (Retry fails) or `twgview=retrying` (Retry never answers).
  */
 import '@atlaskit/css-reset';
 import 'virtual:trodden-tokens.css';
@@ -30,7 +33,7 @@ import { DraftReview } from './pages/draft-review';
 import refund from './pages/draft-review/fixtures/draft-get-refund.json';
 import trodjr from './pages/draft-review/fixtures/draft-get-trodjr.json';
 import type { DraftGet, Evidence } from './pages/draft-review/types';
-import type { ApprovePreview, BadRequest, DiffView, ReviewEdits, VersionsView } from './pages/draft-review/procedureTypes';
+import type { ApprovePreview, BadRequest, DiffView, ReviewEdits, TwgReason, TwgView, VersionsView } from './pages/draft-review/procedureTypes';
 import { ProjectPage } from './pages/ProjectPage';
 import { IssuePanel } from './pages/issue-panel';
 import { DriftCard } from './screens/procedure/drift/DriftCard';
@@ -138,7 +141,16 @@ function evidence(n: number, N: number, page: number): Evidence {
 }
 
 /** Preview answers for the M2-08 procedure resolvers, chosen by `state`; the dialog is derived from the edits it is sent. */
-function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versions' | 'searchUsers' | 'assignOwner' | 'skillMd'> {
+/** The `twg` preview parameter as the current version's Teamwork Graph status (M3-06). */
+function twgPreview(): TwgView | null {
+  const p = params.get('twg');
+  if (p === null) return null;
+  const reasons: readonly string[] = ['anyone', 'issue_security', 'role_on_issue', 'unknown_holder', 'too_many_users'];
+  if (reasons.includes(p)) return { status: 'unpublishable', reason: p as TwgReason };
+  return p === 'done' || p === 'pending' || p === 'not_connected' || p === 'failed' || p === 'retired' ? { status: p } : null;
+}
+
+function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versions' | 'searchUsers' | 'assignOwner' | 'skillMd' | 'twgRetry'> {
   const v2 = state === 'draft-v2' || state.startsWith('draft-history');
   const approved = state.startsWith('draft-approved');
   const role = state === 'draft-admin' || state.startsWith('draft-owner') ? 'admin' : state === 'draft-readonly' ? 'user' : 'owner';
@@ -185,9 +197,10 @@ function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versio
   const at = Date.UTC(2026, 11, 12, 15, 4);
   const history: VersionsView = {
     versions: [
-      { n: 2, approvedAt: at, fromCases: 56, approver: { kind: 'role', role: 'owner' }, current: true },
-      { n: 1, approvedAt: at - 86_400_000, fromCases: 50, approver: { kind: 'role', role: 'admin' }, current: false },
+      { n: 2, approvedAt: at, fromCases: 56, approver: { kind: 'role', role: 'owner' }, current: true, twg: twgPreview() },
+      { n: 1, approvedAt: at - 86_400_000, fromCases: 50, approver: { kind: 'role', role: 'admin' }, current: false, twg: null },
     ],
+    canRetry: params.get('twgview') !== 'readonly',
     diff: {
       from: 1,
       to: 2,
@@ -217,6 +230,12 @@ function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versio
       return Promise.resolve({ ok: true, users: found.map((n, i) => ({ accountId: `acc-${String(i + 10)}`, displayName: n })) });
     },
     assignOwner: () => (state === 'draft-owner-saveerror' ? Promise.reject(new Error('preview')) : Promise.resolve({ ok: true })),
+    twgRetry: () => {
+      const view = params.get('twgview');
+      if (view === 'retryerror') return Promise.reject(new Error('preview'));
+      if (view === 'retrying') return never();
+      return Promise.resolve({ ok: true, twg: { status: 'pending' } });
+    },
     skillMd: () => {
       if (state === 'draft-approved-skill-loading') return never();
       if (state === 'draft-approved-skill-error') return Promise.reject(new Error('preview'));
