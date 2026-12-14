@@ -32,6 +32,7 @@ export type EndpointClass =
   | 'issue_bulk'
   | 'issue'
   | 'comments'
+  | 'comment'
   | 'permissions_check'
   | 'mypermissions'
   | 'user_search'
@@ -48,6 +49,7 @@ const CLASSES: readonly (readonly [RegExp, EndpointClass])[] = [
   [/^\/rest\/api\/3\/issue\/bulkfetch$/, 'issue_bulk'],
   [/^\/rest\/api\/3\/issue\/[^/]+\/changelog$/, 'changelog'],
   [/^\/rest\/api\/3\/issue\/[^/]+\/comment$/, 'comments'],
+  [/^\/rest\/api\/3\/issue\/[^/]+\/comment\/[^/]+$/, 'comment'],
   [/^\/rest\/api\/3\/issue\/[^/]+$/, 'issue'],
   [/^\/rest\/api\/3\/permissions\/check$/, 'permissions_check'],
   [/^\/rest\/api\/3\/mypermissions$/, 'mypermissions'],

@@ -28,6 +28,7 @@ describe('endpointClass', () => {
     expect(endpointClass('/rest/api/3/issue/bulkfetch')).toBe('issue_bulk');
     expect(endpointClass('/rest/api/3/issue/TRODJR-1/changelog?startAt=0')).toBe('changelog');
     expect(endpointClass('/rest/api/3/issue/66434/comment')).toBe('comments');
+    expect(endpointClass('/rest/api/3/issue/66434/comment/84904')).toBe('comment');
     expect(endpointClass('/rest/api/3/issue/TRODJR-5?fields=project,issuetype')).toBe('issue');
     expect(endpointClass('/rest/api/3/permissions/check')).toBe('permissions_check');
     expect(endpointClass('/rest/api/3/project/10214/statuses')).toBe('project_statuses');

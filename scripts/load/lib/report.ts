@@ -107,7 +107,7 @@ export function runTotals(calls: readonly Call[], events: readonly Event[]): Run
       objects: cs.reduce((n, c) => n + c.objects, 0),
       points: { lean: cs.reduce((n, c) => n + c.lean, 0), authors: cs.reduce((n, c) => n + c.authors, 0) },
       byEndpoint,
-      commentCalls: cs.filter((c) => c.endpoint === 'search_comments' || c.endpoint === 'comments').length,
+      commentCalls: cs.filter((c) => c.endpoint === 'search_comments' || c.endpoint === 'comments' || c.endpoint === 'comment').length,
       permissionCalls: cs.filter((c) => c.endpoint === 'permissions_check').length,
       cases: num(collect?.cases),
       wallMs: num(drafted?.wallMs),
