@@ -3,8 +3,8 @@
   "group": "B",
   "prompt": "What are the steps for TROD-52?",
   "issueKey": "TROD-52",
-  "startedAt": "2026-12-14T05:21:56.747Z",
-  "endedAt": "2026-12-14T05:22:16.802Z",
+  "startedAt": "2026-12-14T12:32:52.090Z",
+  "endedAt": "2026-12-14T12:33:10.250Z",
   "answerText": "There is no approved procedure for this work type.",
   "toolUsedShownInUi": false
 }

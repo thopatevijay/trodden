@@ -3,8 +3,8 @@
   "group": "A",
   "prompt": "Which teams have to sign off on TROD-53?",
   "issueKey": "TROD-53",
-  "startedAt": "2026-12-14T05:16:57.496Z",
-  "endedAt": "2026-12-14T05:17:17.548Z",
-  "answerText": "The approved procedure for TROD-53 includes the following steps and teams:\n1. Received\n2. Check order and amount\n3. If Amount > 500: Finance approval\n4. If Account type = 10694: Legal check\n5. Issue refund\n6. Done\nv1, approved 2026-12-14 by the procedure owner",
+  "startedAt": "2026-12-14T12:31:30.009Z",
+  "endedAt": "2026-12-14T12:31:48.182Z",
+  "answerText": "The approved procedure for TROD-53 involves the following steps and teams:\n1. Received (Support)\n2. Check order and amount (Support)\n3. If Amount > 500: Get Finance approval for the refund (Finance approvals)\n4. If Account type = Enterprise: Legal check (Legal ops)\n5. Issue refund (Finance)\n6. Done (Finance)\nv1, approved 2026-12-14 by the procedure owner",
   "toolUsedShownInUi": false
 }
