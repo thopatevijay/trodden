@@ -541,11 +541,11 @@
   "sop.gap.pending": "{count, plural, one {# suggested match is} other {# suggested matches are}} waiting for you.",
   "sop.gap.evidence": "Show the {count, plural, one {# case} other {# cases}}",
   "sop.banner.llmOff.title": "Suggestions are unavailable",
-  "sop.banner.llmOff.body": "LLM suggestions are paused or today's limit is reached. Match each sentence by hand with Change: manual matching still works.",
+  "sop.banner.llmOff.body": "You can match each sentence yourself with Change.",
   "sop.error.mapping.title": "Couldn't suggest matches",
   "sop.error.mapping.body": "Match each sentence by hand instead, with Change. Your SOP text is saved.",
   "sop.error.load.title": "Couldn't load the SOP comparison",
-  "sop.error.load.body": "Jira didn't respond in time. Try again.",
+  "sop.error.load.body": "Jira didn't respond in time. Nothing was lost.",
   "sop.error.save": "Couldn't save the SOP. Try again.",
   "sop.error.decide": "Couldn't save your decision. Try again.",
   "sop.error.stale": "The SOP changed since you opened it. Reload to see the latest.",
@@ -555,5 +555,10 @@
   "sop.readOnly": "Only the procedure owner or a project admin can compare or confirm matches.",
   "sop.live.mapped": "Matching finished: {count, plural, one {# sentence} other {# sentences}} to review.",
   "sop.live.decided": "Saved.",
-  "draft.skip.sop": "Skip to SOP comparison"
+  "draft.skip.sop": "Skip to SOP comparison",
+  "sop.banner.cap": "Today's LLM limit is reached, so Trodden couldn't suggest matches.",
+  "sop.banner.paused": "LLM suggestions are paused by an admin, so Trodden couldn't suggest matches.",
+  "sop.match.unmatched": "Not matched yet. Use Change to pick a step or condition.",
+  "sop.gaps.notYet": "Confirm or change each match below to see the gaps.",
+  "sop.match.jiraSep": "·"
 }

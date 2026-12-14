@@ -26,15 +26,21 @@ export const MappingRow = forwardRef<HTMLLIElement, MappingRowProps>(function Ma
   const countText = sentence.count !== null ? t('sop.match.count', { k: sentence.count.k, n: sentence.count.n }) : shown?.kind === 'activity' && view.basis?.countsAvailable === false ? t('sop.match.countUnavailable') : null;
   const state = sentence.decision === null ? (shown === null || shown.kind === 'none' ? null : t('sop.state.suggested')) : t(STATE_KEY[sentence.decision]);
   const canConfirm = sentence.decision === null && sentence.proposal !== null && sentence.proposal.kind !== 'none';
+  /** Nothing was proposed (mapping failed, or the LLM was off) and the owner hasn't matched it yet. */
+  const unproposed = sentence.decision === null && (sentence.proposal === null || sentence.proposal.kind === 'none');
   return (
     <li ref={ref} tabIndex={-1} className={`sop-row${sentence.decision === 'reject' ? ' sop-row-rejected' : ''}`}>
       <p className="sop-row-n muted">{t('sop.row.sentence', { n })}</p>
       <p className="sop-sentence">{sentence.text}</p>
-      {shown !== null && (
-        <p className="sop-match">
-          {mappingText(shown, view)}
-          {jira !== null && <span className="muted"> {t('sop.match.jira', { name: jira })}</span>}
-        </p>
+      {unproposed ? (
+        <p className="sop-match muted">{t('sop.match.unmatched')}</p>
+      ) : (
+        shown !== null && (
+          <p className="sop-match">
+            {mappingText(shown, view)}
+            {jira !== null && <span className="muted"> {t('sop.match.jiraSep')} {t('sop.match.jira', { name: jira })}</span>}
+          </p>
+        )
       )}
       <p className="sop-row-meta">
         {countText !== null && <span className="badge badge-neutral">{countText}</span>}
@@ -43,7 +49,7 @@ export const MappingRow = forwardRef<HTMLLIElement, MappingRowProps>(function Ma
       {view.canDecide && !picking && (
         <p className="actions sop-row-actions">
           {canConfirm && <button type="button" className="button" disabled={busy} aria-label={t('sop.match.confirmAria', { n })} onClick={() => onDecide({ action: 'confirm' })}>{t('sop.match.confirm')}</button>}
-          {sentence.decision !== 'reject' && <button type="button" className="button" disabled={busy} aria-label={t('sop.match.rejectAria', { n })} onClick={() => onDecide({ action: 'reject' })}>{t('sop.match.reject')}</button>}
+          {sentence.decision !== 'reject' && !unproposed && <button type="button" className="button" disabled={busy} aria-label={t('sop.match.rejectAria', { n })} onClick={() => onDecide({ action: 'reject' })}>{t('sop.match.reject')}</button>}
           <button type="button" className="button" disabled={busy} aria-label={t('sop.match.changeAria', { n })} onClick={() => setPicking(true)}>{t('sop.match.change')}</button>
         </p>
       )}

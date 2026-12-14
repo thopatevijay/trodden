@@ -128,12 +128,19 @@ describe('SopPanel states', () => {
     await flush();
     expect(screen.getByRole('heading', { name: t('sop.error.mapping.title') })).toBeTruthy();
     expect(screen.getByText(t('sop.error.mapping.body'))).toBeTruthy();
+    // No contradictions: no "suggested matches waiting", rows read "not matched yet", and only Change is offered.
+    expect(screen.queryByText(t('sop.gap.pending', { count: 5 }))).toBeNull();
+    expect(screen.getAllByText(t('sop.match.unmatched'))).toHaveLength(5);
+    expect(screen.queryAllByRole('button', { name: /Not a match/ })).toHaveLength(0);
+    expect(screen.queryAllByRole('button', { name: /Confirm match/ })).toHaveLength(0);
     await expectAccessible(container);
     cleanup();
     for (const reason of ['kill_switch', 'cap_reached']) {
       const r = await show(sopApi([fallback], { status: mappedStatus('fallback', reason) }).s);
       await flush();
       expect(screen.getByRole('heading', { name: t('sop.banner.llmOff.title') })).toBeTruthy();
+      expect(screen.getByText(t(reason === 'cap_reached' ? 'sop.banner.cap' : 'sop.banner.paused'))).toBeTruthy();
+      expect(screen.queryAllByRole('button', { name: /Not a match/ })).toHaveLength(0);
       expect(screen.getAllByRole('button', { name: /Change the match/ })).toHaveLength(5);
       await expectAccessible(r.container);
       cleanup();
@@ -161,6 +168,9 @@ describe('populated, from the recorded M3-01 sample mapping', () => {
     const { s, decisions } = sopApi([pending, afterConfirm, afterConfirm, afterConfirm]);
     const { container } = await show(s);
     expect(screen.getAllByRole('button', { name: /Confirm match for sentence/ })).toHaveLength(5);
+    // Before any decision the gaps are not shown as findings: a prompt to decide instead.
+    expect(screen.getByText(t('sop.gaps.notYet'))).toBeTruthy();
+    expect(container.querySelector('#sop-gap-practised')).toBeNull();
     expect(screen.queryByRole('button', { name: /all/i })).toBeNull();
     expect(Object.keys(s)).not.toContain('decideAll');
     fireEvent.click(screen.getByRole('button', { name: t('sop.match.confirmAria', { n: 1 }) }));

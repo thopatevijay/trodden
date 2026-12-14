@@ -64,7 +64,8 @@ export function SopPanel({ api, sop, procedureId, runId, isSample, onGapCount }:
   const focusRow = useRef<number | null>(null);
   usePoll(load, sop, procedureId, reload);
   const view = load.kind === 'ready' ? load.view : null;
-  const gapCount = view?.gaps === null || view === null || view.state !== 'mapped' ? null : view.gaps.practisedNotWritten.length + view.gaps.writtenNeverPractised.length + view.gaps.couldntMatch.length;
+  const decided = view?.sentences.some((s) => s.decision !== null) ?? false;
+  const gapCount = view?.gaps === null || view === null || view.state !== 'mapped' || !decided ? null : view.gaps.practisedNotWritten.length + view.gaps.writtenNeverPractised.length + view.gaps.couldntMatch.length;
   useEffect(() => onGapCount?.(gapCount), [gapCount, onGapCount]);
   useEffect(() => {
     if (view?.state !== 'mapped') return;
@@ -162,11 +163,12 @@ export function SopPanel({ api, sop, procedureId, runId, isSample, onGapCount }:
         )}
         {fallbackReason !== null && (
           <div className={`message ${off ? 'message-neutral' : 'message-warning'}`} role="status">
-            <h4>{t(off ? 'sop.banner.llmOff.title' : 'sop.error.mapping.title')}</h4>
+            <h3 className="sop-h3">{t(off ? 'sop.banner.llmOff.title' : 'sop.error.mapping.title')}</h3>
+            {off && <p>{t(fallbackReason === 'cap_reached' ? 'sop.banner.cap' : 'sop.banner.paused')}</p>}
             <p>{t(off ? 'sop.banner.llmOff.body' : 'sop.error.mapping.body')}</p>
           </div>
         )}
-        {v.gaps !== null && <GapSummary gaps={v.gaps} view={v} api={api} runId={runId} />}
+        {v.gaps !== null && (decided ? <GapSummary gaps={v.gaps} view={v} api={api} runId={runId} /> : v.canDecide && <p className="message message-information">{t('sop.gaps.notYet')}</p>)}
         <h3 className="sop-h3">{t('sop.list.title')}</h3>
         <p className="muted">{v.canDecide ? t('sop.list.help') : t('sop.readOnly')}</p>
         <ol className="sop-rows">

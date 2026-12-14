@@ -56,5 +56,7 @@ export const mappedStatus = (source: 'llm' | 'fallback', reason: string | null =
 /** The recorded view after a fallback: every proposal `none`. */
 export function fallbackView(): SopView {
   const v = recordedView(false);
-  return { ...v, sentences: v.sentences.map((x) => ({ ...x, proposal: { kind: 'none' }, proposalSource: 'fallback', count: null })) };
+  const sentences: SentenceView[] = v.sentences.map((x) => ({ ...x, proposal: { kind: 'none' }, proposalSource: 'fallback', count: null }));
+  // As the server counts it: no proposal means "couldn't match"; nothing is pending.
+  return { ...v, sentences, gaps: v.gaps === null ? null : { ...v.gaps, couldntMatch: sentences.map((s) => s.idx), pending: [], agrees: [], writtenNeverPractised: [], practisedNotWritten: v.steps } };
 }
