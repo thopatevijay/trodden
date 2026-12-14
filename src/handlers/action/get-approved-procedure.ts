@@ -7,7 +7,7 @@ import { forgeKvs, getProcedureSettings, type KeyValueStore } from '../../adapte
 import { consoleSink, log, type LogSink } from '../../adapters/log';
 import { canBrowse, type PermissionOptions } from '../../adapters/permissions';
 import { appendAgentRead } from '../../adapters/sql/audit';
-import type { ClientOptions } from '../../adapters/sql/client';
+import { SqlError, type ClientOptions } from '../../adapters/sql/client';
 import { findProcedureByType } from '../../adapters/sql/procedure';
 import { getCurrent, type VersionRow } from '../../adapters/sql/versions';
 import type { AgentSurface } from '../../domain/audit';
@@ -210,7 +210,7 @@ export async function runTool<R extends { readonly status: string }>(
   try {
     result = await core();
   } catch (err: unknown) {
-    log('warn', 'agent_read_failed', { code: err instanceof JiraError ? err.code : err instanceof Error ? err.name : 'UNKNOWN', tool: opts.tool }, deps.log);
+    log('warn', 'agent_read_failed', { code: err instanceof JiraError || err instanceof SqlError ? err.code : err instanceof Error ? err.name : 'UNKNOWN', tool: opts.tool }, deps.log);
     result = refuse('error');
   }
   const versionN = result.status === 'error' ? undefined : opts.versionOf(result as R);

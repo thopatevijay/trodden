@@ -27,10 +27,14 @@ export const SQL = {
   procedureById: 'SELECT id, project_id, issue_type_id, owner_account_id, retired_at FROM work_procedure WHERE id = ?',
   setOwner: 'UPDATE work_procedure SET owner_account_id = ? WHERE id = ?',
   retire: 'UPDATE work_procedure SET retired_at = ? WHERE id = ?',
-  /** Every procedure with its newest version, if any (M2-11 list-procedures); `?` filters to one project. */
-  procedures: 'SELECT p.id, p.project_id, p.issue_type_id, p.owner_account_id, p.retired_at, v.n, v.approved_at FROM work_procedure p LEFT JOIN version v ON v.procedure_id = p.id AND v.n = (SELECT MAX(n) FROM version WHERE procedure_id = p.id) ORDER BY p.project_id, p.issue_type_id LIMIT 200',
+  /**
+   * Every procedure with its newest version, if any (M2-11 list-procedures); `?` filters to one project.
+   * A derived MAX(n) table, not a correlated subquery in the ON clause: Forge SQL answered that with
+   * ER_UNKNOWN_ERROR on the dev site (11.41.0).
+   */
+  procedures: 'SELECT p.id, p.project_id, p.issue_type_id, p.owner_account_id, p.retired_at, v.n, v.approved_at FROM work_procedure p LEFT JOIN (SELECT procedure_id, MAX(n) AS max_n FROM version GROUP BY procedure_id) m ON m.procedure_id = p.id LEFT JOIN version v ON v.procedure_id = m.procedure_id AND v.n = m.max_n ORDER BY p.project_id, p.issue_type_id LIMIT 200',
   proceduresInProject:
-    'SELECT p.id, p.project_id, p.issue_type_id, p.owner_account_id, p.retired_at, v.n, v.approved_at FROM work_procedure p LEFT JOIN version v ON v.procedure_id = p.id AND v.n = (SELECT MAX(n) FROM version WHERE procedure_id = p.id) WHERE p.project_id = ? ORDER BY p.issue_type_id LIMIT 200',
+    'SELECT p.id, p.project_id, p.issue_type_id, p.owner_account_id, p.retired_at, v.n, v.approved_at FROM work_procedure p LEFT JOIN (SELECT procedure_id, MAX(n) AS max_n FROM version GROUP BY procedure_id) m ON m.procedure_id = p.id LEFT JOIN version v ON v.procedure_id = m.procedure_id AND v.n = m.max_n WHERE p.project_id = ? ORDER BY p.issue_type_id LIMIT 200',
   /** Work types in a project with a current version: one approved after any retirement (same rule as getCurrent). */
   currentTypes:
     'SELECT DISTINCT p.issue_type_id FROM work_procedure p JOIN version v ON v.procedure_id = p.id WHERE p.project_id = ? AND (p.retired_at IS NULL OR v.approved_at > p.retired_at)',
