@@ -494,6 +494,8 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
   .draft-layout > .tab-hidden { display: block; }
   .draft-main { grid-column: 1; }
   .sop-rail { grid-column: 2; position: sticky; top: var(--ds-space-200, 16px); max-height: calc(100vh - 32px); overflow-y: auto; }
+  /* The approve bar (about 64 px) is fixed at the bottom: the rail ends above it, so its last controls are never covered (WCAG 2.4.11, BL-01 7691604537). */
+  html:has(.approve-bar) .sop-rail { max-height: calc(100vh - 32px - 80px); }
 }
 .sop-rail { background: var(--ds-surface-sunken, #F7F8F9); border-radius: var(--ds-border-radius-200, 8px); padding: var(--ds-space-200, 16px); }
 .sop-panel .section-title { margin-top: 0; }

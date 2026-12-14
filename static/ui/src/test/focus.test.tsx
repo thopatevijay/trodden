@@ -91,4 +91,11 @@ describe('popovers, dialogs and confirms: focus moves in, Tab stays inside, Esc 
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
     expect(document.activeElement).toBe(trigger);
   });
+
+  it('a read-only viewer gets no approve bar (BL-01 7691604537, draft-review.md)', async () => {
+    await renderScreen(previewApp('?state=draft-readonly'));
+    expect(screen.getByRole('heading', { level: 1 })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: t('draft.approve', { version: 1 }) })).toBeNull();
+    expect(document.querySelector('.approve-bar')).toBeNull();
+  });
 });
