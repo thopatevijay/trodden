@@ -85,7 +85,7 @@ export function StepEditor({ edit }: { edit: StepEdit }) {
   };
   if (editing) return <Editor edit={edit} onDone={done} />;
   return (
-    <div className="step-actions" onKeyDown={(e) => open && e.key === 'Escape' && (e.stopPropagation(), setOpen(false), trigger.current?.focus())}>
+    <div className="step-actions" onBlur={(e) => open && !e.currentTarget.contains(e.relatedTarget) && setOpen(false)} onKeyDown={(e) => open && e.key === 'Escape' && (e.stopPropagation(), setOpen(false), trigger.current?.focus())}>
       <button ref={trigger} type="button" className="button actions-trigger" aria-expanded={open} aria-controls={menuId} aria-label={edit.number === null ? t('path.actionsAriaBranch', { label: edit.label }) : t('path.actionsAria', { number: edit.number, label: edit.label })} onClick={() => setOpen((o) => !o)}>
         {t('path.actions')}
       </button>
