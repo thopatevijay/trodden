@@ -63,7 +63,7 @@ function IssueList({ api, items }: { api: Api; items: readonly IssueRef[] }) {
               api.openIssue(i.key);
             }}
           >
-            <span className="evidence-key">{i.key}</span>
+            <span className="evidence-key">{i.key}</span>{' '}
             <span className="evidence-summary" dir="auto">{i.summary}</span>
             <span className="visually-hidden">{t('common.newTab')}</span>
           </a>

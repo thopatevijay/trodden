@@ -4,6 +4,7 @@
  * ever rendered as React text (ADR-0012). Durations and dates are dropped for sample data (ADR-0021).
  */
 import type { RunState } from '../../api';
+import { formatAmount } from '../../i18n/format';
 import { t, type MessageKey } from '../../i18n/t';
 import type { BranchRow, ConditionRow, DraftGet, DraftResult, EvidenceTarget, StepRow } from './types';
 
@@ -89,14 +90,7 @@ export function badge(n: number, N: number, target: EvidenceTarget, titleKey: Me
 
 /** A condition value in the viewer's locale; a currency only when the rule carries one. */
 function valueText(c: ConditionRow, locale: string): string {
-  if (typeof c.value === 'number') {
-    const opts: Intl.NumberFormatOptions = c.currency === null ? {} : { style: 'currency', currency: c.currency };
-    try {
-      return new Intl.NumberFormat(locale, opts).format(c.value);
-    } catch {
-      return c.currency === null ? String(c.value) : `${String(c.value)} ${c.currency}`;
-    }
-  }
+  if (typeof c.value === 'number') return formatAmount(c.value, c.currency, { locale });
   return typeof c.value === 'string' ? c.value : new Intl.ListFormat(locale, { type: 'disjunction' }).format(c.value);
 }
 

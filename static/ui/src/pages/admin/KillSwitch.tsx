@@ -1,6 +1,7 @@
 import Toggle from '@atlaskit/toggle';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Message } from '../../components/Message';
+import { trapKeys } from '../../components/focus';
 import { t } from '../../i18n/t';
 
 /**
@@ -58,7 +59,7 @@ function ConfirmPause({ onConfirm, onCancel }: { onConfirm: () => void; onCancel
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => ref.current?.focus(), []);
   return (
-    <div className="message message-warning confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={bodyId} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
+    <div className="message message-warning confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={bodyId} onKeyDown={(e) => trapKeys(e, onCancel)}>
       <h3 id={titleId} ref={ref} tabIndex={-1}>
         {t('admin.kill.confirm.title')}
       </h3>

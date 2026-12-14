@@ -40,12 +40,12 @@ body { margin: 0; background: var(--ds-surface, #FFFFFF); color: var(--ds-text, 
 .button:focus-visible, .link-button:focus-visible { outline: 2px solid var(--ds-border-focused, #388BFF); outline-offset: 2px; }
 .button:disabled { cursor: not-allowed; background: var(--ds-background-disabled, #091E4208); color: var(--ds-text-disabled, #091E424F); }
 .link-button { background: none; border: none; padding: 0; color: var(--ds-link, #0C66E4); font: inherit; cursor: pointer; text-decoration: underline; min-height: 44px; }
-@media (min-width: 768px) { .link-button { min-height: 0; } }
+@media (min-width: 768px) { .link-button { min-height: 24px; } }
 
 .message { border-radius: var(--ds-border-radius, 3px); padding: var(--ds-space-200, 16px); margin: 0 0 var(--ds-space-300, 24px); background: var(--ds-background-neutral, #091E420F); }
 .message-danger { background: var(--ds-background-danger, #FFECEB); }
 .message-information { background: var(--ds-background-information, #E9F2FF); }
-.message h2 { font: var(--ds-font-heading-small, 653 16px/20px ui-sans-serif, sans-serif); margin: 0 0 var(--ds-space-100, 8px); }
+.message h1, .message h2 { font: var(--ds-font-heading-small, 653 16px/20px ui-sans-serif, sans-serif); margin: 0 0 var(--ds-space-100, 8px); }
 .message p { margin: 0 0 var(--ds-space-150, 12px); }
 .message p:last-child { margin-bottom: 0; }
 
@@ -113,7 +113,7 @@ body { margin: 0; background: var(--ds-surface, #FFFFFF); color: var(--ds-text, 
  * ------------------------------------------------------------------------------------------- */
 .draft-review { max-width: 760px; }
 .skip-link { position: absolute; left: -9999px; top: 0; }
-.skip-link:focus { position: static; display: inline-block; margin-bottom: var(--ds-space-100, 8px); padding: var(--ds-space-050, 4px) var(--ds-space-100, 8px); background: var(--ds-surface-raised, #FFFFFF); color: var(--ds-link, #0C66E4); outline: 2px solid var(--ds-border-focused, #388BFF); }
+.skip-link:focus { position: static; display: inline-flex; align-items: center; min-height: 24px; box-sizing: border-box; margin-bottom: var(--ds-space-100, 8px); padding: var(--ds-space-050, 4px) var(--ds-space-100, 8px); background: var(--ds-surface-raised, #FFFFFF); color: var(--ds-link, #0C66E4); outline: 2px solid var(--ds-border-focused, #388BFF); }
 .badges { display: flex; flex-wrap: wrap; gap: var(--ds-space-100, 8px); margin: 0 0 var(--ds-space-150, 12px); min-height: 20px; }
 .badge-information, .badge-neutral, .badge-danger { padding: 2px var(--ds-space-075, 6px); }
 .draft-meta { color: var(--ds-text-subtle, #44546F); max-width: 680px; margin-bottom: var(--ds-space-300, 24px); }
@@ -177,7 +177,7 @@ body { margin: 0; background: var(--ds-surface, #FFFFFF); color: var(--ds-text, 
 .exception > span { flex: 1 1 16rem; min-width: 0; }
 
 /* Evidence popover: a dialog; a bottom sheet below 768 px. */
-.evidence-layer { position: fixed; inset: 0; z-index: 500; display: flex; align-items: flex-end; justify-content: center; }
+.evidence-layer { position: fixed; inset: 0; z-index: 550; /* above the approve bar (500): overlays cover and block it (M3-09) */ display: flex; align-items: flex-end; justify-content: center; }
 @media (min-width: 768px) { .evidence-layer { align-items: center; } }
 .evidence-backdrop { position: absolute; inset: 0; background: var(--ds-blanket, #091E427D); }
 .evidence-popover { position: relative; width: 100%; max-height: 85vh; overflow: auto; background: var(--ds-surface-overlay, #FFFFFF); color: var(--ds-text, #172B4D); box-shadow: var(--ds-shadow-overlay, 0 8px 12px #091E4226); padding: var(--ds-space-200, 16px); border-radius: var(--ds-border-radius-300, 8px) var(--ds-border-radius-300, 8px) 0 0; }
@@ -329,7 +329,7 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .breadcrumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--ds-space-100, 8px); margin: 0 0 var(--ds-space-200, 16px); padding: 0; color: var(--ds-text-subtle, #44546F); }
 .breadcrumbs li + li::before { content: "/"; margin-right: var(--ds-space-100, 8px); color: var(--ds-text-subtlest, #626F86); }
 .breadcrumbs .link-button { min-height: 44px; }
-@media (min-width: 768px) { .breadcrumbs .link-button { min-height: 0; } }
+@media (min-width: 768px) { .breadcrumbs .link-button { min-height: 24px; } }
 .owner:has(.owner-combobox) { flex-direction: column; align-items: flex-start; }
 /* Review round 2 (M2-08). */
 .nowrap { white-space: nowrap; }
@@ -494,6 +494,8 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
   .draft-layout > .tab-hidden { display: block; }
   .draft-main { grid-column: 1; }
   .sop-rail { grid-column: 2; position: sticky; top: var(--ds-space-200, 16px); max-height: calc(100vh - 32px); overflow-y: auto; }
+  /* The approve bar (about 64 px) is fixed at the bottom: the rail ends above it, so its last controls are never covered (WCAG 2.4.11, BL-01 7691604537). */
+  html:has(.approve-bar) .sop-rail { max-height: calc(100vh - 32px - 80px); }
 }
 .sop-rail { background: var(--ds-surface-sunken, #F7F8F9); border-radius: var(--ds-border-radius-200, 8px); padding: var(--ds-space-200, 16px); }
 .sop-panel .section-title { margin-top: 0; }
@@ -590,4 +592,11 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 @media (max-width: 767px) {
   .approve-pending-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .approve-pending-short { display: inline; }
+}
+
+/* Accessibility baseline (M3-09, WCAG 2.2 AA). Every focusable element shows the focus ring unless a
+   more specific rule draws its own (2.4.7, 2.4.13); motion stops under reduced motion (2.3.3). */
+:focus-visible { outline: 2px solid var(--ds-border-focused, #388BFF); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

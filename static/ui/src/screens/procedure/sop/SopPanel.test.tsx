@@ -103,6 +103,9 @@ describe('SopPanel states', () => {
     await act(async () => void (await vi.advanceTimersByTimeAsync(10)));
     expect(calls.filter((c) => c === 'get')).toHaveLength(2);
     expect(screen.getByText(t('sop.list.title'))).toBeTruthy();
+    const done = mappedStatus('llm');
+    // The finish is announced in the polite live region (M3-09: live regions for progress).
+    expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe(t('sop.live.mapped', { count: done.ok && done.state !== 'none' ? done.sentences : 0 }));
   });
 
   it('loading (mapping in progress) is accessible', async () => {

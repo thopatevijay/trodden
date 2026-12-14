@@ -1,3 +1,4 @@
+import { formatDateTime } from '../../i18n/format';
 import { t, type MessageKey } from '../../i18n/t';
 import type { AgentRead, ReadSurface } from './types';
 
@@ -17,9 +18,9 @@ const dayOf = (at: number, timeZone: string | undefined): string => new Intl.Dat
 export function AgentReadLine({ read, timeZone, now = Date.now() }: { read: AgentRead | null; timeZone?: string | undefined; now?: number }) {
   if (read === null) return <p className="ip-muted">{t('issuePanel.reads.none')}</p>;
   const surface = t(SURFACE[read.surface]);
-  const time = new Intl.DateTimeFormat(undefined, { timeStyle: 'short', timeZone }).format(read.at);
+  const time = formatDateTime(read.at, { timeZone, style: 'time' });
   const today = dayOf(read.at, timeZone) === dayOf(now, timeZone);
-  const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone }).format(read.at);
+  const date = formatDateTime(read.at, { timeZone, style: 'date' });
   const text = today ? t('issuePanel.reads.item', { surface, version: read.versionN, time }) : t('issuePanel.reads.itemDate', { surface, version: read.versionN, date, time });
   return (
     <p className="ip-read">
