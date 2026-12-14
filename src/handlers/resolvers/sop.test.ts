@@ -3,7 +3,7 @@ import type { JiraRequest, JiraTransport } from '../../adapters/jira/http';
 import type { HarnessDeps } from '../../adapters/llm/harness';
 import { memoryRunStore } from '../../adapters/sql/runs.fake';
 import { sqliteDb } from '../../adapters/sql/sqlite.testkit';
-import type { AccountId, FieldId, IssueTypeId, ProjectId } from '../../domain/ids';
+import type { AccountId, FieldId, IssueTypeId, ProcedureId, ProjectId } from '../../domain/ids';
 import { groundTruthEventLog, type SampleIds } from '../../domain/sample/event-log';
 import { REFUND_SOP } from '../../domain/sample/refund-sop';
 import { refundGroundTruth } from '../../domain/sample/refund-ground-truth';
@@ -53,7 +53,7 @@ async function setup() {
   const sql = sqliteDb();
   const client = { driver: sql.driver };
   const store = memoryRunStore();
-  const procedureId = await store.ensureProcedure(PROJECT, TYPE, ADMIN, 1);
+  const procedureId = (await store.ensureProcedure(PROJECT, TYPE, ADMIN, 1)) as ProcedureId;
   sql.db.exec(`INSERT INTO work_procedure (id, project_id, issue_type_id, owner_account_id, created_by, created_at) VALUES ('${procedureId}', '${PROJECT}', '${TYPE}', '${OWNER}', '${ADMIN}', 1)`);
   await store.insertRun({ id: 'run-s', procedureId, startedBy: ADMIN, at: 1 });
   await store.writeResult('run-s', JSON.stringify(resultFor(groundTruthEventLog(refundGroundTruth(), IDS), { id: 'run-s', procedureId })), 2);

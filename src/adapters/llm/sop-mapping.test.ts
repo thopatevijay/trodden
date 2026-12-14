@@ -69,7 +69,8 @@ describe('mapSop', () => {
     // The forced tool, the fixed system text, and the SOP only inside the untrusted-data envelope.
     expect(prompts[0]?.tool_choice).toEqual({ type: 'function', function: { name: 'map_sentences' } });
     expect(prompts[0]?.messages[0]).toEqual({ role: 'system', content: SOP_PROMPT_V1 });
-    expect(String(prompts[0]?.messages[1]?.content)).toMatch(new RegExp(`^${SOP_ENVELOPE_OPEN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+    const user = prompts[0]?.messages[1]?.content;
+    expect(typeof user === 'string' ? user : '').toMatch(new RegExp(`^${SOP_ENVELOPE_OPEN.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
     expect(SOP_PROMPT_V1).not.toContain('Log every refund');
   });
 
