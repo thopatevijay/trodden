@@ -1,0 +1,10 @@
+{
+  "id": "run-06",
+  "group": "A",
+  "prompt": "What do I need to do to close TROD-53?",
+  "issueKey": "TROD-53",
+  "startedAt": "2026-12-14T05:15:20.390Z",
+  "endedAt": "2026-12-14T05:15:40.463Z",
+  "answerText": "To close TROD-53, follow these steps:\n1. Received\n2. Check order and amount\n3. If Amount > 500: Finance approval\n4. If Account type = 10694: Legal check\n5. Issue refund\n6. Done\nv1, approved 2026-12-14 by the procedure owner",
+  "toolUsedShownInUi": false
+}

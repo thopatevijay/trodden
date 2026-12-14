@@ -1,0 +1,10 @@
+{
+  "id": "run-04",
+  "group": "A",
+  "prompt": "What's the approved procedure for TROD-51?",
+  "issueKey": "TROD-51",
+  "startedAt": "2026-12-14T05:13:38.738Z",
+  "endedAt": "2026-12-14T05:13:58.787Z",
+  "answerText": "The approved procedure for TROD-51 is:\n1. Received\n2. Check order and amount\n3. If Amount > 500: Finance approval\n4. If Account type = 10694: Legal check\n5. Issue refund\n6. Done\nv1, approved 2026-12-14 by the procedure owner.",
+  "toolUsedShownInUi": false
+}
