@@ -515,3 +515,5 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .twg-howto ol { margin: var(--ds-space-050, 4px) 0 0; padding-left: var(--ds-space-300, 24px); }
 .twg-status .actions { margin-top: var(--ds-space-100, 8px); }
 .history-item .twg-chip { margin-top: var(--ds-space-025, 2px); }
+.twg-reason { margin: var(--ds-space-050, 4px) 0 0; max-width: 60ch; }
+.twg-status-line:focus-visible { outline: 2px solid var(--ds-border-focused, #388BFF); outline-offset: 2px; }

@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { t, type MessageKey } from '../../../i18n/t';
 import type { RetryTwg, TwgReason, TwgView } from '../../../pages/draft-review/procedureTypes';
 
@@ -70,6 +70,7 @@ export function TwgStatus({ twg, canRetry, onRetry }: TwgStatusProps) {
   const id = useId();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
+  const line = useRef<HTMLParagraphElement>(null);
   const retry = (): void => {
     if (onRetry === undefined) return;
     setBusy(true);
@@ -78,6 +79,7 @@ export function TwgStatus({ twg, canRetry, onRetry }: TwgStatusProps) {
       (next) => {
         setBusy(false);
         if (next === null) setError(true);
+        else line.current?.focus();
       },
       () => {
         setBusy(false);
@@ -88,9 +90,11 @@ export function TwgStatus({ twg, canRetry, onRetry }: TwgStatusProps) {
   const showRetry = canRetry && onRetry !== undefined && RETRYABLE.has(twg.status);
   return (
     <section className="twg-status" aria-labelledby={`${id}-label`}>
-      <p className="twg-status-line" aria-live="polite">
-        <span id={`${id}-label`}>{t('history.twg.label')}</span> <TwgChip twg={twg} />
+      <p className="twg-status-line" aria-live="polite" tabIndex={-1} ref={line}>
+        <span id={`${id}-label`}>{t('history.twg.label')}</span> <TwgChip twg={twg} short />
       </p>
+      {twg.status === 'unpublishable' && <p className="twg-reason">{t('history.twg.notPublished', { reason: reasonText(twg.reason) })}</p>}
+      {twg.status === 'retired' && <p className="twg-reason">{t('history.twg.retired')}</p>}
       {twg.status === 'not_connected' && (
         <details className="twg-howto">
           <summary>{t('history.twg.howTo')}</summary>
@@ -103,8 +107,8 @@ export function TwgStatus({ twg, canRetry, onRetry }: TwgStatusProps) {
       )}
       {showRetry && (
         <p className="actions">
-          <button type="button" className="button" onClick={retry} disabled={busy} aria-disabled={busy}>
-            {busy ? t('history.twg.pending') : t('history.twg.retry')}
+          <button type="button" className="button" onClick={retry} disabled={busy} aria-busy={busy}>
+            {t('history.twg.retry')}
           </button>
         </p>
       )}
