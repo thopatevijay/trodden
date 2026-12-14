@@ -42,12 +42,19 @@ const statusShape = (id: string): { id: string; name: string } => {
  * from `M1-03-project-statuses.json`; the Team field's name ("TRODJR Team") is the `field` the P3 history
  * items carry. UNRECORDED: `fields.project` (`{ id }` only is read) and the `names` map's shape
  * (`expand=names`: field ID → name).
+ * `transitions` (`expand=transitions`, BL-01 M2-GATE) are the recorded transition objects of
+ * `fixtures/sample-schema/A5.asUser.run1.json` (`GET /issue/{key}/transitions`, as the user), each
+ * re-targeted `to` a TRODJR status from M1-03: by default the one into Done.
  */
-function issueAt(histories: number, statusId: string, projectId: string = PROJECT): Recorded {
+const A5 = JSON.parse(readFileSync('fixtures/sample-schema/A5.asUser.run1.json', 'utf8')) as { calls: { path: string; body: { transitions?: Record<string, unknown>[] } }[] };
+const RECORDED_TRANSITIONS = A5.calls.find((c) => c.path.endsWith('/transitions') && c.body.transitions !== undefined)?.body.transitions ?? [];
+const transitionsTo = (ids: readonly string[]) => ids.map((id, i) => ({ ...RECORDED_TRANSITIONS[i % RECORDED_TRANSITIONS.length], to: statusShape(id) }));
+
+function issueAt(histories: number, statusId: string, projectId: string = PROJECT, transitions: readonly unknown[] = transitionsTo(['10002'])): Recorded {
   const search = fixture('P1-search-max100.json').body as { issues: { key: string; fields: Record<string, unknown> }[] };
   const issue = search.issues.find((i) => i.key === 'TRODJR-1');
   const values = (fixture('P3-changelog-TRODJR-1.json').body as { values: unknown[] }).values.slice(0, histories);
-  return { status: 200, body: { ...issue, fields: { ...issue?.fields, status: statusShape(statusId), project: { id: projectId } }, changelog: { startAt: 0, maxResults: 100, total: values.length, histories: values }, names: { customfield_10888: 'TRODJR Team' } } };
+  return { status: 200, body: { ...issue, fields: { ...issue?.fields, status: statusShape(statusId), project: { id: projectId } }, changelog: { startAt: 0, maxResults: 100, total: values.length, histories: values }, names: { customfield_10888: 'TRODJR Team' }, transitions } };
 }
 
 interface Setup {
@@ -82,7 +89,7 @@ describe('panel.get budget and access (AC 2)', () => {
     const s = setup({ reads: [{ surface: 'action', at: 5_000 }] });
     const view = ok(await getPanel({ payload: { issueId: '66425', projectId: '10016' } }, ctx, s.deps));
     expect(s.jira.calls).toHaveLength(1);
-    expect(s.jira.calls[0]?.path).toMatch(/^\/rest\/api\/3\/issue\/66424\?fields=status,issuetype,project,created&expand=changelog,names$/);
+    expect(s.jira.calls[0]?.path).toMatch(/^\/rest\/api\/3\/issue\/66424\?fields=status,issuetype,project,created&expand=changelog,names,transitions$/);
     expect(s.sql.statements.length).toBeLessThanOrEqual(2);
     expect(view.versionN).toBe(1);
     expect(view.position?.current).toBe('status:3');
@@ -90,7 +97,7 @@ describe('panel.get budget and access (AC 2)', () => {
       ['status:10032', null],
       ['status:10033', 'Pick it up'],
       ['status:3', 'In Progress'],
-      ['status:10002', null],
+      ['status:10002', 'Done'], // named by its transition in the same read (BL-01, M2-GATE)
     ]);
     expect(view.position?.applicable.indexOf('status:3' as never)).toBe(2); // "step 3 of 4"
     expect(view.status).toEqual({ id: '3', name: 'In Progress' });
@@ -112,6 +119,34 @@ describe('panel.get budget and access (AC 2)', () => {
     const fn = RESOLVERS['panel.get'];
     expect(fn?.[GUARD]).toBe('issue_browse');
     expect(await fn?.({ context: { accountId: VIEWER, extension: { project: { id: PROJECT } } }, payload: { issueId: ISSUE } })).toBe(NOT_FOUND);
+  });
+});
+
+describe('panel.get step names (BL-01, M2-GATE: four steps showed "Status 10421")', () => {
+  it('names every step whose status is current or a transition target, still in 1 Jira call and ≤ 2 SQL', async () => {
+    const s = setup({ issue: issueAt(4, '3', PROJECT, transitionsTo(['10032', '10033', '10002'])) });
+    const view = ok(await getPanel({}, ctx, s.deps));
+    expect(view.steps.map((st) => [st.key, st.label])).toEqual([
+      ['status:10032', 'Backlog'],
+      ['status:10033', 'Pick it up'], // owner wording still wins
+      ['status:3', 'In Progress'],
+      ['status:10002', 'Done'],
+    ]);
+    expect(s.jira.calls).toHaveLength(1);
+    expect(s.sql.statements.length).toBeLessThanOrEqual(2);
+  });
+
+  it('a status that is neither current nor a transition target keeps the null label (the "Status <id>" fallback)', async () => {
+    const view = ok(await getPanel({}, ctx, setup({ issue: issueAt(4, '3', PROJECT, []) }).deps));
+    expect(view.steps.map((st) => st.label)).toEqual([null, 'Pick it up', 'In Progress', null]);
+  });
+
+  it('reads the recorded global transitions of the sample workflow: every status is named', async () => {
+    const issue = issueAt(4, '3', PROJECT, RECORDED_TRANSITIONS);
+    const s = setup({ issue });
+    const { readPanelIssue } = await import('../../adapters/jira/panelIssue');
+    const read = await readPanelIssue(s.jira, ISSUE, []);
+    expect(read?.statusNames).toEqual({ '10303': 'TSPK Triage', '10304': 'TSPK Finance approval', '10305': 'TSPK Legal check', '10306': 'TSPK Refund issued', '10307': 'TSPK Customer notified', '10308': 'TSPK Closed', '3': 'In Progress' });
   });
 });
 

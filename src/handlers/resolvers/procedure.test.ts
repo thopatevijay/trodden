@@ -74,6 +74,16 @@ describe('procedure.approve', () => {
     expect(steps.graph?.edges.map((e) => `${e.from}>${e.to}`)).toEqual(['status:10032>status:10033', 'status:10033>status:10002', 'status:10033>status:3', 'status:3>status:10002']);
   });
 
+  it('two tabs on base 0: tab A approves v1 with an edit; tab B (preview now on base 1) approving from its page base 0 is STALE_DRAFT, no v2, the edit stays', async () => {
+    const { deps, sql, as } = await setup();
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0, edits: { wording: { 'status:10002': 'Refund closed' } } } }, as(OWNER), deps)).toEqual({ ok: true, n: 1 });
+    expect(await previewApproval({ payload: { runId: 'run-trodjr', edits: {} } }, as(ADMIN), deps)).toMatchObject({ ok: true, baseN: 1, next: 2 });
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0, edits: {} } }, as(ADMIN), deps)).toEqual({ ok: false, error: 'STALE_DRAFT', current: 1 });
+    const rows = sql.all<{ n: number; steps_json: string }>('SELECT n, steps_json FROM version');
+    expect(rows.map((r) => r.n)).toEqual([1]);
+    expect((JSON.parse(rows[0]?.steps_json ?? '{}') as { steps: { key: string; label: { owner: string | null } }[] }).steps.find((s) => s.key === 'status:10002')?.label.owner).toBe('Refund closed');
+  });
+
   it('two approvals from the same baseN: the second is STALE_DRAFT with the current n', async () => {
     const { deps, as } = await setup();
     expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps)).toEqual({ ok: true, n: 1 });

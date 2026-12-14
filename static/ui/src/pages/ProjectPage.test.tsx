@@ -1,0 +1,78 @@
+// @vitest-environment jsdom
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import axe from 'axe-core';
+import { afterEach, describe, expect, it } from 'vitest';
+import type { Api, ListWorkTypes, WorkTypeRow } from '../api';
+import { t } from '../i18n/t';
+import type { BadgeView } from '../screens/procedure/drift/driftApi';
+import { ProjectPage } from './ProjectPage';
+
+afterEach(cleanup);
+
+const never = <T,>() => new Promise<T>(() => undefined);
+const NO_DRIFT: BadgeView = { ok: true, projectId: '10300', total: 0, procedures: [] };
+
+function api(rows: WorkTypeRow[], opened: string[] = []): Api {
+  const list: ListWorkTypes = { state: 'ready', canStart: true, workTypes: rows };
+  return {
+    listWorkTypes: () => Promise.resolve(list),
+    driftBadge: () => Promise.resolve(NO_DRIFT),
+    startDiscovery: never,
+    status: (runId) => (opened.push(runId), never()),
+    draft: (runId) => (opened.push(runId), never()),
+    evidence: never,
+    openIssue: () => undefined,
+    procedure: never,
+    preview: never,
+    approve: never,
+    versions: never,
+    searchUsers: never,
+    assignOwner: never,
+  };
+}
+
+const settle = async () => {
+  await act(() => Promise.resolve());
+  await act(() => Promise.resolve());
+};
+const rowOf = (name: string): HTMLElement => screen.getByText(name).closest('li') as HTMLElement;
+
+describe('project home: an approved procedure (BL-01, M2-GATE: it showed "Draft · Review draft")', () => {
+  it('shows "Approved v1" and "Open", which opens the approved run', async () => {
+    const opened: string[] = [];
+    const { container } = render(<ProjectPage api={api([{ id: '10206', name: 'Refund over policy limit', run: { runId: 'run-1', state: 'drafted' }, current: { n: 1, runId: 'run-1' } }], opened)} />);
+    await settle();
+    const row = rowOf('Refund over policy limit');
+    expect(within(row).getByText(t('status.approved', { version: 1 }))).toBeTruthy();
+    expect(within(row).queryByText(t('status.draft'))).toBeNull();
+    expect(within(row).queryByRole('button', { name: t('home.row.review') })).toBeNull();
+    fireEvent.click(within(row).getByRole('button', { name: t('home.row.open') }));
+    await settle();
+    expect(opened.length).toBeGreaterThan(0);
+    expect(new Set(opened)).toEqual(new Set(['run-1']));
+    const result = await axe.run(container, { resultTypes: ['violations'] });
+    expect(result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
+  });
+
+  it('a newer draft after an approval: "Approved v1" with "Review draft" for the new run; a re-run in progress: "View progress"', async () => {
+    render(<ProjectPage api={api([
+      { id: '10206', name: 'Refund over policy limit', run: { runId: 'run-2', state: 'drafted' }, current: { n: 1, runId: 'run-1' } },
+      { id: '10207', name: 'Chargeback', run: { runId: 'run-3', state: 'mining' }, current: { n: 2, runId: 'run-0' } },
+    ])} />);
+    await settle();
+    const refund = rowOf('Refund over policy limit');
+    expect(within(refund).getByText(t('status.approved', { version: 1 }))).toBeTruthy();
+    expect(within(refund).getByRole('button', { name: t('home.row.review') })).toBeTruthy();
+    const chargeback = rowOf('Chargeback');
+    expect(within(chargeback).getByText(t('status.approved', { version: 2 }))).toBeTruthy();
+    expect(within(chargeback).getByRole('button', { name: t('home.row.viewProgress') })).toBeTruthy();
+  });
+
+  it('a draft with no approval still shows "Draft · Review draft"', async () => {
+    render(<ProjectPage api={api([{ id: '10206', name: 'Refund over policy limit', run: { runId: 'run-1', state: 'drafted' }, current: null }])} />);
+    await settle();
+    const row = rowOf('Refund over policy limit');
+    expect(within(row).getByText(t('status.draft'))).toBeTruthy();
+    expect(within(row).getByRole('button', { name: t('home.row.review') })).toBeTruthy();
+  });
+});

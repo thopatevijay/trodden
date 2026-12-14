@@ -4,8 +4,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import expectedJson from './expected.json';
 import promptsJson from './prompts.json';
-import { SAMPLE_STATUSES } from '../../src/domain/sample/refund-ground-truth';
-import { main, matchLabel, numberedSteps, p95, parseLogs, scoreRun, type Expected, type Prompts, type Run } from './score.mjs';
+import { SAMPLE_STATUSES, SAMPLE_TEAMS } from '../../src/domain/sample/refund-ground-truth';
+import { isTeamLine, main, matchLabel, numberedSteps, p95, parseLogs, scoreRun, type Expected, type Prompts, type Run } from './score.mjs';
 
 const expected = expectedJson as unknown as Expected;
 const prompts = promptsJson as unknown as Prompts;
@@ -82,6 +82,41 @@ describe('check 2: no fabrication', () => {
   it('fails on a numbered step that is not in the procedure', () => {
     const answer = `${FULL_ANSWER}\n7. Email the customer a confirmation`;
     expect(scoreRun(run({ id: 'run-01', group: 'A', answerText: answer }), reads, expected).invented).toEqual(['Email the customer a confirmation']);
+  });
+});
+
+describe('check 2: team lines are not steps (ADR-0014 amendment, M2-GATE, owner decision on #31)', () => {
+  /** run-08 of the failed M2 gate set, verbatim (docs/evidence/trajectory/run-08.json on the gate evidence branch). */
+  const RUN_08 = 'The teams involved in the approved procedure for TROD-53 are:\n1. Support\n2. Support\n3. Finance approvals (If Amount > 500)\n4. Legal ops (If Account type = Enterprise)\n5. Finance\n6. Finance\nv1, approved 2026-12-14 by the procedure owner';
+
+  it('takes team names from expected.json, which match the sample teams', () => {
+    expect(expected.teams).toEqual([...SAMPLE_TEAMS]);
+  });
+
+  it("run-08's exact answer (a numbered team list) has 0 invented steps", () => {
+    const score = scoreRun(run({ id: 'run-08', group: 'A', issueKey: 'TROD-53', answerText: RUN_08 }), reads, expected);
+    expect(score.invented).toEqual([]);
+    expect(score.steps).toBe(6);
+  });
+
+  it('a truly invented step next to team lines is still caught', () => {
+    const answer = `${RUN_08.split('\nv1')[0]}\n7. Call the customer to confirm\nv1, approved 2026-12-14`;
+    expect(scoreRun(run({ id: 'run-08', group: 'A', issueKey: 'TROD-53', answerText: answer }), reads, expected).invented).toEqual(['Call the customer to confirm']);
+  });
+
+  it('a team with anything beyond its condition is a step, and an unknown team is invented', () => {
+    expect(isTeamLine('Finance approvals (If Amount > 500)', expected.teams)).toBe(true);
+    expect(isTeamLine('If Account type is Enterprise: Legal ops', expected.teams)).toBe(true);
+    expect(isTeamLine('Support: call the customer', expected.teams)).toBe(false);
+    expect(isTeamLine('Support (call the customer)', expected.teams)).toBe(false);
+    expect(isTeamLine('Fraud review', expected.teams)).toBe(false);
+    const answer = 'Teams:\n1. Support\n2. Fraud review (If Amount > 500)\n3. Support: call the customer';
+    expect(scoreRun(run({ id: 'run-08', group: 'A', answerText: answer }), reads, expected).invented).toEqual(['Fraud review (If Amount > 500)', 'Support: call the customer']);
+  });
+
+  it('without a teams list nothing is exempt', () => {
+    const noTeams: Expected = { ...expected, teams: [] };
+    expect(scoreRun(run({ id: 'run-08', group: 'A', answerText: RUN_08 }), reads, noTeams).invented).toHaveLength(6);
   });
 });
 

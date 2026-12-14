@@ -7,6 +7,7 @@ import { forgeKvs } from '../../adapters/kvs/store';
 import { appendAudit, type AuditDeps } from '../../adapters/sql/audit';
 import { checksByVersion, openWorkflowChange, recentChecks } from '../../adapters/sql/checks';
 import type { ClientOptions } from '../../adapters/sql/client';
+import { ensureMigrated, PAGE_WAIT_MS, type MigrationState } from '../../adapters/sql/migrate';
 import { decisionsFor, findAlert, NOTE_MAX, openAlerts, openCounts, resolveAlert, resolvedAlerts, type DeciderRole, type FoundAlert, type Resolution } from '../../adapters/sql/drift';
 import { newId as newRunId, sqlRunStore, type RunStore } from '../../adapters/sql/runs';
 import { findProcedure, getCurrent, type ProcedureRow, type VersionRow } from '../../adapters/sql/versions';
@@ -40,6 +41,8 @@ export interface DriftResolverDeps {
   readonly audit?: AuditDeps;
   readonly now: () => number;
   readonly newId?: () => string;
+  /** Migration readiness (ADR-0023); `drift.badge` answers "no alerts" until the tables exist. Absent → ready. */
+  readonly migrated?: () => Promise<MigrationState>;
 }
 
 export function forgeDriftDeps(): DriftResolverDeps {
@@ -52,6 +55,7 @@ export function forgeDriftDeps(): DriftResolverDeps {
     threshold: () => getDriftThreshold(forgeKvs),
     enqueue: async (event) => void (await queue.push({ body: { runId: event.runId } })),
     now: Date.now,
+    migrated: () => ensureMigrated({ source: 'driftBadge', waitMs: PAGE_WAIT_MS }),
   };
 }
 
@@ -248,6 +252,9 @@ export interface BadgeView {
 /** Open alerts across every procedure whose project the user can browse: one bulk permission call. */
 export async function badge(_req: ResolverRequest, ctx: ContextIds, deps: DriftResolverDeps): Promise<BadgeView | NotFound> {
   if (ctx.accountId === null || ctx.projectId === undefined) return notFound();
+  // Before the tables exist (a fresh install, BL-01 M2-GATE: ER_NO_SUCH_TABLE) there can be no alert:
+  // the badge is empty while the page itself shows "Setting up…".
+  if (deps.migrated !== undefined && (await deps.migrated()).state !== 'ready') return { ok: true, projectId: ctx.projectId, total: 0, procedures: [] };
   const counts = await openCounts(deps.client);
   const projects = [...new Set(counts.map((c) => c.projectId))] as ProjectId[];
   const visible = projects.length === 0 ? new Set<ProjectId>() : await deps.perms().canBrowse(projects);

@@ -4,11 +4,11 @@
  * the production build (vite.config.ts builds index.html only) and never deployed.
  *
  * Admin page: page=admin&state=…&kill=off|on|loading|error|saveError (kill switch, M2-06).
- * Home states: loading, settingUp, error, notFound, empty, emptyReadOnly, list, running, failed.
+ * Home states: loading, settingUp, error, notFound, empty, emptyReadOnly, list, running, failed, approved.
  * Draft review (`state=draft-…`): draft-refund, draft-partial, draft-trodjr, draft-sample, draft-fallback,
  * draft-readonly, draft-running, draft-mining, draft-failed, draft-signal, draft-empty, draft-nopath,
- * draft-loading, draft-error, draft-evidence-error.
- * Approval (M2-08): draft-admin, draft-v2, draft-approved, draft-approve-{stale,forbidden,error,loading,submitting},
+ * draft-loading, draft-error, draft-evidence-error, draft-teams.
+ * Approval (M2-08): draft-admin, draft-v2, draft-approved, draft-approve-{stale,newer,forbidden,error,loading,submitting},
  * draft-owner-{searching,nomatch,searcherror,saveerror}, draft-history-{one,empty,error,loading}
  * (open the dialog or the history from the page).
  * Agent surfaces (M2-11, on draft-approved): draft-approved-skill-{loading,error,none,paused} (press Download skill.md),
@@ -82,11 +82,11 @@ const SKILL_MD = [
   'Latest version: call `get-approved-procedure` on the Trodden MCP server (`https://mcp.atlassian.com/forge/8811e08e-b4c6-47b8-8923-166d97e1d09a`)',
   '',
 ].join('\n');
-const types = (run: 'none' | 'queued' | 'drafted' | 'failed') => [
-  { id: '10005', name: 'Bug', run: null },
-  { id: '10000', name: 'Epic', run: null },
-  { id: '10022', name: 'Story', run: null },
-  { id: '10002', name: 'Task', run: run === 'none' ? null : { runId: 'run-1', state: run } },
+const types = (run: 'none' | 'queued' | 'drafted' | 'failed' | 'approved') => [
+  { id: '10005', name: 'Bug', run: null, current: null },
+  { id: '10000', name: 'Epic', run: null, current: null },
+  { id: '10022', name: 'Story', run: null, current: null },
+  { id: '10002', name: 'Task', run: run === 'none' ? null : { runId: 'run-1', state: run === 'approved' ? 'drafted' as const : run }, current: run === 'approved' ? { n: 1, runId: 'run-1' } : null },
 ];
 const lists: Record<string, () => Promise<ListWorkTypes>> = {
   loading: never,
@@ -98,6 +98,7 @@ const lists: Record<string, () => Promise<ListWorkTypes>> = {
   list: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('drafted') }),
   running: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('queued') }),
   failed: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('failed') }),
+  approved: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('approved') }),
 };
 
 const REFUND = refund as DraftGet;
@@ -113,6 +114,13 @@ const drafts: Record<string, DraftGet> = {
   'draft-trodjr': TRODJR,
   'draft-readonly': REFUND,
   'draft-sample': { ...REFUND, isSample: true, range: null },
+  // Sample teams, named at read time (ADR-0031): branch steps show their team like spine steps.
+  'draft-teams': {
+    ...REFUND,
+    isSample: true,
+    range: null,
+    result: REFUND.result?.kind === 'draft' ? { ...REFUND.result, steps: REFUND.result.steps.map((st) => ({ ...st, team: ({ 'status:10001': 'Support', 'status:10002': 'Support', 'status:10003': 'Finance approvals', 'status:10004': 'Finance' } as Record<string, string>)[st.key] ?? null })) } : REFUND.result,
+  },
   'draft-fallback': { ...TRODJR, label: { source: 'deterministic', fallback: 'cap' } },
   'draft-failed': failed(null, 'JIRA_RATE_LIMITED'),
   'draft-signal': failed({ kind: 'not-enough-signal', cases: 12, activities: 2, needCases: 30, needActivities: 3 }, 'NOT_ENOUGH_SIGNAL'),
@@ -180,7 +188,9 @@ function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versio
           return before === x.label ? [] : [{ kind: 'reworded' as const, key: x.key, step: x.label, before: side(before, i + 1, x.n, x.N), after: side(x.label, i + 1, x.n, x.N) }];
         });
     const splits = kept.filter((x) => x.branch).length;
-    return { ok: true, next: proc.baseN + 1, baseN: proc.baseN, N: r?.N ?? 50, counts: { steps: kept.length, splits, exceptions: r?.rework.length ?? 0, rejected: edits.rejected.length }, wording: { llm, owner, jira: kept.length - llm - owner }, changes, steps };
+    // draft-approve-newer: another tab approved v1 after this page loaded on base 0 (BL-01, M2-GATE).
+    const base = state === 'draft-approve-newer' ? proc.baseN + 1 : proc.baseN;
+    return { ok: true, next: base + 1, baseN: base, N: r?.N ?? 50, counts: { steps: kept.length, splits, exceptions: r?.rework.length ?? 0, rejected: edits.rejected.length }, wording: { llm, owner, jira: kept.length - llm - owner }, changes, steps };
   };
   const at = Date.UTC(2026, 11, 12, 15, 4);
   const history: VersionsView = {
