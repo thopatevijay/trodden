@@ -67,6 +67,29 @@ async function expectAccessible(container: HTMLElement): Promise<void> {
   expect(bad.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 }
 
+/** The refund draft with named teams, as `draft.get` returns them on the sample (ADR-0031: option IDs named at read time). */
+function withTeams(p: DraftGet): DraftGet {
+  if (p.result?.kind !== 'draft') throw new Error('not a draft');
+  const teams: Record<string, string> = { 'status:10001': 'Support', 'status:10002': 'Support', 'status:10003': 'Finance approvals', 'status:10004': 'Finance' };
+  return { ...p, result: { ...p.result, steps: p.result.steps.map((st) => ({ ...st, team: teams[st.key] ?? null })) } };
+}
+
+describe('branch steps show their team, like spine steps (BL-01, M2-GATE)', () => {
+  it('the Finance approval arm shows "Finance approvals team"', async () => {
+    const { container } = renderReview(fakeApi(withTeams(REFUND)).api);
+    const arm = await screen.findByRole('group', { name: 'When Amount > 500' });
+    expect(within(arm).getByText('Finance approvals team')).toBeTruthy();
+    expect(screen.getAllByText('Support team').length).toBeGreaterThan(0);
+    await expectAccessible(container);
+  });
+
+  it('a branch step without a team says "Team not recorded", as a spine step does', async () => {
+    renderReview(fakeApi(REFUND).api);
+    const arm = await screen.findByRole('group', { name: 'When Amount > 500' });
+    expect(within(arm).getByText('Team not recorded')).toBeTruthy();
+  });
+});
+
 describe('DraftReview states, each with en.json copy', () => {
   it('loading: a skeleton of step rows', () => {
     const api = { ...fakeApi(TRODJR).api, status: () => new Promise<RunStatus>(() => undefined) };
