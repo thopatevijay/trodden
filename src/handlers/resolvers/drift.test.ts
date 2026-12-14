@@ -168,9 +168,12 @@ describe('drift.revise (AC 4)', () => {
     const later = RECORDED.find((i) => Date.parse(String(i.fields.resolutiondate)) > 0);
     if (later === undefined) throw new Error('no issue');
     sql.db.exec(`UPDATE version SET approved_at = 1 WHERE n = 2`);
-    const outcome = await checkIssue(later.id as IssueId, { jira: replayJira(ISSUE, ...TRODJR), client, enqueue: () => Promise.resolve(), afterCheck: () => Promise.resolve(), now: () => 9, log: () => undefined });
+    const outcome = await checkIssue(later.id as IssueId, { jira: replayJira(ISSUE, ...TRODJR), client, enqueue: () => Promise.resolve(), afterCheck: () => Promise.resolve(), now: () => 9, log: () => undefined, newId: () => 'check-after-v2' });
     expect(outcome).toBe('checked');
-    expect(sql.all(`SELECT version_n FROM conformance_check WHERE issue_id = '${later.id}' AND id NOT LIKE 'c%'`)).toEqual([{ version_n: 2 }]);
+    // The new check is found by its own ID. (Filtering on `id NOT LIKE 'c%'` hid it whenever the random
+    // UUID started with "c", about 1 run in 16: the BL-01 flake.)
+    expect(sql.all("SELECT version_n FROM conformance_check WHERE id = 'check-after-v2'")).toEqual([{ version_n: 2 }]);
+    expect(sql.all(`SELECT version_n FROM conformance_check WHERE issue_id = '${later.id}' ORDER BY version_n`)).toEqual([{ version_n: 1 }, { version_n: 2 }]);
   });
 });
 
