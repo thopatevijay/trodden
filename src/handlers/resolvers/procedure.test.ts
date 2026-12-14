@@ -180,6 +180,24 @@ describe('procedure.preview and procedure.versions', () => {
     expect(v.diff).toMatchObject({ from: 1, to: 2, rows: [{ kind: 'reworded', step: 'Backlog', before: { label: 'Backlog' }, after: { label: 'Logged' } }] });
   });
 
+  it('versions names a team change from the work type\'s create metadata (ADR-0031); unknown options stay IDs', async () => {
+    const { deps, as, procedureId, sql } = await setup();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
+    const [row] = sql.all<{ steps_json: string }>('SELECT steps_json FROM version WHERE n = 1');
+    const steps = JSON.parse(row?.steps_json ?? '{}') as VersionSteps;
+    const v2 = { ...steps, steps: steps.steps.map((x, i) => ({ ...x, team: i === 0 ? '10628' : i === 1 ? '10999' : x.team })) };
+    sql.db.prepare('INSERT INTO version (id, procedure_id, n, steps_json, approved_by, approved_at, from_cases, run_id, base_n) VALUES (?, ?, 2, ?, ?, ?, 60, ?, 1)').run('v2', procedureId, JSON.stringify(v2), OWNER, 99_999_999, 'run-trodjr');
+    const CREATEMETA = `/rest/api/3/issue/createmeta/${TRODJR_PROJECT}/issuetypes/10002?maxResults=200`;
+    // Shape per the Jira REST reference, not a recording (the M2 gate checks it live).
+    const meta = { status: 200, body: { fields: [{ fieldId: 'customfield_10888', name: 'TRODJR Team', schema: { type: 'option', custom: 'com.atlassian.jira.plugin.system.customfieldtypes:select' }, allowedValues: [{ id: '10628', value: 'Support' }] }] } };
+    const userJira = replay(...TRODJR, FIELDS, USERS, (r) => (r.path === CREATEMETA ? meta : null));
+    const v = (await versions({ payload: { procedureId } }, as(OTHER), { ...deps, userJira })) as VersionsView;
+    expect(v.diff?.rows.filter((r) => r.kind === 'team').map((r) => [r.before?.team, r.after?.team])).toEqual([
+      [null, 'Support'],
+      [null, '10999'],
+    ]);
+  });
+
   it('versions without BROWSE is not found (the guard), and for another project too', async () => {
     const { deps, procedureId } = await setup();
     const noBrowse = (): Permissions => ({ canBrowse: () => Promise.resolve(new Set()), isProjectAdmin: () => Promise.resolve(false), isSiteAdmin: () => Promise.resolve(false) });

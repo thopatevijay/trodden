@@ -56,19 +56,23 @@ export function evaluate(rule: Rule, attributes: Attributes): boolean {
 
 const SYMBOL: Readonly<Record<NumericOp, string>> = { gt: '>', gte: '≥', lt: '<', lte: '≤' };
 
-function plainCondition(c: Condition, fieldNames: Readonly<Record<string, string>>): string {
+/** Field ID → option ID → option name, resolved at read time (ADR-0031); unknown options show their ID. */
+export type OptionNames = Readonly<Record<string, Readonly<Record<string, string>>>>;
+
+function plainCondition(c: Condition, fieldNames: Readonly<Record<string, string>>, optionNames: OptionNames): string {
   const name = fieldNames[c.fieldId] ?? c.fieldId;
+  const opt = (v: string): string => optionNames[c.fieldId]?.[v] ?? v;
   switch (c.op) {
     case 'eq':
-      return `${name} = ${c.value}`;
+      return `${name} = ${opt(c.value)}`;
     case 'in':
-      return `${name} is one of ${c.value.join(', ')}`;
+      return `${name} is one of ${c.value.map(opt).join(', ')}`;
     default:
       return `${name} ${SYMBOL[c.op]} ${c.value}${c.currency === undefined ? '' : ` ${c.currency}`}`;
   }
 }
 
-/** For display: `Amount > 500 EUR and Region = EU`. Unknown field IDs are shown as the ID. */
-export function toPlain(rule: Rule, fieldNames: Readonly<Record<string, string>>): string {
-  return isCompound(rule) ? rule.all.map((c) => plainCondition(c, fieldNames)).join(' and ') : plainCondition(rule, fieldNames);
+/** For display: `Amount > 500 EUR and Region = EU`. Unknown field IDs and option IDs are shown as the ID. */
+export function toPlain(rule: Rule, fieldNames: Readonly<Record<string, string>>, optionNames: OptionNames = {}): string {
+  return isCompound(rule) ? rule.all.map((c) => plainCondition(c, fieldNames, optionNames)).join(' and ') : plainCondition(rule, fieldNames, optionNames);
 }

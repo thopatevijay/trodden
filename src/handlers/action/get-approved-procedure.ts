@@ -1,4 +1,4 @@
-import { fieldNames } from '../../adapters/jira/fields';
+import { EMPTY_FIELD_META, fieldMeta, fieldNames, optionName } from '../../adapters/jira/fields';
 import { asArray, asString, forgeTransport, isRecord, JiraError, jiraJson, type JiraTransport } from '../../adapters/jira/http';
 import { statusNames } from '../../adapters/jira/issueTypes';
 import { lookupNames } from '../../adapters/jira/users';
@@ -11,7 +11,7 @@ import { SqlError, type ClientOptions } from '../../adapters/sql/client';
 import { findProcedureByType } from '../../adapters/sql/procedure';
 import { getCurrent, type VersionRow } from '../../adapters/sql/versions';
 import type { AgentSurface } from '../../domain/audit';
-import { activityFromStatus, parseAccountId, parseIssueId, parseIssueTypeId, parseProjectId, type AccountId, type FieldId, type IssueId, type IssueTypeId, type ProjectId, type StatusId } from '../../domain/ids';
+import { activityFromStatus, parseAccountId, parseIssueId, parseIssueTypeId, parseProjectId, type AccountId, type IssueId, type IssueTypeId, type ProjectId, type StatusId } from '../../domain/ids';
 import { renderProcedure, toEnvelopeText, toJson, type RenderNames } from '../../domain/render/procedure';
 import { isCompound } from '../../domain/rules/condition';
 
@@ -137,22 +137,46 @@ export async function resolveType(jira: JiraTransport, permissions: PermissionOp
   return { projectId, issueTypeId: input.issueTypeId, projectKey: asString(body.key) ?? input.projectKey, title };
 }
 
+/** The names part of the budget (AC 7 as amended): at most 3 Jira calls. */
+export const NAME_CALLS = 3;
+
 /**
  * Names for the renderer, as the user, each only when needed and in parallel: status names when a
- * step has no owner or LLM wording, field names when a branch has a rule, and the approver's name
- * when "Show names" is on. Each fails soft (the renderer falls back to IDs or "the procedure owner").
+ * step has no owner or LLM wording, field names when a branch has a rule, the work type's create
+ * metadata when a step has a team or a rule has a categorical value (ADR-0031: option IDs named now,
+ * never stored), and the approver's name when "Show names" is on. Create metadata also names fields,
+ * so `GET /field` runs beside it only while the names budget has room. Each fails soft (the renderer
+ * falls back to IDs or "the procedure owner").
  */
 export async function namesFor(v: VersionRow, s: Subject, showNames: boolean, deps: ActionDeps): Promise<RenderNames> {
   const needsStatus = v.steps.steps.some((x) => x.label.owner === null && x.label.llm === null);
-  const fieldIds = [...new Set(v.steps.branches.flatMap((b) => (b.kind !== 'rule' ? [] : isCompound(b.rule) ? b.rule.all.map((c) => c.fieldId) : [b.rule.fieldId])))] as FieldId[];
+  const conditions = v.steps.branches.flatMap((b) => (b.kind !== 'rule' ? [] : isCompound(b.rule) ? b.rule.all : [b.rule]));
+  const fieldIds = [...new Set(conditions.map((c) => c.fieldId))];
+  const categorical = [...new Set(conditions.filter((c) => c.op === 'eq' || c.op === 'in').map((c) => c.fieldId))];
+  const teams = [...new Set(v.steps.steps.flatMap((x) => (x.team === null ? [] : [x.team])))];
+  const needsMeta = teams.length > 0 || categorical.length > 0;
+  const spare = NAME_CALLS - Number(needsStatus) - Number(showNames) - Number(needsMeta);
   const none = new Map<string, string>();
-  const [statuses, fields, people] = await Promise.all([
+  const [statuses, fields, meta, people] = await Promise.all([
     needsStatus ? statusNames(deps.jira, s.projectId).catch(() => none) : none,
-    fieldIds.length > 0 ? fieldNames(deps.jira, fieldIds).catch(() => none) : none,
+    fieldIds.length > 0 && spare > 0 ? fieldNames(deps.jira, fieldIds).catch(() => none) : none,
+    needsMeta ? fieldMeta(deps.jira, s.projectId, s.issueTypeId).catch(() => EMPTY_FIELD_META) : EMPTY_FIELD_META,
     showNames ? deps.names([v.approvedBy]).catch(() => none) : none,
   ]);
   const byActivity = Object.fromEntries([...statuses].map(([id, name]) => [activityFromStatus(id as StatusId), name]));
-  return { title: s.title, projectKey: s.projectKey, statuses: byActivity, fields: Object.fromEntries(fields), approver: people.get(v.approvedBy) ?? null };
+  const fieldNamesById = Object.fromEntries(fieldIds.flatMap((id) => {
+    const name = fields.get(id) ?? meta.names.get(id);
+    return name === undefined ? [] : [[id, name]];
+  }));
+  const options = Object.fromEntries(categorical.flatMap((id) => {
+    const byId = meta.options.get(id);
+    return byId === undefined ? [] : [[id, Object.fromEntries(byId)]];
+  }));
+  const teamNames = Object.fromEntries(teams.flatMap((id) => {
+    const name = optionName(meta, id);
+    return name === undefined ? [] : [[id, name]];
+  }));
+  return { title: s.title, projectKey: s.projectKey, statuses: byActivity, fields: fieldNamesById, options, teams: teamNames, approver: people.get(v.approvedBy) ?? null };
 }
 
 export async function resolveSubject(input: ActionInput, deps: ActionDeps): Promise<Subject | null> {

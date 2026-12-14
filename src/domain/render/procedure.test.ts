@@ -115,6 +115,27 @@ describe('orderSteps and orderedSteps agree: one ordering source', () => {
   });
 });
 
+describe('renderProcedure names team and option IDs at read time (ADR-0031, BL-01 7688644657)', () => {
+  const ids = {
+    ...VERSION,
+    steps: VERSION.steps.map((x) => ({ ...x, team: x.team === null ? null : x.team === 'Support' ? '10628' : '10630' })),
+    branches: [{ ...VERSION.branches[0], rule: { all: [{ fieldId: 'customfield_1', op: 'gt', value: 500, currency: 'EUR' }, { fieldId: 'customfield_2', op: 'eq', value: '10701' }] } }],
+  } as unknown as VersionSteps;
+  const W = { ...V, steps: ids };
+
+  it('maps each team and categorical option ID to its name', () => {
+    const m = renderProcedure(W, { ...NAMES, teams: { '10628': 'Support', '10630': 'Finance approvals' }, options: { customfield_2: { '10701': 'Enterprise' } } }, { showNames: false });
+    expect(m.steps.map((x) => x.team)).toEqual(['Support', 'Finance approvals', null, 'Support']);
+    expect(m.steps[1]?.condition).toBe('Amount > 500 EUR and Region = Enterprise');
+  });
+
+  it('an unknown option shows its ID, never a guess; names are cleaned like any Jira text', () => {
+    const m = renderProcedure(W, { ...NAMES, teams: { '10628': 'Sup\nport' }, options: { customfield_2: { '10702': 'Business' } } }, { showNames: false });
+    expect(m.steps.map((x) => x.team)).toEqual(['Sup port', '10630', null, 'Sup port']);
+    expect(m.steps[1]?.condition).toBe('Amount > 500 EUR and Region = 10701');
+  });
+});
+
 describe('renderProcedure + toEnvelopeText', () => {
   it('renders the envelope: header, notice, approval line, numbered steps, stop line', () => {
     expect(toEnvelopeText(renderProcedure(V, NAMES, { showNames: true })).split('\n')).toEqual([

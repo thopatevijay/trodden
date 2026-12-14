@@ -1,3 +1,5 @@
+import { parseFieldId, type FieldId } from '../../domain/ids';
+import { parseSampleSchema } from '../../domain/sample/schema';
 import { execute, query, type ClientOptions } from './client';
 
 /**
@@ -69,6 +71,23 @@ export async function getSample(projectId: string, o: ClientOptions = {}): Promi
 export async function getLatestSample(o: ClientOptions = {}): Promise<SampleRow | null> {
   const rows = await query<Raw>(`SELECT ${SAMPLE_COLUMNS} FROM sample ORDER BY created_at DESC, project_id DESC LIMIT 1`, [], o);
   return rows[0] === undefined ? null : toSample(rows[0]);
+}
+
+/**
+ * The project's team field (ADR-0031): the Team field the app created for the sample, from its stored
+ * schema; null for any other project, a removed sample, or a schema that does not parse.
+ */
+export async function sampleTeamField(projectId: string, o: ClientOptions = {}): Promise<FieldId | null> {
+  const row = await getSample(projectId, o);
+  if (row === null || row.state === 'removed' || row.schemaJson === null) return null;
+  let raw: unknown;
+  try {
+    raw = JSON.parse(row.schemaJson);
+  } catch {
+    return null;
+  }
+  const schema = parseSampleSchema(raw);
+  return schema === null || schema.projectId !== projectId ? null : parseFieldId(schema.fields.team.id);
 }
 
 /** True when the project is a live sample project (M2-07 hides durations: `isSample`). */
