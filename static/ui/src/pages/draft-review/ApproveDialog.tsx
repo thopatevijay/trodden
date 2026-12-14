@@ -14,6 +14,11 @@ import type { ApprovePreview, ReviewEdits } from './procedureTypes';
 export interface ApproveDialogProps {
   readonly api: Api;
   readonly runId: string;
+  /**
+   * The version the page was loaded and reviewed against (`procedure.get` baseN). Approve sends this,
+   * never the preview's: a tab left open while another approved must get the stale conflict.
+   */
+  readonly baseN: number;
   readonly edits: ReviewEdits;
   readonly role: 'owner' | 'admin';
   readonly onClose: () => void;
@@ -32,13 +37,14 @@ type State =
   | { kind: 'forbidden' }
   | { kind: 'error'; preview: ApprovePreview | null };
 
-function usePreview(api: Api, runId: string, edits: ReviewEdits, setState: (s: State) => void): void {
+function usePreview(api: Api, runId: string, baseN: number, edits: ReviewEdits, setState: (s: State) => void): void {
   useEffect(() => {
     let live = true;
     api.preview(runId, edits).then(
       (r) => {
         if (!live) return;
         if (isNotFound(r)) setState({ kind: 'forbidden' });
+        else if (r.ok && r.baseN !== baseN) setState({ kind: 'conflict', current: r.baseN });
         else if (r.ok) setState({ kind: 'ready', preview: r });
         else setState(r.reason === 'nothing_to_approve' ? { kind: 'empty' } : { kind: 'error', preview: null });
       },
@@ -47,7 +53,7 @@ function usePreview(api: Api, runId: string, edits: ReviewEdits, setState: (s: S
     return () => {
       live = false;
     };
-  }, [api, runId, edits, setState]);
+  }, [api, runId, baseN, edits, setState]);
 }
 
 function Summary({ p, role, onHistory }: { p: ApprovePreview; role: 'owner' | 'admin'; onHistory?: (() => void) | undefined }) {
@@ -141,17 +147,17 @@ function Body({ state, role, onHistory }: { state: State; role: 'owner' | 'admin
   }
 }
 
-export function ApproveDialog({ api, runId, edits, role, onClose, onApproved, onReload, onHistory }: ApproveDialogProps) {
+export function ApproveDialog({ api, runId, baseN, edits, role, onClose, onApproved, onReload, onHistory }: ApproveDialogProps) {
   const titleId = useId();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const body = useRef<HTMLDivElement>(null);
-  usePreview(api, runId, edits, setState);
+  usePreview(api, runId, baseN, edits, setState);
   useEffect(() => body.current?.focus(), []);
   const preview = state.kind === 'ready' || state.kind === 'submitting' || state.kind === 'error' ? ('preview' in state ? state.preview : null) : null;
-  const next = preview?.next ?? 1;
+  const next = baseN + 1;
   const submit = (p: ApprovePreview): void => {
     setState({ kind: 'submitting', preview: p });
-    api.approve(runId, p.baseN, edits).then(
+    api.approve(runId, baseN, edits).then(
       (r) => {
         if (isNotFound(r)) setState({ kind: 'forbidden' });
         else if (r.ok) onApproved(r.n);
