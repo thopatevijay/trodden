@@ -8,7 +8,9 @@ import type { AccountId, ProjectId } from '../../domain/ids';
 import type { VersionSteps } from '../../domain/procedure/version';
 import { GUARD, guarded, NOT_FOUND, type Permissions } from '../guard';
 import { RESOLVERS } from './index';
-import { approve, assignOwner, getProcedure, previewApproval, retire, searchUsers, versions, type ApprovePreview, type ProcedureDeps, type VersionsView } from './procedure';
+import { runAction } from '../action/get-approved-procedure';
+import { harness, mcpCall, project } from '../mcp/mcp.testkit';
+import { approve, assignOwner, getProcedure, previewApproval, retire, searchUsers, skillMd, versions, type ApprovePreview, type ProcedureDeps, type VersionsView } from './procedure';
 
 vi.mock('@forge/api', () => ({ default: {}, assumeTrustedRoute: (p: string) => p, route: () => '' }));
 vi.mock('@forge/sql', () => ({ sql: {}, migrationRunner: {} }));
@@ -236,5 +238,51 @@ describe('the issue panel display condition (M2-12 AC 4)', () => {
     const d: ProcedureDeps = { ...deps, propertyJira: propertySite(true).t, log: (l) => lines.push(l) };
     expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), d)).toEqual({ ok: true, n: 1 });
     expect(JSON.parse(lines[0] ?? '{}')).toMatchObject({ level: 'warn', event: 'display_condition', outcome: 'failed', code: 'jira_error' });
+  });
+});
+
+describe('procedure.skillMd (M2-11)', () => {
+  const SERVER = 'https://mcp.atlassian.com/forge/00000000-0000-4000-8000-000000000000';
+  const PROC = { id: 'proc-trodjr', projectId: TRODJR_PROJECT, issueTypeId: '10002' };
+  const routes: Route[] = [(r) => (r.path === '/rest/api/3/project/10214' ? project('10214', 'TRODJR') : null), ...TRODJR, FIELDS];
+  const view = (h: ReturnType<typeof harness>, c = ctx(OWNER), procedureId = PROC.id) => skillMd({ payload: { procedureId } }, c, { action: h.deps, mcpUrl: () => SERVER });
+
+  it('renders <slug>-v<N>.skill.md from the same model as the action, and audits one skill_md read', async () => {
+    const h = harness({ procedures: [PROC], routes });
+    const r = await view(h);
+    if (!('status' in r) || r.status !== 'ok') throw new Error(JSON.stringify(r));
+    expect([r.fileName, r.version]).toEqual(['task-v1.skill.md', 1]);
+    expect(r.text.startsWith('---\nname: task\n')).toBe(true);
+    expect(r.text.trimEnd().endsWith(`(\`${SERVER}\`)`)).toBe(true);
+    const audit = h.audit();
+    expect(audit).toEqual([{ kind: 'agent_read', procedure_id: PROC.id, version_n: 1, actor_account_id: OWNER, data_json: JSON.stringify({ surface: 'skill_md' }) }]);
+    // The same steps as the envelope the action (and MCP get) returns for this work type.
+    const action = await runAction(mcpCall({ projectKey: 'TRODJR', issueTypeId: '10002' }).payload, { principal: { accountId: OWNER } }, harness({ procedures: [PROC], routes: [(q) => (q.path === '/rest/api/3/project/TRODJR' ? project('10214', 'TRODJR') : null), ...routes] }).deps);
+    const steps = (t: string) => t.split('\n').filter((l) => /^\d+\. /.test(l));
+    expect(steps(r.text)).toEqual(steps(action.text));
+    expect(steps(r.text).length).toBeGreaterThan(0);
+  });
+
+  it('kill switch → paused (nothing read or audited); no approved version → none', async () => {
+    const paused = harness({ procedures: [PROC], routes, paused: true });
+    expect(await view(paused)).toEqual({ ok: true, status: 'paused' });
+    expect(paused.jira.calls).toEqual([]);
+    expect(paused.audit()).toEqual([]);
+    expect(await view(harness({ procedures: [{ ...PROC, version: null }], routes }))).toEqual({ ok: true, status: 'none' });
+  });
+
+  it('not found: no Browse as the user (recorded P5 denied), another project, or a malformed ID', async () => {
+    const denied = harness({ procedures: [PROC], routes, perms: 'permissions-check-denied.json' });
+    expect(await view(denied)).toBe(NOT_FOUND);
+    expect(denied.audit()).toEqual([]);
+    expect(await view(harness({ procedures: [PROC], routes }), { accountId: OWNER, projectId: '10016' as ProjectId })).toBe(NOT_FOUND);
+    expect(await view(harness({ procedures: [PROC], routes }), ctx(OWNER), 'bad id!')).toBe(NOT_FOUND);
+    expect(RESOLVERS['procedure.skillMd']?.[GUARD]).toBe('browse');
+  });
+
+  it('procedure.get carries the MCP server URL for the setup panel', async () => {
+    const { deps, as } = await setup();
+    expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), { ...deps, mcpUrl: () => SERVER })).toMatchObject({ mcpUrl: SERVER });
+    expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)).toMatchObject({ mcpUrl: null });
   });
 });
