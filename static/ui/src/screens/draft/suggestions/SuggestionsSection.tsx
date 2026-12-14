@@ -79,7 +79,7 @@ function Body({ view, canDecide, states, stepLabels, openIssue, decide }: BodyPr
   const pendingCount = view.items.filter((i) => i.decision === 'pending').length;
   return (
     <>
-      {!canDecide && <p className="muted">{t('suggestions.introReadOnly')}</p>}
+      {!canDecide && !view.on && <p className="muted">{t('suggestions.introReadOnly')}</p>}
       {canDecide && pendingCount > 0 && <p className="muted">{t('accept.pendingCount', { count: pendingCount })}</p>}
       <ul className="suggestions">
         {view.items.map((item) => (

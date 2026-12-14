@@ -26,7 +26,7 @@ export function SuggestionsToggle({ on, canChange, saving, saveError, onChange }
       </div>
       <div id={helpId}>
         {!canChange && <p>{t(on ? 'suggestions.setting.stateOn' : 'suggestions.setting.stateOff')}</p>}
-        <p className="muted">{t(on ? 'suggestions.setting.helpOn' : 'suggestions.setting.help')}</p>
+        <p className="muted">{t(on ? (canChange ? 'suggestions.setting.helpOn' : 'suggestions.setting.helpOnReadOnly') : 'suggestions.setting.help')}</p>
         {!canChange && <p className="muted">{t('suggestions.setting.readOnly')}</p>}
       </div>
       <div aria-live="polite">

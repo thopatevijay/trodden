@@ -94,7 +94,6 @@ export function SuggestionItem({ item, sampled, canDecide, state, afterStep, ope
           {t('suggestions.support', { k: item.k, n: sampled })}
         </button>
       </div>
-      <p className="suggestion-tip muted">{t('labelSource.comments.tip')}</p>
       <p className="suggestion-label" dir="auto">{item.label}</p>
       <p className="muted" dir="auto">{t('suggestions.after', { step: afterStep })}</p>
       {item.quote !== null ? (
@@ -105,6 +104,7 @@ export function SuggestionItem({ item, sampled, canDecide, state, afterStep, ope
       ) : (
         <p className="muted">{t('suggestions.noQuote')}</p>
       )}
+      <p className="suggestion-tip muted">{t('labelSource.comments.tip')}</p>
       <CaseList item={item} id={listId} open={open} {...(openIssue === undefined ? {} : { openIssue })} />
       {canDecide && <Controls item={item} state={state} onDecide={onDecide} />}
       <Status state={state} canDecide={canDecide} onDecide={onDecide} />

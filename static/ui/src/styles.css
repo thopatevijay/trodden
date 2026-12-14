@@ -520,7 +520,8 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .suggestions-setting-label { padding: var(--ds-space-150, 12px) 0; }
 .suggestion-cases { margin: var(--ds-space-100, 8px) 0; padding: var(--ds-space-100, 8px) var(--ds-space-150, 12px); border-radius: var(--ds-border-radius, 3px); background: var(--ds-background-neutral-subtle, #091E4208); }
 .suggestion-head .evidence-badge { flex: 0 0 auto; }
-.suggestion-case-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--ds-space-100, 8px); }
+.suggestion-case-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--ds-space-100, 8px); }
+.suggestion-case-list .link-button { vertical-align: baseline; }
 .suggestion-tip { display: block; }
 @media (min-width: 768px) { .suggestion-tip { display: none; } }
 .accept-status { align-self: flex-start; }

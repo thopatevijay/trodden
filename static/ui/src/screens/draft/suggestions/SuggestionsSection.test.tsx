@@ -252,7 +252,7 @@ describe('Suggested from comments: review fixes', () => {
 
   it('read-only viewers get a neutral note, no pending line, and the setting state as text', async () => {
     await show({ ...READY, canDecide: false });
-    expect(screen.getByText(t('suggestions.introReadOnly'))).toBeTruthy();
+    expect(screen.getByText(t('suggestions.setting.helpOnReadOnly'))).toBeTruthy();
     expect(screen.queryByText(t('accept.pendingCount', { count: 2 }))).toBeNull();
     expect(screen.getByText(t('suggestions.setting.stateOn'))).toBeTruthy();
   });

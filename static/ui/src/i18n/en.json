@@ -523,10 +523,11 @@
   "suggestions.introReadOnly": "Comments can be wrong, so nothing here is added unless the procedure owner accepts it.",
   "suggestions.paused": "An admin has paused LLM use, so there are no suggestions from comments.",
   "suggestions.unavailableTitle": "No suggestions from comments for this draft",
-  "suggestions.errorBody": "The draft is unchanged. Try again.",
+  "suggestions.errorBody": "The draft is unchanged.",
   "suggestions.setting.helpOn": "Trodden reads comments on up to 50 of these cases. Comments can be wrong, so nothing is added unless you accept it.",
   "suggestions.setting.stateOn": "Suggestions from comments: on",
   "suggestions.setting.stateOff": "Suggestions from comments: off",
+  "suggestions.setting.helpOnReadOnly": "Trodden reads comments on up to 50 of these cases. Comments can be wrong, so nothing is added unless the procedure owner accepts it.",
   "accept.pendingCountShort": "{count, number} pending",
-  "draft.meta.honestyComments": "Steps, branches and counts come from the event log. The LLM suggests wording, and steps from comments that you accept; you confirm both."
+  "draft.meta.honestyComments": "Steps from Jira statuses, branches and counts come from the event log. The LLM suggests wording, and steps from comments that you accept."
 }
