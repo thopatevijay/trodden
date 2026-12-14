@@ -560,5 +560,6 @@
   "sop.banner.paused": "LLM suggestions are paused by an admin, so Trodden couldn't suggest matches.",
   "sop.match.unmatched": "Not matched yet. Use Change to pick a step or condition.",
   "sop.gaps.notYet": "Confirm or change each match below to see the gaps.",
-  "sop.match.jiraSep": "·"
+  "sop.match.jiraSep": "·",
+  "sop.gaps.notYetManual": "Pick a match for each sentence with Change to see the gaps."
 }

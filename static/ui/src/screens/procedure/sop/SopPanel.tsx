@@ -145,6 +145,7 @@ export function SopPanel({ api, sop, procedureId, runId, isSample, onGapCount }:
   } else {
     const v = load.view;
     const off = fallbackReason !== null && LLM_OFF.has(fallbackReason);
+    const noProposals = v.sentences.every((s) => s.proposal === null || s.proposal.kind === 'none');
     body = (
       <>
         <p className="sop-collapsed">
@@ -168,9 +169,9 @@ export function SopPanel({ api, sop, procedureId, runId, isSample, onGapCount }:
             <p>{t(off ? 'sop.banner.llmOff.body' : 'sop.error.mapping.body')}</p>
           </div>
         )}
-        {v.gaps !== null && (decided ? <GapSummary gaps={v.gaps} view={v} api={api} runId={runId} /> : v.canDecide && <p className="message message-information">{t('sop.gaps.notYet')}</p>)}
+        {v.gaps !== null && (decided ? <GapSummary gaps={v.gaps} view={v} api={api} runId={runId} /> : v.canDecide && <p className="message message-information">{t(noProposals ? 'sop.gaps.notYetManual' : 'sop.gaps.notYet')}</p>)}
         <h3 className="sop-h3">{t('sop.list.title')}</h3>
-        <p className="muted">{v.canDecide ? t('sop.list.help') : t('sop.readOnly')}</p>
+        {!v.canDecide ? <p className="muted">{t('sop.readOnly')}</p> : !noProposals && <p className="muted">{t('sop.list.help')}</p>}
         <ol className="sop-rows">
           {v.sentences.map((s) => (
             <MappingRow key={`${v.rev ?? 0}-${s.idx}`} ref={(el) => void rows.current.set(s.idx, el)} sentence={s} view={v} busy={busy} onDecide={(d) => decide(s.idx, d)} />
