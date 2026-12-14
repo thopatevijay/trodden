@@ -50,11 +50,24 @@ def ticket_needs(tid: str) -> list[str]:
     sys.exit(2)
 
 
+def env_path() -> Path:
+    """The checkout's .env; in a git worktree without one, the main checkout's (never read here, only sourced by bash)."""
+    local = ROOT / ".env"
+    if local.exists():
+        return local
+    try:
+        common = subprocess.run(["git", "rev-parse", "--path-format=absolute", "--git-common-dir"], cwd=ROOT,
+                                capture_output=True, text=True, timeout=10).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return local
+    return Path(common).parent / ".env" if common else local
+
+
 def check(entry: dict) -> bool:
     cmd = entry.get("verify")
     if not cmd:
         return entry.get("status") == "done"
-    env_file = ROOT / ".env"
+    env_file = env_path()
     loader = f"set -a; . '{env_file}'; set +a; " if env_file.exists() else ""
     r = subprocess.run(["bash", "-c", f"{loader}{cmd}"], cwd=ROOT,
                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
