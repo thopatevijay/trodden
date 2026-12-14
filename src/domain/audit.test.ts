@@ -24,7 +24,7 @@ describe('audit idempotency keys', () => {
   });
 
   it('lists the kinds', () => {
-    expect(AUDIT_KINDS).toEqual(['approval', 'drift_decision', 'publication', 'agent_read', 'owner', 'retire']);
+    expect(AUDIT_KINDS).toEqual(['approval', 'drift_decision', 'publication', 'agent_read', 'owner', 'retire', 'sop_decision']);
   });
 
   it('owner and retire keys (M2-08)', () => {

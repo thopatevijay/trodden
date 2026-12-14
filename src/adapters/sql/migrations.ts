@@ -311,6 +311,62 @@ export const MIGRATIONS: readonly Migration[] = [
       ')',
     ]),
   },
+  {
+    // SOP revisions (M3-01, ADR-0022, ADR-0026): the pasted text, kept until replaced. Only the latest
+    // rev is served; earlier revs are deleted when a new one lands (the one delete path ADR-0026 allows).
+    // A rev is assigned by a guarded INSERT … SELECT; UNIQUE (procedure_id, rev) backstops a race.
+    id: 'v017_sop',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS sop (',
+      'id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'procedure_id VARCHAR(64) NOT NULL,',
+      'rev INT NOT NULL,',
+      'text_body MEDIUMTEXT NOT NULL,',
+      'sentences_json JSON NOT NULL,',
+      'created_by VARCHAR(128) NOT NULL,',
+      'created_at BIGINT NOT NULL,',
+      'CONSTRAINT uq_sop_procedure_rev UNIQUE (procedure_id, rev)',
+      ')',
+    ]),
+  },
+  {
+    // The mapper's proposal per sentence (LLM or fallback), written once: UNIQUE (procedure_id, rev, sentence_idx).
+    id: 'v018_sop_mapping',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS sop_mapping (',
+      'id VARCHAR(128) NOT NULL PRIMARY KEY,',
+      'procedure_id VARCHAR(64) NOT NULL,',
+      'rev INT NOT NULL,',
+      'sentence_idx INT NOT NULL,',
+      'mapping_json JSON NOT NULL,',
+      "source ENUM('llm','fallback') NOT NULL,",
+      'reason VARCHAR(32) NULL,',
+      'created_at BIGINT NOT NULL,',
+      'CONSTRAINT uq_sop_mapping_sentence UNIQUE (procedure_id, rev, sentence_idx)',
+      ')',
+    ]),
+  },
+  {
+    // The owner's decisions, one sentence at a time (confirm, reject, manual mapping); append-only, the
+    // latest per sentence wins (derived by query). UNIQUE idem_key absorbs a retried call.
+    id: 'v019_sop_decision',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS sop_decision (',
+      'id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'idem_key VARCHAR(191) NOT NULL,',
+      'procedure_id VARCHAR(64) NOT NULL,',
+      'rev INT NOT NULL,',
+      'sentence_idx INT NOT NULL,',
+      "action ENUM('confirm','reject','manual') NOT NULL,",
+      'mapping_json JSON NULL,',
+      'decided_by VARCHAR(128) NOT NULL,',
+      "role ENUM('owner','admin') NOT NULL,",
+      'created_at BIGINT NOT NULL,',
+      'CONSTRAINT uq_sop_decision_idem UNIQUE (idem_key),',
+      'INDEX idx_sop_decision_procedure_rev (procedure_id, rev)',
+      ')',
+    ]),
+  },
 ];
 
 /** The subset of `MigrationRunner` this module uses; lets tests pass a fake. */

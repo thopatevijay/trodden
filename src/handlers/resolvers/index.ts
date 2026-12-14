@@ -8,6 +8,7 @@ import { forgeDraftDeps, getDraft, getEvidence, type DraftDeps } from './draft';
 import { approve, assignOwner, forgeProcedureDeps, getProcedure, previewApproval, retire, searchUsers, versions, type ProcedureDeps } from './procedure';
 import { forgeDeps, listWorkTypes, type PageDeps } from './projectPage';
 import { forgePanelDeps, getPanel, type PanelDeps } from './panel';
+import { clear as sopClear, decide as sopDecide, forgeSopDeps, get as sopGet, save as sopSave, status as sopStatus, type SopDeps } from './sop';
 import { badge, exception, forgeDriftDeps, listDrift, reconfirm, revise, type DriftResolverDeps } from './drift';
 
 /** Built on first use, so a module import does nothing with Forge. */
@@ -23,6 +24,8 @@ let panelDeps: PanelDeps | null = null;
 const livePanel = (): PanelDeps => (panelDeps ??= forgePanelDeps());
 let driftDeps: DriftResolverDeps | null = null;
 const liveDrift = (): DriftResolverDeps => (driftDeps ??= forgeDriftDeps());
+let sopDeps: SopDeps | null = null;
+const liveSop = (): SopDeps => (sopDeps ??= forgeSopDeps());
 
 /**
  * Every resolver the app defines, each wrapped by a guard (ADR-0011). `handlers/index.ts` registers
@@ -58,6 +61,13 @@ export const RESOLVERS: Readonly<Record<string, GuardedResolver<unknown>>> = ins
   'drift.exception': guarded('browse', (req, ctx) => exception(req, ctx, liveDrift())),
   'drift.revise': guarded('browse', (req, ctx) => revise(req, ctx, liveDrift())),
   'drift.badge': guarded('browse', (req, ctx) => badge(req, ctx, liveDrift())),
+  // SOP mapping (M3-01): reads need BROWSE; save, decide (one sentence per call) and clear need the
+  // procedure owner or a project admin, checked inside.
+  'sop.save': guarded('browse', (req, ctx) => sopSave(req, ctx, liveSop())),
+  'sop.status': guarded('browse', (req, ctx) => sopStatus(req, ctx, liveSop())),
+  'sop.get': guarded('browse', (req, ctx) => sopGet(req, ctx, liveSop())),
+  'sop.decide': guarded('browse', (req, ctx) => sopDecide(req, ctx, liveSop())),
+  'sop.clear': guarded('browse', (req, ctx) => sopClear(req, ctx, liveSop())),
   // Discovery pipeline (M2-03): start a run (one active run per procedure) and poll its status.
   'discovery.start': guarded('discovery_starter', (req, ctx) => start(req, ctx, live())),
   'discovery.status': guarded('browse', (req, ctx) => status(req, ctx, live())),

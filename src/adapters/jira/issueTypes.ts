@@ -51,3 +51,24 @@ export async function statusNames(transport: JiraTransport, projectId: ProjectId
   }
   return names;
 }
+
+/**
+ * Status ID → name for one work type's workflow (SOP mapping, M3-01), from the same
+ * `GET /rest/api/3/project/{id}/statuses`; empty when the work type isn't in the project.
+ */
+export async function workTypeStatuses(transport: JiraTransport, projectId: ProjectId, issueTypeId: string): Promise<Map<StatusId, string>> {
+  const path = `/rest/api/3/project/${projectId}/statuses`;
+  const types = await jiraJson(transport, { method: 'GET', path });
+  if (!Array.isArray(types)) throw new JiraError('bad_response', 200, path);
+  const names = new Map<StatusId, string>();
+  for (const t of types) {
+    if (!isRecord(t) || asString(t.id) !== issueTypeId) continue;
+    for (const s of asArray(t.statuses)) {
+      if (!isRecord(s)) continue;
+      const id = parseStatusId(asString(s.id));
+      const name = asString(s.name);
+      if (id !== null && name !== null) names.set(id, cap(name));
+    }
+  }
+  return names;
+}

@@ -186,6 +186,24 @@ const EXPECTED: Readonly<Record<string, { columns: string[]; primaryKey: string;
     unique: [],
     indexes: [['project_id']],
   },
+  sop: {
+    columns: ['id', 'procedure_id', 'rev', 'text_body', 'sentences_json', 'created_by', 'created_at'],
+    primaryKey: 'id',
+    unique: [['procedure_id', 'rev']],
+    indexes: [],
+  },
+  sop_mapping: {
+    columns: ['id', 'procedure_id', 'rev', 'sentence_idx', 'mapping_json', 'source', 'reason', 'created_at'],
+    primaryKey: 'id',
+    unique: [['procedure_id', 'rev', 'sentence_idx']],
+    indexes: [],
+  },
+  sop_decision: {
+    columns: ['id', 'idem_key', 'procedure_id', 'rev', 'sentence_idx', 'action', 'mapping_json', 'decided_by', 'role', 'created_at'],
+    primaryKey: 'id',
+    unique: [['idem_key']],
+    indexes: [['procedure_id', 'rev']],
+  },
 };
 
 const RESERVED = ['procedure', 'check', 'order', 'key', 'index', 'group'];

@@ -48,6 +48,10 @@ modules:
       handler: handlers/triggers/issue-resolved.handler
     - key: hourly-reconciler
       handler: handlers/triggers/hourly-reconciler.handler
+    # SOP mapping (M3-01, ADR-0022): the event carries only { procedureId, rev }.
+    - key: sop-map
+      handler: handlers/consumers/sop-map.handler
+      timeoutSeconds: 120
     - key: conformance-check
       handler: handlers/consumers/conformance-check.handler
       timeoutSeconds: 120
@@ -93,6 +97,9 @@ modules:
     - key: conformance-consumer
       queue: conformance
       function: conformance-check
+    - key: sop-map-consumer
+      queue: sop-map
+      function: sop-map
   # The one agent read path (ADR-0009, M2-09); M2-10's skill and agent and M2-11's rovo:mcp reuse it.
   # Inputs come from the model and are only selectors (BL-01 7654903570). Shape as deployed by M0-05.
   action:

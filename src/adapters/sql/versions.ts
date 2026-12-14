@@ -24,6 +24,7 @@ export const SQL = {
   /** Each procedure's newest version (the reconciler's sweep list). */
   approved:
     'SELECT p.id, p.project_id, p.issue_type_id, p.retired_at, v.n, v.approved_at FROM work_procedure p JOIN version v ON v.procedure_id = p.id WHERE v.n = (SELECT MAX(n) FROM version WHERE procedure_id = p.id) ORDER BY p.id LIMIT 500',
+  procedureById: 'SELECT id, project_id, issue_type_id, owner_account_id, retired_at FROM work_procedure WHERE id = ?',
   setOwner: 'UPDATE work_procedure SET owner_account_id = ? WHERE id = ?',
   retire: 'UPDATE work_procedure SET retired_at = ? WHERE id = ?',
   /** Work types in a project with a current version: one approved after any retirement (same rule as getCurrent). */
@@ -164,4 +165,11 @@ export async function approvedProcedures(client: ClientOptions = {}): Promise<Ap
 /** The issue type IDs of `projectId` whose procedure has a current version (the display-condition set, M2-12). */
 export async function typesWithCurrentVersion(projectId: ProjectId, client: ClientOptions = {}): Promise<string[]> {
   return (await query<{ issue_type_id: unknown }>(SQL.currentTypes, [projectId], client)).map((r) => String(r.issue_type_id));
+}
+
+/** A procedure by ID alone: only for queue consumers, which carry the ID and have no context project. */
+export async function procedureById(id: ProcedureId, client: ClientOptions = {}): Promise<ProcedureRow | null> {
+  const [r] = await query<{ id: string; project_id: unknown; issue_type_id: unknown; owner_account_id: string | null; retired_at: unknown }>(SQL.procedureById, [id], client);
+  if (r === undefined) return null;
+  return { id: r.id as ProcedureId, projectId: String(r.project_id), issueTypeId: String(r.issue_type_id), ownerAccountId: r.owner_account_id, retiredAt: r.retired_at === null || r.retired_at === undefined ? null : Number(r.retired_at) };
 }
