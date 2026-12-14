@@ -24,7 +24,7 @@ export function sampleResolvers(options: SampleResolverDeps = {}): Record<Sample
   return {
     'sample.status': admin((d) => sampleStatus(d)),
     'sample.load': admin((d, accountId) => loadSample(d, accountId)),
-    'sample.resume': admin((d) => resumeSample(d)),
+    'sample.resume': admin((d, accountId) => resumeSample(d, accountId)),
     'sample.remove': admin((d, accountId) => removeSample(d, accountId)),
     'sample.adopt': admin((d, accountId) => adoptSample(d, accountId)),
   };

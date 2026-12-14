@@ -89,7 +89,7 @@ describe('sample-seed consumer', () => {
     expect(before).toBeGreaterThan(10);
     expect(before).toBeLessThan(SAMPLE_TOTAL);
     h.site.failWhen = null;
-    expect(await resumeSample(h.deps)).toMatchObject({ state: 'seeding' });
+    expect(await resumeSample(h.deps, ADMIN)).toMatchObject({ state: 'seeding' });
     expect((await getSample(PROJECT, h.deps.sql))?.generation).toBe(3);
     expect((await drain(h)).at(-1)).toBe('ready');
     expect(seedIndexes(h)).toEqual([...Array(SAMPLE_TOTAL).keys()]);
@@ -118,7 +118,7 @@ describe('sample-seed consumer', () => {
       const issue = h.site.issues.get(open.issueId);
       if (issue && next) issue.statusId = schema.statusIds[next.activity];
     }
-    await resumeSample(h.deps);
+    await resumeSample(h.deps, ADMIN);
     expect((await drain(h)).at(-1)).toBe('ready');
     expect(seedIndexes(h)).toEqual([...Array(SAMPLE_TOTAL).keys()]);
   });
@@ -137,7 +137,7 @@ describe('sample-seed consumer', () => {
     await runSampleJob(h.deps, { body: { projectId: PROJECT } });
     h.site.failWhen = null;
     h.pushes.length = 0;
-    await resumeSample(h.deps);
+    await resumeSample(h.deps, ADMIN);
     expect((await drain(h)).at(-1)).toBe('ready');
     expect(seedIndexes(h)).toEqual([...Array(SAMPLE_TOTAL).keys()]);
   });
@@ -215,8 +215,10 @@ describe('remove and adopt', () => {
     const reinstalled = harness();
     Object.assign(reinstalled.site, { projects: h.site.projects, issues: h.site.issues });
     expect(await sampleStatus(reinstalled.deps)).toEqual({ ok: true, state: 'previous', key: 'TROD', canAdopt: true });
-    expect(await adoptSample(reinstalled.deps, ADMIN)).toMatchObject({ state: 'ready', key: 'TROD' });
+    expect(await adoptSample(reinstalled.deps, 'acc-adopter')).toMatchObject({ state: 'ready', key: 'TROD' });
     expect(reinstalled.site.transport.calls.filter((c) => c.method === 'POST' && c.path === '/rest/api/3/issue')).toEqual([]);
+    // ADR-0030: the adopting admin becomes project admin of the adopted sample.
+    expect(reinstalled.site.transport.calls.filter((c) => c.method === 'POST' && /\/role\/\d+$/.test(c.path))).toEqual([{ method: 'POST', path: `/rest/api/3/project/${PROJECT}/role/10002`, body: { user: ['acc-adopter'] } }]);
     expect((await listCases(PROJECT, reinstalled.deps.sql)).filter((c) => c.done)).toHaveLength(SAMPLE_TOTAL);
   });
 

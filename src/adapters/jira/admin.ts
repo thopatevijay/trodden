@@ -455,3 +455,44 @@ export async function assignWorkflowScheme(t: AdminTransport, projectId: string,
   const after = await send(t, { method: 'GET', path });
   if (assigned(after.body) !== schemeId) throw new AdminError('jira_error', after.status, '/rest/api/3/workflowscheme/project');
 }
+
+// ---- the loader's project admin role (ADR-0030) ------------------------------------------------------
+
+export type AdminGrant = 'added' | 'already' | 'no_role';
+
+const ROLE_ID = /^[0-9]{1,18}$/;
+
+/** Role IDs the project's permission scheme grants ADMINISTER_PROJECTS (other holder types are ignored). */
+async function adminRoleIds(t: AdminTransport, projectId: string): Promise<string[]> {
+  const res = await send(t, { method: 'GET', path: `/rest/api/3/project/${q(projectId)}/permissionscheme?expand=permissions` });
+  const grants = asArray(isRecord(res.body) ? res.body.permissions : null).filter(isRecord).filter((g) => g.permission === 'ADMINISTER_PROJECTS');
+  const holders = grants.map((g) => (isRecord(g.holder) ? g.holder : {}));
+  const roleIds = holders.filter((h) => h.type === 'projectRole').map((h) => idOf(h.value ?? h.parameter));
+  return roleIds.filter((id): id is string => id !== null && ROLE_ID.test(id));
+}
+
+/** Project roles a person can hold: Connect/app roles (`excludeConnectAddons`) and guest roles left out. */
+async function humanRoleIds(t: AdminTransport, projectId: string): Promise<Set<string>> {
+  const res = await send(t, { method: 'GET', path: `/rest/api/3/project/${q(projectId)}/roledetails?excludeConnectAddons=true` });
+  const roles = asArray(res.body).filter(isRecord).filter((r) => r.type !== 'GUEST_ROLE');
+  return new Set(roles.map((r) => idOf(r.id)).filter((id): id is string => id !== null));
+}
+
+/**
+ * Makes `accountId` a project admin of the sample project (ADR-0030): the lowest-ID human project role
+ * that the project's permission scheme grants ADMINISTER_PROJECTS, by ID. Reads before it writes, so a
+ * rerun adds nothing twice. Scopes: `read:jira-work` (reads), `manage:jira-configuration` (the POST).
+ */
+export async function ensureProjectAdmin(t: AdminTransport, projectId: string, accountId: string): Promise<AdminGrant> {
+  const granted = await adminRoleIds(t, projectId);
+  if (granted.length === 0) return 'no_role';
+  const human = await humanRoleIds(t, projectId);
+  const roleId = [...new Set(granted)].filter((id) => human.has(id)).sort((a, b) => Number(a) - Number(b))[0];
+  if (roleId === undefined) return 'no_role';
+  const path = `/rest/api/3/project/${q(projectId)}/role/${q(roleId)}`;
+  const role = await send(t, { method: 'GET', path });
+  const actors = asArray(isRecord(role.body) ? role.body.actors : null).filter(isRecord);
+  if (actors.some((a) => isRecord(a.actorUser) && a.actorUser.accountId === accountId)) return 'already';
+  await send(t, { method: 'POST', path, body: { user: [accountId] } });
+  return 'added';
+}
