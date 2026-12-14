@@ -481,9 +481,7 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .simulate > .message { margin-bottom: var(--ds-space-150, 12px); }
 /* Agent surfaces (M2-11): skill.md download beside History, and the MCP setup panel. */
 .skill-md { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ds-space-100, 8px); flex: 1 1 100%; }
-@media (min-width: 768px) { .skill-md { flex: 0 1 auto; } }
-.skill-md > .button { width: 100%; }
-@media (min-width: 768px) { .skill-md > .button { width: auto; } }
+.skill-md:empty { display: none; }
 .skill-md-status:empty { display: none; }
 .skill-md-status p, .skill-md .message { margin: 0; }
 .skill-md-copy { align-self: stretch; }
