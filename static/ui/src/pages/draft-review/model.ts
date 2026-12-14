@@ -83,7 +83,7 @@ export interface DraftVM {
 
 type DraftOnly = Extract<DraftResult, { kind: 'draft' }>;
 
-function badge(n: number, N: number, target: EvidenceTarget, titleKey: MessageKey): Badge {
+export function badge(n: number, N: number, target: EvidenceTarget, titleKey: MessageKey): Badge {
   return { n, N, text: t('evidence.badge', { n, total: N }), long: t('evidence.badgeLong', { n, total: N }), aria: t('evidence.badgeAria', { n, total: N }), title: t(titleKey, { n, total: N }), target };
 }
 
