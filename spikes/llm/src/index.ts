@@ -20,7 +20,9 @@ function errorShape(e: unknown): Record<string, unknown> {
 }
 
 async function runProbe(probe: string, where: 'consumer' | 'resolver'): Promise<Record<string, unknown>> {
-  const make = PROBES[probe];
+  // M3-01: a recording probe ("m301-…") replays the exact product prompt stored by `push`.
+  const stored = probe.startsWith('m301-') ? ((await kvs.get(`request:${probe}`)) as Prompt | undefined) : undefined;
+  const make = PROBES[probe] ?? (stored === undefined ? undefined : () => stored);
   if (!make) throw new Error(`unknown probe ${probe}`);
   const spend: Spend = ((await kvs.get('spend')) as Spend | undefined) ?? { calls: 0, input: 0, output: 0, usd: 0 };
   const request = make();
@@ -53,8 +55,10 @@ async function runProbe(probe: string, where: 'consumer' | 'resolver'): Promise<
 }
 
 export async function push(request: { body?: string }): Promise<Web> {
-  const { probe } = JSON.parse(request.body || '{}') as { probe?: string };
-  if (!probe || !PROBES[probe]) return json({ error: 'unknown probe' });
+  const { probe, request: prompt } = JSON.parse(request.body || '{}') as { probe?: string; request?: Prompt };
+  // M3-01 recordings: the caller sends the product's exact prompt (built from src/domain/sop/prompt.ts).
+  if (probe?.startsWith('m301-') && prompt !== undefined) await kvs.set(`request:${probe}`, prompt);
+  else if (!probe || !PROBES[probe]) return json({ error: 'unknown probe' });
   await kvs.delete(`result:${probe}`);
   try {
     const res = await queue.push({ body: { probe } });
