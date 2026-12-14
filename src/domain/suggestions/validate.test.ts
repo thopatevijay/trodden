@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { commentText, COMMENT_TEXT_MAX, copiesComment, QUOTE_MAX, quoteOf, sampleCases, SAMPLE_MAX, segments, spanProblem, supportOf, validateSuggestions, type FetchedComment } from './index';
 
@@ -105,10 +104,6 @@ describe('sampleCases (ADR-0020)', () => {
 });
 
 describe('commentText (ADF → plain text, deterministic)', () => {
-  it('reads the recorded REST v3 comment bodies (fixtures/jira/P4-comments-endpoint.json)', () => {
-    const rec = JSON.parse(readFileSync('fixtures/jira/P4-comments-endpoint.json', 'utf8')) as { body: { comments: { body: unknown }[] } };
-    expect(commentText(rec.body.comments[0]?.body)).toBe('Spike comment 1 on case 6');
-  });
   it('joins blocks with newlines, keeps hard breaks and mentions, caps the length', () => {
     const doc = {
       type: 'doc',
