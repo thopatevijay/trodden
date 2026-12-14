@@ -47,7 +47,7 @@ function chip(twg: TwgView): { family: string; icon: string; label: string } {
 /** The chip alone (the versions list); `short` drops the reason, which the detail column shows. */
 export function TwgChip({ twg, short = false }: { twg: TwgView; short?: boolean }) {
   const c = chip(twg);
-  const label = short && twg.status === 'unpublishable' ? t('history.twg.notPublishedShort') : c.label;
+  const label = short && (twg.status === 'unpublishable' || twg.status === 'retired') ? t('history.twg.notPublishedShort') : c.label;
   return (
     <span className={`badge ${c.family} twg-chip`}>
       <span className={c.icon} aria-hidden="true" />

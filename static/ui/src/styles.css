@@ -509,8 +509,8 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .twg-status { margin: var(--ds-space-150, 12px) 0 0; }
 .twg-status-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-075, 6px); }
 .twg-howto { margin: var(--ds-space-100, 8px) 0; max-width: 60ch; }
-.twg-howto summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--ds-link, #0C66E4); font-weight: var(--ds-font-weight-medium, 500); }
-@media (min-width: 768px) { .twg-howto summary { min-height: 24px; } }
+.twg-howto summary { min-height: 44px; box-sizing: border-box; padding: var(--ds-space-100, 8px) 0; display: flex; align-items: center; width: 100%; cursor: pointer; color: var(--ds-link, #0C66E4); font-weight: var(--ds-font-weight-medium, 500); }
+@media (min-width: 768px) { .twg-howto summary { min-height: 24px; padding: 0; width: auto; } }
 .twg-howto summary:focus-visible { outline: 2px solid var(--ds-border-focused, #388BFF); outline-offset: 2px; }
 .twg-howto ol { margin: var(--ds-space-050, 4px) 0 0; padding-left: var(--ds-space-300, 24px); }
 .twg-status .actions { margin-top: var(--ds-space-100, 8px); }
