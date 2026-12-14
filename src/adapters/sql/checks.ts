@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { rateFromCounts, type ConformanceRate, type Deviation, type Verdict } from '../../domain/conformance';
 import type { ActivityId, ProcedureId } from '../../domain/ids';
-import { execute, query, SqlError, type ClientOptions, type SqlValue } from './client';
+import { execute, query, sqlLimit, SqlError, type ClientOptions, type SqlValue } from './client';
 
 /**
  * Conformance checks (ADR-0004, ADR-0006): append-only rows, one per (issue, resolution, version).
@@ -12,11 +12,11 @@ import { execute, query, SqlError, type ClientOptions, type SqlValue } from './c
 export const SQL = {
   insert:
     'INSERT INTO conformance_check (id, issue_id, resolved_at, version_n, procedure_id, verdict, deviations_json, created_at) SELECT ?, ?, ?, ?, ?, ?, ?, ? FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM conformance_check WHERE issue_id = ? AND resolved_at = ? AND version_n = ?)',
-  byVersion:
-    'SELECT issue_id, resolved_at, verdict, deviations_json, created_at FROM conformance_check WHERE procedure_id = ? AND version_n = ? ORDER BY resolved_at ASC, issue_id ASC LIMIT ?',
+  byVersion: (limit: number): string =>
+    `SELECT issue_id, resolved_at, verdict, deviations_json, created_at FROM conformance_check WHERE procedure_id = ? AND version_n = ? ORDER BY resolved_at ASC, issue_id ASC ${sqlLimit(limit, BY_VERSION_MAX)}`,
   /** The newest checks of a version (drift windows need only the last N per key). */
-  recent:
-    'SELECT issue_id, resolved_at, verdict, deviations_json, created_at FROM conformance_check WHERE procedure_id = ? AND version_n = ? ORDER BY resolved_at DESC, issue_id DESC LIMIT ?',
+  recent: (limit: number): string =>
+    `SELECT issue_id, resolved_at, verdict, deviations_json, created_at FROM conformance_check WHERE procedure_id = ? AND version_n = ? ORDER BY resolved_at DESC, issue_id DESC ${sqlLimit(limit, RECENT_MAX)}`,
   verdicts: 'SELECT verdict, COUNT(*) AS c FROM conformance_check WHERE procedure_id = ? AND version_n = ? GROUP BY verdict',
   workflowChanged:
     "SELECT issue_id, deviations_json, created_at FROM conformance_check WHERE procedure_id = ? AND version_n = ? AND verdict = 'workflow_changed' ORDER BY created_at ASC LIMIT 200",
@@ -73,13 +73,13 @@ const parseDetail = (raw: unknown): CheckDetail => {
 
 /** The checks of one version in resolved order (oldest first), at most `limit`: M3-04's drift window input. */
 export async function checksByVersion(procedureId: ProcedureId, versionN: number, client: ClientOptions = {}, limit = BY_VERSION_MAX): Promise<CheckRow[]> {
-  const rows = await query<{ issue_id: unknown; resolved_at: unknown; verdict: string; deviations_json: unknown; created_at: unknown }>(SQL.byVersion, [procedureId, versionN, limit], client);
+  const rows = await query<{ issue_id: unknown; resolved_at: unknown; verdict: string; deviations_json: unknown; created_at: unknown }>(SQL.byVersion(limit), [procedureId, versionN], client);
   return rows.map((r) => ({ issueId: String(r.issue_id), resolvedAt: Number(r.resolved_at), verdict: r.verdict as Verdict, detail: parseDetail(r.deviations_json), createdAt: Number(r.created_at) }));
 }
 
 /** The newest `limit` checks of one version, returned oldest first. */
 export async function recentChecks(procedureId: ProcedureId, versionN: number, client: ClientOptions = {}, limit = RECENT_MAX): Promise<CheckRow[]> {
-  const rows = await query<{ issue_id: unknown; resolved_at: unknown; verdict: string; deviations_json: unknown; created_at: unknown }>(SQL.recent, [procedureId, versionN, limit], client);
+  const rows = await query<{ issue_id: unknown; resolved_at: unknown; verdict: string; deviations_json: unknown; created_at: unknown }>(SQL.recent(limit), [procedureId, versionN], client);
   return rows.map((r) => ({ issueId: String(r.issue_id), resolvedAt: Number(r.resolved_at), verdict: r.verdict as Verdict, detail: parseDetail(r.deviations_json), createdAt: Number(r.created_at) })).reverse();
 }
 
