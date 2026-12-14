@@ -65,7 +65,7 @@ describe('appendAudit', () => {
 
   it('exports no way to change or remove a row', async () => {
     const mod = await import('./audit');
-    expect(Object.keys(mod).sort()).toEqual(['AuditDataError', 'INSERT_AUDIT', 'appendAgentRead', 'appendAudit']);
+    expect(Object.keys(mod).sort()).toEqual(['AuditDataError', 'INSERT_AUDIT', 'appendAgentRead', 'appendAudit', 'appendToolRead']);
   });
 });
 

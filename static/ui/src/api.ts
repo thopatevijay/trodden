@@ -2,7 +2,7 @@
 import type { DraftGet, Evidence, EvidenceTarget } from './pages/draft-review/types';
 import type { BadgeView, DriftApi } from './screens/procedure/drift/driftApi';
 import type { SopApi } from './screens/procedure/sop/sopApi';
-import type { ApproveOutcome, ApprovePreview, BadRequest, ProcedureView, ReviewEdits, UserOption, VersionsView } from './pages/draft-review/procedureTypes';
+import type { ApproveOutcome, ApprovePreview, BadRequest, ProcedureView, ReviewEdits, SkillMdView, UserOption, VersionsView } from './pages/draft-review/procedureTypes';
 
 export type RunState = 'queued' | 'collecting' | 'mining' | 'labelling' | 'drafted' | 'failed';
 export type NotFound = { ok: false; error: 'not_found' };
@@ -42,6 +42,8 @@ export interface Api {
   searchUsers(query: string): Promise<{ ok: true; users: UserOption[] } | NotFound>;
   /** `procedure.assignOwner` (project admin). */
   assignOwner(procedureId: string, accountId: string): Promise<{ ok: true } | BadRequest | NotFound>;
+  /** `procedure.skillMd` (M2-11): the current version as skill.md, audited. Absent → no download button. */
+  skillMd?(procedureId: string): Promise<SkillMdView | NotFound>;
   /** `drift.*` (M3-04): the drift section on an approved procedure. Absent → the section is not shown. */
   drift?: DriftApi;
   /** `drift.badge` (M3-04): open alerts across browsable projects. Absent → no badges. */

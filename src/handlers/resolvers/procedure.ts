@@ -1,3 +1,4 @@
+import { mcpServerUrl } from '../../adapters/app';
 import { forgeAdminTransport, type AdminTransport } from '../../adapters/jira/admin';
 import { fieldNames } from '../../adapters/jira/fields';
 import { forgeTransport, type JiraTransport } from '../../adapters/jira/http';
@@ -13,13 +14,14 @@ import { sqlRunStore, type RunStore } from '../../adapters/sql/runs';
 import { approveVersion, clearRetirement, findProcedure, getCurrent, listVersions, maxVersion, retireProcedure, setOwner, STALE_DRAFT, typesWithCurrentVersion, type ProcedureRow, type VersionRow } from '../../adapters/sql/versions';
 import { approvalKey, minuteBucket, ownerKey, retireKey } from '../../domain/audit';
 import type { Draft } from '../../domain/draft';
-import { parseAccountId, parseProcedureId, parseStatusId, type ActivityId, type FieldId, type ProcedureId, type ProjectId } from '../../domain/ids';
+import { parseAccountId, parseIssueTypeId, parseProcedureId, parseStatusId, type ActivityId, type FieldId, type ProcedureId, type ProjectId } from '../../domain/ids';
 import { END, START } from '../../domain/mining/types';
 import { diff, type DiffRow, type StepSide } from '../../domain/procedure/diff';
 import { buildVersionSteps, parseEdits, type EditError, type VersionSteps } from '../../domain/procedure/version';
 import { displayActor, type ActorDisplay, type DisplaySettings } from '../../domain/privacy/display';
-import { orderSteps } from '../../domain/render/procedure';
+import { orderSteps, skillMdFileName, toSkillMd } from '../../domain/render/procedure';
 import { isCompound, toPlain } from '../../domain/rules/condition';
+import { forgeActionDeps, resolveType, servedProcedure, type ActionDeps } from '../action/get-approved-procedure';
 import type { MiningAggregates, RunResultV2 } from '../consumers/pipeline';
 import type { ContextIds, ResolverRequest } from '../context';
 import { notFound, userPermissions, type NotFound, type Permissions } from '../guard';
@@ -48,6 +50,8 @@ export interface ProcedureDeps {
   readonly log?: LogSink;
   readonly now: () => number;
   readonly newId?: () => string;
+  /** This app's rovo:mcp server URL (M2-11); absent or null → the MCP panel says it is unavailable. */
+  readonly mcpUrl?: () => string | null;
 }
 
 export function forgeProcedureDeps(): ProcedureDeps {
@@ -60,6 +64,7 @@ export function forgeProcedureDeps(): ProcedureDeps {
     names: (ids) => lookupNames(ids),
     propertyJira: forgeAdminTransport('app'),
     now: Date.now,
+    mcpUrl: mcpServerUrl,
   };
 }
 
@@ -122,6 +127,8 @@ export interface ProcedureView {
   readonly retired: boolean;
   readonly owner: ActorDisplay | null;
   readonly viewer: { readonly canApprove: boolean; readonly canAssign: boolean; readonly role: 'owner' | 'admin' | 'user' };
+  /** `https://mcp.atlassian.com/forge/<appId>` for the "Use with MCP clients" panel (M2-11), or null. */
+  readonly mcpUrl: string | null;
 }
 
 export async function getProcedure(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps): Promise<ProcedureView | NotFound> {
@@ -132,7 +139,7 @@ export async function getProcedure(req: ResolverRequest, ctx: ContextIds, deps: 
   const owner = p.ownerAccountId === null ? null : await actorOf(p.ownerAccountId, 'owner', p, ctx, deps);
   const currentApproval = current === null ? null : { approver: await actorOf(current.approvedBy, current.approvedBy === p.ownerAccountId ? 'owner' : 'admin', p, ctx, deps), fromCases: current.fromCases };
   const role = roles.isOwner ? 'owner' : roles.isAdmin ? 'admin' : 'user';
-  return { procedureId: p.id, baseN, current: current?.n ?? null, currentRunId: current?.runId ?? null, currentApproval, retired: baseN > 0 && current === null, owner, viewer: { canApprove: roles.isOwner || roles.isAdmin, canAssign: roles.isAdmin, role } };
+  return { procedureId: p.id, baseN, current: current?.n ?? null, currentRunId: current?.runId ?? null, currentApproval, retired: baseN > 0 && current === null, owner, viewer: { canApprove: roles.isOwner || roles.isAdmin, canAssign: roles.isAdmin, role }, mcpUrl: deps.mcpUrl?.() ?? null };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -337,4 +344,40 @@ export async function versions(req: ResolverRequest, ctx: ContextIds, deps: Proc
   if (to === undefined || from === undefined) return { versions: rows, diff: null };
   const names = await nameMaps([from.steps, to.steps], p, deps);
   return { versions: rows, diff: { from: from.n, to: to.n, rows: diff(from.steps, to.steps).map((r) => diffView(r, names)) } };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// procedure.skillMd (M2-11)
+
+export interface SkillMdDeps {
+  /** M2-09's action deps: Jira and permissions as the user, SQL, KVS, the kill switch, names. */
+  readonly action: ActionDeps;
+  readonly mcpUrl: () => string | null;
+}
+
+export function forgeSkillMdDeps(): SkillMdDeps {
+  return { action: forgeActionDeps(), mcpUrl: mcpServerUrl };
+}
+
+export type SkillMdView =
+  | { readonly ok: true; readonly status: 'ok'; readonly fileName: string; readonly text: string; readonly version: number }
+  | { readonly ok: true; readonly status: 'none' | 'paused' };
+
+/**
+ * The current version as `skill.md`, for a procedure in the context project. The read goes through
+ * M2-09's core as the user (project resolved and Browse checked again, the one renderer) and writes
+ * an `agent_read` row with `surface = skill_md`. The kill switch pauses it like every agent surface.
+ */
+export async function skillMd(req: ResolverRequest, ctx: ContextIds, deps: SkillMdDeps): Promise<SkillMdView | NotFound> {
+  const id = parseProcedureId(field(req.payload, 'procedureId'));
+  if (id === null || ctx.projectId === undefined || ctx.accountId === null) return notFound();
+  const p = await findProcedure(id, ctx.projectId, deps.action.sql);
+  const issueTypeId = parseIssueTypeId(p?.issueTypeId);
+  if (p === null || issueTypeId === null) return notFound();
+  if (await deps.action.isPaused()) return { ok: true, status: 'paused' };
+  const subject = await resolveType(deps.action.jira, deps.action.permissions, { projectKey: ctx.projectId, issueTypeId });
+  if (subject === null) return notFound();
+  const read = await servedProcedure(subject, ctx.accountId, 'skill_md', deps.action);
+  if (read.status !== 'ok') return { ok: true, status: 'none' };
+  return { ok: true, status: 'ok', fileName: skillMdFileName(read.procedure), text: toSkillMd(read.procedure, { serverUrl: deps.mcpUrl() }), version: read.procedure.version };
 }

@@ -16,7 +16,12 @@ export interface ProcedureView {
   retired: boolean;
   owner: ActorDisplay | null;
   viewer: { canApprove: boolean; canAssign: boolean; role: 'owner' | 'admin' | 'user' };
+  /** The rovo:mcp server URL (M2-11); absent from an older backend, null when unknown. */
+  mcpUrl?: string | null;
 }
+
+/** `procedure.skillMd` (M2-11). */
+export type SkillMdView = { ok: true; status: 'ok'; fileName: string; text: string; version: number } | { ok: true; status: 'none' | 'paused' };
 
 /** The owner's review edits, kept in client state and sent with approve. */
 export interface ReviewEdits {
