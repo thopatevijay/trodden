@@ -1,4 +1,5 @@
 import type { JiraTransport } from '../../adapters/jira/http';
+import { metered } from '../../adapters/jira/points';
 import { statusNames } from '../../adapters/jira/issueTypes';
 import { forgeHarnessDeps, runTool, type FallbackReason, type HarnessDeps } from '../../adapters/llm/harness';
 import { ensureMigrated } from '../../adapters/sql/migrate';
@@ -111,7 +112,7 @@ export async function labelRun(runId: string, deps: PipelineDeps, labelDraft: La
     if (!(await flow.advance('labelled', { step: STEP.labelled, labelMs: now() - started }))) return 'noop';
     await store.finishStep(runId, 'label', { at: now(), outcome: labelOutcome(labelled) });
     await store.releaseActive(run.procedureId, runId);
-    log({ event: 'label', runId, outcome: 'drafted', labelSource: labelled.source, ...(labelled.fallback === undefined ? {} : { fallback: labelled.fallback }), ms: now() - started });
+    log({ event: 'label', runId, outcome: 'drafted', labelSource: labelled.source, ...(labelled.fallback === undefined ? {} : { fallback: labelled.fallback }), ms: now() - started, wallMs: now() - run.createdAt });
     return 'drafted';
   } catch (err: unknown) {
     await failRun(store, run, flow, ERROR.internal, errorDetail(err, ERROR.internal));
@@ -128,5 +129,5 @@ export async function handler(event: { body?: unknown }): Promise<void> {
   const migrated = await ensureMigrated({ waitMs: 20_000, source: 'discovery-label' });
   if (migrated.state !== 'ready') throw new Error(`migrations not ready: ${migrated.state}`);
   const deps = forgePipelineDeps();
-  await labelRun(runId, deps, llmLabels({ jira: deps.jira }));
+  await labelRun(runId, deps, llmLabels({ jira: metered(deps.jira, { flow: 'discovery', runId }) }));
 }
