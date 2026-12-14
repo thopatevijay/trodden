@@ -10,6 +10,8 @@ import { buildDraft } from '../../domain/discovery/draft';
 import { buildCase, type Case } from '../../domain/history';
 import { parseIssueId, parseIssueTypeId, parseProjectId, type ProcedureId, type RunId } from '../../domain/ids';
 import { mine } from '../../domain/mining';
+import { isCompound } from '../../domain/rules/condition';
+import { caseFacts } from '../../domain/sop/facts';
 import {
   COLLECT_QUEUE,
   ERROR,
@@ -71,7 +73,9 @@ export function resultFor(cases: readonly Case[], run: Pick<RunRow, 'id' | 'proc
   const draft = buildDraft(cases, ids);
   if ('steps' in draft) {
     const m = mine(cases);
-    const mining = m.kind === 'mined' ? { variants: m.variants, outliers: m.outliers, reworkLoops: m.reworkLoops, filteredEdges: m.filteredEdges } : { variants: [], outliers: [], reworkLoops: [], filteredEdges: [] };
+    const ruleFields = [...new Set(draft.branches.flatMap((b) => (b.kind !== 'rule' ? [] : isCompound(b.rule) ? b.rule.all.map((c) => c.fieldId) : [b.rule.fieldId])))];
+    const facts = caseFacts(cases, ruleFields);
+    const mining = m.kind === 'mined' ? { variants: m.variants, outliers: m.outliers, reworkLoops: m.reworkLoops, filteredEdges: m.filteredEdges, facts } : { variants: [], outliers: [], reworkLoops: [], filteredEdges: [], facts };
     return { version: 2, kind: 'draft', cases: cases.length, draft, mining };
   }
   if (draft.kind === 'not-enough-signal') return { version: 2, kind: 'not-enough-signal', cases: cases.length, refusal: draft };

@@ -434,6 +434,608 @@
   ],
   "outliers": [],
   "reworkLoops": [],
-  "filteredEdges": []
+  "filteredEdges": [],
+  "facts": [
+   {
+    "issueId": "66483",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66482",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66481",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66480",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66479",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66478",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66477",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66476",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66475",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66474",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66473",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66472",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66471",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66470",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66469",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66468",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66467",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66466",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66465",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66464",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66463",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66462",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66461",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66460",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66459",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66458",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66457",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66456",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66455",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66454",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66453",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66452",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66451",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66450",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66449",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66448",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66447",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66446",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66445",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66444",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66443",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66442",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66441",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66440",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66439",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66438",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66437",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66436",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66435",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66434",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66433",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66432",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66431",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66430",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66429",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66428",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66427",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66426",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66425",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   },
+   {
+    "issueId": "66424",
+    "activities": [
+     "status:10002",
+     "status:10032",
+     "status:10033",
+     "status:3"
+    ],
+    "attributes": {}
+   }
+  ]
  }
 }

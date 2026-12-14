@@ -7,6 +7,7 @@ import type { Draft } from '../../domain/draft';
 import type { BranchRule } from '../../domain/rules/decision-rules';
 import type { DfgEdge, IssueId, NoDominantPath, NotEnoughSignal, ReworkLoop, Variant } from '../../domain';
 import { nextRunState, type RunEvent, type RunState } from '../../domain/run';
+import type { CaseFacts } from '../../domain/sop/count';
 
 /**
  * Shared pieces of the discovery pipeline (ADR-0005): two queues whose events carry only `{ runId }`,
@@ -44,6 +45,11 @@ export interface MiningAggregates {
   readonly outliers: readonly IssueId[];
   readonly reworkLoops: readonly ReworkLoop[];
   readonly filteredEdges: readonly DfgEdge[];
+  /**
+   * Per-case facts for SOP counting (M3-01): activity IDs and decision-rule field values only, never
+   * text or account IDs. Absent on runs collected before M3-01.
+   */
+  readonly facts?: readonly CaseFacts[];
 }
 
 /** `run_result.result_json` written by the collect consumer (version 2; M1-03's naive results are version 1). */
