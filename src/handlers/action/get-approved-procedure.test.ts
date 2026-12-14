@@ -34,10 +34,10 @@ const STEPS = {
   runId: 'run-1',
   N: 50,
   steps: [
-    { key: 'status:10032', activityId: 'status:10032', label: { owner: null, llm: 'Check order and amount', source: 'llm' }, team: 'Support', support: { n: 50, N: 50 }, evidenceKeys: [] },
-    { key: 'status:10033', activityId: 'status:10033', label: { owner: 'Finance approval', llm: null, source: 'owner' }, team: 'Finance approvals', support: { n: 9, N: 50 }, evidenceKeys: [] },
-    { key: 'status:3', activityId: 'status:3', label: { owner: null, llm: null, source: 'deterministic' }, team: 'Legal', support: { n: 4, N: 50 }, evidenceKeys: [] },
-    { key: 'status:10002', activityId: 'status:10002', label: { owner: null, llm: 'Issue the refund', source: 'llm' }, team: 'Payments', support: { n: 50, N: 50 }, evidenceKeys: [] },
+    { key: 'status:10032', activityId: 'status:10032', label: { owner: null, llm: 'Check order and amount', source: 'llm' }, team: '10628', support: { n: 50, N: 50 }, evidenceKeys: [] },
+    { key: 'status:10033', activityId: 'status:10033', label: { owner: 'Finance approval', llm: null, source: 'owner' }, team: '10630', support: { n: 9, N: 50 }, evidenceKeys: [] },
+    { key: 'status:3', activityId: 'status:3', label: { owner: null, llm: null, source: 'deterministic' }, team: '10629', support: { n: 4, N: 50 }, evidenceKeys: [] },
+    { key: 'status:10002', activityId: 'status:10002', label: { owner: null, llm: 'Issue the refund', source: 'llm' }, team: '10631', support: { n: 50, N: 50 }, evidenceKeys: [] },
   ],
   branches: [
     { kind: 'rule', step: 'status:10033', activityId: 'status:10033', decisionPoints: ['status:10032'], rule: { fieldId: 'customfield_10071', op: 'gt', value: 500 }, support: { n: 9, N: 9 }, counterExamples: { matchedSkipped: [], tookUnmatched: [] }, evidenceKeys: [] },
@@ -51,6 +51,7 @@ const JIRA = {
   missingIssue: (r: JiraReq) => (r.path.startsWith('/rest/api/3/issue/') ? 'P7-issue-nonexistent.json' : null),
   statuses: (r: JiraReq) => (r.path === '/rest/api/3/project/10214/statuses' ? 'M1-03-project-statuses.json' : null),
   fields: (r: JiraReq) => (r.path === '/rest/api/3/field' ? 'P8-fields.json' : null),
+  createmeta: (r: JiraReq): Recorded | null => (r.path === CREATEMETA ? createmeta : null),
   /** Recorded P7: `GET /project/{key}` answers 200 (TRODJRX, 10215) even without Browse. */
   projectNoBrowse: (r: JiraReq) => (r.path === '/rest/api/3/project/TRODJRX' ? 'P7-project-without-browse-as-site-admin.json' : null),
   /** The same recorded body, re-pointed at TRODJR (10214), which the user can browse (P5 granted). */
@@ -60,7 +61,51 @@ const JIRA = {
     return { ...rec, body: { ...(rec.body as object), id: '10214', key: 'TRODJR' } };
   },
 };
-const NAME_PATHS = ['/rest/api/3/project/10214/statuses', '/rest/api/3/field'];
+const CREATEMETA = '/rest/api/3/issue/createmeta/10214/issuetypes/10002?maxResults=200';
+/**
+ * The work type's create metadata (ADR-0031). The shape follows the Jira REST reference
+ * (`fields[]` with `fieldId`, `name`, `schema.custom`, `allowedValues[{ id, value }]`). It is not a
+ * recording: the dev site was in use, so the M2 gate checks it live (BL-01 7656612560).
+ */
+const createmeta: Recorded = {
+  status: 200,
+  body: {
+    startAt: 0,
+    maxResults: 200,
+    total: 4,
+    fields: [
+      { fieldId: 'summary', key: 'summary', name: 'Summary', required: true, schema: { type: 'string', system: 'summary' }, operations: ['set'] },
+      { fieldId: 'customfield_10071', key: 'customfield_10071', name: 'Amount', required: false, schema: { type: 'number', custom: 'com.atlassian.jira.plugin.system.customfieldtypes:float', customId: 10071 }, operations: ['set'] },
+      {
+        fieldId: 'customfield_10072',
+        key: 'customfield_10072',
+        name: 'Vendor',
+        required: false,
+        schema: { type: 'option', custom: 'com.atlassian.jira.plugin.system.customfieldtypes:select', customId: 10072 },
+        allowedValues: [
+          { self: 'https://example.atlassian.net/rest/api/3/customFieldOption/10701', value: 'Enterprise', id: '10701' },
+          { self: 'https://example.atlassian.net/rest/api/3/customFieldOption/10702', value: 'Business', id: '10702' },
+        ],
+        operations: ['set'],
+      },
+      {
+        fieldId: 'customfield_10885',
+        key: 'customfield_10885',
+        name: 'Team',
+        required: false,
+        schema: { type: 'option', custom: 'com.atlassian.jira.plugin.system.customfieldtypes:select', customId: 10885 },
+        allowedValues: [
+          { self: 'https://example.atlassian.net/rest/api/3/customFieldOption/10628', value: 'Support', id: '10628' },
+          { self: 'https://example.atlassian.net/rest/api/3/customFieldOption/10629', value: 'Legal', id: '10629' },
+          { self: 'https://example.atlassian.net/rest/api/3/customFieldOption/10630', value: 'Finance approvals', id: '10630' },
+          { self: 'https://example.atlassian.net/rest/api/3/customFieldOption/10631', value: 'Payments', id: '10631' },
+        ],
+        operations: ['set'],
+      },
+    ],
+  },
+};
+const NAME_PATHS = ['/rest/api/3/project/10214/statuses', '/rest/api/3/field', CREATEMETA];
 
 /** M1-05's replay of the recorded `POST /permissions/check` (granted: [10016, 10214]; denied: []). */
 function permissionReplay(file: 'permissions-check-granted.json' | 'permissions-check-denied.json') {
@@ -92,7 +137,7 @@ function harness(opts: { routes?: ((r: JiraReq) => string | Recorded | null)[]; 
     db.db.prepare('INSERT INTO version (id, procedure_id, n, steps_json, approved_by, approved_at, from_cases, run_id, base_n) VALUES (?, ?, 1, ?, ?, ?, 50, ?, 0)').run('v1', PROC, JSON.stringify(opts.steps ?? STEPS), APPROVER, APPROVED_AT, 'run-1');
   }
   db.statements.length = 0;
-  const jira = replay(...(opts.routes ?? [JIRA.issue, JIRA.statuses, JIRA.fields]));
+  const jira = replay(...(opts.routes ?? [JIRA.issue, JIRA.statuses, JIRA.fields, JIRA.createmeta]));
   const perms = permissionReplay(opts.perms ?? 'permissions-check-granted.json');
   const lines: string[] = [];
   const kv = new Map<string, unknown>();
@@ -204,7 +249,7 @@ describe('get-approved-procedure: none and paused (AC 3)', () => {
 
 describe('get-approved-procedure: inputs (AC 4)', () => {
   it('the project + work type form resolves through GET /project/{key} and a Browse check', async () => {
-    const h = harness({ routes: [JIRA.projectTrodjr, JIRA.statuses, JIRA.fields] });
+    const h = harness({ routes: [JIRA.projectTrodjr, JIRA.statuses, JIRA.fields, JIRA.createmeta] });
     const call = withInput({ projectKey: 'TRODJR', issueTypeId: '10002' });
     const r = await runAction(call.payload, call.context, h.deps);
     expect(r.status).toBe('ok');
@@ -297,7 +342,7 @@ describe('get-approved-procedure: audit and log (AC 6)', () => {
 });
 
 describe('get-approved-procedure: call budget (AC 7: at most 5 Jira calls, 3 SQL statements)', () => {
-  const wordedNoRules = { ...STEPS, steps: STEPS.steps.map((s) => ({ ...s, label: { owner: null, llm: `Step ${s.key}`, source: 'llm' } })), branches: [] };
+  const wordedNoRules = { ...STEPS, steps: STEPS.steps.map((s) => ({ ...s, team: null, label: { owner: null, llm: `Step ${s.key}`, source: 'llm' } })), branches: [] };
   const resolveCalls = (h: Harness) => h.jira.calls.filter((c) => !NAME_PATHS.includes(c.path)).length + h.perms.calls.length;
 
   it('issue form: 1 Jira call to resolve and authorize, 3 SQL statements (procedure, current version, audit)', async () => {
@@ -317,17 +362,17 @@ describe('get-approved-procedure: call budget (AC 7: at most 5 Jira calls, 3 SQL
     expect(h.db.statements).toHaveLength(3);
   });
 
-  it('name lookups are made only when the version needs them: statuses for unworded steps, fields for rules', async () => {
+  it('name lookups are made only when the version needs them: statuses for unworded steps, fields for rules, create metadata for teams', async () => {
     const h = harness();
     await runAction(mcpCall.payload, mcpCall.context, h.deps);
     expect(resolveCalls(h)).toBe(1);
     expect(h.jira.calls.length + h.perms.calls.length).toBeLessThanOrEqual(5);
-    expect(h.jira.calls.map((c) => c.path).sort()).toEqual(['/rest/api/3/field', '/rest/api/3/issue/TRODJR-5?fields=project,issuetype', '/rest/api/3/project/10214/statuses']);
+    expect(h.jira.calls.map((c) => c.path).sort()).toEqual(['/rest/api/3/field', '/rest/api/3/issue/TRODJR-5?fields=project,issuetype', CREATEMETA, '/rest/api/3/project/10214/statuses']);
     expect(h.db.statements).toHaveLength(3);
   });
 
   it('worst case (project form, unworded step, rule branch, Show names on): at most 5 Jira calls and 3 SQL statements (AC 7 as amended)', async () => {
-    const h = harness({ routes: [JIRA.projectTrodjr, JIRA.statuses, JIRA.fields] });
+    const h = harness({ routes: [JIRA.projectTrodjr, JIRA.statuses, JIRA.fields, JIRA.createmeta] });
     h.kv.set(`settings:procedure:${PROC}`, { showNames: true });
     let nameCalls = 0;
     const names = (ids: readonly string[]) => {
@@ -340,6 +385,51 @@ describe('get-approved-procedure: call budget (AC 7: at most 5 Jira calls, 3 SQL
     expect(jiraCalls).toBeLessThanOrEqual(5);
     expect(jiraCalls).toBe(5); // the worst case is exactly the amended cap
     expect(h.db.statements).toHaveLength(3);
+  });
+});
+
+describe('get-approved-procedure: teams and option names at read time (ADR-0031, BL-01 7688644657)', () => {
+  const legal = {
+    ...STEPS,
+    branches: [
+      STEPS.branches[0],
+      { kind: 'rule', step: 'status:3', activityId: 'status:3', decisionPoints: ['status:10032'], rule: { fieldId: 'customfield_10072', op: 'eq', value: '10701' }, support: { n: 7, N: 7 }, counterExamples: { matchedSkipped: [], tookUnmatched: [] }, evidenceKeys: [] },
+    ],
+  };
+
+  it('names each team and the categorical value from the work type\'s create metadata', async () => {
+    const h = harness({ steps: legal });
+    const r = await runAction(mcpCall.payload, mcpCall.context, h.deps);
+    expect(r.text).toContain('2. If Amount > 500: Finance approval (Finance approvals) · 9 of 9');
+    expect(r.text).toContain('3. If Vendor = Enterprise: In Progress (Legal) · 7 of 7');
+    expect(r.text).not.toMatch(/10701|10628|10630/);
+    if (r.status !== 'ok') throw new Error('expected ok');
+    expect(r.procedure.steps.map((s) => s.team)).toEqual(['Support', 'Finance approvals', 'Legal', 'Payments']);
+  });
+
+  it('a reader without create metadata (403) still gets the field names and sees option IDs, never a guess', async () => {
+    const forbidden = (r: JiraReq): Recorded | null => (r.path === CREATEMETA ? { status: 403, body: { errorMessages: ['You do not have permission to create issues in this project.'] } } : null);
+    const h = harness({ steps: legal, routes: [JIRA.issue, JIRA.statuses, JIRA.fields, forbidden] });
+    const r = await runAction(mcpCall.payload, mcpCall.context, h.deps);
+    expect(r.status).toBe('ok');
+    expect(r.text).toContain('3. If Vendor = 10701: In Progress (10629) · 7 of 7');
+    expect(r.text).toContain('1. Check order and amount (10628) · 50 of 50');
+  });
+
+  it('with no room left for GET /field (project form, unworded step, Show names on), field names come from create metadata: 5 calls', async () => {
+    const h = harness({ steps: legal, routes: [JIRA.projectTrodjr, JIRA.statuses, JIRA.createmeta] });
+    h.kv.set(`settings:procedure:${PROC}`, { showNames: true });
+    const call = withInput({ projectKey: 'TRODJR', issueTypeId: '10002' });
+    const r = await runAction(call.payload, call.context, h.deps);
+    expect(r.text).toContain('If Vendor = Enterprise: In Progress (Legal)');
+    expect(h.jira.calls.map((c) => c.path)).not.toContain('/rest/api/3/field');
+    expect(h.jira.calls.length + h.perms.calls.length + h.names.mock.calls.length).toBe(5);
+  });
+
+  it('a version with no team and no categorical value never reads create metadata', async () => {
+    const h = harness({ steps: { ...STEPS, steps: STEPS.steps.map((s) => ({ ...s, team: null })) } });
+    await runAction(mcpCall.payload, mcpCall.context, h.deps);
+    expect(h.jira.calls.map((c) => c.path)).not.toContain(CREATEMETA);
   });
 });
 

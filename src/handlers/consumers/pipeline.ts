@@ -2,10 +2,11 @@ import { Queue } from '@forge/events';
 import { forgeTransport, JiraError, type JiraTransport } from '../../adapters/jira/http';
 import { log as writeLog, type LogLevel } from '../../adapters/log';
 import type { LeaseOptions } from '../../adapters/kvs/lease';
+import { sampleTeamField } from '../../adapters/sql/sample';
 import { sqlRunStore, type RunRow, type RunStore, type TransitionExtra } from '../../adapters/sql/runs';
 import type { Draft } from '../../domain/draft';
 import type { BranchRule } from '../../domain/rules/decision-rules';
-import type { DfgEdge, IssueId, NoDominantPath, NotEnoughSignal, ReworkLoop, Variant } from '../../domain';
+import type { DfgEdge, FieldId, IssueId, NoDominantPath, NotEnoughSignal, ReworkLoop, Variant } from '../../domain';
 import { nextRunState, type RunEvent, type RunState } from '../../domain/run';
 import type { CaseFacts } from '../../domain/sop/count';
 
@@ -69,6 +70,8 @@ export interface PipelineDeps {
   readonly now?: () => number;
   readonly random?: () => number;
   readonly log?: (line: Record<string, unknown>) => void;
+  /** The project's team field (ADR-0031): the sample's Team field, else null. Absent → no team. */
+  readonly teamField?: (projectId: string) => Promise<FieldId | null>;
 }
 
 const WARN_OUTCOMES: ReadonlySet<unknown> = new Set(['rate_limited', 'lease_held']);
@@ -93,6 +96,7 @@ export function forgePipelineDeps(): PipelineDeps {
   return {
     store: sqlRunStore(),
     jira: forgeTransport('app'),
+    teamField: (projectId) => sampleTeamField(projectId),
     enqueue: async (queue, event, delayInSeconds) => {
       await new Queue({ key: queue }).push({ body: { runId: event.runId }, ...(delayInSeconds === undefined ? {} : { delayInSeconds }) });
     },

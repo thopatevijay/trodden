@@ -1,6 +1,6 @@
 import { mcpServerUrl } from '../../adapters/app';
 import { forgeAdminTransport, type AdminTransport } from '../../adapters/jira/admin';
-import { fieldNames } from '../../adapters/jira/fields';
+import { EMPTY_FIELD_META, fieldMeta, fieldNames, optionName } from '../../adapters/jira/fields';
 import { forgeTransport, type JiraTransport } from '../../adapters/jira/http';
 import { statusNames } from '../../adapters/jira/issueTypes';
 import { writeProcedureTypes } from '../../adapters/jira/properties';
@@ -20,7 +20,7 @@ import { diff, type DiffRow, type StepSide } from '../../domain/procedure/diff';
 import { buildVersionSteps, parseEdits, type EditError, type VersionSteps } from '../../domain/procedure/version';
 import { displayActor, type ActorDisplay, type DisplaySettings } from '../../domain/privacy/display';
 import { orderSteps, skillMdFileName, toSkillMd } from '../../domain/render/procedure';
-import { isCompound, toPlain } from '../../domain/rules/condition';
+import { isCompound, toPlain, type OptionNames } from '../../domain/rules/condition';
 import { forgeActionDeps, resolveType, servedProcedure, type ActionDeps } from '../action/get-approved-procedure';
 import type { MiningAggregates, RunResultV2 } from '../consumers/pipeline';
 import type { ContextIds, ResolverRequest } from '../context';
@@ -190,7 +190,8 @@ export async function previewApproval(req: ResolverRequest, ctx: ContextIds, dep
   if (!('steps' in v) || v.steps === undefined) return { ok: false, error: 'bad_request', reason: v.error ?? 'bad_edits' };
   const p = v.found.procedure;
   const [baseN, current] = await Promise.all([maxVersion(p.id, deps.client), getCurrent(p.id, deps.client)]);
-  const names = await nameMaps([v.steps, ...(current === null ? [] : [current.steps])], p, deps);
+  // Field, option and team names only feed the diff, which v1 does not have.
+  const names = await nameMaps(current === null ? [] : [v.steps, current.steps], p, deps);
   const s = v.steps;
   return {
     ok: true,
@@ -280,19 +281,32 @@ export async function searchUsers(req: ResolverRequest, ctx: ContextIds, deps: P
 interface Names {
   readonly status: (activityId: string) => string;
   readonly fields: Record<string, string>;
+  /** Field ID → option ID → name, for categorical rule values (ADR-0031). */
+  readonly options: OptionNames;
+  /** A team option ID's name, or the ID when it is not known (ADR-0031). */
+  readonly team: (optionId: string | null) => string | null;
 }
 
 async function nameMaps(versions: readonly VersionSteps[], p: ProcedureRow, deps: ProcedureDeps): Promise<Names> {
-  const fieldIds = [...new Set(versions.flatMap((v) => v.branches.flatMap((b) => (b.kind !== 'rule' ? [] : isCompound(b.rule) ? b.rule.all.map((c) => c.fieldId) : [b.rule.fieldId]))))] as FieldId[];
-  const [statuses, fields] = await Promise.all([
+  const conditions = versions.flatMap((v) => v.branches.flatMap((b) => (b.kind !== 'rule' ? [] : isCompound(b.rule) ? b.rule.all : [b.rule])));
+  const fieldIds = [...new Set(conditions.map((c) => c.fieldId))];
+  const needsMeta = conditions.some((c) => c.op === 'eq' || c.op === 'in') || versions.some((v) => v.steps.some((s) => s.team !== null));
+  const [statuses, fields, meta] = await Promise.all([
     statusNames(deps.userJira, p.projectId as ProjectId).catch(() => new Map<string, string>()),
     fieldNames(deps.userJira, fieldIds).catch(() => new Map<FieldId, string>()),
+    needsMeta ? fieldMeta(deps.userJira, p.projectId, p.issueTypeId).catch(() => EMPTY_FIELD_META) : EMPTY_FIELD_META,
   ]);
   const status = (activityId: string): string => {
     const id = parseStatusId(activityId.replace(/^status:/, ''));
     return (id === null ? undefined : statuses.get(id)) ?? activityId;
   };
-  return { status, fields: Object.fromEntries(fields) };
+  const names = Object.fromEntries(fieldIds.flatMap((id) => {
+    const name = fields.get(id) ?? meta.names.get(id);
+    return name === undefined ? [] : [[id, name]];
+  }));
+  const options = Object.fromEntries([...meta.options].map(([id, byId]) => [id, Object.fromEntries(byId)]));
+  const team = (optionId: string | null): string | null => (optionId === null ? null : (optionName(meta, optionId) ?? optionId));
+  return { status, fields: names, options, team };
 }
 
 export interface SideView {
@@ -315,8 +329,8 @@ export interface DiffView {
 
 function sideView(s: StepSide | null, name: string, names: Names): SideView | null {
   if (s === null) return null;
-  const rule = s.rule === null ? null : s.rule.kind === 'owner-decides' ? 'owner-decides' : toPlain(s.rule.rule, names.fields);
-  return { position: s.position, label: s.label ?? name, team: s.team, n: s.support.n, N: s.support.N, rule };
+  const rule = s.rule === null ? null : s.rule.kind === 'owner-decides' ? 'owner-decides' : toPlain(s.rule.rule, names.fields, names.options);
+  return { position: s.position, label: s.label ?? name, team: names.team(s.team), n: s.support.n, N: s.support.N, rule };
 }
 
 function diffView(r: DiffRow, names: Names): DiffView {

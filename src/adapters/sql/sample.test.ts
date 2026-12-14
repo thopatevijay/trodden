@@ -14,6 +14,7 @@ import {
   reclaimCase,
   recordObject,
   removedObjectIds,
+  sampleTeamField,
   setCaseIssue,
   setStepsDone,
   transitionSample,
@@ -21,6 +22,38 @@ import {
 import { sqliteDb } from './sqlite.testkit';
 
 const base = { projectId: '10300', projectKey: 'TROD', state: 'schema' as const, total: 52, groundTruth: 'gt', schemaJson: null, createdBy: 'acc-1', now: 1000 };
+
+describe('sampleTeamField (ADR-0031)', () => {
+  const schema = {
+    v: 1,
+    projectId: '10300',
+    projectKey: 'TROD',
+    issueTypeId: '10205',
+    otherIssueTypeId: '10002',
+    fields: { amount: { id: 'customfield_1', options: {} }, accountType: { id: 'customfield_2', options: { Enterprise: '1' } }, team: { id: 'customfield_3', options: { Support: '2' } } },
+    statusIds: { received: '1', check: '2', financeApproval: '3', legalCheck: '4', issueRefund: '5', done: '6' },
+    workflowName: 'Trodden sample workflow (TROD)',
+    schemeId: '10204',
+    currency: 'USD',
+  };
+
+  it("is the sample schema's Team field for the sample project, and null for any other project", async () => {
+    const { driver } = sqliteDb();
+    await insertSample({ ...base, schemaJson: JSON.stringify(schema) }, { driver });
+    expect(await sampleTeamField('10300', { driver })).toBe('customfield_3');
+    expect(await sampleTeamField('10301', { driver })).toBeNull();
+    await transitionSample('10300', { from: ['schema'], to: 'removed', now: 2 }, { driver });
+    expect(await sampleTeamField('10300', { driver })).toBeNull();
+  });
+
+  it('a missing, unparseable or mismatched schema means no team field', async () => {
+    for (const schemaJson of [null, '{not json', JSON.stringify({ ...schema, projectId: '99999' }), JSON.stringify({ ...schema, fields: { ...schema.fields, team: { id: 'Team', options: {} } } })]) {
+      const { driver } = sqliteDb();
+      await insertSample({ ...base, schemaJson }, { driver });
+      expect(await sampleTeamField('10300', { driver })).toBeNull();
+    }
+  });
+});
 
 describe('sample rows (real SQL engine)', () => {
   it('inserts once; compare-and-set moves state only from the expected states', async () => {

@@ -5,7 +5,7 @@ import { LEASE_KEY } from '../../adapters/kvs/lease';
 import { memoryLeaseStore, recordingQueue } from '../../adapters/sql/pipeline.fakes';
 import { memoryRunStore } from '../../adapters/sql/runs.fake';
 import { buildDraft } from '../../domain/discovery/draft';
-import type { ProcedureId, RunId } from '../../domain/ids';
+import type { FieldId, ProcedureId, RunId } from '../../domain/ids';
 import { collectCases, collectRun } from './discovery-collect';
 import { COLLECT_QUEUE, LABEL_QUEUE, type RunResultV2 } from './pipeline';
 
@@ -52,6 +52,30 @@ function setup(jira = forgeTransport('app')) {
   const lease = { store: memoryLeaseStore(), now: () => 1_000 };
   return { queue, lease, deps: (store: ReturnType<typeof memoryRunStore>) => ({ store, jira, lease, enqueue: queue.enqueue, now: () => 1_000, random: () => 0, log: () => undefined }) };
 }
+
+describe('discovery-collect: the team field (ADR-0031)', () => {
+  const TEAM = 'customfield_77777' as FieldId;
+
+  it('reads the team field in the same search and bulkfetch, and keeps it out of the attributes', async () => {
+    const jira = replay(...TRODJR, FIELDS);
+    const log = await collectCases({ projectId: TRODJR_PROJECT, issueTypeId: TRODJR_TASK }, jira, TEAM);
+    expect(jira.calls).toHaveLength(3);
+    expect((jira.calls.find((c) => c.path === '/rest/api/3/search/jql')?.body as { fields: string[] }).fields).toContain(TEAM);
+    expect(jira.calls.find((c) => c.path === '/rest/api/3/changelog/bulkfetch')?.body).toMatchObject({ fieldIds: ['status', TEAM] });
+    expect(log.every((c) => !(TEAM in c.attributes))).toBe(true);
+  });
+
+  it('asks the deps for the project\'s team field; a failed lookup means no team, never a failed run', async () => {
+    const { store } = await queuedRun();
+    const { deps } = setup();
+    const lines: Record<string, unknown>[] = [];
+    const asked: string[] = [];
+    const failing = { ...deps(store), log: (l: Record<string, unknown>) => void lines.push(l), teamField: (p: string) => (asked.push(p), Promise.reject(new Error('sql down'))) };
+    expect(await collectRun('run-1', failing)).toBe('collected');
+    expect(asked).toEqual([TRODJR_PROJECT]);
+    expect(lines).toContainEqual(expect.objectContaining({ event: 'collect', outcome: 'team_field_failed' }));
+  });
+});
 
 describe('discovery-collect on recorded fixtures', () => {
   it('writes a run_result whose draft is deep-equal to buildDraft() on the same log', async () => {
