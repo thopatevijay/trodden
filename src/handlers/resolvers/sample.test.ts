@@ -96,6 +96,40 @@ describe('sample.load (replaying M0-02 S1–A4)', () => {
   });
 });
 
+describe('the loader becomes project admin of the sample (ADR-0030, BL-01)', () => {
+  const rolePosts = (h: ReturnType<typeof harness>) => h.site.transport.calls.filter((c) => c.method === 'POST' && /\/role\/\d+$/.test(c.path));
+
+  it("load adds the context account (never the payload's) to the sample project's Administrators role, before the schema", async () => {
+    const h = harness();
+    const r = sampleResolvers({ perms: () => perms(true), deps: () => h.deps });
+    await r['sample.load'](req({ accountId: 'acc-evil', projectId: '1' }));
+    expect(rolePosts(h)).toEqual([{ method: 'POST', path: '/rest/api/3/project/10202/role/10002', body: { user: [ADMIN] } }]);
+    const paths = h.site.transport.calls.map((c) => `${c.method} ${c.path}`);
+    expect(paths.indexOf('POST /rest/api/3/project/10202/role/10002')).toBeLessThan(paths.indexOf('PUT /rest/api/3/project/10202/properties/trodden.sample'));
+    expect(h.logs.some((l) => l.includes('"sample_admin_granted"') && l.includes('"outcome":"added"'))).toBe(true);
+    expect(h.logs.join('\n')).not.toContain(ADMIN);
+  });
+
+  it('resume reads the role again and writes nothing for a user who is already admin', async () => {
+    const h = harness();
+    const r = sampleResolvers({ perms: () => perms(true), deps: () => h.deps });
+    h.site.failWhen = (q) => (q.method === 'POST' && q.path === '/rest/api/3/workflows/create' ? response(403, null) : null);
+    await r['sample.load'](req());
+    h.site.failWhen = null;
+    expect(await r['sample.resume'](req())).toMatchObject({ state: 'seeding' });
+    expect(rolePosts(h)).toHaveLength(1);
+    expect(h.logs.some((l) => l.includes('"outcome":"already"'))).toBe(true);
+  });
+
+  it('a refused grant is logged and never blocks the load', async () => {
+    const h = harness();
+    const r = sampleResolvers({ perms: () => perms(true), deps: () => h.deps });
+    h.site.failWhen = (q) => (q.method === 'POST' && /\/role\/\d+$/.test(q.path) ? response(403, null) : null);
+    expect(await r['sample.load'](req())).toEqual({ ok: true, state: 'seeding', key: 'TROD', done: 0, total: SAMPLE_TOTAL });
+    expect(h.logs.some((l) => l.includes('"sample_admin_grant_failed"') && l.includes('"code":"forbidden"'))).toBe(true);
+  });
+});
+
 describe('queue bodies carry only projectId (AC 4)', () => {
   it('forgePush sends { projectId } with a per-sample concurrency key of 1', async () => {
     const pushed: unknown[] = [];

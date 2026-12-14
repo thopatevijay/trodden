@@ -1,4 +1,4 @@
-import { AdminError, createProject, findFreeKey, findTaggedProjects } from '../../adapters/jira/admin';
+import { AdminError, createProject, ensureProjectAdmin, findFreeKey, findTaggedProjects } from '../../adapters/jira/admin';
 import { searchSampleIssues } from '../../adapters/jira/sample-issues';
 import { getCurrent, procedureForWorkType } from '../../adapters/sql/versions';
 import {
@@ -140,6 +140,21 @@ export async function simulateSample(deps: SampleDeps, accountId: string): Promi
 
 const errorCode = (err: unknown): string => (err instanceof DeadlineError ? 'stalled' : err instanceof AdminError ? err.code : 'other');
 
+/**
+ * Makes the clicking site admin a project admin of the sample (ADR-0030), so they can assign an owner
+ * and approve. `accountId` is the resolver's context account; `projectId` is the app's own sample.
+ * Idempotent (read before write) and never fatal: a failure is logged and the load goes on.
+ */
+async function grantLoaderAdmin(deps: SampleDeps, projectId: string, accountId: string): Promise<void> {
+  try {
+    const outcome = await ensureProjectAdmin(deps.user, projectId, accountId);
+    if (outcome === 'no_role') logEvent(deps, 'sample', 'sample_admin_grant_failed', { projectId, code: outcome });
+    else logEvent(deps, 'sample', 'sample_admin_granted', { projectId, outcome });
+  } catch (err: unknown) {
+    logEvent(deps, 'sample', 'sample_admin_grant_failed', { projectId, code: errorCode(err) });
+  }
+}
+
 /** Runs the schema, then starts seeding; any failure leaves a resumable `failed` row. */
 async function schemaThenSeed(deps: SampleDeps, row: Pick<SampleRow, 'projectId' | 'projectKey'>, deadline: number): Promise<void> {
   try {
@@ -170,6 +185,7 @@ export async function loadSample(deps: SampleDeps, accountId: string): Promise<S
   const now = deps.now();
   await insertSample({ projectId, projectKey: key, state: 'schema', total: SAMPLE_TOTAL, groundTruth: GROUND_TRUTH_ID, schemaJson: null, createdBy: accountId, now }, deps.sql);
   await recordObject(projectId, 'project', projectId, now, deps.sql);
+  await grantLoaderAdmin(deps, projectId, accountId);
   try {
     await writeProperty(deps, deps.user, projectId, key, null);
   } catch (err: unknown) {
@@ -181,12 +197,13 @@ export async function loadSample(deps: SampleDeps, accountId: string): Promise<S
 }
 
 /** "Resume": a failed or stalled load continues from what is recorded; the schema step reruns if unfinished. */
-export async function resumeSample(deps: SampleDeps): Promise<SampleStatus | SampleError> {
+export async function resumeSample(deps: SampleDeps, accountId: string): Promise<SampleStatus | SampleError> {
   if ((await deps.migrate()).state !== 'ready') return { ok: false, error: 'setting_up' };
   const row = await getLatestSample(deps.sql);
   if (!live(row)) return { ok: false, error: 'exists' };
   const view = viewOf(row, deps.now());
   if (view.state !== 'failed' || view.during !== 'seeding') return sampleStatus(deps);
+  await grantLoaderAdmin(deps, row.projectId, accountId);
   const from = isStalled(row, deps.now()) ? (['failed', 'schema', 'seeding'] as const) : (['failed'] as const);
   if (row.schemaJson === null) {
     if (await transitionSample(row.projectId, { from, to: 'schema', now: deps.now() }, deps.sql)) await schemaThenSeed(deps, row, deps.now() + SCHEMA_BUDGET_MS);
@@ -251,6 +268,7 @@ export async function adoptSample(deps: SampleDeps, accountId: string): Promise<
   const prev = await previousProject(deps);
   if (prev === null || prev.schema === null) return sampleStatus(deps);
   await insertFromProperty(deps, prev, accountId, 'seeding', 0);
+  await grantLoaderAdmin(deps, prev.projectId, accountId);
   const done = await reconcile(deps, prev.schema);
   await heartbeat(prev.projectId, done, deps.now(), deps.sql);
   const to = done >= SAMPLE_TOTAL ? 'ready' : 'failed';
