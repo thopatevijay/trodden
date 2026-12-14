@@ -180,6 +180,12 @@ const EXPECTED: Readonly<Record<string, { columns: string[]; primaryKey: string;
     unique: [['alert_id']],
     indexes: [['procedure_id', 'version_n']],
   },
+  sample_batch: {
+    columns: ['id', 'project_id', 'batch_seed', 'size', 'state', 'done_n', 'error_code', 'created_by', 'created_at', 'updated_at'],
+    primaryKey: 'id',
+    unique: [],
+    indexes: [['project_id']],
+  },
 };
 
 const RESERVED = ['procedure', 'check', 'order', 'key', 'index', 'group'];

@@ -16,6 +16,7 @@ const TABLES = [
   'CREATE TABLE sample_case (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, seed_index INTEGER NOT NULL, issue_id TEXT NULL, steps_done INTEGER NOT NULL DEFAULT 0, claimed_gen INTEGER NOT NULL, claimed_at INTEGER NOT NULL, done_at INTEGER NULL)',
   'CREATE TABLE sample_object (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, kind TEXT NOT NULL, object_id TEXT NOT NULL, created_at INTEGER NOT NULL, removed_at INTEGER NULL)',
   'CREATE TABLE conformance_check (id TEXT PRIMARY KEY, issue_id TEXT NOT NULL, resolved_at INTEGER NOT NULL, version_n INTEGER NOT NULL, procedure_id TEXT NOT NULL, verdict TEXT NOT NULL, deviations_json TEXT NOT NULL, created_at INTEGER NOT NULL, CONSTRAINT uq_conformance_check_issue_resolution_version UNIQUE (issue_id, resolved_at, version_n))',
+  'CREATE TABLE sample_batch (id TEXT PRIMARY KEY, project_id TEXT NOT NULL, batch_seed INTEGER NOT NULL, size INTEGER NOT NULL, state TEXT NOT NULL, done_n INTEGER NOT NULL DEFAULT 0, error_code TEXT NULL, created_by TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)',
   'CREATE TABLE audit (id TEXT PRIMARY KEY, idem_key TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, procedure_id TEXT NULL, version_n INTEGER NULL, actor_account_id TEXT NOT NULL, data_json TEXT NOT NULL, created_at INTEGER NOT NULL)',
 ];
 

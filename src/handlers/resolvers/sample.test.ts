@@ -19,7 +19,7 @@ const perms = (siteAdmin: boolean): Permissions => ({
   isSiteAdmin: () => Promise.resolve(siteAdmin),
 });
 const req = (payload: unknown = {}): ResolverRequest => ({ payload, context: { accountId: ADMIN } });
-const KEYS: SampleResolverKey[] = ['sample.status', 'sample.load', 'sample.resume', 'sample.remove', 'sample.adopt'];
+const KEYS: SampleResolverKey[] = ['sample.status', 'sample.load', 'sample.resume', 'sample.remove', 'sample.adopt', 'sample.simulate'];
 
 describe('sample.* resolvers: site admin only (AC 3)', () => {
   it('a non-site-admin gets not_found from every resolver, and nothing is read, created or queued', async () => {
@@ -140,5 +140,47 @@ describe('queue bodies carry only projectId (AC 4)', () => {
       { body: { projectId: '10202' }, concurrency: { key: 'sample-10202', limit: 1 } },
       { body: { projectId: '10202' }, concurrency: { key: 'sample-10202', limit: 1 }, delayInSeconds: 900 },
     ]);
+  });
+});
+
+describe('sample.simulate (M3-05)', () => {
+  async function seeded(approved: boolean) {
+    const h = harness();
+    const r = sampleResolvers({ perms: () => perms(true), deps: () => h.deps });
+    await r['sample.load'](req());
+    const { runSampleJob } = await import('../consumers/sample-seed');
+    while (h.pushes.length > 0) {
+      const next = h.pushes.shift();
+      if (next !== undefined) await runSampleJob(h.deps, { body: { ...next.body } });
+    }
+    const schema = parseSampleSchema(JSON.parse((await getSample('10202', h.deps.sql))?.schemaJson ?? 'null'));
+    if (approved && schema !== null) {
+      h.db.db.exec(`INSERT INTO work_procedure (id, project_id, issue_type_id, owner_account_id, created_by, created_at) VALUES ('proc-s', '10202', '${schema.issueTypeId}', NULL, '${ADMIN}', 1)`);
+      h.db.db.exec(`INSERT INTO version (id, procedure_id, n, steps_json, approved_by, approved_at, from_cases, run_id, base_n) VALUES ('v1', 'proc-s', 1, '{}', '${ADMIN}', 1, 50, NULL, 0)`);
+    }
+    return { h, r };
+  }
+
+  it('a non-site-admin is refused with not_found, and no batch is claimed or queued', async () => {
+    const { h } = await seeded(true);
+    const pushed = h.pushes.length;
+    const denied = sampleResolvers({ perms: () => perms(false), deps: () => h.deps });
+    expect(await denied['sample.simulate'](req())).toEqual(NOT_FOUND);
+    expect(h.db.all('SELECT id FROM sample_batch')).toEqual([]);
+    expect(h.pushes).toHaveLength(pushed);
+  });
+
+  it('with no approved version it is refused with its reason', async () => {
+    const { h, r } = await seeded(false);
+    expect(await r['sample.simulate'](req())).toEqual({ ok: false, error: 'no_version' });
+    expect(h.db.all('SELECT id FROM sample_batch')).toEqual([]);
+  });
+
+  it('a duplicate click while a batch is active starts no second batch; the queue body is { projectId, batchSeed } only', async () => {
+    const { h, r } = await seeded(true);
+    expect(await r['sample.simulate'](req({ batchSeed: 999, projectId: '1' }))).toMatchObject({ ok: true, state: 'ready', simulation: { batch: { state: 'running', done: 0, total: 10 } } });
+    await Promise.all([r['sample.simulate'](req()), r['sample.simulate'](req())]);
+    expect(h.db.all('SELECT id FROM sample_batch')).toEqual([{ id: `10202:${SAMPLE_TOTAL}` }]);
+    expect(h.pushes.map((p) => p.body)).toEqual([{ projectId: '10202', batchSeed: SAMPLE_TOTAL }]);
   });
 });

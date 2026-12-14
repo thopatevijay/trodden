@@ -1,7 +1,15 @@
 import { AdminError, createProject, ensureProjectAdmin, findFreeKey, findTaggedProjects } from '../../adapters/jira/admin';
 import { searchSampleIssues } from '../../adapters/jira/sample-issues';
+import { getCurrent, procedureForWorkType } from '../../adapters/sql/versions';
 import {
   adoptCase,
+  countDoneBatches,
+  getBatch,
+  insertBatch,
+  latestBatch,
+  transitionBatch,
+  type BatchState,
+  type SampleBatchRow,
   getLatestSample,
   getSample,
   heartbeat,
@@ -13,8 +21,9 @@ import {
 } from '../../adapters/sql/sample';
 import { GROUND_TRUTH_ID } from '../../domain/sample/refund-ground-truth';
 import { PROJECT_PROPERTY, RESOLVED_CASES, SAMPLE_LABEL, SAMPLE_TOTAL, SAMPLE_WORK_TYPE, SEED_PROPERTY, planCase, sampleKeyCandidates, stepsDoneFromActivity } from '../../domain/sample/plan';
-import { activityOfStatus, parseSampleProperty, type SampleProperty, type SampleSchema } from '../../domain/sample/schema';
-import { isStalled, viewOf, type FailureReason } from '../../domain/sample/state';
+import { activityOfStatus, parseSampleProperty, parseSampleSchema, type SampleProperty, type SampleSchema } from '../../domain/sample/schema';
+import { nextBatchSeed, SIMULATE_BATCH_SIZE, SIMULATE_SKIPS } from '../../domain/sample/simulate';
+import { isStalled, reasonOf, STALL_MS, viewOf, type FailureReason } from '../../domain/sample/state';
 import { logEvent, type SampleDeps } from './deps';
 import { DeadlineError, ensureSampleSchema, writeProperty } from './schema';
 
@@ -27,11 +36,27 @@ export type SampleStatus =
   | { readonly ok: true; readonly state: 'none' }
   | { readonly ok: true; readonly state: 'previous'; readonly key: string; readonly canAdopt: boolean }
   | { readonly ok: true; readonly state: 'seeding' | 'removing'; readonly key: string; readonly done: number; readonly total: number }
-  | { readonly ok: true; readonly state: 'ready'; readonly key: string; readonly cases: number; readonly workType: string }
+  | { readonly ok: true; readonly state: 'ready'; readonly key: string; readonly cases: number; readonly workType: string; readonly simulation: SimulationView }
   | { readonly ok: true; readonly state: 'failed'; readonly key: string; readonly done: number; readonly total: number; readonly reason: FailureReason; readonly during: 'seeding' | 'removing' }
   | { readonly ok: true; readonly state: 'removed'; readonly key: string };
 
-export type SampleError = { readonly ok: false; readonly error: 'setting_up' | 'exists' | 'no_free_key' | 'not_allowed' | 'jira' };
+export type SampleError = { readonly ok: false; readonly error: 'setting_up' | 'exists' | 'no_free_key' | 'not_allowed' | 'jira' | 'not_ready' | 'no_version' };
+
+/** The newest simulate batch as the admin page shows it; a stalled one reads as failed. */
+export interface BatchView {
+  readonly state: BatchState;
+  readonly done: number;
+  readonly total: number;
+  readonly failed: FailureReason | null;
+}
+
+/**
+ * "Simulate new work" on a ready sample (M3-05): unavailable until the sample procedure has an
+ * approved version; otherwise the newest batch, if any. Counts only: no durations (seed-time data).
+ */
+export type SimulationView =
+  | { readonly available: false; readonly reason: 'no_version'; readonly size: number; readonly skips: number }
+  | { readonly available: true; readonly size: number; readonly skips: number; readonly batch: BatchView | null };
 
 /** Resolver budget is 25 s: the schema stops starting calls after this and stays resumable. */
 export const SCHEMA_BUDGET_MS = 18_000;
@@ -62,13 +87,55 @@ export async function sampleStatus(deps: SampleDeps): Promise<SampleStatus | Sam
   }
   const view = viewOf(row, deps.now());
   const key = row.projectKey;
-  if (view.state === 'ready') return { ok: true, state: 'ready', key, cases: RESOLVED_CASES, workType: SAMPLE_WORK_TYPE };
+  if (view.state === 'ready') return { ok: true, state: 'ready', key, cases: RESOLVED_CASES, workType: SAMPLE_WORK_TYPE, simulation: await simulationOf(deps, row) };
   if (view.state === 'removed') return { ok: true, state: 'removed', key };
   const removing = view.state === 'removing' || (view.state === 'failed' && view.during === 'removing');
   const total = removing ? await removingTotal(deps, row) : row.total;
   const done = Math.min(row.seedIndex, total);
   if (view.state === 'failed') return { ok: true, state: 'failed', key, done, total, reason: view.reason, during: view.during };
   return { ok: true, state: view.state, key, done, total };
+}
+
+/** Whether the sample procedure (the refund work type in the sample project) has a current version. */
+async function hasApprovedVersion(deps: SampleDeps, row: SampleRow): Promise<boolean> {
+  const schema = parseSampleSchema(row.schemaJson === null ? null : (JSON.parse(row.schemaJson) as unknown));
+  if (schema === null) return false;
+  const procedureId = await procedureForWorkType(row.projectId, schema.issueTypeId, deps.sql);
+  return procedureId !== null && (await getCurrent(procedureId, deps.sql)) !== null;
+}
+
+const isStalledBatch = (b: SampleBatchRow, now: number): boolean => b.state === 'running' && now - b.updatedAt > STALL_MS;
+
+async function simulationOf(deps: SampleDeps, row: SampleRow): Promise<SimulationView> {
+  if (!(await hasApprovedVersion(deps, row))) return { available: false, reason: 'no_version', size: SIMULATE_BATCH_SIZE, skips: SIMULATE_SKIPS };
+  const b = await latestBatch(row.projectId, deps.sql);
+  if (b === null) return { available: true, size: SIMULATE_BATCH_SIZE, skips: SIMULATE_SKIPS, batch: null };
+  const stalled = isStalledBatch(b, deps.now());
+  const batch: BatchView = { state: stalled ? 'failed' : b.state, done: b.done, total: b.size, failed: stalled ? 'stalled' : b.state === 'failed' ? reasonOf(b.errorCode) : null };
+  return { available: true, size: SIMULATE_BATCH_SIZE, skips: SIMULATE_SKIPS, batch };
+}
+
+/**
+ * "Simulate new work" (M3-05): starts the next batch on a ready sample whose procedure has an
+ * approved version. A batch is claimed by its seed (UNIQUE `<projectId>:<batchSeed>`): a click while
+ * one runs computes the same seed and starts nothing; a failed or stalled batch is resumed instead.
+ */
+export async function simulateSample(deps: SampleDeps, accountId: string): Promise<SampleStatus | SampleError> {
+  if ((await deps.migrate()).state !== 'ready') return { ok: false, error: 'setting_up' };
+  const row = await getLatestSample(deps.sql);
+  if (!live(row) || viewOf(row, deps.now()).state !== 'ready') return { ok: false, error: 'not_ready' };
+  if (!(await hasApprovedVersion(deps, row))) return { ok: false, error: 'no_version' };
+  const seed = nextBatchSeed(await countDoneBatches(row.projectId, deps.sql), SAMPLE_TOTAL);
+  const now = deps.now();
+  if (await insertBatch(row.projectId, seed, SIMULATE_BATCH_SIZE, accountId, now, deps.sql)) {
+    await deps.push({ projectId: row.projectId, batchSeed: seed });
+    logEvent(deps, 'sample', 'sample_simulate_started', { projectId: row.projectId, count: SIMULATE_BATCH_SIZE });
+    return sampleStatus(deps);
+  }
+  const existing = await getBatch(row.projectId, seed, deps.sql);
+  const resumable = existing !== null && (existing.state === 'failed' || isStalledBatch(existing, now));
+  if (resumable && (await transitionBatch(row.projectId, seed, existing.state, 'running', now, null, deps.sql))) await deps.push({ projectId: row.projectId, batchSeed: seed });
+  return sampleStatus(deps);
 }
 
 const errorCode = (err: unknown): string => (err instanceof DeadlineError ? 'stalled' : err instanceof AdminError ? err.code : 'other');
@@ -189,7 +256,7 @@ async function reconcile(deps: SampleDeps, schema: SampleSchema): Promise<number
     const complete = spec.resolved ? issue.resolved && activity === spec.steps[last]?.activity : activity === spec.steps[last]?.activity;
     const stepsDone = complete ? last : stepsDoneFromActivity(spec, activity);
     await adoptCase(schema.projectId, spec.index, issue.issueId, stepsDone, complete, deps.now(), deps.sql);
-    if (complete) done++;
+    if (complete && spec.index < SAMPLE_TOTAL) done++;
   }
   return done;
 }

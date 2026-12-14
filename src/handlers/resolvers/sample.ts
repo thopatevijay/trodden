@@ -1,5 +1,5 @@
 import { forgeSampleDeps, type SampleDeps } from '../sample/deps';
-import { adoptSample, loadSample, removeSample, resumeSample, sampleStatus } from '../sample/actions';
+import { adoptSample, loadSample, removeSample, resumeSample, sampleStatus, simulateSample } from '../sample/actions';
 import { guarded, notFound, type GuardedResolver, type NotFound, type Permissions } from '../guard';
 
 /**
@@ -9,7 +9,7 @@ import { guarded, notFound, type GuardedResolver, type NotFound, type Permission
  * one sample per site, and the account comes from `req.context`.
  */
 
-export type SampleResolverKey = 'sample.status' | 'sample.load' | 'sample.resume' | 'sample.remove' | 'sample.adopt';
+export type SampleResolverKey = 'sample.status' | 'sample.load' | 'sample.resume' | 'sample.remove' | 'sample.adopt' | 'sample.simulate';
 
 export interface SampleResolverDeps {
   readonly perms?: () => Permissions;
@@ -27,5 +27,6 @@ export function sampleResolvers(options: SampleResolverDeps = {}): Record<Sample
     'sample.resume': admin((d, accountId) => resumeSample(d, accountId)),
     'sample.remove': admin((d, accountId) => removeSample(d, accountId)),
     'sample.adopt': admin((d, accountId) => adoptSample(d, accountId)),
+    'sample.simulate': admin((d, accountId) => simulateSample(d, accountId)),
   };
 }

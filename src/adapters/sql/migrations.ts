@@ -290,6 +290,27 @@ export const MIGRATIONS: readonly Migration[] = [
       ')',
     ]),
   },
+  {
+    // "Simulate new work" batches (M3-05): the primary key `<projectId>:<batchSeed>` is the UNIQUE
+    // (project_id, batch_seed) that allows one batch per seed, so a second click is a no-op. State moves
+    // by guarded single-statement UPDATEs, like `sample`.
+    id: 'v016_sample_batch',
+    sql: ddl([
+      'CREATE TABLE IF NOT EXISTS sample_batch (',
+      'id VARCHAR(64) NOT NULL PRIMARY KEY,',
+      'project_id VARCHAR(32) NOT NULL,',
+      'batch_seed INT NOT NULL,',
+      'size INT NOT NULL,',
+      "state ENUM('running','done','failed') NOT NULL,",
+      'done_n INT NOT NULL DEFAULT 0,',
+      'error_code VARCHAR(64) NULL,',
+      'created_by VARCHAR(128) NOT NULL,',
+      'created_at BIGINT NOT NULL,',
+      'updated_at BIGINT NOT NULL,',
+      'INDEX idx_sample_batch_project (project_id)',
+      ')',
+    ]),
+  },
 ];
 
 /** The subset of `MigrationRunner` this module uses; lets tests pass a fake. */

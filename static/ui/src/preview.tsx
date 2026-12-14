@@ -249,7 +249,8 @@ const admin = params.get('page') === 'admin';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('root element missing');
-// Admin page (M2-04): /preview.html?page=admin&state=none|seeding|ready|failed|failedRemove|foreign|removing|removed|previous|previousUnfinished|loading|error|settingUp|notFound|confirm
+// Admin page (M2-04): /preview.html?page=admin&state=none|seeding|ready|failed|failedRemove|foreign|removing|removed|previous|previousUnfinished|loading|error|settingUp|notFound|confirm|simulateLocked|simulating|simulated|simulateFailed
+const READY = { ok: true, state: 'ready', key: 'TROD', cases: 50, workType: 'Refund over policy limit' } as const;
 const samples: Record<string, () => Promise<SampleResponse>> = {
   loading: never,
   error: () => Promise.reject(new Error('preview')),
@@ -257,8 +258,12 @@ const samples: Record<string, () => Promise<SampleResponse>> = {
   notFound: () => Promise.resolve({ ok: false, error: 'not_found' }),
   none: () => Promise.resolve({ ok: true, state: 'none' }),
   seeding: () => Promise.resolve({ ok: true, state: 'seeding', key: 'TROD', done: 23, total: 52 }),
-  ready: () => Promise.resolve({ ok: true, state: 'ready', key: 'TROD', cases: 50, workType: 'Refund over policy limit' }),
-  confirm: () => Promise.resolve({ ok: true, state: 'ready', key: 'TROD', cases: 50, workType: 'Refund over policy limit' }),
+  ready: () => Promise.resolve({ ...READY, simulation: { available: true, size: 10, skips: 6, batch: null } }),
+  confirm: () => Promise.resolve({ ...READY, simulation: { available: true, size: 10, skips: 6, batch: null } }),
+  simulateLocked: () => Promise.resolve({ ...READY, simulation: { available: false, reason: 'no_version', size: 10, skips: 6 } }),
+  simulating: () => Promise.resolve({ ...READY, simulation: { available: true, size: 10, skips: 6, batch: { state: 'running', done: 4, total: 10, failed: null } } }),
+  simulated: () => Promise.resolve({ ...READY, simulation: { available: true, size: 10, skips: 6, batch: { state: 'done', done: 10, total: 10, failed: null } } }),
+  simulateFailed: () => Promise.resolve({ ...READY, simulation: { available: true, size: 10, skips: 6, batch: { state: 'failed', done: 3, total: 10, failed: 'rate_limited' } } }),
   failed: () => Promise.resolve({ ok: true, state: 'failed', key: 'TROD', done: 23, total: 52, reason: 'rate_limited', during: 'seeding' }),
   failedRemove: () => Promise.resolve({ ok: true, state: 'failed', key: 'TROD', done: 4, total: 17, reason: 'stalled', during: 'removing' }),
   foreign: () => Promise.resolve({ ok: true, state: 'failed', key: 'TROD', done: 0, total: 17, reason: 'foreign_items', during: 'removing' }),
@@ -273,6 +278,7 @@ const sampleApi: SampleApi = {
   resume: never,
   remove: never,
   adopt: never,
+  simulate: never,
   openProject: () => Promise.resolve(),
 };
 

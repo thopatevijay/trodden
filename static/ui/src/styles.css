@@ -474,3 +474,8 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
 .button.is-loading { cursor: progress; }
 .workflow-banner .workflow-readonly { margin-top: var(--ds-space-200, 16px); }
+
+/* "Simulate new work" (M3-05): the ready sample's primary action, its one-line help under it. */
+.simulate { margin: var(--ds-space-200, 16px) 0; }
+.simulate > .muted { margin: var(--ds-space-050, 4px) 0 0; }
+.simulate > .message { margin-bottom: var(--ds-space-150, 12px); }

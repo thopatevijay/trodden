@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { t, type MessageKey } from '../../i18n/t';
+import { SimulateWork } from '../../screens/admin/sample/SimulateWork';
 import type { FailureReason, SampleApi, SampleError, SampleResponse, SampleStatus } from './sampleApi';
 
 /**
  * The admin page's sample workspace (docs/design/screens/admin.md, ADR-0021, M2-04): none,
  * seeding, ready, failed (resumable), removing, removed, and a previous install's sample. The
  * server decides every state; this only renders it and polls while work is running. "Simulate new
- * work" arrives with M3-05.
+ * work" (M3-05) is the ready state's primary action, polled while a batch runs.
  */
 
 export const POLL_MS = 2_000;
@@ -24,6 +25,8 @@ const ERROR_KEY: Readonly<Record<Exclude<SampleError['error'], 'not_found' | 'se
   no_free_key: 'admin.sample.error.noFreeKey',
   not_allowed: 'admin.sample.error.notAllowed',
   jira: 'admin.sample.error.jira',
+  no_version: 'admin.sample.error.noVersion',
+  not_ready: 'admin.sample.error.notReady',
 };
 
 const REASON_KEY: Readonly<Record<Exclude<FailureReason, 'foreign_items'>, MessageKey>> = {
@@ -33,7 +36,8 @@ const REASON_KEY: Readonly<Record<Exclude<FailureReason, 'foreign_items'>, Messa
   other: 'admin.sample.failed.reasonOther',
 };
 
-const running = (l: Load): boolean => l.kind === 'settingUp' || (l.kind === 'ready' && (l.status.state === 'seeding' || l.status.state === 'removing'));
+const simulating = (s: SampleStatus): boolean => s.state === 'ready' && s.simulation.available && s.simulation.batch?.state === 'running';
+const running = (l: Load): boolean => l.kind === 'settingUp' || (l.kind === 'ready' && (l.status.state === 'seeding' || l.status.state === 'removing' || simulating(l.status)));
 
 function toLoad(r: SampleResponse): Load {
   if (r.ok) return { kind: 'ready', status: r };
@@ -102,18 +106,24 @@ function Progress({ label, done, total, note }: { label: string; done: number; t
   );
 }
 
-/** Polite announcements: start, every 10 cases, and finish (admin.md, Accessibility). */
+/** The newest simulate batch's state on a ready sample, else null. */
+const batchState = (s: SampleStatus): string | null => (s.state === 'ready' && s.simulation.available ? (s.simulation.batch?.state ?? null) : null);
+
+/** Polite announcements for seeding, simulating and removing: start, every 10 cases, and finish (admin.md, Accessibility). */
 function useAnnouncement(load: Load): string {
   const [text, setText] = useState('');
-  const last = useRef<{ state: string; bucket: number } | null>(null);
+  const last = useRef<{ state: string; bucket: number; batch: string | null } | null>(null);
   useEffect(() => {
     if (load.kind !== 'ready') return;
     const s = load.status;
     const bucket = s.state === 'seeding' || s.state === 'removing' ? Math.floor(s.done / 10) : -1;
+    const batch = batchState(s);
     const prev = last.current;
-    last.current = { state: s.state, bucket };
+    last.current = { state: s.state, bucket, batch };
     if (prev === null) return;
-    if (s.state === 'seeding' && prev.state !== 'seeding') setText(t('admin.sample.live.started'));
+    if (batch === 'running' && prev.batch !== 'running') setText(t('admin.sample.live.simulateStarted'));
+    else if (batch === 'done' && prev.batch === 'running') setText(t('admin.sample.live.simulateFinished'));
+    else if (s.state === 'seeding' && prev.state !== 'seeding') setText(t('admin.sample.live.started'));
     else if ((s.state === 'seeding' || s.state === 'removing') && bucket > prev.bucket) setText(s.state === 'seeding' ? t('admin.sample.seeding', { done: s.done, total: s.total }) : t('admin.sample.removing', { done: s.done, total: s.total }));
     else if (s.state === 'ready' && prev.state !== 'ready') setText(t('admin.sample.live.finished'));
     else if (s.state === 'removed' && prev.state !== 'removed') setText(t('admin.sample.live.removed'));
@@ -195,10 +205,13 @@ function Ready({ status, api, busy, act, confirm, setConfirm }: StateProps) {
           onCancel={() => setConfirm(null)}
         />
       ) : (
-        <Buttons>
-          <Btn label={t('admin.sample.open')} onClick={() => void api.openProject(status.key)} />
-          <Btn label={t('admin.sample.remove')} onClick={() => setConfirm('remove')} disabled={busy} />
-        </Buttons>
+        <>
+          <SimulateWork simulation={status.simulation} busy={busy} onSimulate={() => act(() => api.simulate())} />
+          <Buttons>
+            <Btn label={t('admin.sample.open')} onClick={() => void api.openProject(status.key)} />
+            <Btn label={t('admin.sample.remove')} onClick={() => setConfirm('remove')} disabled={busy || simulating(status)} />
+          </Buttons>
+        </>
       )}
     </>
   );

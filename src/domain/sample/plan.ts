@@ -4,6 +4,7 @@
  * setting Team before each transition (BL-01 7653265181), and resumes from `stepsDone`.
  */
 import { REFUND_EXPECTED, REFUND_SEED, refundGroundTruth, type AccountType, type GroundTruthCase, type SampleStep } from './refund-ground-truth';
+import { batchSeedOf, simulateBatch } from './simulate';
 
 export type CaseKind = 'refund' | 'other';
 
@@ -66,8 +67,13 @@ export function samplePlan(seed: number = REFUND_SEED): CaseSpec[] {
 
 let cached: readonly CaseSpec[] | null = null;
 
-/** The spec for one seed index (default seed), or `null` outside 0…SAMPLE_TOTAL-1. */
+/**
+ * The spec for one seed index (default seed): the seeded sample below SAMPLE_TOTAL, a simulated case
+ * (M3-05) at or above it, `null` for a negative or non-integer index.
+ */
 export function planCase(index: number): CaseSpec | null {
+  if (!Number.isInteger(index) || index < 0) return null;
+  if (index >= SAMPLE_TOTAL) return simulateBatch(batchSeedOf(index, SAMPLE_TOTAL)).find((c) => c.index === index) ?? null;
   cached ??= samplePlan();
   return cached[index] ?? null;
 }

@@ -212,3 +212,72 @@ export async function removedObjectIds(kind: string, o: ClientOptions = {}): Pro
   const rows = await query<Raw>('SELECT object_id FROM sample_object WHERE kind = ? AND removed_at IS NOT NULL', [kind], o);
   return new Set(rows.map((r) => String(r.object_id)));
 }
+
+// ---- sample_batch ("Simulate new work", M3-05) ---------------------------------------------------
+
+export type BatchState = 'running' | 'done' | 'failed';
+
+export interface SampleBatchRow {
+  readonly projectId: string;
+  readonly batchSeed: number;
+  readonly size: number;
+  readonly state: BatchState;
+  readonly done: number;
+  readonly errorCode: string | null;
+  readonly createdAt: number;
+  readonly updatedAt: number;
+}
+
+const batchId = (projectId: string, batchSeed: number): string => `${projectId}:${batchSeed}`;
+const BATCH_COLUMNS = 'project_id, batch_seed, size, state, done_n, error_code, created_at, updated_at';
+
+function toBatch(r: Raw): SampleBatchRow {
+  return {
+    projectId: String(r.project_id),
+    batchSeed: num(r.batch_seed),
+    size: num(r.size),
+    state: String(r.state) as BatchState,
+    done: num(r.done_n),
+    errorCode: strOrNull(r.error_code),
+    createdAt: num(r.created_at),
+    updatedAt: num(r.updated_at),
+  };
+}
+
+/** The newest batch of a sample project, or null. */
+export async function latestBatch(projectId: string, o: ClientOptions = {}): Promise<SampleBatchRow | null> {
+  const rows = await query<Raw>(`SELECT ${BATCH_COLUMNS} FROM sample_batch WHERE project_id = ? ORDER BY batch_seed DESC LIMIT 1`, [projectId], o);
+  return rows[0] === undefined ? null : toBatch(rows[0]);
+}
+
+export async function getBatch(projectId: string, batchSeed: number, o: ClientOptions = {}): Promise<SampleBatchRow | null> {
+  const rows = await query<Raw>(`SELECT ${BATCH_COLUMNS} FROM sample_batch WHERE id = ?`, [batchId(projectId, batchSeed)], o);
+  return rows[0] === undefined ? null : toBatch(rows[0]);
+}
+
+/** Finished batches of a project: the next batch's seed follows them. */
+export async function countDoneBatches(projectId: string, o: ClientOptions = {}): Promise<number> {
+  const rows = await query<Raw>("SELECT COUNT(*) AS c FROM sample_batch WHERE project_id = ? AND state = 'done'", [projectId], o);
+  return num(rows[0]?.c);
+}
+
+/** Claims a batch seed: one row per (project, seed). `false` when that batch already exists. */
+export async function insertBatch(projectId: string, batchSeed: number, size: number, createdBy: string, now: number, o: ClientOptions = {}): Promise<boolean> {
+  const { affectedRows } = await execute(
+    "INSERT IGNORE INTO sample_batch (id, project_id, batch_seed, size, state, done_n, error_code, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, 'running', 0, NULL, ?, ?, ?)",
+    [batchId(projectId, batchSeed), projectId, batchSeed, size, createdBy, now, now],
+    o,
+  );
+  return affectedRows > 0;
+}
+
+/** Compare-and-set on a batch's state; `true` only when this call moved it. */
+export async function transitionBatch(projectId: string, batchSeed: number, from: BatchState, to: BatchState, now: number, errorCode: string | null = null, o: ClientOptions = {}): Promise<boolean> {
+  const { affectedRows } = await execute('UPDATE sample_batch SET state = ?, error_code = ?, updated_at = ? WHERE id = ? AND state = ?', [to, errorCode, now, batchId(projectId, batchSeed), from], o);
+  return affectedRows > 0;
+}
+
+/** Progress (cases resolved) and liveness of a running batch; progress only moves forward. */
+export async function batchProgress(projectId: string, batchSeed: number, done: number, now: number, o: ClientOptions = {}): Promise<void> {
+  await execute("UPDATE sample_batch SET done_n = ?, updated_at = ? WHERE id = ? AND state = 'running' AND done_n <= ?", [done, now, batchId(projectId, batchSeed), done], o);
+}
