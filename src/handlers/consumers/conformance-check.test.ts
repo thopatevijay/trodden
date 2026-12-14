@@ -80,12 +80,16 @@ describe('conformance-check consumer, replaying the recorded TRODJR changelog bu
     expect(jira.calls.map((c) => `${c.method} ${c.path.split('?')[0]}`)).toEqual(['GET /rest/api/3/issue/66483', 'POST /rest/api/3/changelog/bulkfetch']);
     expect(jira.calls[1]?.body).toEqual({ issueIdsOrKeys: [ISSUE], fieldIds: ['status'] });
     const checks = logs.filter((l) => l.event === 'conformance');
-    expect(checks).toEqual([{ event: 'conformance', runId: expect.stringMatching(/^chk-/), issueId: ISSUE, procedureId, outcome: 'checked', versionN: 1, verdict: expected.verdict, deviations: expected.deviations.length, unknown: 0, lagMs: expect.any(Number), jiraCalls: 2, ms: 0 }]);
+    const { runId, lagMs, ...line } = checks[0] ?? {};
+    expect(checks).toHaveLength(1);
+    expect(runId).toMatch(/^chk-/);
+    expect(typeof lagMs).toBe('number');
+    expect(line).toEqual({ event: 'conformance', issueId: ISSUE, procedureId, outcome: 'checked', versionN: 1, verdict: expected.verdict, deviations: expected.deviations.length, unknown: 0, jiraCalls: 2, ms: 0 });
     // M3-11: one jira_call points line per Jira call, under the check's correlation ID.
     const calls = logs.filter((l) => l.event === 'jira_call');
     expect(calls.map((l) => [l.flow, l.endpoint, l.runId])).toEqual([
-      ['conformance', 'issue', checks[0]?.runId],
-      ['conformance', 'changelog_bulk', checks[0]?.runId],
+      ['conformance', 'issue', runId],
+      ['conformance', 'changelog_bulk', runId],
     ]);
   });
 
