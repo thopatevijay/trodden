@@ -11,7 +11,7 @@ import { forgeHarnessDeps, runTool, type FallbackReason, type HarnessDeps, type 
  * suggestions, and the draft is unchanged either way.
  */
 
-export const SUGGEST_PROMPT_VERSION = 'comments-v1';
+export const SUGGEST_PROMPT_VERSION = 'comments-v2';
 
 export const SUGGEST_PROMPT_V1 = [
   'You read comments on resolved Jira work items and find practices the team follows that are not among the steps mined from the status history, such as a check that only shows up in comments.',
@@ -21,6 +21,19 @@ export const SUGGEST_PROMPT_V1 = [
   'Copy start and end from the segments. A source covers at most 280 characters. Never invent an issueId, commentId or step key, and never describe or change an existing step.',
   'Never state how many cases did anything. Return an empty list when the comments show no such practice.',
   'Call the suggest_from_comments tool exactly once.',
+].join('\n');
+
+/**
+ * v2 (M3-08 live run, 2026-12-14): with v1 the model wrote labels such as "Review the account's refund
+ * history before handing off", which repeat more than 20 characters of a comment, so `copiesComment`
+ * discarded every suggestion (`fixtures/llm/comment-suggestions-sample-v1.json`). The domain check is
+ * unchanged; v2 states the rule to the model and asks for a short label in different words.
+ */
+export const SUGGEST_PROMPT_V2 = [
+  ...SUGGEST_PROMPT_V1.split('\n').slice(0, 3),
+  'For each practice you find, return: a short plain label (at most 80 characters, no markup, no links); the key of the existing step it comes after; and one or more sources, each the issueId, commentId, start and end offsets of the words that show it.',
+  'Write the label in your own different words, as a short instruction of 3 to 7 words (for example "Confirm the delivery address"). A label that repeats more than 20 consecutive characters of any comment is discarded, so never reuse a phrase from the comments.',
+  ...SUGGEST_PROMPT_V1.split('\n').slice(4),
 ].join('\n');
 
 /** The one tool. Output schema: `{ label ≤ 80, afterStepKey, sources: [{ issueId, commentId, start, end }] }`; there are no counts in it. */
@@ -107,7 +120,7 @@ export async function suggestFromComments(input: SuggestInput, deps: HarnessDeps
     {
       runId: input.runId,
       purpose: 'comments',
-      system: SUGGEST_PROMPT_V1,
+      system: SUGGEST_PROMPT_V2,
       dataEnvelope: suggestEnvelope(suggestEnvelopeOf(input.steps, input.comments)),
       tool: SUGGEST_TOOL,
       maxCalls: input.maxCalls,

@@ -18,7 +18,7 @@ export const SUGGESTION_SQL = {
   decisions: 'SELECT item_idx, action, quote, sources_json, role, created_at FROM suggestion_decision WHERE run_id = ? ORDER BY created_at, id',
 } as const;
 
-export const SUGGEST_PROMPT_TAG = 'comments-v1';
+export const SUGGEST_PROMPT_TAG = 'comments-v2';
 
 /** What `run_suggestion.suggestions_json` holds. */
 export interface RunSuggestionsJson {
