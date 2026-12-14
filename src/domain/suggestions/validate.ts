@@ -9,6 +9,8 @@ import { labelProblem } from '../labelling/schema';
  * - an unknown `afterStepKey`, a label that isn't one plain line of at most 80 characters, and a span
  *   outside its comment or longer than 280 characters are discarded;
  * - a suggestion left with no valid span is discarded;
+ * - a label that copies more than 20 consecutive characters of a fetched comment is discarded, so no
+ *   comment text is ever stored outside an accepted quote (ADR-0026);
  * - support is the number of distinct sampled cases with a valid span, never a number the model gave.
  * What is kept holds IDs and offsets only, never comment text.
  */
@@ -18,6 +20,8 @@ export const SUGGESTION_LABEL_MAX = 80;
 /** The most suggestions kept per run, and spans per suggestion. */
 export const MAX_SUGGESTIONS = 10;
 export const MAX_SOURCES = 10;
+/** A label may share at most this many consecutive characters with a comment. */
+export const COPY_MAX = 20;
 
 export interface SuggestionSource {
   readonly issueId: IssueId;
@@ -88,6 +92,18 @@ function sourcesOf(raw: unknown, lengths: ReadonlyMap<string, number>): { kept: 
   return { kept, dropped };
 }
 
+/** True when `label` repeats more than `COPY_MAX` consecutive characters of any comment (case-insensitive). */
+export function copiesComment(label: string, comments: readonly Pick<FetchedComment, 'text'>[]): boolean {
+  const l = label.toLowerCase();
+  if (l.length <= COPY_MAX) return false;
+  const texts = comments.map((c) => c.text.toLowerCase());
+  for (let i = 0; i + COPY_MAX < l.length; i++) {
+    const w = l.slice(i, i + COPY_MAX + 1);
+    if (texts.some((t) => t.includes(w))) return true;
+  }
+  return false;
+}
+
 /** Validates the tool arguments. No `suggestions` array is an error (the harness may retry); an empty one is valid. */
 export function validateSuggestions(args: unknown, ctx: SuggestionContext): Validated<ValidSuggestions> {
   const root = rec(args);
@@ -100,7 +116,7 @@ export function validateSuggestions(args: unknown, ctx: SuggestionContext): Vali
     const s = rec(raw);
     const label = typeof s?.label === 'string' ? s.label.trim() : null;
     const after = typeof s?.afterStepKey === 'string' ? s.afterStepKey : null;
-    if (s === null || label === null || labelProblem(label, SUGGESTION_LABEL_MAX) !== null || after === null || !ctx.stepKeys.has(after) || out.length >= MAX_SUGGESTIONS) {
+    if (s === null || label === null || labelProblem(label, SUGGESTION_LABEL_MAX) !== null || after === null || !ctx.stepKeys.has(after) || copiesComment(label, ctx.comments) || out.length >= MAX_SUGGESTIONS) {
       dropped += 1;
       continue;
     }

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { commentText, COMMENT_TEXT_MAX, QUOTE_MAX, quoteOf, sampleCases, SAMPLE_MAX, segments, spanProblem, supportOf, validateSuggestions, type FetchedComment } from './index';
+import { commentText, COMMENT_TEXT_MAX, copiesComment, QUOTE_MAX, quoteOf, sampleCases, SAMPLE_MAX, segments, spanProblem, supportOf, validateSuggestions, type FetchedComment } from './index';
 
 const STEPS = new Set(['status:10002', 'status:10003', 'status:10006']);
 const C1 = 'Checked the refund history of the account before approving.';
@@ -127,5 +127,15 @@ describe('commentText (ADF → plain text, deterministic)', () => {
     const segs = segments(text);
     expect(segs.map((s) => s.text)).toEqual(['Checked history.', 'Sent to Finance!', 'Done']);
     for (const s of segs) expect(text.slice(s.start, s.end)).toBe(s.text);
+  });
+});
+
+describe('copiesComment (no comment text outside an accepted quote, ADR-0026)', () => {
+  it('discards a label that repeats more than 20 consecutive characters of a comment', () => {
+    const r = ok(one([span('101', '9001', 0, 10)], { label: 'checked the refund history of the account' }));
+    expect(r.suggestions).toEqual([]);
+    expect(copiesComment('Check refund history', COMMENTS)).toBe(false);
+    expect(copiesComment('x'.repeat(20), [{ text: 'x'.repeat(40) }])).toBe(false);
+    expect(copiesComment('x'.repeat(21), [{ text: 'x'.repeat(40) }])).toBe(true);
   });
 });
