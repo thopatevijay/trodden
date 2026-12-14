@@ -133,6 +133,7 @@ Schema v1 is created by the append-only migrations in `src/adapters/sql/migratio
 - **IDs.** Jira IDs are `VARCHAR(32)`, app IDs `VARCHAR(64)`, Atlassian account IDs `VARCHAR(128)`; there are no email or name columns.
 - **Times** are epoch milliseconds.
 - **Indexes:** `run(procedure_id)`, `run(created_at)`, `version(twg_status)`, `conformance_check(procedure_id, resolved_at)` and `audit(kind, created_at)`.
+- **Agent reads.** An `agent_read` audit row keeps `surface` and `issueId` in `data_json`, not in columns. The issue panel's "latest agent read" query (`PANEL_SQL` in `src/adapters/sql/panel.ts`) filters `kind = 'agent_read'` over `audit(kind, created_at)` and matches the issue in JSON. There is no index on the issue: at the M2 gate `panel.get` measured p95 541 ms (target ≤ 2 s, `docs/evidence/m2-gate.md`). Add an `issue_id` column and index only if a measured query is slow (BL-01).
 
 KVS holds the per-install daily LLM token counter (updated in a KVS transaction), settings (kill switch, show names, drift k/N) and the discovery concurrency lease. Idempotency records are the UNIQUE keys above; there is no separate outbox table, because the hourly reconciler finds approved versions whose `twg_status` is not `done`.
 
