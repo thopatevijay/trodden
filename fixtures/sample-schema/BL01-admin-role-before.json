@@ -1,0 +1,369 @@
+{
+ "calls": [
+  {
+   "body": {
+    "expand": "permissions,user,group,projectRole,field,all",
+    "id": 0,
+    "name": "Default Permission Scheme",
+    "permissions": [
+     {
+      "holder": {
+       "expand": "projectRole",
+       "parameter": "10002",
+       "type": "projectRole",
+       "value": "10002"
+      },
+      "id": 10004,
+      "permission": "ADMINISTER_PROJECTS"
+     },
+     {
+      "holder": {
+       "type": "applicationRole"
+      },
+      "id": 10005,
+      "permission": "BROWSE_PROJECTS"
+     },
+     {
+      "holder": {
+       "expand": "projectRole",
+       "parameter": "10003",
+       "type": "projectRole",
+       "value": "10003"
+      },
+      "id": 10302,
+      "permission": "ADMINISTER_PROJECTS"
+     },
+     {
+      "holder": {
+       "expand": "projectRole",
+       "parameter": "10003",
+       "type": "projectRole",
+       "value": "10003"
+      },
+      "id": 10305,
+      "permission": "BROWSE_PROJECTS"
+     },
+     {
+      "holder": {
+       "expand": "projectRole",
+       "parameter": "10002",
+       "type": "projectRole",
+       "value": "10002"
+      },
+      "id": 12852,
+      "permission": "BROWSE_PROJECTS"
+     },
+     {
+      "holder": {
+       "expand": "projectRole",
+       "parameter": "10186",
+       "type": "projectRole",
+       "value": "10186"
+      },
+      "id": 13816,
+      "permission": "BROWSE_PROJECTS"
+     },
+     {
+      "holder": {
+       "expand": "user",
+       "parameter": "acc-14",
+       "type": "user",
+       "value": "acc-14"
+      },
+      "id": 14470,
+      "permission": "BROWSE_PROJECTS"
+     }
+    ]
+   },
+   "method": "GET",
+   "path": "/rest/api/3/project/10220/permissionscheme?expand=permissions",
+   "status": 200
+  },
+  {
+   "body": [
+    {
+     "admin": false,
+     "default": false,
+     "id": 10002,
+     "name": "Administrators",
+     "roleConfigurable": true,
+     "translatedName": "Administrators",
+     "type": "DEFAULT"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10186,
+     "name": "atlassian-member-role",
+     "roleConfigurable": true,
+     "translatedName": "Member",
+     "type": "DEFAULT"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10201,
+     "name": "Collaborator",
+     "roleConfigurable": true,
+     "translatedName": "Collaborator",
+     "type": "DEFAULT"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10200,
+     "name": "Customer Service Team",
+     "roleConfigurable": true,
+     "translatedName": "Customer Service Team",
+     "type": "DEFAULT"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10151,
+     "name": "jira-guest-member",
+     "roleConfigurable": true,
+     "translatedName": "Guest - Collaborator",
+     "type": "GUEST_ROLE"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10019,
+     "name": "Member",
+     "roleConfigurable": true,
+     "translatedName": "Member",
+     "type": "DEFAULT"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10004,
+     "name": "Service Desk Customers",
+     "roleConfigurable": true,
+     "translatedName": "Service Desk Customers",
+     "type": "DEFAULT"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10005,
+     "name": "Service Desk Team",
+     "roleConfigurable": true,
+     "translatedName": "Service Desk Team",
+     "type": "DEFAULT"
+    }
+   ],
+   "method": "GET",
+   "path": "/rest/api/3/project/10220/roledetails?excludeConnectAddons=true",
+   "status": 200
+  },
+  {
+   "body": [
+    {
+     "admin": false,
+     "default": false,
+     "id": 10002,
+     "name": "Administrators",
+     "roleConfigurable": true,
+     "translatedName": "Administrators",
+     "type": "DEFAULT"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10003,
+     "name": "atlassian-addons-project-access",
+     "roleConfigurable": true,
+     "translatedName": "atlassian-addons-project-access",
+     "type": "DEFAULT"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10186,
+     "name": "atlassian-member-role",
+     "roleConfigurable": true,
+     "translatedName": "Member",
+     "type": "DEFAULT"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10201,
+     "name": "Collaborator",
+     "roleConfigurable": true,
+     "translatedName": "Collaborator",
+     "type": "DEFAULT"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10200,
+     "name": "Customer Service Team",
+     "roleConfigurable": true,
+     "translatedName": "Customer Service Team",
+     "type": "DEFAULT"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10151,
+     "name": "jira-guest-member",
+     "roleConfigurable": true,
+     "translatedName": "Guest - Collaborator",
+     "type": "GUEST_ROLE"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10019,
+     "name": "Member",
+     "roleConfigurable": true,
+     "translatedName": "Member",
+     "type": "DEFAULT"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10004,
+     "name": "Service Desk Customers",
+     "roleConfigurable": true,
+     "translatedName": "Service Desk Customers",
+     "type": "DEFAULT"
+    },
+    {
+     "admin": false,
+     "default": false,
+     "id": 10005,
+     "name": "Service Desk Team",
+     "roleConfigurable": true,
+     "translatedName": "Service Desk Team",
+     "type": "DEFAULT"
+    }
+   ],
+   "method": "GET",
+   "path": "/rest/api/3/project/10220/roledetails",
+   "status": 200
+  },
+  {
+   "body": {
+    "actors": [],
+    "id": 10002,
+    "name": "Administrators"
+   },
+   "method": "GET",
+   "path": "/rest/api/3/project/10220/role/10002",
+   "status": 200
+  },
+  {
+   "body": {
+    "actors": [
+     {
+      "actorUser": {
+       "accountId": "acc-02"
+      },
+      "displayName": "User acc-02",
+      "id": 11702,
+      "type": "atlassian-user-role-actor"
+     },
+     {
+      "actorUser": {
+       "accountId": "acc-03"
+      },
+      "displayName": "User acc-03",
+      "id": 11701,
+      "type": "atlassian-user-role-actor"
+     },
+     {
+      "actorUser": {
+       "accountId": "acc-04"
+      },
+      "displayName": "User acc-04",
+      "id": 11704,
+      "type": "atlassian-user-role-actor"
+     },
+     {
+      "actorUser": {
+       "accountId": "acc-05"
+      },
+      "displayName": "User acc-05",
+      "id": 11706,
+      "type": "atlassian-user-role-actor"
+     },
+     {
+      "actorUser": {
+       "accountId": "acc-06"
+      },
+      "displayName": "User acc-06",
+      "id": 11708,
+      "type": "atlassian-user-role-actor"
+     },
+     {
+      "actorUser": {
+       "accountId": "acc-07"
+      },
+      "displayName": "User acc-07",
+      "id": 11705,
+      "type": "atlassian-user-role-actor"
+     },
+     {
+      "actorUser": {
+       "accountId": "acc-08"
+      },
+      "displayName": "User acc-08",
+      "id": 11703,
+      "type": "atlassian-user-role-actor"
+     },
+     {
+      "actorUser": {
+       "accountId": "acc-09"
+      },
+      "displayName": "User acc-09",
+      "id": 11700,
+      "type": "atlassian-user-role-actor"
+     },
+     {
+      "actorUser": {
+       "accountId": "acc-10"
+      },
+      "displayName": "User acc-10",
+      "id": 11707,
+      "type": "atlassian-user-role-actor"
+     },
+     {
+      "actorUser": {
+       "accountId": "acc-11"
+      },
+      "displayName": "User acc-11",
+      "id": 11712,
+      "type": "atlassian-user-role-actor"
+     },
+     {
+      "actorUser": {
+       "accountId": "acc-12"
+      },
+      "displayName": "User acc-12",
+      "id": 11767,
+      "type": "atlassian-user-role-actor"
+     },
+     {
+      "actorUser": {
+       "accountId": "acc-13"
+      },
+      "displayName": "User acc-13",
+      "id": 11734,
+      "type": "atlassian-user-role-actor"
+     }
+    ],
+    "id": 10003,
+    "name": "atlassian-addons-project-access"
+   },
+   "method": "GET",
+   "path": "/rest/api/3/project/10220/role/10003",
+   "status": 200
+  }
+ ],
+ "recorded": "2026-12-14",
+ "source": "BL-01 fix: dev site, as the site admin (browser session, read-only GETs) on the sample project TROD (10220) loaded by M3-05, before this fix. Scrubbed: account IDs -> acc-NN (acc-01 is the site admin), display names -> 'User acc-NN', host -> example.atlassian.net, self/avatar links and descriptions dropped. The permission scheme is trimmed to its ADMINISTER_PROJECTS and BROWSE_PROJECTS grants."
+}

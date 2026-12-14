@@ -58,6 +58,8 @@ export interface FakeSite {
   /** Status ID that resolves an issue. */
   doneStatusId: string;
   initialStatusId: string;
+  /** Account IDs per `<projectId>:<roleId>` added through the project role POST (ADR-0030). */
+  roleActors: Map<string, string[]>;
 }
 
 const body = (req: AdminRequest): Record<string, unknown> => (typeof req.body === 'object' && req.body !== null ? (req.body as Record<string, unknown>) : {});
@@ -173,6 +175,26 @@ function projectRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null 
   return null;
 }
 
+/**
+ * The loader's admin role (ADR-0030): the permission scheme, role details and role GETs answer with
+ * the BL-01 recording (`BL01-admin-role-before.json`, dev site, read-only); actors added by the POST
+ * are kept per project. UNRECORDED: the POST's 200 (OpenAPI ProjectRole), never sent by hand.
+ */
+function roleRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
+  const { method: m, path: p } = req;
+  const scheme = /^\/rest\/api\/3\/project\/(\d+)\/permissionscheme\?expand=permissions$/.exec(p);
+  if (m === 'GET' && scheme !== null) return rec(recorded('BL01-admin-role-before.json', 'GET', /permissionscheme/));
+  if (m === 'GET' && /^\/rest\/api\/3\/project\/\d+\/roledetails\?excludeConnectAddons=true$/.test(p)) return rec(recorded('BL01-admin-role-before.json', 'GET', /roledetails\?excludeConnectAddons=true$/));
+  const role = /^\/rest\/api\/3\/project\/(\d+)\/role\/(\d+)$/.exec(p);
+  if (role === null) return null;
+  const key = `${role[1] ?? ''}:${role[2] ?? ''}`;
+  const base = rec(recorded('BL01-admin-role-before.json', 'GET', new RegExp(`/role/${role[2] ?? ''}$`)));
+  const added = site.roleActors.get(key) ?? [];
+  if (m === 'POST') site.roleActors.set(key, [...added, ...((body(req).user as string[] | undefined) ?? []).filter((a) => !added.includes(a))]);
+  const actors = [...((base.body as { actors: unknown[] }).actors), ...(site.roleActors.get(key) ?? []).map((a, i) => ({ id: 20000 + i, type: 'atlassian-user-role-actor', actorUser: { accountId: a } }))];
+  return res(200, { ...(base.body as object), actors });
+}
+
 function issueRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
   const { method: m, path: p } = req;
   if (m === 'POST' && p === '/rest/api/3/issue') {
@@ -228,6 +250,7 @@ export function fakeSite(): FakeSite {
     transitions: new Map(['11', '21', '31', '41', '51', '61'].map((t, i) => [t, String(10303 + i)])),
     doneStatusId: '10308',
     initialStatusId: '10303',
+    roleActors: new Map<string, string[]>(),
   } as unknown as FakeSite;
   const calls: AdminRequest[] = [];
   const fn = (req: AdminRequest): Promise<AdminResponse> => {
@@ -236,7 +259,7 @@ export function fakeSite(): FakeSite {
     if (injected instanceof Error) return Promise.reject(injected);
     if (injected !== null) return Promise.resolve(injected);
     if (req.method === 'POST' && req.path === '/rest/api/3/search/jql') return Promise.resolve(search(site, req));
-    const hit = deleteRoutes(site, req) ?? projectRoutes(site, req) ?? issueRoutes(site, req) ?? schemaRoutes(req) ?? workflowRoutes(req);
+    const hit = deleteRoutes(site, req) ?? projectRoutes(site, req) ?? roleRoutes(site, req) ?? issueRoutes(site, req) ?? schemaRoutes(req) ?? workflowRoutes(req);
     return hit === null ? Promise.reject(new Error(`no route for ${req.method} ${req.path}`)) : Promise.resolve(hit);
   };
   Object.assign(site, { transport: Object.assign(fn, { calls }) });

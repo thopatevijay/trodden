@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { parseSampleProperty } from '../../domain/sample/schema';
 import { recorded } from '../../handlers/sample/jira.testkit';
-import { AdminError, assignWorkflowScheme, ensureField, ensureStatuses, findFreeKey, getProjectProperty, projectScreens, send, type AdminRequest, type AdminResponse } from './admin';
+import { AdminError, assignWorkflowScheme, ensureField, ensureProjectAdmin, ensureStatuses, findFreeKey, getProjectProperty, projectScreens, send, type AdminRequest, type AdminResponse } from './admin';
 import { deleteObject, issueStatus, searchSampleIssues } from './sample-issues';
 
 vi.mock('@forge/api', () => ({ default: {}, assumeTrustedRoute: (p: string) => p }));
@@ -107,5 +107,60 @@ describe('shapes recorded on the M2-04 live run (fixtures/sample-schema/M2-04-*.
     const team = await ensureField(t, { name: 'Team', kind: 'select', options: ['Support', 'Finance', 'Finance approvals', 'Legal ops'] }, new Set(['x']));
     expect(team).toEqual({ id: 'customfield_10891', created: false, options: { Support: '10650', Finance: '10651', 'Finance approvals': '10652', 'Legal ops': '10653' } });
     expect(t.calls.some((c) => c.method === 'POST' && c.path.includes('/option'))).toBe(false);
+  });
+});
+
+describe('ensureProjectAdmin (ADR-0030), replaying the BL-01 recording (BL01-admin-role-before.json)', () => {
+  const FILE = 'BL01-admin-role-before.json';
+  const site = (over: (r: AdminRequest) => AdminResponse | null = () => null) =>
+    replay((r) => {
+      const hit = over(r);
+      if (hit !== null) return hit;
+      if (r.path.includes('/permissionscheme?expand=permissions')) return from(FILE, 'GET', /permissionscheme/);
+      if (r.path.endsWith('/roledetails?excludeConnectAddons=true')) return from(FILE, 'GET', /roledetails\?excludeConnectAddons=true$/);
+      if (r.method === 'GET' && r.path.endsWith('/role/10002')) return from(FILE, 'GET', /role\/10002$/);
+      if (r.method === 'POST' && r.path.endsWith('/role/10002')) return { status: 200, body: { id: 10002, actors: [] }, retryAfter: null };
+      return null;
+    });
+
+  it("adds the user to Administrators (10002) by ID, never to the app accounts' role (10003) that also holds the grant", async () => {
+    const t = site();
+    expect(await ensureProjectAdmin(t, '10220', 'acc-01')).toBe('added');
+    expect(t.calls.map((c) => `${c.method} ${c.path}`)).toEqual([
+      'GET /rest/api/3/project/10220/permissionscheme?expand=permissions',
+      'GET /rest/api/3/project/10220/roledetails?excludeConnectAddons=true',
+      'GET /rest/api/3/project/10220/role/10002',
+      'POST /rest/api/3/project/10220/role/10002',
+    ]);
+    expect(t.calls[3]?.body).toEqual({ user: ['acc-01'] });
+    expect(t.calls.some((c) => c.path.includes('/role/10003'))).toBe(false);
+  });
+
+  it('writes nothing when the user is already an actor of the role (a rerun is idempotent)', async () => {
+    const actor = { status: 200, retryAfter: null, body: { id: 10002, name: 'Administrators', actors: [{ id: 1, type: 'atlassian-user-role-actor', actorUser: { accountId: 'acc-01' } }] } };
+    const t = site((r) => (r.method === 'GET' && r.path.endsWith('/role/10002') ? actor : null));
+    expect(await ensureProjectAdmin(t, '10220', 'acc-01')).toBe('already');
+    expect(t.calls.filter((c) => c.method === 'POST')).toEqual([]);
+  });
+
+  it('on the live project after a load (BL01-admin-role-after.json) the loader is an actor, so a rerun is already', async () => {
+    const t = site((r) => (r.method === 'GET' && r.path.endsWith('/role/10002') ? from('BL01-admin-role-after.json', 'GET', /role\/10002$/) : null));
+    expect(await ensureProjectAdmin(t, '10253', 'acc-01')).toBe('already');
+    expect(t.calls.filter((c) => c.method === 'POST')).toEqual([]);
+    const check = recorded('BL01-admin-role-after.json', 'POST', /permissions\/check$/).body as { projectPermissions: { permission: string; projects: number[] }[] };
+    expect(check.projectPermissions.find((p) => p.permission === 'ADMINISTER_PROJECTS')?.projects).toEqual([10253]);
+  });
+
+  it('no_role when only a Connect or guest role holds ADMINISTER_PROJECTS: nothing is written', async () => {
+    const onlyAddons = from(FILE, 'GET', /permissionscheme/);
+    const body = onlyAddons.body as { permissions: { holder: { value?: string } }[] };
+    const t = site((r) => (r.path.includes('/permissionscheme') ? { ...onlyAddons, body: { ...body, permissions: body.permissions.filter((g) => g.holder.value !== '10002') } } : null));
+    expect(await ensureProjectAdmin(t, '10220', 'acc-01')).toBe('no_role');
+    expect(t.calls.filter((c) => c.method === 'POST')).toEqual([]);
+  });
+
+  it('a refused write throws a forbidden AdminError (the caller logs it and goes on)', async () => {
+    const t = site((r) => (r.method === 'POST' ? { status: 403, body: { errorMessages: ['no'] }, retryAfter: null } : null));
+    await expect(ensureProjectAdmin(t, '10220', 'acc-01')).rejects.toMatchObject({ code: 'forbidden', status: 403 });
   });
 });

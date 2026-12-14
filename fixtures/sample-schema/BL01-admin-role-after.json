@@ -1,0 +1,62 @@
+{
+ "calls": [
+  {
+   "body": {
+    "actors": [
+     {
+      "actorUser": {
+       "accountId": "acc-01"
+      },
+      "displayName": "User acc-01",
+      "id": 11786,
+      "type": "atlassian-user-role-actor"
+     }
+    ],
+    "id": 10002,
+    "name": "Administrators"
+   },
+   "method": "GET",
+   "path": "/rest/api/3/project/10253/role/10002",
+   "status": 200
+  },
+  {
+   "body": {
+    "globalPermissions": [],
+    "projectPermissions": [
+     {
+      "issues": [],
+      "permission": "BROWSE_PROJECTS",
+      "projects": [
+       10253
+      ]
+     },
+     {
+      "issues": [],
+      "permission": "ADMINISTER_PROJECTS",
+      "projects": [
+       10253
+      ]
+     }
+    ]
+   },
+   "method": "POST",
+   "path": "/rest/api/3/permissions/check",
+   "request": {
+    "projectPermissions": [
+     {
+      "permissions": [
+       "ADMINISTER_PROJECTS",
+       "BROWSE_PROJECTS"
+      ],
+      "projects": [
+       10253
+      ]
+     }
+    ]
+   },
+   "status": 200
+  }
+ ],
+ "recorded": "2026-12-14",
+ "source": "BL-01 fix live run: dev site, as the site admin (browser session, read-only) right after 'Load sample' on app 11.23.0 created TROD (10253). The app logged sample_admin_granted outcome=added. Scrubbed: the site admin's account ID -> acc-01 (as in BL01-admin-role-before.json), display name -> 'User acc-01', self/avatar links dropped."
+}
