@@ -29,3 +29,7 @@ Evidence: [`docs/evidence/jira-points.md`](../evidence/jira-points.md), fixtures
 - **Inside 65,000 points per hour, app-wide:** 4,744 / 1,851 checks, or 52 / 18 discoveries of N = 100.
 - **Correction:** "about 500 sites" holds only for light use (2 checks per hour per site, one N = 100 discovery a day) under the lean reading (820 sites; 305 counting authors). At medium use (10 checks per hour, one N = 500 discovery a day) it is 169 / 62 sites. **Apply for the per-tenant tier before about 50 active sites**; M3-11 proves the numbers under load.
 
+
+## Measured (M3-11): pending live measurement
+
+No M3-11 numbers yet. The per-call instrumentation (`jira_call` log lines, `src/adapters/jira/points.ts`), the load project seeder and the report are in place ([`docs/evidence/points-load-test.md`](../evidence/points-load-test.md)). The live dev-site run replaces this section with "Measured (M3-11), <date>": the tables printed by `scripts/load/points-report.mjs`, which `points-report.mjs --check` verifies against `docs/evidence/points-load-test.json`. The status line is amended then. Until then the M0-03 derived figures above are the only points numbers.

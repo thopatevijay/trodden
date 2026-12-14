@@ -205,7 +205,7 @@ KVS holds the per-install daily LLM token counter (updated in a KVS transaction)
 ## 11. Scaling story and cost at 100×
 
 - **Isolation:** Forge isolates storage and compute per installation.
-- **The binding shared limit is Jira's points budget:** 65,000 points per hour per app across all tenants. It is modelled in points once the M0-03 spike measures the real cost of `search/jql` and `changelog/bulkfetch` ([ADR-0020](adr/0020-scaling-in-points.md)).
+- **The binding shared limit is Jira's points budget:** 65,000 points per hour per app across all tenants. It is modelled in points once the M0-03 spike measures the real cost of `search/jql` and `changelog/bulkfetch` ([ADR-0020](adr/0020-scaling-in-points.md)). Every Jira call logs its derived points (`jira_call`, M3-11). The measured sites-per-hour figure is pending the M3-11 live load run ([`docs/evidence/points-load-test.md`](evidence/points-load-test.md)).
 - **Controls:**
   - a discovery lease
   - minimal `fieldIds`
