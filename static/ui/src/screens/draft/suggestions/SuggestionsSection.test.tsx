@@ -6,6 +6,7 @@ import { t } from '../../../i18n/t';
 import { SuggestionsSection } from './SuggestionsSection';
 import type { DecideAction, DecideBad, SettingView, SuggestionsApi, SuggestionsView } from './suggestionsApi';
 import type { NotFound } from '../../../api';
+import { ApproveBar } from '../../../pages/draft-review/approval';
 
 afterEach(cleanup);
 
@@ -107,7 +108,7 @@ describe('Suggested from comments: states', () => {
   });
 
   it('LLM unavailable: the paused, cap and generic messages', async () => {
-    for (const [reason, key] of [['kill_switch', 'draft.llm.reason.paused'], ['cap_reached', 'draft.llm.reason.cap'], ['timeout', 'suggestions.unavailable']] as const) {
+    for (const [reason, key] of [['kill_switch', 'suggestions.paused'], ['cap_reached', 'draft.llm.reason.cap'], ['timeout', 'suggestions.unavailable']] as const) {
       const { container } = await show({ ...READY, state: 'unavailable', reason, items: [] });
       expect(screen.getByText(t(key))).toBeTruthy();
       await expectAccessible(container);
@@ -129,8 +130,6 @@ describe('Suggested from comments: items', () => {
     expect(screen.getByText(t('suggestions.after', { step: 'Check order and amount' }))).toBeTruthy();
     expect(screen.getByText(t('suggestions.support', { k: 2, n: 50 }))).toBeTruthy();
     expect(screen.getByText("Checked the account's refund history before sending")).toBeTruthy();
-    expect(screen.getByText(t('suggestions.sources', { keys: 'TROD-4' }))).toBeTruthy();
-    expect(screen.getAllByText(t('suggestions.sourceHidden', { count: 1 }))).toHaveLength(2);
     expect(screen.getByText(t('suggestions.noQuote'))).toBeTruthy();
     expect(screen.getByText(t('accept.pendingCount', { count: 2 }))).toBeTruthy();
     await expectAccessible(container);
@@ -213,5 +212,58 @@ describe('Suggested from comments: items', () => {
       await expectAccessible(container);
       cleanup();
     }
+  });
+});
+
+describe('Suggested from comments: review fixes', () => {
+  it('"k of n sampled" is an evidence badge that opens the distinct cases: keys open the issue, hidden ones are counted', async () => {
+    const opened: string[] = [];
+    const made = apiWith(READY);
+    const { container } = render(<SuggestionsSection api={made.api} runId="run-1" editable openIssue={(k) => opened.push(k)} />);
+    await flush();
+    const badge = screen.getByRole('button', { name: t('suggestions.support', { k: 2, n: 50 }) });
+    expect(badge.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(badge);
+    expect(badge.getAttribute('aria-expanded')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: 'TROD-4' }));
+    expect(opened).toEqual(['TROD-4']);
+    expect(screen.getAllByText(t('suggestions.sourceHidden', { count: 1 })).length).toBeGreaterThan(0);
+    await expectAccessible(container);
+  });
+
+  it('"After …" names the step as labelled on the page when the draft provides it', async () => {
+    const made = apiWith(READY);
+    render(<SuggestionsSection api={made.api} runId="run-1" editable stepLabels={new Map([['status:10402', 'Triage of case']])} />);
+    await flush();
+    expect(screen.getByText(t('suggestions.after', { step: 'Triage of case' }))).toBeTruthy();
+    expect(screen.getByText(t('suggestions.after', { step: 'Finance approval' }))).toBeTruthy();
+  });
+
+  it('reports the setting and the pending count for the approve bar and the honesty line', async () => {
+    const seen: { on: boolean; pending: number }[] = [];
+    const made = apiWith(READY);
+    render(<SuggestionsSection api={made.api} runId="run-1" editable onSummary={(x) => seen.push(x)} />);
+    await flush();
+    expect(seen[seen.length - 1]).toEqual({ on: true, pending: 2 });
+    fireEvent.click(screen.getByRole('button', { name: t('accept.acceptAria', { item: READY.items[0]?.label ?? '' }) }));
+    await flush();
+    expect(seen[seen.length - 1]).toEqual({ on: true, pending: 1 });
+  });
+
+  it('read-only viewers get a neutral note, no pending line, and the setting state as text', async () => {
+    await show({ ...READY, canDecide: false });
+    expect(screen.getByText(t('suggestions.introReadOnly'))).toBeTruthy();
+    expect(screen.queryByText(t('accept.pendingCount', { count: 2 }))).toBeNull();
+    expect(screen.getByText(t('suggestions.setting.stateOn'))).toBeTruthy();
+  });
+});
+
+describe('approve bar pending count (components.md §13)', () => {
+  it('shows the pending suggestions on the left, long and short forms, only when above 0', () => {
+    const { rerender } = render(<ApproveBar next={1} changes={0} pending={3} onApprove={() => undefined} />);
+    expect(screen.getByText(t('accept.pendingCount', { count: 3 }))).toBeTruthy();
+    expect(screen.getByText(t('accept.pendingCountShort', { count: 3 }))).toBeTruthy();
+    rerender(<ApproveBar next={1} changes={0} pending={0} onApprove={() => undefined} />);
+    expect(screen.queryByText(t('accept.pendingCountShort', { count: 0 }))).toBeNull();
   });
 });

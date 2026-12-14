@@ -41,10 +41,19 @@ export function useReview(enabled: boolean): { review: Review | null; edits: Rev
 }
 
 /** Sticky at the bottom of the page for the owner or a project admin. */
-export function ApproveBar({ next, changes, onApprove }: { next: number; changes: number; onApprove: () => void }) {
+/** `pending`: suggestions from comments not yet accepted or dismissed (components.md §13; short form at 375). */
+export function ApproveBar({ next, changes, pending = 0, onApprove }: { next: number; changes: number; pending?: number; onApprove: () => void }) {
   return (
     <div className="approve-bar" role="region" aria-label={t('draft.approveBarAria')}>
-      <span className="muted">{changes > 0 ? t('draft.edits', { count: changes }) : ''}</span>
+      <span className="muted">
+        {changes > 0 ? t('draft.edits', { count: changes }) : ''}
+        {pending > 0 && (
+          <span className="approve-pending" aria-live="polite">
+            <span className="approve-pending-long">{t('accept.pendingCount', { count: pending })}</span>
+            <span className="approve-pending-short" aria-hidden="true">{t('accept.pendingCountShort', { count: pending })}</span>
+          </span>
+        )}
+      </span>
       <button type="button" className="button button-primary" onClick={onApprove}>{t('draft.approve', { version: next })}</button>
     </div>
   );

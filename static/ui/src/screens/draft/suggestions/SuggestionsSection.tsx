@@ -17,6 +17,16 @@ export interface SuggestionsSectionProps {
   readonly editable: boolean;
   /** Poll interval while comments are being read. */
   readonly pollMs?: number;
+  /** Step key → its label on this page, so "After …" names a step the reader can see. */
+  readonly stepLabels?: ReadonlyMap<string, string>;
+  readonly openIssue?: (key: string) => void;
+  /** Reports the setting and the pending count (for the approve bar and the honesty line). */
+  readonly onSummary?: (s: SuggestionsSummary) => void;
+}
+
+export interface SuggestionsSummary {
+  readonly on: boolean;
+  readonly pending: number;
 }
 
 type Load = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; view: SuggestionsView };
@@ -24,7 +34,7 @@ type Load = { kind: 'loading' } | { kind: 'error' } | { kind: 'ready'; view: Sug
 const IDLE: ItemState = { saving: null, error: null, last: null };
 const MAX_POLLS = 40;
 
-const UNAVAILABLE: Readonly<Record<string, MessageKey>> = { kill_switch: 'draft.llm.reason.paused', cap_reached: 'draft.llm.reason.cap' };
+const UNAVAILABLE: Readonly<Record<string, MessageKey>> = { kill_switch: 'suggestions.paused', cap_reached: 'draft.llm.reason.cap' };
 const DECIDE_ERROR: Readonly<Record<string, MessageKey>> = { source_not_found: 'suggestions.sourceNotFound' };
 
 function useSuggestions(api: SuggestionsApi, runId: string, pollMs: number) {
@@ -43,30 +53,57 @@ function useSuggestions(api: SuggestionsApi, runId: string, pollMs: number) {
   return { load, setLoad, reload };
 }
 
-function Body({ view, editable, states, decide }: { view: SuggestionsView; editable: boolean; states: Readonly<Record<number, ItemState>>; decide: (idx: number, a: DecideAction) => void }) {
+interface BodyProps {
+  readonly view: SuggestionsView;
+  readonly canDecide: boolean;
+  readonly states: Readonly<Record<number, ItemState>>;
+  readonly stepLabels: ReadonlyMap<string, string>;
+  readonly openIssue: ((key: string) => void) | undefined;
+  readonly decide: (idx: number, a: DecideAction) => void;
+}
+
+function Notice({ tone, title, body }: { tone: 'information' | 'danger'; title: string; body?: string }) {
+  return (
+    <div className={`message message-${tone} notice`}>
+      <h3><span aria-hidden="true">{tone === 'danger' ? '⚠ ' : 'ⓘ '}</span>{title}</h3>
+      {body !== undefined && <p>{body}</p>}
+    </div>
+  );
+}
+
+function Body({ view, canDecide, states, stepLabels, openIssue, decide }: BodyProps) {
   if (view.state === 'off') return <p className="muted">{t('exceptions.commentsOff')}</p>;
   if (view.state === 'pending') return <p className="muted" role="status">{t('suggestions.pending')}</p>;
-  if (view.state === 'unavailable') return <p className="message message-information">{t(UNAVAILABLE[view.reason ?? ''] ?? 'suggestions.unavailable')}</p>;
+  if (view.state === 'unavailable') return <Notice tone="information" title={t('suggestions.unavailableTitle')} body={t(UNAVAILABLE[view.reason ?? ''] ?? 'suggestions.unavailable')} />;
   if (view.items.length === 0) return <p className="muted">{t('suggestions.empty')}</p>;
   const pendingCount = view.items.filter((i) => i.decision === 'pending').length;
   return (
     <>
-      <p className="muted">{t('suggestions.intro')}</p>
-      {pendingCount > 0 && <p className="muted">{t('accept.pendingCount', { count: pendingCount })}</p>}
+      {!canDecide && <p className="muted">{t('suggestions.introReadOnly')}</p>}
+      {canDecide && pendingCount > 0 && <p className="muted">{t('accept.pendingCount', { count: pendingCount })}</p>}
       <ul className="suggestions">
         {view.items.map((item) => (
-          <SuggestionItem key={item.idx} item={item} sampled={view.sampled} canDecide={editable && view.canDecide} state={states[item.idx] ?? IDLE} onDecide={(a) => decide(item.idx, a)} />
+          <SuggestionItem key={item.idx} item={item} sampled={view.sampled} canDecide={canDecide} state={states[item.idx] ?? IDLE} afterStep={stepLabels.get(item.afterStepKey) ?? item.afterStep} {...(openIssue === undefined ? {} : { openIssue })} onDecide={(a) => decide(item.idx, a)} />
         ))}
       </ul>
     </>
   );
 }
 
-export function SuggestionsSection({ api, runId, editable, pollMs = 4_000 }: SuggestionsSectionProps) {
+const NO_LABELS: ReadonlyMap<string, string> = new Map();
+
+export function SuggestionsSection({ api, runId, editable, pollMs = 4_000, stepLabels = NO_LABELS, openIssue, onSummary }: SuggestionsSectionProps) {
   const { load, setLoad, reload } = useSuggestions(api, runId, pollMs);
   const [states, setStates] = useState<Record<number, ItemState>>({});
   const [setting, setSetting] = useState({ saving: false, saveError: false });
   const put = (idx: number, s: ItemState) => setStates((m) => ({ ...m, [idx]: s }));
+  const ready = load.kind === 'ready' ? load.view : null;
+  const canDecide = editable && ready?.canDecide === true;
+  const summaryOn = ready?.on === true;
+  const summaryPending = canDecide && ready?.state === 'ready' ? ready.items.filter((i) => i.decision === 'pending').length : 0;
+  useEffect(() => {
+    onSummary?.({ on: summaryOn, pending: summaryPending });
+  }, [onSummary, summaryOn, summaryPending]);
 
   const decide = (idx: number, action: DecideAction): void => {
     put(idx, { saving: action, error: null, last: null });
@@ -89,19 +126,20 @@ export function SuggestionsSection({ api, runId, editable, pollMs = 4_000 }: Sug
   };
 
   let body;
-  if (load.kind === 'loading') body = <div aria-busy="true"><span className="visually-hidden">{t('suggestions.loading')}</span><div className="skeleton" /><div className="skeleton" /></div>;
+  if (load.kind === 'loading') body = <div aria-busy="true"><p className="muted">{t('suggestions.loading')}</p><div className="skeleton" /><div className="skeleton" /></div>;
   else if (load.kind === 'error') {
     body = (
-      <div className="message message-danger">
-        <p>{t('suggestions.error')}</p>
+      <div className="message message-danger notice">
+        <h3><span aria-hidden="true">⚠ </span>{t('suggestions.error')}</h3>
+        <p>{t('suggestions.errorBody')}</p>
         <p><button type="button" className="button" onClick={reload}>{t('common.retry')}</button></p>
       </div>
     );
-  } else body = <Body view={load.view} editable={editable} states={states} decide={decide} />;
+  } else body = <Body view={load.view} canDecide={canDecide} states={states} stepLabels={stepLabels} openIssue={openIssue} decide={decide} />;
   return (
     <section aria-labelledby="suggestions-title" className="suggestions-section">
       <h2 id="suggestions-title" className="section-title">{t('suggestions.title')}</h2>
-      {load.kind === 'ready' && <SuggestionsToggle on={load.view.on} canChange={editable && load.view.canDecide} saving={setting.saving} saveError={setting.saveError} onChange={toggle} />}
+      {ready !== null && <SuggestionsToggle on={ready.on} canChange={canDecide} saving={setting.saving} saveError={setting.saveError} onChange={toggle} />}
       {body}
     </section>
   );

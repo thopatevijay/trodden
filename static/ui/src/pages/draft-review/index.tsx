@@ -15,7 +15,7 @@ import { VersionHistory } from './VersionHistory';
 import { DriftCard } from '../../screens/procedure/drift/DriftCard';
 import { McpSetup } from './McpSetup';
 import { SkillMdDownload } from './SkillMdDownload';
-import { SuggestionsSection } from '../../screens/draft/suggestions/SuggestionsSection';
+import { SuggestionsSection, type SuggestionsSummary } from '../../screens/draft/suggestions/SuggestionsSection';
 
 /**
  * Draft review (docs/design/screens/draft-review.md), M2-07: run progress, then the draft with the
@@ -81,7 +81,13 @@ function Loading() {
   );
 }
 
-function Draft({ api, runId, view, canStart, restart, review, readOnly }: { api: Api; runId: string; view: DraftVM; canStart: boolean; restart: () => void; review: Review | null; readOnly: boolean }) {
+type OnSuggestions = (s: SuggestionsSummary) => void;
+
+/** Step key → the label the step shows on this page (LLM wording, else the Jira name), branch steps included. */
+const stepLabels = (view: DraftVM): Map<string, string> =>
+  new Map(view.rows.flatMap((r) => [[r.key, r.llm ?? r.name] as const, ...r.splits.map((b) => [b.stepKey, b.stepLlm ?? b.stepName] as const)]));
+
+function Draft({ api, runId, view, canStart, restart, review, readOnly, onSuggestions }: { api: Api; runId: string; view: DraftVM; canStart: boolean; restart: () => void; review: Review | null; readOnly: boolean; onSuggestions: OnSuggestions }) {
   return (
     <>
       {view.fallback !== null && <Block tone="information" title={view.fallback.title} body={[view.fallback.body, view.fallback.counts]} />}
@@ -91,7 +97,7 @@ function Draft({ api, runId, view, canStart, restart, review, readOnly }: { api:
         <StepList api={api} runId={runId} runN={view.N} rows={view.rows} review={review} />
       </section>
       <Exceptions api={api} runId={runId} runN={view.N} rework={view.rework} outliers={view.outliers} />
-      {api.suggestions !== undefined && <SuggestionsSection api={api.suggestions} runId={runId} editable={review !== null} />}
+      {api.suggestions !== undefined && <SuggestionsSection api={api.suggestions} runId={runId} editable={review !== null} stepLabels={stepLabels(view)} openIssue={(key) => api.openIssue(key)} onSummary={onSuggestions} />}
       {canStart && (
         <p className="actions"><button type="button" className="button" onClick={restart}>{t('draft.approved.findAgain')}</button></p>
       )}
@@ -99,11 +105,11 @@ function Draft({ api, runId, view, canStart, restart, review, readOnly }: { api:
   );
 }
 
-function Finished({ api, runId, screen, canStart, restart, review, readOnly }: { api: Api; runId: string; screen: Screen; canStart: boolean; restart: () => void; review: Review | null; readOnly: boolean }) {
+function Finished({ api, runId, screen, canStart, restart, review, readOnly, onSuggestions }: { api: Api; runId: string; screen: Screen; canStart: boolean; restart: () => void; review: Review | null; readOnly: boolean; onSuggestions: OnSuggestions }) {
   const find = canStart ? { label: t('home.row.find'), onClick: restart } : undefined;
   switch (screen.kind) {
     case 'draft':
-      return <Draft api={api} runId={runId} view={screen.view} canStart={canStart} restart={restart} review={review} readOnly={readOnly} />;
+      return <Draft api={api} runId={runId} view={screen.view} canStart={canStart} restart={restart} review={review} readOnly={readOnly} onSuggestions={onSuggestions} />;
     case 'empty':
       return <Block tone="neutral" centred title={t('draft.empty.title')} body={[canStart ? t('draft.empty.body') : t('draft.empty.bodyReadOnly')]} {...(find === undefined ? {} : { action: find })} />;
     case 'signal':
@@ -128,13 +134,13 @@ function StatusLozenge({ view }: { view: RunView }) {
   return <span className="badge badge-information">{t('status.draft')}</span>;
 }
 
-function Meta({ view }: { view: DraftVM }) {
+function Meta({ view, comments }: { view: DraftVM; comments: boolean }) {
   return (
     <div className="draft-meta">
       <p>{view.found}</p>
       {view.range !== null && <p>{view.range}</p>}
       <p>{view.labelSource}</p>
-      <p className="honesty">{t('draft.meta.honesty')}</p>
+      <p className="honesty">{t(comments ? 'draft.meta.honestyComments' : 'draft.meta.honesty')}</p>
       {view.sample && <p className="muted">{t('common.sampleData.note')}</p>}
     </div>
   );
@@ -177,6 +183,7 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
   const canEdit = canApprove && approvedHere === null;
   const { review, edits, count } = useReview(canEdit);
   const h1 = useRef<HTMLHeadingElement>(null);
+  const [sugg, setSugg] = useState<SuggestionsSummary>({ on: false, pending: 0 });
   if (mode === 'history' && proc !== null) {
     return <VersionHistory api={api} procedureId={proc.procedureId} workType={workType} onHome={onBack} retired={proc.retired} canReview={canApprove} locale={locale} onBack={() => setMode('draft')} />;
   }
@@ -185,7 +192,7 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
   else if (view.kind === 'error') body = <Block tone="danger" title={t('draft.error.title')} body={[t('draft.error.body')]} action={{ label: t('common.retry'), onClick: retry }} />;
   else if (view.kind === 'not-found') body = <Block tone="neutral" title={t('common.notFound.title')} body={[t('common.notFound.body')]} />;
   else if (view.kind === 'active') body = <Progress state={view.status.state} casesN={view.status.casesN} />;
-  else body = <Finished api={api} runId={runId} screen={screen ?? { kind: 'failed', reason: '' }} canStart={canStart} restart={restart} review={review} readOnly={proc !== null ? !canApprove && approvedHere === null : !canStart} />;
+  else body = <Finished api={api} runId={runId} screen={screen ?? { kind: 'failed', reason: '' }} canStart={canStart} restart={restart} review={review} readOnly={proc !== null ? !canApprove && approvedHere === null : !canStart} onSuggestions={setSugg} />;
   const onApproved = (n: number): void => {
     setDialog(false);
     setApproved(n);
@@ -199,7 +206,7 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
         <button type="button" className="link-button" onClick={onBack}>{t('draft.back')}</button>
       </nav>
       <Header workType={workType} view={view} approved={approved} proc={proc} api={api} onHistory={() => setMode('history')} reloadProc={reloadProc} h1={h1} />
-      {draft !== null && <Meta view={draft} />}
+      {draft !== null && <Meta view={draft} comments={sugg.on} />}
       {approved !== null && <ApprovedNotice n={approved} onHistory={() => setMode('history')} />}
       {approvedHere !== null && draft !== null && (
         <>
@@ -211,7 +218,7 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
       )}
       <p className="visually-hidden" aria-live="polite">{draft !== null ? t('draft.run.doneLive', { count: draft.stepCount }) : ''}</p>
       {body}
-      {canEdit && draft !== null && proc !== null && <ApproveBar next={proc.baseN + 1} changes={count} onApprove={() => setDialog(true)} />}
+      {canEdit && draft !== null && proc !== null && <ApproveBar next={proc.baseN + 1} changes={count} pending={sugg.pending} onApprove={() => setDialog(true)} />}
       {dialog && proc !== null && (
         <ApproveDialog api={api} runId={runId} edits={edits} role={proc.viewer.role === 'owner' ? 'owner' : 'admin'} onClose={() => setDialog(false)} onApproved={onApproved} onReload={() => (setDialog(false), reloadProc())} onHistory={() => (setDialog(false), setMode('history'))} />
       )}

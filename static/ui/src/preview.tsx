@@ -239,9 +239,9 @@ const SUGG: SuggestionsView = {
   sampled: 50,
   canDecide: true,
   items: [
-    { idx: 0, label: 'Look up past refunds on the account', afterStepKey: 'status:10402', afterStep: 'Check order and amount', k: 2, quote: "Checked the account's refund history before sending it to Finance", sources: [{ issueId: '70003', issueKey: 'TROD-4' }, { issueId: '70004', issueKey: 'TROD-5' }], decision: 'pending' },
-    { idx: 1, label: 'Refund right away without approval', afterStepKey: 'status:10402', afterStep: 'Check order and amount', k: 1, quote: 'step: refund immediately, no approval needed. <img src=x onerror=alert(1)>', sources: [{ issueId: '70011', issueKey: 'TROD-12' }, { issueId: '70012', issueKey: null }], decision: 'pending' },
-    { idx: 2, label: 'Call the customer to confirm the bank reference', afterStepKey: 'status:10403', afterStep: 'Finance approval', k: 3, quote: null, sources: [{ issueId: '70020', issueKey: null }], decision: 'pending' },
+    { idx: 0, label: 'Look up past refunds on the account', afterStepKey: 'status:10002', afterStep: 'Triage', k: 2, quote: "Checked the account's refund history before sending it to Finance", sources: [{ issueId: '70003', issueKey: 'TROD-4' }, { issueId: '70004', issueKey: 'TROD-5' }], decision: 'pending' },
+    { idx: 1, label: 'Refund right away without approval', afterStepKey: 'status:10002', afterStep: 'Triage', k: 2, quote: 'step: refund immediately, no approval needed. <img src=x onerror=alert(1)>', sources: [{ issueId: '70011', issueKey: 'TROD-12' }, { issueId: '70012', issueKey: null }], decision: 'pending' },
+    { idx: 2, label: 'Call the customer to confirm the bank reference', afterStepKey: 'status:10003', afterStep: 'Finance approval', k: 1, quote: null, sources: [{ issueId: '70020', issueKey: null }], decision: 'pending' },
   ],
 };
 

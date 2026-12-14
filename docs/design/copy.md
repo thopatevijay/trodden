@@ -289,6 +289,7 @@ Defined in: `screens/draft-review.md`
 | `draft.back` | Procedures |
 | `draft.meta.found` | Found from {count, plural, one {# resolved case} other {# resolved cases}} |
 | `draft.meta.honesty` | Steps, branches and counts come from the event log. The LLM only suggests wording, and you confirm it. |
+| `draft.meta.honestyComments` | Steps, branches and counts come from the event log. The LLM suggests wording, and steps from comments that you accept; you confirm both. |
 | `draft.tab.procedure` | Procedure |
 | `draft.tab.sop` | Compare with SOP |
 | `draft.tab.sopCount` | Compare with SOP ({count, number}) |
