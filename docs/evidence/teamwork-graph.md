@@ -191,3 +191,46 @@ licence; there is nothing extra to honour beyond the Developer Terms the app alr
   usage, and the session ran with no LLM spend; search alone answers the visibility question.
 - **Project roles:** there is no principal type for them. They have to be expanded to users
   (option 1 or 2 above).
+
+## M3-06: Trodden's own publication (drafted offline 2026-12-14; live part pending)
+
+The product publishes each procedure's current version as one `atlassian:document` (connector
+`trodden-procedures`, "Trodden procedures"). Principals are one `USER` per account that holds BROWSE
+(ADR-0025 amended). Everything below the line "Live results" still needs a run on the dev site. This
+section was written offline while the site was held for the M2 gate, so no live claim is made yet.
+
+### Connecting Trodden (site admin, once per installation)
+
+1. Atlassian Administration → (organisation) → **Apps** → **Sites** → the site → **Connected apps**.
+2. On **Trodden**, select **View app details** → **Connections** tab.
+3. Under **Teamwork Graph connectors**, the row **Trodden procedures** shows NOT CONNECTED. Select
+   **Connect**. There is no form.
+4. Trodden receives `onConnectionChange` (`CREATED`), stores the connection ID, and enqueues every
+   current version that isn't published yet. The hourly sweep also catches any it missed.
+
+The path follows the spike's recorded click path above. The exact labels on Trodden's own row are
+LIVE-OWED (P-17).
+
+### Status values (`version.twg_status` + `twg_reason`)
+
+| Shown on history | Meaning | Columns |
+|---|---|---|
+| Published | done: upserted with the current audience | `done`, `audience:<fingerprint>` |
+| Publishing | pending: approved or Retry pressed, not processed yet | `pending`, NULL |
+| Not connected | not_connected: no connection ID stored, or the SDK answered 400 "Connection not found" / "ConnectionId is required" | `not_published`, `not_connected` |
+| Not published: {reason} | unpublishable: `anyone`, `issue_security`, `role_on_issue`, `unknown_holder`, `too_many_users` | `not_published`, `unpublishable:<reason>:<fingerprint>` |
+| Couldn't publish | failed: 429, 5xx, timeout or rejection; requeued once, then the hourly sweep retries | `failed`, `<code>` |
+| Not published: the procedure is retired | the object was deleted | `not_published`, `retired` |
+
+### Offline proof (fixtures)
+
+- Principals: the recorded sample-project scheme (`fixtures/sample-schema/BL01-admin-role-before.json`) maps to 8 `USER` principals. The user list is derived from recorded user objects (`fixtures/jira/M3-06-user-permission-search.json`) and drops the 2 app accounts.
+- No connection: the recorded G8 response gives `not_connected` without throwing. With no stored ID, no call is made.
+- Upsert: the recorded G1 response gives `done`. v2 reuses `externalId` = procedure ID with a higher `updateSequenceNumber` (M0-06 G2: that replaces the object).
+
+### Live results (LIVE-OWED; fill in on the dev site)
+
+- [ ] Before connecting: approve v1 on the sample project; history shows "Not connected" and "Not connected: how to connect". Time:
+- [ ] After the owner connects (P-17): Retry (or the sweep) sets "Published". Search text in Rovo search:  · time to found:  · principals used (count, types):
+- [ ] A second user without BROWSE (P-18) doesn't find it, or: no second user available
+- [ ] Approve v2: the same `externalId` now holds v2's content (Rovo search result shows "(v2)")
