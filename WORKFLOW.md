@@ -28,6 +28,7 @@ Every ticket labelled `frontend` passes the `ui-reviewer` agent against `docs/de
 - **DEPLOY** (exclusive): one production deploy at a time.
 - **DEV_SITE** (exclusive): the single provisioned site's live state (sample project, installs).
   Every push to `main` redeploys development after CI (`deploy.yml`, ADR-0016), which overwrites the build a live run is testing. So while a session holds DEV_SITE for a live run, nothing merges to `main`; or the live worker compares its own `forge deploy` version with the newest row of `forge deploy list -e development` right before each live step and redeploys if they differ. Every live evidence file records the deployed app version (BL-01).
+  **Lock it:** the holder sets `DEV_SITE_LOCK` when taking the site and deletes it when releasing it; while it is set, the automatic development deploy after a push to `main` is skipped and logged as a notice in the Actions UI (ADR-0016 amendment). Take: `gh variable set DEV_SITE_LOCK -R thopatevijay/trodden --body "<holder>: <ticket>"`. Release: `gh variable delete DEV_SITE_LOCK -R thopatevijay/trodden`. Check: `gh variable list -R thopatevijay/trodden`. Deliberate deploys (`forge deploy -e development`) still run, so the holder redeploys its own build as needed.
 - **LLM** (budgeted): daily token cap.
 
 `waves.py` never batches two tickets that claim the same exclusive resource.
