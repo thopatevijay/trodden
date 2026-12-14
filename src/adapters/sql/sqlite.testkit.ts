@@ -37,6 +37,11 @@ export function sqliteDb(): SqliteDb {
       bindParams: (...params: SqlValue[]) => ({
         execute: () => {
           statements.push({ sql: q, params });
+          // Forge SQL rejects a bound LIMIT (live, 2026-12-14, BL-01 7687749739); SQLite would accept it,
+          // so the test engine refuses it the same way and the bug class can't pass tests again.
+          if (/\bLIMIT\s+\?/i.test(q)) {
+            return Promise.reject(Object.assign(new Error('Incorrect arguments to LIMIT'), { code: 'SQL_EXECUTION_ERROR', context: { debug: { code: 'ER_WRONG_ARGUMENTS', errno: 1210 } } }));
+          }
           const stmt = db.prepare(q.replace(/^INSERT IGNORE/i, 'INSERT OR IGNORE').replace(/ FROM DUAL /i, ' ')); // MySQL → SQLite dialect
           const args = params.map((p) => (typeof p === 'boolean' ? Number(p) : p));
           if (/^\s*select/i.test(q)) return Promise.resolve({ rows: stmt.all(...args) });

@@ -35,6 +35,16 @@ export interface ClientOptions {
 
 export const DEFAULT_SQL_TIMEOUT_MS = 10_000;
 
+/**
+ * A `LIMIT` clause. Forge SQL rejects a bound placeholder for the LIMIT count with ER_WRONG_ARGUMENTS (seen live
+ * on the dev site, 2026-12-14, BL-01 7687749739), so the row count is inlined, never bound. It is
+ * validated as a whole number in 1…max first, so nothing but digits can ever reach the statement.
+ */
+export function sqlLimit(n: number, max: number): string {
+  if (!Number.isSafeInteger(n) || n < 1 || n > max) throw new RangeError(`LIMIT must be a whole number in 1…${max}, got ${n}`);
+  return `LIMIT ${n}`;
+}
+
 const str = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : null);
 const rec = (v: unknown): Record<string, unknown> | null => (typeof v === 'object' && v !== null ? (v as Record<string, unknown>) : null);
 
