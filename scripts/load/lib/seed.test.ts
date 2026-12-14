@@ -28,6 +28,7 @@ function fakeJira(opts: { failOnTransition?: number } = {}) {
     [SAMPLE_ID, { key: SAMPLE_KEY, name: `Trodden sample: refunds (${SAMPLE_KEY})`, properties: { 'trodden.sample': RECORDED_PROPERTY } }],
   ]);
   const issues = new Map<string, FakeIssue>();
+  const roleActors: Record<string, string[]> = {};
   const calls: { method: string; path: string; auth: string | undefined; url: string }[] = [];
   const toStatus = Object.fromEntries(SAMPLE_ACTIVITIES.map((a) => [TRANSITION_IDS[a], SAMPLE.statusIds[a]]));
   let nextId = 70000;
@@ -48,6 +49,14 @@ function fakeJira(opts: { failOnTransition?: number } = {}) {
     }
     if (m === 'GET' && (r = /^\/rest\/api\/3\/project\/([A-Z0-9]+)$/.exec(path))) return [...projects.values()].some((p) => p.key === r?.[1]) ? json(200, {}) : json(404, { errorMessages: ['nope'] });
     if (m === 'GET' && path === '/rest/api/3/myself') return json(200, { accountId: 'acc-owner' });
+    if (m === 'GET' && /^\/rest\/api\/3\/project\/\d+\/permissionscheme$/.test(path))
+      return json(200, { permissions: [{ permission: 'ADMINISTER_PROJECTS', holder: { type: 'projectRole', value: '10002' } }, { permission: 'BROWSE_PROJECTS', holder: { type: 'projectRole', value: '10019' } }] });
+    if (m === 'GET' && /^\/rest\/api\/3\/project\/\d+\/roledetails$/.test(path)) return json(200, [{ id: 10002, type: 'NORMAL' }, { id: 10019, type: 'NORMAL' }, { id: 10151, type: 'GUEST_ROLE' }]);
+    if ((r = /^\/rest\/api\/3\/project\/(\d+)\/role\/10002$/.exec(path))) {
+      const admins = (roleActors[r[1] ?? ''] ??= []);
+      if (m === 'POST') admins.push(...(body.user as string[]));
+      return json(200, { actors: admins.map((accountId) => ({ actorUser: { accountId } })) });
+    }
     if (m === 'POST' && path === '/rest/api/3/project') {
       const id = String(nextId++);
       projects.set(id, { key: body.key as string, name: body.name as string, properties: {} });
@@ -107,7 +116,7 @@ function fakeJira(opts: { failOnTransition?: number } = {}) {
     // An unknown call answers 401 and echoes the auth header, as a hostile body would.
     return json(401, { message: `unexpected ${m} ${path} ${init.headers.Authorization}` });
   };
-  return { fetch, projects, issues, calls };
+  return { fetch, projects, issues, calls, roleActors };
 }
 
 function deps(fetch: Fetch): SeedDeps & { lines: string[] } {
@@ -145,6 +154,11 @@ describe('seed-load-project against a fake Jira', () => {
     expect(load?.name).toBe(loadProjectName('TRODLOAD'));
     expect(load?.properties[LOAD_PROPERTY]).toMatchObject({ tag: LOAD_TAG, sampleProjectId: SAMPLE_ID });
     expect(jira.calls.some((c) => c.path === '/rest/api/3/workflowscheme/project')).toBe(true);
+    // The runner is made project admin (Administrators: the role granting ADMINISTER_PROJECTS), once.
+    const loadId = [...jira.projects].find(([, p]) => p.key === 'TRODLOAD')?.[0] ?? '';
+    expect(jira.roleActors[loadId]).toEqual(['acc-owner']);
+    await seed(500, ENV, deps(jira.fetch));
+    expect(jira.roleActors[loadId]).toEqual(['acc-owner']);
   });
 
   it('resumes after an interruption without duplicates, finishing the interrupted case from its changelog', async () => {

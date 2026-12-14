@@ -219,17 +219,42 @@ async function freeKey(call: Call): Promise<string> {
   throw new SeedError('no free TRODLOAD key: remove old load projects with --remove');
 }
 
+async function myAccountId(call: Call): Promise<string> {
+  const me = await call('GET', '/rest/api/3/myself');
+  const id = isRecord(me.body) ? idOf(me.body.accountId) : null;
+  if (id === null) throw new SeedError('GET /rest/api/3/myself returned no account');
+  return id;
+}
+
+/**
+ * Makes the person running the seeder a project admin of the load project, as M2-04 does for the
+ * sample (ADR-0030): the lowest-ID human role the permission scheme grants ADMINISTER_PROJECTS.
+ * Without it Trodden shows the load procedure read-only (no owner, no approve, no settings).
+ */
+async function ensureAdmin(call: Call, projectId: string, accountId: string): Promise<void> {
+  const scheme = await call('GET', `/rest/api/3/project/${q(projectId)}/permissionscheme?expand=permissions`);
+  const grants = (isRecord(scheme.body) && Array.isArray(scheme.body.permissions) ? scheme.body.permissions : []).filter(isRecord).filter((g) => g.permission === 'ADMINISTER_PROJECTS');
+  const granted = new Set(grants.map((g) => (isRecord(g.holder) && g.holder.type === 'projectRole' ? idOf(g.holder.value ?? g.holder.parameter) : null)).filter((id): id is string => id !== null));
+  const details = await call('GET', `/rest/api/3/project/${q(projectId)}/roledetails?excludeConnectAddons=true`);
+  const human = (Array.isArray(details.body) ? details.body : []).filter(isRecord).filter((r) => r.type !== 'GUEST_ROLE').map((r) => idOf(r.id));
+  const roleId = human.filter((id): id is string => id !== null && granted.has(id)).sort((a, b) => Number(a) - Number(b))[0];
+  if (roleId === undefined) throw new SeedError('the load project has no project role that grants ADMINISTER_PROJECTS');
+  const path = `/rest/api/3/project/${q(projectId)}/role/${q(roleId)}`;
+  const role = await call('GET', path);
+  const actors = (isRecord(role.body) && Array.isArray(role.body.actors) ? role.body.actors : []).filter(isRecord);
+  if (!actors.some((a) => isRecord(a.actorUser) && a.actorUser.accountId === accountId)) await call('POST', path, { user: [accountId] });
+}
+
 /** The load project: the existing tagged one (resume), or a new one wired to the sample's workflow. */
 async function ensureLoadProject(call: Call, schema: SampleSchema, out: (l: string) => void): Promise<TaggedProject> {
+  const lead = await myAccountId(call);
   const existing = (await projectsByQuery(call, 'Trodden load test')).filter(isLoadProject);
   if (existing[0] !== undefined) {
+    await ensureAdmin(call, existing[0].id, lead);
     out(`resuming load project ${existing[0].key} (${existing[0].id})`);
     return existing[0];
   }
   const key = await freeKey(call);
-  const me = await call('GET', '/rest/api/3/myself');
-  const lead = isRecord(me.body) ? idOf(me.body.accountId) : null;
-  if (lead === null) throw new SeedError('GET /rest/api/3/myself returned no account');
   const created = await call('POST', '/rest/api/3/project', {
     key,
     name: loadProjectName(key),
@@ -242,6 +267,7 @@ async function ensureLoadProject(call: Call, schema: SampleSchema, out: (l: stri
   if (id === null) throw new SeedError('POST /rest/api/3/project returned no id');
   const property = { v: 1, tag: LOAD_TAG, sampleProjectId: schema.projectId, issueTypeId: schema.issueTypeId };
   await call('PUT', `/rest/api/3/project/${q(id)}/properties/${q(LOAD_PROPERTY)}`, property);
+  await ensureAdmin(call, id, lead);
   out(`created load project ${key} (${id})`);
   return { id, key, name: loadProjectName(key), properties: { [LOAD_PROPERTY]: property } };
 }
