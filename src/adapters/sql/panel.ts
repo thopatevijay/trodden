@@ -4,7 +4,9 @@ import { query, type ClientOptions } from './client';
 
 /**
  * The issue panel's two statements (M2-12; budget: at most 2 SQL statements per load).
- * 1. The work type's procedure and its newest version, in one statement (LEFT JOIN on max(n)), with
+ * 1. The work type's procedure and its newest version, in one statement (LEFT JOIN on a derived
+ *    MAX(n) table, never a correlated subquery in the ON clause: Forge SQL rejects that with
+ *    ER_UNKNOWN_ERROR, BL-01 7691606098), with
  *    the version's open drift alerts counted by a subquery (M3-04: "Drift open on vN").
  * 2. The latest `agent_read` audit row for the issue. The row contract M2-09/M2-11 write:
  *    `kind = 'agent_read'`, `version_n`, `actor_account_id`, `created_at`, and
@@ -12,7 +14,7 @@ import { query, type ClientOptions } from './client';
  */
 export const PANEL_SQL = {
   procedure:
-    'SELECT p.id, p.retired_at, v.n, v.steps_json, v.approved_at, (SELECT COUNT(*) FROM drift_alert a WHERE a.procedure_id = p.id AND a.version_n = v.n AND NOT EXISTS (SELECT 1 FROM drift_alert_resolution r WHERE r.alert_id = a.id)) AS drift_open FROM work_procedure p LEFT JOIN version v ON v.procedure_id = p.id AND v.n = (SELECT MAX(n) FROM version WHERE procedure_id = p.id) WHERE p.project_id = ? AND p.issue_type_id = ?',
+    'SELECT p.id, p.retired_at, v.n, v.steps_json, v.approved_at, (SELECT COUNT(*) FROM drift_alert a WHERE a.procedure_id = p.id AND a.version_n = v.n AND NOT EXISTS (SELECT 1 FROM drift_alert_resolution r WHERE r.alert_id = a.id)) AS drift_open FROM work_procedure p LEFT JOIN (SELECT procedure_id, MAX(n) AS max_n FROM version GROUP BY procedure_id) m ON m.procedure_id = p.id LEFT JOIN version v ON v.procedure_id = m.procedure_id AND v.n = m.max_n WHERE p.project_id = ? AND p.issue_type_id = ?',
   latestRead:
     "SELECT procedure_id, version_n, actor_account_id, created_at, data_json FROM audit WHERE kind = 'agent_read' AND data_json->>'$.issueId' = ? ORDER BY created_at DESC LIMIT 1",
 } as const;
