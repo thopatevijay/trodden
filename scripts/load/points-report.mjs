@@ -1,4 +1,5 @@
 // DEV ONLY (M3-11): points per flow, SLO timings and scaling arithmetic from `forge logs` output.
+// Capture with `forge logs -e development --since 1h -n 2000`: without -n the CLI returns only 20 lines.
 //
 //   node scripts/load/points-report.mjs "$TMPDIR/m3-11-logs.txt" --out docs/evidence/points-load-test.json \
 //        [--app-version <v>] [--label <flow>=<runId>]… [--checks-per-day N]
