@@ -21,7 +21,7 @@ export function SuggestionsToggle({ on, canChange, saving, saveError, onChange }
   return (
     <div className="suggestions-setting">
       <div className="suggestions-setting-row">
-        <label htmlFor={id}>{t('suggestions.setting.label')}</label>
+        <label className="suggestions-setting-label" htmlFor={id}>{t('suggestions.setting.label')}</label>
         <Toggle id={id} size="large" isChecked={on} isDisabled={!canChange || saving} onChange={() => onChange(!on)} descriptionId={helpId} />
       </div>
       <div id={helpId}>

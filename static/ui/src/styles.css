@@ -517,4 +517,4 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .suggestions-setting { margin: 0 0 var(--ds-space-200, 16px); max-width: 760px; }
 .suggestions-setting p { margin: 0 0 var(--ds-space-050, 4px); }
 .suggestions-setting-row { display: flex; align-items: center; gap: var(--ds-space-200, 16px); min-height: 44px; }
-.suggestions-setting-row label { padding: var(--ds-space-150, 12px) 0; }
+.suggestions-setting-label { padding: var(--ds-space-150, 12px) 0; }

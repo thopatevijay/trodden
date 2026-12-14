@@ -178,6 +178,7 @@ describe('Suggested from comments: items', () => {
     await flush();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: t('accept.acceptAria', { item: READY.items[0]?.label ?? '' }) }).disabled).toBe(true);
     expect(screen.getByRole<HTMLButtonElement>('button', { name: t('accept.acceptAria', { item: READY.items[1]?.label ?? '' }) }).disabled).toBe(false);
+    expect(screen.getByText(t('accept.saving'))).toBeTruthy();
     await expectAccessible(container);
   });
 

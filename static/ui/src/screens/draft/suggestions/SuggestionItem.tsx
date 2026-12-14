@@ -45,11 +45,11 @@ function Controls({ item, state, onDecide }: Pick<SuggestionItemProps, 'item' | 
   }
   return (
     <div className="accept-group" role="group" aria-label={item.label}>
-      <button type="button" className="button" disabled={busy} aria-busy={state.saving === 'accept'} aria-label={t('accept.acceptAria', { item: item.label })} onClick={() => onDecide('accept')}>
-        {state.saving === 'accept' ? t('accept.saving') : t('accept.accept')}
+      <button type="button" className={`button${state.saving === 'accept' ? ' is-loading' : ''}`} disabled={busy} aria-busy={state.saving === 'accept'} aria-label={t('accept.acceptAria', { item: item.label })} onClick={() => onDecide('accept')}>
+        {t('accept.accept')}
       </button>
-      <button type="button" className="button button-subtle" disabled={busy} aria-busy={state.saving === 'reject'} aria-label={t('accept.dismissAria', { item: item.label })} onClick={() => onDecide('reject')}>
-        {state.saving === 'reject' ? t('accept.saving') : t('accept.dismiss')}
+      <button type="button" className={`button button-subtle${state.saving === 'reject' ? ' is-loading' : ''}`} disabled={busy} aria-busy={state.saving === 'reject'} aria-label={t('accept.dismissAria', { item: item.label })} onClick={() => onDecide('reject')}>
+        {t('accept.dismiss')}
       </button>
     </div>
   );
@@ -75,6 +75,7 @@ export function SuggestionItem({ item, sampled, canDecide, state, onDecide }: Su
       <Sources item={item} />
       {canDecide && <Controls item={item} state={state} onDecide={onDecide} />}
       <div aria-live="polite">
+        {state.saving !== null && <p className="muted">{t('accept.saving')}</p>}
         {state.error !== null && (
           <p className="error-text">
             {t(state.error)}{' '}
