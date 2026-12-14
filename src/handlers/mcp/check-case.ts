@@ -51,5 +51,5 @@ export function runCheckCase(payload: unknown, context: unknown, deps: ActionDep
   return runTool(() => checkCase(payload, principalOf(context), deps), { surface: 'mcp', tool: TOOL, versionOf: (r) => (r.status === 'ok' ? r.case.versionN : undefined) }, deps);
 }
 
-/** The Forge function (`manifest.yml`: function `check-case`). */
+/** The Forge function (`manifest.yml`: function `check-case-fn`). */
 export const handler = (payload: unknown, context: unknown): Promise<CaseResult> => runCheckCase(payload, context, forgeActionDeps());

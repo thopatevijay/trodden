@@ -99,5 +99,5 @@ export function runListProcedures(payload: unknown, context: unknown, deps: Acti
   return runTool(() => listProcedures(payload, principalOf(context), deps), { surface: 'mcp', tool: TOOL, versionOf: () => undefined }, deps);
 }
 
-/** The Forge function (`manifest.yml`: function `list-procedures`). */
+/** The Forge function (`manifest.yml`: function `list-procedures-fn`). */
 export const handler = (payload: unknown, context: unknown): Promise<ListResult> => runListProcedures(payload, context, forgeActionDeps());
