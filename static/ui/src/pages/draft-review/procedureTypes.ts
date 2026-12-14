@@ -62,8 +62,18 @@ export interface ApprovePreview {
 
 export type ApproveOutcome = { ok: true; n: number } | { ok: false; error: 'STALE_DRAFT'; current: number } | BadRequest;
 
+/** The Teamwork Graph status of the current version (M3-06, ADR-0025 amended). */
+export type TwgReason = 'anyone' | 'issue_security' | 'role_on_issue' | 'unknown_holder' | 'too_many_users';
+export type TwgView = { status: 'pending' | 'done' | 'not_connected' | 'failed' | 'retired' } | { status: 'unpublishable'; reason: TwgReason };
+export type TwgRetry = { ok: true; twg: TwgView };
+/** Calls `twg.retry` and resolves to the new status, or null on failure. */
+export type RetryTwg = () => Promise<TwgView | null>;
+
 export interface VersionsView {
-  versions: { n: number; approvedAt: number; fromCases: number; approver: ActorDisplay; current: boolean }[];
+  /** `twg` is set on the current version only (M3-06); older servers omit it. */
+  versions: { n: number; approvedAt: number; fromCases: number; approver: ActorDisplay; current: boolean; twg?: TwgView | null }[];
+  /** The viewer may press Retry publishing (the owner or a project admin). */
+  canRetry?: boolean;
   diff: { from: number; to: number; rows: DiffView[] } | null;
 }
 

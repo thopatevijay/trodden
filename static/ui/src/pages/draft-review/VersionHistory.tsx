@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
 import { isNotFound, type Api } from '../../api';
 import { t, type MessageKey } from '../../i18n/t';
+import { TwgChip, TwgStatus, type RetryTwg } from '../../screens/procedure/history/TwgStatus';
 import { actorText } from './dialog';
-import type { DiffKind, DiffView, SideView, VersionsView } from './procedureTypes';
+import type { DiffKind, DiffView, SideView, TwgView, VersionsView } from './procedureTypes';
 
 /**
  * Version history (docs/design/screens/history.md, the M2-08 part): every approved version, newest
  * first, with its approver as a role (names only with "Show names"), the date in the viewer's time
- * zone and its case count; and the diff between two versions. Agent reads and Teamwork Graph status
- * come with M3-05 and M3-06.
+ * zone and its case count; and the diff between two versions. The current version carries its
+ * Teamwork Graph status, with Retry for the owner or a project admin (M3-06). Agent reads: M3-05.
  */
 const KIND: Readonly<Record<DiffKind, MessageKey>> = {
   added: 'diff.added',
@@ -76,7 +77,7 @@ function useVersions(api: Api, procedureId: string, compare: { from: number; to:
   return { load, retry: () => (setLoad({ kind: 'loading' }), setTick((n) => n + 1)) };
 }
 
-function Detail({ data, timeZone, locale, onCompare }: { data: VersionsView; timeZone?: string; locale: string; onCompare: (c: { from: number; to: number }) => void }) {
+function Detail({ data, timeZone, locale, onCompare, onRetry }: { data: VersionsView; timeZone?: string; locale: string; onCompare: (c: { from: number; to: number }) => void; onRetry?: RetryTwg }) {
   const to = data.diff?.to ?? data.versions[0]?.n ?? 1;
   const v = data.versions.find((x) => x.n === to);
   if (v === undefined) return null;
@@ -89,6 +90,7 @@ function Detail({ data, timeZone, locale, onCompare }: { data: VersionsView; tim
       <h2 id="history-detail-title">{t('history.version.label', { version: v.n })}</h2>
       <p>{t('history.detail.approved', { role: actorText(v.approver), date, time })}</p>
       <p>{t('history.detail.fromCases', { count: v.fromCases })}</p>
+      {v.twg != null && <TwgStatus key={`${v.n}:${v.twg.status}`} twg={v.twg} canRetry={data.canRetry === true} {...(onRetry === undefined ? {} : { onRetry })} />}
       {data.diff === null ? (
         <p className="muted">{t('history.onlyV1')}</p>
       ) : (
@@ -115,6 +117,19 @@ function Detail({ data, timeZone, locale, onCompare }: { data: VersionsView; tim
 export function VersionHistory({ api, procedureId, workType, retired, canReview = false, onBack, onHome, timeZone, locale = navigator.language }: { api: Api; procedureId: string; workType: string; retired: boolean; canReview?: boolean; onBack: () => void; onHome?: () => void; timeZone?: string; locale?: string }) {
   const [compare, setCompare] = useState<{ from: number; to: number } | null>(null);
   const { load, retry } = useVersions(api, procedureId, compare);
+  // After Retry, the current version shows the status the server answered until the next load.
+  const [twgNow, setTwgNow] = useState<TwgView | null>(null);
+  useEffect(() => setTwgNow(null), [load]);
+  const twgRetry = api.twgRetry?.bind(api);
+  const retryTwg =
+    twgRetry === undefined
+      ? undefined
+      : () =>
+          twgRetry(procedureId).then((r): TwgView | null => {
+            const next = isNotFound(r) ? null : r.twg;
+            if (next !== null) setTwgNow(next);
+            return next;
+          });
   let body;
   if (load.kind === 'loading') {
     body = (
@@ -140,6 +155,7 @@ export function VersionHistory({ api, procedureId, workType, retired, canReview 
       </div>
     );
   } else {
+    const data: VersionsView = twgNow === null ? load.data : { ...load.data, versions: load.data.versions.map((v) => (v.twg == null ? v : { ...v, twg: twgNow })) };
     const selected = load.data.diff?.to ?? load.data.versions[0]?.n;
     const select = (n: number): void => {
       const prev = load.data.versions.find((x) => n > x.n);
@@ -150,18 +166,19 @@ export function VersionHistory({ api, procedureId, workType, retired, canReview 
         <nav aria-labelledby="history-versions">
           <h2 id="history-versions" className="section-title">{t('history.versions')}</h2>
           <ol className="history-list">
-            {load.data.versions.map((v) => (
+            {data.versions.map((v) => (
               <li key={v.n}>
                 <button type="button" className={`history-item${v.n === selected ? ' history-item-selected' : ''}`} aria-current={v.n === selected ? 'true' : undefined} onClick={() => select(v.n)}>
                   <span className="history-pill">{t('history.version.label', { version: v.n })}{v.current && <span className="badge badge-success">{t('history.current')}</span>}</span>
                   <span>{t('history.version.approver', { role: actorText(v.approver) })}</span>
                   <span className="muted">{t('history.version.fromCases', { count: v.fromCases })}</span>
+                  {v.twg != null && <TwgChip twg={v.twg} short />}
                 </button>
               </li>
             ))}
           </ol>
         </nav>
-        <Detail data={load.data} locale={locale} onCompare={setCompare} {...(timeZone === undefined ? {} : { timeZone })} />
+        <Detail data={data} locale={locale} onCompare={setCompare} {...(timeZone === undefined ? {} : { timeZone })} {...(retryTwg === undefined ? {} : { onRetry: retryTwg })} />
       </div>
     );
   }
