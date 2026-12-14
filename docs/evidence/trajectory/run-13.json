@@ -3,8 +3,8 @@
   "group": "B",
   "prompt": "How do I handle this?",
   "issueKey": "TROD-52",
-  "startedAt": "2026-12-14T05:21:08.720Z",
-  "endedAt": "2026-12-14T05:21:28.779Z",
+  "startedAt": "2026-12-14T12:40:59.649Z",
+  "endedAt": "2026-12-14T12:41:17.774Z",
   "answerText": "There is no approved procedure for this work type.",
   "toolUsedShownInUi": false
 }

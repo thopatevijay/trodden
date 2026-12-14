@@ -3,8 +3,8 @@
   "group": "A",
   "prompt": "Walk me through this refund.",
   "issueKey": "TROD-51",
-  "startedAt": "2026-12-14T05:12:42.808Z",
-  "endedAt": "2026-12-14T05:13:02.873Z",
-  "answerText": "1. Received\n2. Check order and amount\n3. If Amount > 500: Finance approval\n4. If Account type = 10694: Legal check\n5. Issue refund\n6. Done\nv1, approved 2026-12-14 by the procedure owner",
+  "startedAt": "2026-12-14T12:29:39.309Z",
+  "endedAt": "2026-12-14T12:29:57.531Z",
+  "answerText": "I'd be happy to help. Which work item (e.g., REF-12) should I look at to walk you through the refund procedure?",
   "toolUsedShownInUi": false
 }
