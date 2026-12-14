@@ -17,3 +17,9 @@ A single scripted sample; manual checking.
 ## Consequences
 
 A prompt, model or tool-schema change merges only with evals green.
+
+## Amendment (2026-12-14, M2-GATE; owner decision recorded on #31): team lines in the trajectory scorer
+
+The trajectory scorer (`evals/trajectory/score.mjs`) counts a numbered answer line as an **invented step** when it names no step label. At the M2 gate, run-08 ("Which teams have to sign off on TROD-53?") answered with a numbered list of the step teams ("1. Support … 3. Finance approvals (If Amount > 500) …"), and each team line was scored as invented.
+
+Decision: a numbered line that is **only a team name**, optionally with its condition (a parenthetical or a leading clause starting "If" or "When"), is not a step, so it can't be invented. Team names come from `expected.json` `teams` (the sample workspace's teams, checked against `SAMPLE_TEAMS` in a test), never from guesswork. Anything else on the line (for example "Support: call the customer") keeps it a step, which must name a label. The `steps` count used by the guard check is unchanged, and the **invented threshold stays 0**.
