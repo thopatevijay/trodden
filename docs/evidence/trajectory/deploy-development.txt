@@ -1,0 +1,14 @@
+Deploying your app to the development environment.
+Press Ctrl+C to cancel.
+Running forge lint...
+1 issue found. Run forge lint to review the warnings.
+Deploying Trodden to development...
+ℹ Packaging app files
+ℹ Uploading app
+ℹ Validating manifest
+ℹ Deploying to environment
+✔ Deployed
+Deployed Trodden to the development environment.
+ℹ The version of your app [11.24.0] that was just deployed to [development] is eligible for the Runs on Atlassian program.
+To know more about Runs on Atlassian, go to https://go.atlassian.com/runs-on-atlassian.
+Run forge storage entities indexes list -e development to check the status of the indexes.
