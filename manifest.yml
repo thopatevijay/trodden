@@ -58,6 +58,11 @@ modules:
     # get-approved-procedure action (ADR-0009, M2-09): resolved as the calling user; p95 target 2 s.
     - key: get-procedure
       handler: handlers/action/get-approved-procedure.handler
+    # MCP tools (ADR-0009, M2-11): read-only, as the calling user, on M2-09's core.
+    - key: list-procedures-fn
+      handler: handlers/mcp/list-procedures.handler
+    - key: check-case-fn
+      handler: handlers/mcp/check-case.handler
   # Migrations on install and upgrade (ADR-0023). Forge sends upgraded:app for major versions only;
   # ensureMigrated covers every other path lazily.
   trigger:
@@ -128,6 +133,35 @@ modules:
           type: string
           required: false
           description: The ID of the work type, only with a project key.
+    # M2-11: two more read-only actions, exposed only through rovo:mcp below.
+    - key: list-procedures
+      name: List procedures
+      function: list-procedures-fn
+      actionVerb: GET
+      description: >-
+        Lists the Jira procedures you can see: work type, project, current
+        approved version (or none) and owner. Read-only. Use it to find the
+        projectKey and issueTypeId for get-approved-procedure.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Only list procedures in this Jira project, for example REF.
+    - key: check-case
+      name: Check a work item
+      function: check-case-fn
+      actionVerb: GET
+      description: >-
+        Replays one Jira work item's status history against its approved
+        procedure: completed steps, the current and next step, and steps not
+        done yet. Read-only; never changes the work item.
+      inputs:
+        issueKey:
+          title: Work item key
+          type: string
+          required: true
+          description: The key of the Jira work item, for example REF-12.
   # M2-10 (ADR-0009, ADR-0013): the skill and the read-only agent; the action above is their only tool.
   rovo:skill:
     - key: approved-procedure
@@ -149,6 +183,15 @@ modules:
         - get-approved-procedure
       skills:
         - approved-procedure
+  # rovo:mcp (ADR-0009, M2-11): one module per app; tools are action keys. A site admin must turn on
+  # "Expose tools" for each installation before an MCP client can connect (BL-01 7654904778).
+  rovo:mcp:
+    - key: trodden-mcp
+      name: Trodden
+      tools:
+        - list-procedures
+        - get-approved-procedure
+        - check-case
   jira:projectPage:
     - key: trodden-project-page
       title: Trodden

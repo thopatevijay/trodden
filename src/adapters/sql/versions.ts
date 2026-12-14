@@ -27,6 +27,14 @@ export const SQL = {
   procedureById: 'SELECT id, project_id, issue_type_id, owner_account_id, retired_at FROM work_procedure WHERE id = ?',
   setOwner: 'UPDATE work_procedure SET owner_account_id = ? WHERE id = ?',
   retire: 'UPDATE work_procedure SET retired_at = ? WHERE id = ?',
+  /**
+   * Every procedure with its newest version, if any (M2-11 list-procedures); `?` filters to one project.
+   * A derived MAX(n) table, not a correlated subquery in the ON clause: Forge SQL answered that with
+   * ER_UNKNOWN_ERROR on the dev site (11.41.0).
+   */
+  procedures: 'SELECT p.id, p.project_id, p.issue_type_id, p.owner_account_id, p.retired_at, v.n, v.approved_at FROM work_procedure p LEFT JOIN (SELECT procedure_id, MAX(n) AS max_n FROM version GROUP BY procedure_id) m ON m.procedure_id = p.id LEFT JOIN version v ON v.procedure_id = m.procedure_id AND v.n = m.max_n ORDER BY p.project_id, p.issue_type_id LIMIT 200',
+  proceduresInProject:
+    'SELECT p.id, p.project_id, p.issue_type_id, p.owner_account_id, p.retired_at, v.n, v.approved_at FROM work_procedure p LEFT JOIN (SELECT procedure_id, MAX(n) AS max_n FROM version GROUP BY procedure_id) m ON m.procedure_id = p.id LEFT JOIN version v ON v.procedure_id = m.procedure_id AND v.n = m.max_n WHERE p.project_id = ? ORDER BY p.issue_type_id LIMIT 200',
   /** Work types in a project with a current version: one approved after any retirement (same rule as getCurrent). */
   currentTypes:
     'SELECT DISTINCT p.issue_type_id FROM work_procedure p JOIN version v ON v.procedure_id = p.id WHERE p.project_id = ? AND (p.retired_at IS NULL OR v.approved_at > p.retired_at)',
@@ -172,4 +180,25 @@ export async function procedureById(id: ProcedureId, client: ClientOptions = {})
   const [r] = await query<{ id: string; project_id: unknown; issue_type_id: unknown; owner_account_id: string | null; retired_at: unknown }>(SQL.procedureById, [id], client);
   if (r === undefined) return null;
   return { id: r.id as ProcedureId, projectId: String(r.project_id), issueTypeId: String(r.issue_type_id), ownerAccountId: r.owner_account_id, retiredAt: r.retired_at === null || r.retired_at === undefined ? null : Number(r.retired_at) };
+}
+
+export interface ListedProcedureRow {
+  readonly procedureId: ProcedureId;
+  readonly projectId: ProjectId;
+  readonly issueTypeId: string;
+  readonly ownerAccountId: string | null;
+  /** The current version (same rule as `getCurrent`), or null: none approved, or retired after it. */
+  readonly currentN: number | null;
+}
+
+/** Procedures (at most 200), each with its current version: one statement, the caller filters by Browse. */
+export async function listProcedures(projectId: ProjectId | null, client: ClientOptions = {}): Promise<ListedProcedureRow[]> {
+  type Row = { id: string; project_id: unknown; issue_type_id: unknown; owner_account_id: string | null; retired_at: unknown; n: unknown; approved_at: unknown };
+  const rows = projectId === null ? await query<Row>(SQL.procedures, [], client) : await query<Row>(SQL.proceduresInProject, [projectId], client);
+  return rows.map((r) => {
+    const retiredAt = r.retired_at === null || r.retired_at === undefined ? null : Number(r.retired_at);
+    const hasVersion = r.n !== null && r.n !== undefined;
+    const current = hasVersion && (retiredAt === null || retiredAt < Number(r.approved_at)) ? Number(r.n) : null;
+    return { procedureId: r.id as ProcedureId, projectId: String(r.project_id) as ProjectId, issueTypeId: String(r.issue_type_id), ownerAccountId: r.owner_account_id, currentN: current };
+  });
 }

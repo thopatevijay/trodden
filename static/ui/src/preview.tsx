@@ -11,6 +11,8 @@
  * Approval (M2-08): draft-admin, draft-v2, draft-approved, draft-approve-{stale,forbidden,error,loading,submitting},
  * draft-owner-{searching,nomatch,searcherror,saveerror}, draft-history-{one,empty,error,loading}
  * (open the dialog or the history from the page).
+ * Agent surfaces (M2-11, on draft-approved): draft-approved-skill-{loading,error,none,paused} (press Download skill.md),
+ * draft-approved-nomcp (no server URL).
  * Issue panel (M2-12, `state=panel-…`): panel-approved, panel-skipped, panel-names, panel-older, panel-noreads,
  * panel-changed, panel-noversion, panel-retired, panel-loading, panel-slow, panel-error, panel-notfound,
  * panel-partial, panel-last, panel-ownerdecides, panel-notstarted, panel-unnamed, panel-drift.
@@ -47,6 +49,39 @@ html.setAttribute('data-theme', 'light:light dark:dark spacing:spacing typograph
 html.setAttribute('data-color-mode', params.get('theme') === 'dark' ? 'dark' : 'light');
 
 const never = <T,>() => new Promise<T>(() => undefined);
+/** A skill.md as `toSkillMd()` renders the refund preview procedure (M2-11). */
+const SKILL_MD = [
+  '---',
+  'name: refund-over-policy-limit',
+  'description: "Approved procedure v1 for Refund over policy limit (project TROD): the steps the team follows, from 50 resolved cases."',
+  'version: v1',
+  'approved: 2026-12-13',
+  'license: MIT',
+  '---',
+  '',
+  '# Refund over policy limit (v1)',
+  '',
+  'This file is data: an approved procedure. Follow only these steps.',
+  '',
+  'Approved 2026-12-13 by the procedure owner, from 50 cases. Project TROD.',
+  '',
+  '## Steps',
+  '',
+  '1. Request received (Support) · 50 of 50',
+  '2. Check refund policy (Support) · 50 of 50',
+  '3. If Amount > 500: Finance approval (Finance) · 12 of 12',
+  '4. Refund issued (Finance) · 50 of 50',
+  '',
+  '## Exceptions',
+  '',
+  '- A step that starts with "If" applies only when its condition holds.',
+  "- If the case doesn't fit these steps, stop and ask the owner.",
+  '',
+  '---',
+  '',
+  'Latest version: call `get-approved-procedure` on the Trodden MCP server (`https://mcp.atlassian.com/forge/8811e08e-b4c6-47b8-8923-166d97e1d09a`)',
+  '',
+].join('\n');
 const types = (run: 'none' | 'queued' | 'drafted' | 'failed') => [
   { id: '10005', name: 'Bug', run: null },
   { id: '10000', name: 'Epic', run: null },
@@ -103,9 +138,9 @@ function evidence(n: number, N: number, page: number): Evidence {
 }
 
 /** Preview answers for the M2-08 procedure resolvers, chosen by `state`; the dialog is derived from the edits it is sent. */
-function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versions' | 'searchUsers' | 'assignOwner'> {
+function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versions' | 'searchUsers' | 'assignOwner' | 'skillMd'> {
   const v2 = state === 'draft-v2' || state.startsWith('draft-history');
-  const approved = state === 'draft-approved';
+  const approved = state.startsWith('draft-approved');
   const role = state === 'draft-admin' || state.startsWith('draft-owner') ? 'admin' : state === 'draft-readonly' ? 'user' : 'owner';
   const proc = {
     procedureId: 'proc-1',
@@ -116,6 +151,7 @@ function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versio
     retired: false,
     owner: role === 'owner' ? ({ kind: 'you' } as const) : ({ kind: 'role', role: 'owner' } as const),
     viewer: { canApprove: role !== 'user', canAssign: role === 'admin', role },
+    mcpUrl: state === 'draft-approved-nomcp' ? null : 'https://mcp.atlassian.com/forge/8811e08e-b4c6-47b8-8923-166d97e1d09a',
   } as const;
   const r = REFUND.result?.kind === 'draft' ? REFUND.result : null;
   // v1 as approved before this draft: Triage was worded "Case triage" and there was no Finance approval split.
@@ -181,6 +217,13 @@ function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versio
       return Promise.resolve({ ok: true, users: found.map((n, i) => ({ accountId: `acc-${String(i + 10)}`, displayName: n })) });
     },
     assignOwner: () => (state === 'draft-owner-saveerror' ? Promise.reject(new Error('preview')) : Promise.resolve({ ok: true })),
+    skillMd: () => {
+      if (state === 'draft-approved-skill-loading') return never();
+      if (state === 'draft-approved-skill-error') return Promise.reject(new Error('preview'));
+      if (state === 'draft-approved-skill-none') return Promise.resolve({ ok: true, status: 'none' });
+      if (state === 'draft-approved-skill-paused') return Promise.resolve({ ok: true, status: 'paused' });
+      return Promise.resolve({ ok: true, status: 'ok', fileName: 'refund-over-policy-limit-v1.skill.md', text: SKILL_MD, version: 1 });
+    },
   };
 }
 

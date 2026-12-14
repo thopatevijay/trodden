@@ -57,6 +57,8 @@ const ALLOWED = {
   // Agent reads (M2-09): `evt` is the key M2-10's trajectory scorer reads; the surface is an enum (versionN above).
   evt: token,
   surface: token,
+  // MCP tools (M2-11): the action key of the tool called.
+  tool: token,
   ms: count,
   cases: count,
   steps: count,
