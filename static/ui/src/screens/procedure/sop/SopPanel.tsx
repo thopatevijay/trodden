@@ -64,7 +64,7 @@ function ReplaceConfirm({ onReplace, onCancel }: { onReplace: () => void; onCanc
   useEffect(() => heading.current?.focus(), []);
   return (
     <div className="message message-warning confirm" role="alertdialog" aria-labelledby="sop-replace-title" aria-describedby="sop-replace-body" onKeyDown={(e) => trapKeys(e, onCancel)}>
-      <h4 id="sop-replace-title" ref={heading} tabIndex={-1}>{t('sop.replace.confirmTitle')}</h4>
+      <h3 id="sop-replace-title" className="sop-h3" ref={heading} tabIndex={-1}>{t('sop.replace.confirmTitle')}</h3>
       <p id="sop-replace-body">{t('sop.replace.confirmBody')}</p>
       <p className="actions">
         <button type="button" className="button button-primary" onClick={onReplace}>{t('sop.replace.confirmAction')}</button>

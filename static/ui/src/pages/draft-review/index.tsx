@@ -231,9 +231,9 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
             <button type="button" role="tab" id="draft-tab-sop" aria-controls="draft-panel-sop" aria-selected={tab === 'sop'} tabIndex={tab === 'sop' ? 0 : -1} className="draft-tab" onClick={() => setTab('sop')} onKeyDown={(e) => (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && (setTab('procedure'), document.getElementById('draft-tab-procedure')?.focus())}>{gapCount === null ? t('draft.tab.sop') : t('draft.tab.sopCount', { count: gapCount })}</button>
           </div>
           <div id="draft-panel-procedure" role="tabpanel" aria-labelledby="draft-tab-procedure" className={`draft-main${tab === 'sop' ? ' tab-hidden' : ''}`}>{body}</div>
-          <aside id="draft-panel-sop" role="tabpanel" aria-labelledby="draft-tab-sop" className={`sop-rail${tab === 'procedure' ? ' tab-hidden' : ''}`}>
+          <section id="draft-panel-sop" role="tabpanel" aria-labelledby="draft-tab-sop" className={`sop-rail${tab === 'procedure' ? ' tab-hidden' : ''}`}>
             <SopPanel api={api} sop={sop.sopApi} procedureId={sop.procedureId} runId={runId} isSample={sop.isSample} onGapCount={setGapCount} />
-          </aside>
+          </section>
         </div>
       )}
       {canEdit && draft !== null && proc !== null && <ApproveBar next={proc.baseN + 1} changes={count} pending={sugg.pending} onApprove={() => setDialog(true)} />}
