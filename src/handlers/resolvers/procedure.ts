@@ -11,6 +11,7 @@ import { consoleSink, log, type LogSink } from '../../adapters/log';
 import { appendAudit, type AuditDeps } from '../../adapters/sql/audit';
 import type { ClientOptions } from '../../adapters/sql/client';
 import { sqlRunStore, type RunStore } from '../../adapters/sql/runs';
+import { latestVersionRef, markPending } from '../../adapters/sql/twg';
 import { approveVersion, clearRetirement, findProcedure, getCurrent, listVersions, maxVersion, retireProcedure, setOwner, STALE_DRAFT, typesWithCurrentVersion, type ProcedureRow, type VersionRow } from '../../adapters/sql/versions';
 import { approvalKey, minuteBucket, ownerKey, retireKey } from '../../domain/audit';
 import type { Draft } from '../../domain/draft';
@@ -18,11 +19,13 @@ import { parseAccountId, parseIssueTypeId, parseProcedureId, parseStatusId, type
 import { END, START } from '../../domain/mining/types';
 import { diff, type DiffRow, type StepSide } from '../../domain/procedure/diff';
 import { buildVersionSteps, parseEdits, type EditError, type VersionSteps } from '../../domain/procedure/version';
+import { viewOf, type TwgView } from '../../domain/delivery/status';
 import { displayActor, type ActorDisplay, type DisplaySettings } from '../../domain/privacy/display';
 import { orderSteps, skillMdFileName, toSkillMd } from '../../domain/render/procedure';
 import { isCompound, toPlain } from '../../domain/rules/condition';
 import { forgeActionDeps, resolveType, servedProcedure, type ActionDeps } from '../action/get-approved-procedure';
 import type { MiningAggregates, RunResultV2 } from '../consumers/pipeline';
+import { pushPublications } from '../consumers/twg-publish';
 import type { ContextIds, ResolverRequest } from '../context';
 import { notFound, userPermissions, type NotFound, type Permissions } from '../guard';
 import { field } from './projectPage';
@@ -52,6 +55,8 @@ export interface ProcedureDeps {
   readonly newId?: () => string;
   /** This app's rovo:mcp server URL (M2-11); absent or null → the MCP panel says it is unavailable. */
   readonly mcpUrl?: () => string | null;
+  /** Enqueues Teamwork Graph publications, `{ versionId }` only (M3-06). Absent → not enqueued. */
+  readonly publish?: (versionIds: readonly string[]) => Promise<void>;
 }
 
 export function forgeProcedureDeps(): ProcedureDeps {
@@ -65,6 +70,7 @@ export function forgeProcedureDeps(): ProcedureDeps {
     propertyJira: forgeAdminTransport('app'),
     now: Date.now,
     mcpUrl: mcpServerUrl,
+    publish: (ids) => pushPublications(ids),
   };
 }
 
@@ -222,7 +228,24 @@ export async function approve(req: ResolverRequest, ctx: ContextIds, deps: Proce
   await appendAudit({ kind: 'approval', idemKey: approvalKey(p.id, res.n), actorAccountId: ctx.accountId, procedureId: p.id, versionN: res.n, data: { runId: v.steps.runId, baseN, fromCases: v.steps.N, role: roles.isOwner ? 'owner' : 'admin' } }, { ...deps.client, ...deps.audit });
   await clearRetirement(p.id, at, deps.client).catch(() => undefined);
   await syncDisplayCondition(p, deps);
+  await enqueuePublication(p, 'approve', deps);
   return { ok: true, n: res.n };
+}
+
+/**
+ * VersionApproved / ProcedureRetired for Teamwork Graph (M3-06): enqueues the newest version's ID; the
+ * consumer publishes, or deletes for a retired procedure. Best effort: a failure is logged with a
+ * code and the hourly sweep catches it.
+ */
+async function enqueuePublication(p: ProcedureRow, cause: 'approve' | 'retire' | 'retry', deps: ProcedureDeps): Promise<void> {
+  if (deps.publish === undefined) return;
+  try {
+    const latest = await latestVersionRef(p.id, deps.client);
+    if (latest !== null) await deps.publish([latest.id]);
+  } catch (err: unknown) {
+    const code = typeof err === 'object' && err !== null && 'code' in err && typeof err.code === 'string' ? err.code : 'unknown';
+    log('warn', 'twg_enqueue', { procedureId: p.id, cause, outcome: 'failed', code }, deps.log ?? consoleSink);
+  }
 }
 
 /**
@@ -265,7 +288,29 @@ export async function retire(req: ResolverRequest, ctx: ContextIds, deps: Proced
   await retireProcedure(p.id, at, deps.client);
   await appendAudit({ kind: 'retire', idemKey: retireKey(p.id, minuteBucket(at)), actorAccountId: ctx.accountId, procedureId: p.id, data: { role: roles.isOwner ? 'owner' : 'admin' } }, { ...deps.client, ...deps.audit });
   await syncDisplayCondition(p, deps);
+  await enqueuePublication(p, 'retire', deps);
   return { ok: true };
+}
+
+export type RetryOutcome = { readonly ok: true; readonly twg: TwgView };
+
+/**
+ * `twg.retry` (M3-06): the owner or a project admin asks to publish the current version again. The
+ * status goes back to pending (unless it is published) and `{ versionId }` is enqueued. IDs come from
+ * the context; the payload names only the procedure, found inside the context project.
+ */
+export async function retryPublication(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps): Promise<RetryOutcome | NotFound> {
+  const p = await byProcedureId(req, ctx, deps);
+  if (p === null || ctx.accountId === null) return notFound();
+  const roles = await rolesOf(p, ctx, deps);
+  if (!roles.isOwner && !roles.isAdmin) return notFound();
+  const current = await getCurrent(p.id, deps.client);
+  const latest = await latestVersionRef(p.id, deps.client);
+  if (current === null || latest === null || latest.n !== current.n) return notFound();
+  if (latest.status.kind === 'done') return { ok: true, twg: viewOf(latest.status) };
+  await markPending(latest.id, deps.client);
+  await enqueuePublication(p, 'retry', deps);
+  return { ok: true, twg: { status: 'pending' } };
 }
 
 export async function searchUsers(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps) {
@@ -325,7 +370,10 @@ function diffView(r: DiffRow, names: Names): DiffView {
 }
 
 export interface VersionsView {
-  readonly versions: readonly { readonly n: number; readonly approvedAt: number; readonly fromCases: number; readonly approver: ActorDisplay; readonly current: boolean }[];
+  /** `twg` is the Teamwork Graph status, on the current version only: the one that is published. */
+  readonly versions: readonly { readonly n: number; readonly approvedAt: number; readonly fromCases: number; readonly approver: ActorDisplay; readonly current: boolean; readonly twg: TwgView | null }[];
+  /** The viewer may press Retry (the owner or a project admin). */
+  readonly canRetry: boolean;
   readonly diff: { readonly from: number; readonly to: number; readonly rows: readonly DiffView[] } | null;
 }
 
@@ -336,14 +384,16 @@ function pick(list: readonly VersionRow[], n: unknown): VersionRow | undefined {
 export async function versions(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps): Promise<VersionsView | NotFound> {
   const p = await byProcedureId(req, ctx, deps);
   if (p === null) return notFound();
-  const [list, current] = await Promise.all([listVersions(p.id, deps.client), getCurrent(p.id, deps.client)]);
+  const [list, current, latest, roles] = await Promise.all([listVersions(p.id, deps.client), getCurrent(p.id, deps.client), latestVersionRef(p.id, deps.client), rolesOf(p, ctx, deps)]);
   const approver = (v: VersionRow) => actorOf(v.approvedBy, v.approvedBy === p.ownerAccountId ? 'owner' : 'admin', p, ctx, deps);
-  const rows = await Promise.all(list.map(async (v) => ({ n: v.n, approvedAt: v.approvedAt, fromCases: v.fromCases, approver: await approver(v), current: current?.n === v.n })));
+  const twgOf = (v: VersionRow): TwgView | null => (current?.n === v.n && latest?.n === v.n ? viewOf(latest.status) : null);
+  const rows = await Promise.all(list.map(async (v) => ({ n: v.n, approvedAt: v.approvedAt, fromCases: v.fromCases, approver: await approver(v), current: current?.n === v.n, twg: twgOf(v) })));
+  const canRetry = roles.isOwner || roles.isAdmin;
   const to = pick(list, field(req.payload, 'to')) ?? list[0];
   const from = pick(list, field(req.payload, 'from')) ?? list.find((v) => to !== undefined && v.n < to.n);
-  if (to === undefined || from === undefined) return { versions: rows, diff: null };
+  if (to === undefined || from === undefined) return { versions: rows, canRetry, diff: null };
   const names = await nameMaps([from.steps, to.steps], p, deps);
-  return { versions: rows, diff: { from: from.n, to: to.n, rows: diff(from.steps, to.steps).map((r) => diffView(r, names)) } };
+  return { versions: rows, canRetry, diff: { from: from.n, to: to.n, rows: diff(from.steps, to.steps).map((r) => diffView(r, names)) } };
 }
 
 // ---------------------------------------------------------------------------------------------------

@@ -10,7 +10,7 @@ import { GUARD, guarded, NOT_FOUND, type Permissions } from '../guard';
 import { RESOLVERS } from './index';
 import { runAction } from '../action/get-approved-procedure';
 import { harness, mcpCall, project } from '../mcp/mcp.testkit';
-import { approve, assignOwner, getProcedure, previewApproval, retire, searchUsers, skillMd, versions, type ApprovePreview, type ProcedureDeps, type VersionsView } from './procedure';
+import { approve, assignOwner, getProcedure, previewApproval, retire, retryPublication, searchUsers, skillMd, versions, type ApprovePreview, type ProcedureDeps, type VersionsView } from './procedure';
 
 vi.mock('@forge/api', () => ({ default: {}, assumeTrustedRoute: (p: string) => p, route: () => '' }));
 vi.mock('@forge/sql', () => ({ sql: {}, migrationRunner: {} }));
@@ -284,5 +284,76 @@ describe('procedure.skillMd (M2-11)', () => {
     const { deps, as } = await setup();
     expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), { ...deps, mcpUrl: () => SERVER })).toMatchObject({ mcpUrl: SERVER });
     expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)).toMatchObject({ mcpUrl: null });
+  });
+});
+
+describe('Teamwork Graph (M3-06): enqueue on approve and retire, twg.retry, the status on history', () => {
+  async function withQueue() {
+    const t = await setup();
+    const pushed: string[][] = [];
+    const deps: ProcedureDeps = { ...t.deps, publish: (ids) => Promise.resolve(void pushed.push([...ids])) };
+    const ids = () => t.sql.all<{ id: string; n: number }>('SELECT id, n FROM version ORDER BY n');
+    return { ...t, deps, pushed, ids };
+  }
+
+  it('approving enqueues { versionId } of the new version (VersionApproved); retiring enqueues it again (ProcedureRetired)', async () => {
+    const { deps, as, procedureId, pushed, ids } = await withQueue();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
+    expect(pushed).toEqual([[ids()[0]?.id]]);
+    await approve({ payload: { runId: 'run-trodjr', baseN: 1 } }, as(OWNER), deps);
+    expect(pushed[1]).toEqual([ids()[1]?.id]);
+    await retire({ payload: { procedureId } }, as(OWNER), deps);
+    expect(pushed[2]).toEqual([ids()[1]?.id]);
+  });
+
+  it('a failed enqueue never fails the approval; it is logged with a code', async () => {
+    const t = await setup();
+    const lines: string[] = [];
+    const deps: ProcedureDeps = { ...t.deps, publish: () => Promise.reject(Object.assign(new Error('x'), { code: 'QUEUE_DOWN' })), log: (l) => void lines.push(l) };
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, t.as(OWNER), deps)).toEqual({ ok: true, n: 1 });
+    expect(lines.some((l) => l.includes('twg_enqueue') && l.includes('QUEUE_DOWN'))).toBe(true);
+  });
+
+  it('history shows the status on the current version only, and Retry only to the owner or an admin', async () => {
+    const { deps, as, procedureId, sql, ids } = await withQueue();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
+    await approve({ payload: { runId: 'run-trodjr', baseN: 1 } }, as(OWNER), deps);
+    sql.db.prepare("UPDATE version SET twg_status = 'not_published', twg_reason = 'unpublishable:issue_security:abc' WHERE id = ?").run(ids()[1]?.id ?? '');
+    const asOther = (await versions({ payload: { procedureId } }, as(OTHER), deps)) as VersionsView;
+    expect(asOther.versions.map((v) => [v.n, v.twg])).toEqual([
+      [2, { status: 'unpublishable', reason: 'issue_security' }],
+      [1, null],
+    ]);
+    expect(asOther.canRetry).toBe(false);
+    expect(((await versions({ payload: { procedureId } }, as(OWNER), deps)) as VersionsView).canRetry).toBe(true);
+    expect(JSON.stringify(asOther)).not.toContain('abc'); // no fingerprint leaves the server
+  });
+
+  it('twg.retry: the owner sets the current version back to pending and enqueues it; a published one is left alone', async () => {
+    const { deps, as, procedureId, sql, pushed, ids } = await withQueue();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
+    const id = ids()[0]?.id ?? '';
+    sql.db.prepare("UPDATE version SET twg_status = 'not_published', twg_reason = 'not_connected' WHERE id = ?").run(id);
+    pushed.length = 0;
+    expect(await retryPublication({ payload: { procedureId } }, as(OWNER), deps)).toEqual({ ok: true, twg: { status: 'pending' } });
+    expect(sql.all('SELECT twg_status, twg_reason FROM version')).toEqual([{ twg_status: 'pending', twg_reason: null }]);
+    expect(pushed).toEqual([[id]]);
+    sql.db.prepare("UPDATE version SET twg_status = 'done', twg_reason = 'audience:k' WHERE id = ?").run(id);
+    expect(await retryPublication({ payload: { procedureId } }, as(ADMIN), deps)).toEqual({ ok: true, twg: { status: 'done' } });
+    expect(pushed).toHaveLength(1);
+  });
+
+  it('twg.retry: anyone else, another project, a retired procedure or no version is not found', async () => {
+    const { deps, as, procedureId, pushed } = await withQueue();
+    expect(await retryPublication({ payload: { procedureId } }, as(OWNER), deps)).toBe(NOT_FOUND); // no version yet
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
+    pushed.length = 0;
+    expect(await retryPublication({ payload: { procedureId } }, as(OTHER), deps)).toBe(NOT_FOUND);
+    expect(await retryPublication({ payload: { procedureId } }, { accountId: OWNER, projectId: '10016' as ProjectId }, deps)).toBe(NOT_FOUND);
+    await retire({ payload: { procedureId } }, as(OWNER), deps);
+    pushed.length = 0;
+    expect(await retryPublication({ payload: { procedureId } }, as(OWNER), deps)).toBe(NOT_FOUND);
+    expect(pushed).toEqual([]);
+    expect(RESOLVERS['twg.retry']?.[GUARD]).toBe('browse');
   });
 });

@@ -280,7 +280,9 @@ export const RECENT_RUNS = 20;
 export const HEALTH_SQL = {
   recentRuns: `SELECT r.id, r.state, r.created_at, r.updated_at, r.collect_ms, r.mine_ms, r.label_ms, r.cases_n, r.llm_calls, r.tokens_in, r.tokens_out, r.error_code, p.project_id, p.issue_type_id FROM run r JOIN work_procedure p ON p.id = r.procedure_id ORDER BY r.created_at DESC LIMIT ${RECENT_RUNS}`,
   failuresSince: "SELECT error_code, COUNT(*) AS n FROM run WHERE state = 'failed' AND updated_at >= ? GROUP BY error_code",
-  pendingPublications: "SELECT COUNT(*) AS n FROM version WHERE twg_status = 'pending'",
+  /** Current versions not yet in Teamwork Graph (M3-06): pending, failed or not connected; superseded and retired ones don't count. */
+  pendingPublications:
+    "SELECT COUNT(*) AS n FROM version v JOIN (SELECT procedure_id, MAX(n) AS max_n FROM version GROUP BY procedure_id) m ON m.procedure_id = v.procedure_id AND v.n = m.max_n JOIN work_procedure p ON p.id = v.procedure_id WHERE (p.retired_at IS NULL OR p.retired_at < v.approved_at) AND (v.twg_status IN ('pending','failed') OR (v.twg_status = 'not_published' AND v.twg_reason = 'not_connected'))",
 } as const;
 
 interface RecentRunSqlRow {
@@ -329,7 +331,7 @@ export async function failuresSince(since: number, client: ClientOptions = {}): 
     .sort((a, b) => b.count - a.count || (a.code < b.code ? -1 : 1));
 }
 
-/** Versions waiting for their Teamwork Graph publication (`twg_status = 'pending'`). */
+/** Current versions waiting for their Teamwork Graph publication (pending, failed or not connected). */
 export async function pendingPublications(client: ClientOptions = {}): Promise<number> {
   const [row] = await query<{ n: unknown }>(HEALTH_SQL.pendingPublications, [], client);
   return row === undefined ? 0 : num(row.n);

@@ -5,10 +5,9 @@ import { sqliteDb, type SqliteDb } from './sqlite.testkit';
 /** Runs the production statements on a real SQL engine (node:sqlite). */
 function seeded(): SqliteDb {
   const t = sqliteDb();
-  // The testkit's tables carry only the privacy columns; add the v002 run metrics and v005 twg_status.
+  // The testkit's tables carry only the privacy columns; add the v002 run metrics (v005 twg_status is in the testkit).
   const cols = ['step TEXT NULL', 'collect_ms INTEGER NULL', 'mine_ms INTEGER NULL', 'label_ms INTEGER NULL', 'cases_n INTEGER NULL', 'llm_calls INTEGER NOT NULL DEFAULT 0', 'tokens_in INTEGER NOT NULL DEFAULT 0', 'tokens_out INTEGER NOT NULL DEFAULT 0', 'error_code TEXT NULL', 'error_detail TEXT NULL'];
   for (const c of cols) t.db.exec(`ALTER TABLE run ADD COLUMN ${c}`);
-  t.db.exec("ALTER TABLE version ADD COLUMN twg_status TEXT NOT NULL DEFAULT 'pending'");
   t.db.exec("INSERT INTO work_procedure (id, project_id, issue_type_id, created_by, created_at) VALUES ('proc-1', '10214', '10002', 'acc-1', 1)");
   return t;
 }
@@ -77,13 +76,17 @@ describe('health reads (M1-04)', () => {
     ]);
   });
 
-  it('pendingPublications counts versions with twg_status pending', async () => {
+  it('pendingPublications counts current versions pending, failed or not connected (M3-06)', async () => {
     const t = seeded();
-    const v = t.db.prepare("INSERT INTO version (id, procedure_id, n, steps_json, approved_by, approved_at, from_cases, base_n, twg_status) VALUES (?, 'proc-1', ?, '[]', 'acc-1', 1, 60, 0, ?)");
+    t.db.exec("INSERT INTO work_procedure (id, project_id, issue_type_id, created_by, created_at, retired_at) VALUES ('proc-2', '10214', '10003', 'acc-1', 1, NULL), ('proc-3', '10214', '10004', 'acc-1', 1, NULL), ('proc-4', '10214', '10005', 'acc-1', 1, 5), ('proc-5', '10214', '10006', 'acc-1', 1, NULL)");
+    const v = t.db.prepare("INSERT INTO version (id, procedure_id, n, steps_json, approved_by, approved_at, from_cases, base_n, twg_status, twg_reason) VALUES (?, ?, ?, '[]', 'acc-1', 1, 60, 0, ?, ?)");
     expect(await pendingPublications({ driver: t.driver })).toBe(0);
-    v.run('v1', 1, 'done');
-    v.run('v2', 2, 'pending');
-    v.run('v3', 3, 'pending');
+    v.run('v1', 'proc-1', 1, 'pending', null); // superseded by v2: not counted
+    v.run('v2', 'proc-1', 2, 'done', 'audience:k');
+    v.run('v3', 'proc-2', 1, 'not_published', 'not_connected');
+    v.run('v4', 'proc-3', 1, 'failed', 'twg_503');
+    v.run('v5', 'proc-4', 1, 'pending', null); // retired after approval: not counted
+    v.run('v6', 'proc-5', 1, 'not_published', 'unpublishable:anyone:k'); // shown with its reason, not pending
     expect(await pendingPublications({ driver: t.driver })).toBe(2);
   });
 });

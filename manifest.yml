@@ -1,6 +1,6 @@
 # Trodden manifest. app.id registered by M0-08 (`forge register`, Developer Space "trodden").
 # sql and llm are declared from the first deploy: adding either later forces a major version
-# upgrade that every admin must approve. No Confluence scopes (ADR-0002), no licensing.
+# upgrade that every admin must approve. No Confluence scopes (ADR-0002), no licence module (it breaks the installation link).
 app:
   id: ari:cloud:ecosystem::app/8811e08e-b4c6-47b8-8923-166d97e1d09a
   runtime:
@@ -63,6 +63,13 @@ modules:
       handler: handlers/mcp/list-procedures.handler
     - key: check-case-fn
       handler: handlers/mcp/check-case.handler
+    # Teamwork Graph (ADR-0025 amended, M3-06): the publish consumer (event carries only { versionId })
+    # and the connector's onConnectionChange, which stores the connection ID.
+    - key: twg-publish
+      handler: handlers/consumers/twg-publish.handler
+      timeoutSeconds: 120
+    - key: twg-connection
+      handler: handlers/triggers/twg-connection.handler
   # Migrations on install and upgrade (ADR-0023). Forge sends upgraded:app for major versions only;
   # ensureMigrated covers every other path lazily.
   trigger:
@@ -105,6 +112,9 @@ modules:
     - key: sop-map-consumer
       queue: sop-map
       function: sop-map
+    - key: twg-publish-consumer
+      queue: twg-publish
+      function: twg-publish
   # The one agent read path (ADR-0009, M2-09); M2-10's skill and agent and M2-11's rovo:mcp reuse it.
   # Inputs come from the model and are only selectors (BL-01 7654903570). Shape as deployed by M0-05.
   action:
@@ -192,6 +202,19 @@ modules:
         - list-procedures
         - get-approved-procedure
         - check-case
+  # Teamwork Graph connector (M3-06, M0-06 shape): one atlassian:document per approved procedure. A site
+  # admin connects it per installation (docs/evidence/teamwork-graph.md); until then: "Not connected".
+  graph:connector:
+    - key: trodden-procedures
+      name: Trodden procedures
+      icons:
+        light: resource:main;icon.svg
+        dark: resource:main;icon.svg
+      objectTypes:
+        - atlassian:document
+      datasource:
+        onConnectionChange:
+          function: twg-connection
   jira:projectPage:
     - key: trodden-project-page
       title: Trodden
@@ -244,3 +267,7 @@ permissions:
     - write:jira-work
     - manage:jira-project
     - manage:jira-configuration
+    # Teamwork Graph objects (M3-06, ADR-0025 amended; M0-06's set). Adding scopes is a major version.
+    - write:object:jira
+    - read:object:jira
+    - delete:object:jira

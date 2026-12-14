@@ -6,7 +6,8 @@ import { execute, query, type ClientOptions } from './client';
 /**
  * Teamwork Graph status on the version row (ADR-0025 amended, M3-06). Writing `twg_status` and
  * `twg_reason` is the one allowed `UPDATE` on `version`; everything else on the row stays append-only.
- * No `LIMIT ?` binds and no correlated subquery inside `JOIN … ON` (Forge SQL, BL-01).
+ * LIMITs are inline literals and the newest-version join uses a derived MAX table, never a correlated
+ * subquery inside `JOIN … ON` (Forge SQL, BL-01).
  */
 export const TWG_SQL = {
   byId: 'SELECT id, procedure_id, n, steps_json, approved_by, approved_at, from_cases, twg_status, twg_reason FROM version WHERE id = ?',
