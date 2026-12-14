@@ -100,8 +100,24 @@ function useWorkTypes(api: Api) {
   return { data, slow, retry, setupTooLong: Date.now() - started.current > SETUP_GIVE_UP_MS };
 }
 
+const isActive = (w: WorkTypeRow): boolean => w.run !== null && w.run.state !== 'drafted' && w.run.state !== 'failed';
+
+/** "Draft ready for …" when a run the page was polling finishes (a live region for run progress, WCAG 4.1.3). */
+function useDraftedLive(data: ListWorkTypes | 'loading' | 'failed'): string {
+  const active = useRef(new Set<string>());
+  const [live, setLive] = useState('');
+  useEffect(() => {
+    if (data === 'loading' || data === 'failed' || isNotFound(data) || data.state !== 'ready') return;
+    const done = data.workTypes.filter((w) => w.run?.state === 'drafted' && active.current.has(w.run.runId));
+    if (done.length > 0) setLive(done.map((w) => t('home.live.drafted', { workType: w.name })).join(' '));
+    active.current = new Set(data.workTypes.filter(isActive).map((w) => w.run?.runId ?? ''));
+  }, [data]);
+  return live;
+}
+
 function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
   const { data, slow, retry, setupTooLong } = useWorkTypes(api);
+  const live = useDraftedLive(data);
   const canStart = data !== 'loading' && data !== 'failed' && !isNotFound(data) && data.state === 'ready' && data.canStart;
   const [startError, setStartError] = useState(false);
   const [drift, retryDrift] = useDriftCounts(api);
@@ -143,6 +159,7 @@ function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
   return (
     <main className="page">
       <Header />
+      <p className="visually-hidden" aria-live="polite">{live}</p>
       <div className="layout">
         <div>{body}</div>
         <aside className="rail" aria-labelledby="how">

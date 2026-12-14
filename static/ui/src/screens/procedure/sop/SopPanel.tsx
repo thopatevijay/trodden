@@ -41,16 +41,20 @@ function useSop(sop: SopApi, procedureId: string): [Load, (v?: SopView) => void]
   return [load, reload];
 }
 
-/** While mapping, poll `sop.status` every 2 s; reload the view when it is done. */
-function usePoll(load: Load, sop: SopApi, procedureId: string, reload: () => void): void {
+/** While mapping, poll `sop.status` every 2 s; announce and reload the view when it is done. */
+function usePoll(load: Load, sop: SopApi, procedureId: string, reload: () => void, announce: (text: string) => void): void {
   const mapping = load.kind === 'ready' && load.view.state === 'mapping';
   useEffect(() => {
     if (!mapping) return undefined;
     const timer = setInterval(() => {
-      sop.status(procedureId).then((s) => !isNotFound(s) && s.state !== 'mapping' && reload(), () => undefined);
+      sop.status(procedureId).then((s) => {
+        if (isNotFound(s) || s.state === 'mapping') return;
+        if (s.state === 'mapped') announce(t('sop.live.mapped', { count: s.sentences }));
+        reload();
+      }, () => undefined);
     }, POLL_MS);
     return () => clearInterval(timer);
-  }, [mapping, sop, procedureId, reload]);
+  }, [mapping, sop, procedureId, reload, announce]);
 }
 
 export function SopPanel({ api, sop, procedureId, runId, isSample, onGapCount }: SopPanelProps) {
@@ -62,7 +66,7 @@ export function SopPanel({ api, sop, procedureId, runId, isSample, onGapCount }:
   const [fallbackReason, setFallbackReason] = useState<string | null>(null);
   const rows = useRef(new Map<number, HTMLLIElement | null>());
   const focusRow = useRef<number | null>(null);
-  usePoll(load, sop, procedureId, reload);
+  usePoll(load, sop, procedureId, reload, setLive);
   const view = load.kind === 'ready' ? load.view : null;
   const decided = view?.sentences.some((s) => s.decision !== null) ?? false;
   const gapCount = view?.gaps === null || view === null || view.state !== 'mapped' || !decided ? null : view.gaps.practisedNotWritten.length + view.gaps.writtenNeverPractised.length + view.gaps.couldntMatch.length;
