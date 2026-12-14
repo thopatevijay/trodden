@@ -36,6 +36,8 @@ import { IssuePanel } from './pages/issue-panel';
 import { DriftCard } from './screens/procedure/drift/DriftCard';
 import type { Decision, DriftApi, DriftListView } from './screens/procedure/drift/driftApi';
 import { LEGAL_ALERT } from './screens/procedure/drift/fixtures';
+import { EMPTY as SOP_EMPTY, fallbackView, mappedStatus, recordedView } from './screens/procedure/sop/fixtures';
+import type { SopApi, SopStatus, SopView } from './screens/procedure/sop/sopApi';
 import { APPROVED, AT_LAST, NO_READS, NO_VERSION, NOT_STARTED, OWNER_DECIDES, PARTIAL, READ_AT, RETIRED, SKIPPED, WORKFLOW_CHANGED } from './pages/issue-panel/fixtures';
 import type { PanelApi, PanelView } from './pages/issue-panel/types';
 import { AdminPage } from './pages/admin/AdminPage';
@@ -237,6 +239,30 @@ function procedureApi(): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versio
   };
 }
 
+// SOP comparison (M3-02): any draft state plus `sop=empty|loading|mapping|pending|populated|llmoff|failed|error|readonly`.
+const sopParam = params.get('sop');
+function sopPreview(kind: string): SopApi {
+  const views: Record<string, () => Promise<SopView>> = {
+    empty: () => Promise.resolve(SOP_EMPTY),
+    loading: never,
+    mapping: () => Promise.resolve({ ...SOP_EMPTY, state: 'mapping', rev: 1 }),
+    pending: () => Promise.resolve(recordedView(false)),
+    populated: () => Promise.resolve(recordedView(true)),
+    llmoff: () => Promise.resolve(fallbackView()),
+    failed: () => Promise.resolve(fallbackView()),
+    error: () => Promise.reject(new Error('preview')),
+    readonly: () => Promise.resolve({ ...recordedView(true), canDecide: false }),
+  };
+  const statusOf: Record<string, SopStatus> = { llmoff: mappedStatus('fallback', 'kill_switch'), failed: mappedStatus('fallback', 'llm_error'), mapping: { ok: true, state: 'mapping', rev: 1, sentences: 5, source: null, reason: null } };
+  return {
+    status: () => Promise.resolve(statusOf[kind] ?? mappedStatus('llm')),
+    get: views[kind] ?? never,
+    save: never,
+    decide: () => Promise.resolve(recordedView(true)),
+    clear: () => Promise.resolve({ ok: true }),
+  };
+}
+
 function draftApi(): Api {
   const d = drafts[state];
   const st = statuses[state];
@@ -256,6 +282,7 @@ function draftApi(): Api {
     },
     openIssue: () => undefined,
     ...procedureApi(),
+    ...(sopParam === null ? {} : { sop: sopPreview(sopParam) }),
   };
 }
 

@@ -13,6 +13,7 @@ import { OwnerPicker } from './OwnerPicker';
 import type { Review } from './review';
 import { VersionHistory } from './VersionHistory';
 import { DriftCard } from '../../screens/procedure/drift/DriftCard';
+import { SopPanel } from '../../screens/procedure/sop/SopPanel';
 import { McpSetup } from './McpSetup';
 import { SkillMdDownload } from './SkillMdDownload';
 
@@ -175,6 +176,8 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
   const canEdit = canApprove && approvedHere === null;
   const { review, edits, count } = useReview(canEdit);
   const h1 = useRef<HTMLHeadingElement>(null);
+  const [tab, setTab] = useState<'procedure' | 'sop'>('procedure');
+  const [gapCount, setGapCount] = useState<number | null>(null);
   if (mode === 'history' && proc !== null) {
     return <VersionHistory api={api} procedureId={proc.procedureId} workType={workType} onHome={onBack} retired={proc.retired} canReview={canApprove} locale={locale} onBack={() => setMode('draft')} />;
   }
@@ -190,9 +193,11 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
     reloadProc();
     setTimeout(() => h1.current?.focus(), 0);
   };
+  const sop = api.sop !== undefined && draft !== null && proc !== null && view.kind === 'done' ? { sopApi: api.sop, isSample: view.draft.isSample, procedureId: proc.procedureId } : null;
   return (
-    <main className="page draft-review">
+    <main className={`page draft-review${sop !== null ? ' has-sop' : ''}`}>
       {draft !== null && <a className="skip-link" href="#steps">{t('draft.skip.path')}</a>}
+      {sop !== null && <a className="skip-link" href="#sop" onClick={() => setTab('sop')}>{t('draft.skip.sop')}</a>}
       <nav aria-label={t('draft.breadcrumb.home')} className="back">
         <button type="button" className="link-button" onClick={onBack}>{t('draft.back')}</button>
       </nav>
@@ -208,7 +213,20 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
         </>
       )}
       <p className="visually-hidden" aria-live="polite">{draft !== null ? t('draft.run.doneLive', { count: draft.stepCount }) : ''}</p>
-      {body}
+      {sop === null ? (
+        body
+      ) : (
+        <div className="draft-layout">
+          <div className="draft-tabs" role="tablist" aria-label={t('draft.tab.label')}>
+            <button type="button" role="tab" id="draft-tab-procedure" aria-controls="draft-panel-procedure" aria-selected={tab === 'procedure'} tabIndex={tab === 'procedure' ? 0 : -1} className="draft-tab" onClick={() => setTab('procedure')} onKeyDown={(e) => (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && (setTab('sop'), document.getElementById('draft-tab-sop')?.focus())}>{t('draft.tab.procedure')}</button>
+            <button type="button" role="tab" id="draft-tab-sop" aria-controls="draft-panel-sop" aria-selected={tab === 'sop'} tabIndex={tab === 'sop' ? 0 : -1} className="draft-tab" onClick={() => setTab('sop')} onKeyDown={(e) => (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && (setTab('procedure'), document.getElementById('draft-tab-procedure')?.focus())}>{gapCount === null ? t('draft.tab.sop') : t('draft.tab.sopCount', { count: gapCount })}</button>
+          </div>
+          <div id="draft-panel-procedure" role="tabpanel" aria-labelledby="draft-tab-procedure" className={`draft-main${tab === 'sop' ? ' tab-hidden' : ''}`}>{body}</div>
+          <aside id="draft-panel-sop" role="tabpanel" aria-labelledby="draft-tab-sop" className={`sop-rail${tab === 'procedure' ? ' tab-hidden' : ''}`}>
+            <SopPanel api={api} sop={sop.sopApi} procedureId={sop.procedureId} runId={runId} isSample={sop.isSample} onGapCount={setGapCount} />
+          </aside>
+        </div>
+      )}
       {canEdit && draft !== null && proc !== null && <ApproveBar next={proc.baseN + 1} changes={count} onApprove={() => setDialog(true)} />}
       {dialog && proc !== null && (
         <ApproveDialog api={api} runId={runId} baseN={proc.baseN} edits={edits} role={proc.viewer.role === 'owner' ? 'owner' : 'admin'} onClose={() => setDialog(false)} onApproved={onApproved} onReload={() => (setDialog(false), reloadProc())} onHistory={() => (setDialog(false), setMode('history'))} />
