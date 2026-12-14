@@ -66,8 +66,11 @@ export interface WorkTypeRow {
   readonly id: string;
   readonly name: string;
   readonly run: { readonly runId: string; readonly state: RunState } | null;
-  /** The current approved version and the run it was approved from; null when none (or retired). */
-  readonly current: { readonly n: number; readonly runId: string } | null;
+  /**
+   * The current approved version (same rule as getCurrent) and the run it was approved from, null when
+   * the version row links no run; `current` is null only when none is approved (or it was retired).
+   */
+  readonly current: { readonly n: number; readonly runId: string | null } | null;
 }
 
 export type ListWorkTypes = NotReady | { readonly state: 'ready'; readonly canStart: boolean; readonly workTypes: readonly WorkTypeRow[] };
@@ -79,7 +82,7 @@ export async function listWorkTypes(ctx: ContextIds, deps: PageDeps): Promise<Li
   try {
     const [types, latest, canStart, procs] = await Promise.all([projectWorkTypes(deps.userJira, ctx.projectId), deps.store.latestRuns(ctx.projectId), deps.canStart(ctx.projectId), deps.procedures?.(ctx.projectId) ?? []]);
     const runs = new Map(latest.map((r) => [r.issueTypeId, { runId: r.runId, state: r.state }]));
-    const currents = new Map(procs.flatMap((p) => (p.currentN !== null && p.currentRunId !== null ? [[p.issueTypeId, { n: p.currentN, runId: p.currentRunId }] as const] : [])));
+    const currents = new Map(procs.flatMap((p) => (p.currentN !== null ? [[p.issueTypeId, { n: p.currentN, runId: p.currentRunId }] as const] : [])));
     return { state: 'ready', canStart, workTypes: types.map((t) => ({ id: t.id, name: t.name, run: runs.get(t.id) ?? null, current: currents.get(t.id) ?? null })) };
   } catch (err: unknown) {
     if (err instanceof JiraError && err.code === 'not_found') return notFound();

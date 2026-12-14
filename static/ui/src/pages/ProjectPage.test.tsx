@@ -68,6 +68,18 @@ describe('project home: an approved procedure (BL-01, M2-GATE: it showed "Draft 
     expect(within(chargeback).getByRole('button', { name: t('home.row.viewProgress') })).toBeTruthy();
   });
 
+  it('a current version whose row links no run still shows "Approved v1"; Open opens the latest run (BL-01 7700893272)', async () => {
+    const opened: string[] = [];
+    render(<ProjectPage api={api([{ id: '10206', name: 'Refund over policy limit', run: { runId: 'run-1', state: 'drafted' }, current: { n: 1, runId: null } }], opened)} />);
+    await settle();
+    const row = rowOf('Refund over policy limit');
+    expect(within(row).getByText(t('status.approved', { version: 1 }))).toBeTruthy();
+    expect(within(row).queryByText(t('status.draft'))).toBeNull();
+    fireEvent.click(within(row).getByRole('button', { name: t('home.row.open') }));
+    await settle();
+    expect(new Set(opened)).toEqual(new Set(['run-1']));
+  });
+
   it('a draft with no approval still shows "Draft · Review draft"', async () => {
     render(<ProjectPage api={api([{ id: '10206', name: 'Refund over policy limit', run: { runId: 'run-1', state: 'drafted' }, current: null }])} />);
     await settle();

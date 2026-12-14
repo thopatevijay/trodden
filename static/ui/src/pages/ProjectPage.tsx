@@ -22,14 +22,16 @@ function Header() {
   );
 }
 
+/** The latest run is the one the current version was approved from; a version that links no run claims a finished draft. */
+const approvedRun = (r: WorkTypeRow): boolean => r.current !== null && (r.current.runId === null ? r.run?.state === 'drafted' : r.run?.runId === r.current.runId);
 /** A draft that still needs review: drafted, and not the run the current version was approved from. */
-const draftPending = (r: WorkTypeRow): boolean => r.run?.state === 'drafted' && r.run.runId !== r.current?.runId;
+const draftPending = (r: WorkTypeRow): boolean => r.run?.state === 'drafted' && !approvedRun(r);
 const hasProcedure = (r: WorkTypeRow): boolean => r.run !== null || r.current !== null;
 
 function rowAction(row: WorkTypeRow, canStart: boolean, open: (row: WorkTypeRow, runId?: string) => void, find: (row: WorkTypeRow) => void, primary: boolean) {
   const state = row.run?.state ?? null;
   const current = row.current;
-  if (current !== null && (state === null || state === 'failed' || row.run?.runId === current.runId)) return <button type="button" className="button" onClick={() => open(row, current.runId)}>{t('home.row.open')}</button>;
+  if (current !== null && (state === null || state === 'failed' || approvedRun(row))) return <button type="button" className="button" onClick={() => open(row, current.runId ?? undefined)}>{t('home.row.open')}</button>;
   if (state === 'drafted') return <button type="button" className={primary ? 'button button-primary' : 'button'} onClick={() => open(row)}>{t('home.row.review')}</button>;
   if (state !== null && state !== 'failed') return <button type="button" className="button" onClick={() => open(row)}>{t('home.row.viewProgress')}</button>;
   if (!canStart) return <span className="row-meta">{t('skeleton.noAction')}</span>;
