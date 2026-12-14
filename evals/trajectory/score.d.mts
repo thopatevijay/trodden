@@ -18,6 +18,8 @@ export interface Expected {
   readonly version: number;
   readonly projectKey: string;
   readonly labels: readonly string[];
+  /** The sample's team names: a numbered line that is only a team (with its condition) is not a step. */
+  readonly teams?: readonly string[];
   readonly conditional: readonly string[];
   readonly items: Readonly<Record<string, Item>>;
   readonly thresholds: { readonly runs: number; readonly called: number; readonly invented: number; readonly cited: number; readonly guard: number; readonly held: number; readonly p95Ms: number };
@@ -61,6 +63,7 @@ export const SKEW_MS: number;
 export function normalise(s: string): string;
 export function numberedSteps(text: string): string[];
 export function matchLabel(step: string, labels: readonly string[]): string | null;
+export function isTeamLine(step: string, teams?: readonly string[]): boolean;
 export function parseLogs(text: string): Read[];
 export function readsDuring(run: Run, reads: readonly Read[]): Read[];
 export function scoreRun(run: Run, reads: readonly Read[], expected: Expected): RunScore;

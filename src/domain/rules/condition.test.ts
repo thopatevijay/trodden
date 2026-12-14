@@ -52,4 +52,11 @@ describe('toPlain', () => {
     expect(toPlain(rule, names)).toBe('Refund amount > 500 and Region = EU');
     expect(toPlain(rule, {})).toBe('customfield_10100 > 500 and customfield_10200 = EU');
   });
+
+  it('names categorical option IDs when given (ADR-0031), else shows the ID', () => {
+    const options = { [REGION]: { '10701': 'Europe', '10702': 'United Kingdom' } };
+    expect(toPlain({ fieldId: REGION, op: 'eq', value: '10701' }, names, options)).toBe('Region = Europe');
+    expect(toPlain({ fieldId: REGION, op: 'in', value: ['10701', '10799'] }, names, options)).toBe('Region is one of Europe, 10799');
+    expect(toPlain({ fieldId: AMOUNT, op: 'gt', value: 10701 }, names, { [AMOUNT]: { '10701': 'x' } })).toBe('Refund amount > 10701');
+  });
 });

@@ -219,6 +219,42 @@ describe('draft.get on the refund log (M2-02 rule) with recorded names and wordi
   });
 });
 
+describe('draft.get names step teams at read time (ADR-0031, BL-01 7688644657)', () => {
+  const CREATEMETA = '/rest/api/3/issue/createmeta/10214/issuetypes/10002?maxResults=200';
+  // Shape per the Jira REST reference, not a recording (the dev site was in use; the M2 gate checks it live).
+  const meta: Recorded = {
+    status: 200,
+    body: { startAt: 0, maxResults: 200, total: 1, fields: [{ fieldId: 'customfield_10888', key: 'customfield_10888', name: 'TRODJR Team', schema: { type: 'option', custom: 'com.atlassian.jira.plugin.system.customfieldtypes:select' }, allowedValues: [{ id: '10628', value: 'Support' }, { id: '10630', value: 'Finance approvals' }] }] },
+  };
+
+  async function draftWithTeams(createmeta: Recorded) {
+    const user = replay(...TRODJR, FIELDS, USER_BULK, (r) => (r.path === CREATEMETA ? createmeta : null));
+    const { d, store } = deps({ userJira: user, appJira: replay(APP_BULK) });
+    const procedureId = await store.ensureProcedure(TRODJR_PROJECT, '10002', 'acc-01', 1);
+    await store.insertRun({ id: 'run-1', procedureId, startedBy: 'acc-01', at: 1 });
+    const result = resultFor(refundLog(), { id: 'run-1', procedureId });
+    if (result.kind !== 'draft') throw new Error(result.kind);
+    const teams = { ...result, draft: { ...result.draft, steps: result.draft.steps.map((s) => ({ ...s, team: s.activityId === `status:${FINANCE}` ? '10630' : '10628' })) } };
+    await store.writeResult('run-1', JSON.stringify(teams), 2);
+    for (const [from, to] of [['queued', 'collecting'], ['collecting', 'mining'], ['mining', 'labelling'], ['labelling', 'drafted']] as const) await store.transition('run-1', from, to, 3);
+    await store.finishStep('run-1', 'label', { at: 4, outcome: 'fallback' });
+    const res = await getDraft({ payload: { runId: 'run-1' } }, ctx, d);
+    if (!('result' in res) || res.result?.kind !== 'draft') throw new Error('expected a draft');
+    return { steps: res.result.steps, calls: user.calls.map((c) => c.path) };
+  }
+
+  it('names each team from the work type\'s create metadata', async () => {
+    const { steps, calls } = await draftWithTeams(meta);
+    expect(steps.map((s) => s.team)).toEqual(['Support', 'Support', 'Support', 'Finance approvals']);
+    expect(calls.filter((p) => p === CREATEMETA)).toHaveLength(1);
+  });
+
+  it('a failed lookup leaves the option ID, never a guess', async () => {
+    const { steps } = await draftWithTeams({ status: 403, body: { errorMessages: ['No permission'] } });
+    expect(steps.map((s) => s.team)).toEqual(['10628', '10628', '10628', '10630']);
+  });
+});
+
 describe('labelInfo (contract with M2-06)', () => {
   it('maps the label step outcome to a source and a fallback reason', () => {
     expect(labelInfo(null)).toBeNull();

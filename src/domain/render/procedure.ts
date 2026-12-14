@@ -6,7 +6,7 @@
  * Pure.
  */
 import type { BranchRule } from '../rules/decision-rules';
-import { isCompound, toPlain, type Rule } from '../rules/condition';
+import { isCompound, toPlain, type OptionNames, type Rule } from '../rules/condition';
 import type { StepKey } from '../draft';
 import type { VersionStep, VersionSteps } from '../procedure/version';
 import { orderedSteps, type Position } from '../replay/position';
@@ -73,6 +73,10 @@ export interface RenderNames {
   readonly statuses: Readonly<Record<string, string>>;
   /** Field ID → Jira name, for branch conditions. */
   readonly fields: Readonly<Record<string, string>>;
+  /** Field ID → option ID → name, for categorical condition values (ADR-0031). Absent → option IDs show. */
+  readonly options?: OptionNames;
+  /** Team option ID → name (ADR-0031). Absent or unknown → the ID shows, never a guess. */
+  readonly teams?: Readonly<Record<string, string>>;
   /** The approver's display name; shown only with "Show names" on. */
   readonly approver: string | null;
 }
@@ -116,10 +120,11 @@ export interface RenderedProcedure {
   readonly steps: readonly RenderedStep[];
 }
 
-function conditionOf(rule: Rule, fields: Readonly<Record<string, string>>): string {
+function conditionOf(rule: Rule, fields: Readonly<Record<string, string>>, options: OptionNames): string {
   const ids = isCompound(rule) ? rule.all.map((c) => c.fieldId) : [rule.fieldId];
   const names = Object.fromEntries(ids.flatMap((id) => (fields[id] === undefined ? [] : [[id, clean(fields[id])]])));
-  return clean(toPlain(rule, names), CONDITION_MAX);
+  const values = Object.fromEntries(ids.flatMap((id) => (options[id] === undefined ? [] : [[id, Object.fromEntries(Object.entries(options[id]).map(([k, v]) => [k, clean(v)]))]])));
+  return clean(toPlain(rule, names, values), CONDITION_MAX);
 }
 
 function labelOf(step: VersionStep, statuses: Readonly<Record<string, string>>): string {
@@ -131,12 +136,12 @@ function labelOf(step: VersionStep, statuses: Readonly<Record<string, string>>):
 export function renderProcedure(version: ApprovedVersion, names: RenderNames, opts: RenderOptions): RenderedProcedure {
   const approver = opts.showNames && names.approver !== null ? clean(names.approver) : '';
   const steps = orderSteps(version.steps).map((o, i): RenderedStep => {
-    const team = o.step.team === null ? '' : clean(o.step.team);
+    const team = o.step.team === null ? '' : clean(names.teams?.[o.step.team] ?? o.step.team);
     return {
       number: i + 1,
       label: labelOf(o.step, names.statuses),
       team: team === '' ? null : team,
-      condition: o.branch?.kind === 'rule' ? conditionOf(o.branch.rule, names.fields) : null,
+      condition: o.branch?.kind === 'rule' ? conditionOf(o.branch.rule, names.fields, names.options ?? {}) : null,
       ownerDecides: o.branch?.kind === 'owner-decides',
       n: o.n,
       N: o.N,

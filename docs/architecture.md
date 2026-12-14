@@ -84,6 +84,7 @@ sample (seeds history on empty sites)         audit (append-only, every module w
 | 27 | Rework in traces | First-pass traces: one step per activity; quick flips merged; reopens become rework loops on the earlier step | [0027](adr/0027-rework-first-pass-traces.md) |
 | 28 | Decision-rule semantics | Positives vs cases that reached the decision point; match/rest leaves; ≥ 5 per leaf, purity ≥ 0.9; depth 2 inside the best leaf; else owner decides | [0028](adr/0028-decision-rule-semantics.md) |
 | 30 | Sample loader is project admin | Loading, resuming or adopting the sample adds the clicking site admin to the sample project's admin role (by role ID, Connect role excluded), so they can approve; no new scope; approve/BROWSE checks unchanged | [0030](adr/0030-sample-loader-project-admin.md) |
+| 31 | Step team and option names | Team field = the sample's Team field (else none until a setting exists), read in the same changelog bulkfetch; ADR-0027 majority rule; team and categorical option IDs named at read time from the work type's create metadata, ID fallback | [0031](adr/0031-step-team-and-option-names.md) |
 
 ## 4. System diagram
 

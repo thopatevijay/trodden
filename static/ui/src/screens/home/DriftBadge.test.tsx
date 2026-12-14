@@ -37,7 +37,7 @@ describe('DriftBadge', () => {
 });
 
 describe('on the project page work-type list', () => {
-  const rows: ListWorkTypes = { state: 'ready', canStart: true, workTypes: [{ id: '10206', name: 'Refund over policy limit', run: { runId: 'r1', state: 'drafted' } }, { id: '10002', name: 'Task', run: { runId: 'r2', state: 'drafted' } }] };
+  const rows: ListWorkTypes = { state: 'ready', canStart: true, workTypes: [{ id: '10206', name: 'Refund over policy limit', run: { runId: 'r1', state: 'drafted' }, current: null }, { id: '10002', name: 'Task', run: { runId: 'r2', state: 'drafted' }, current: null }] };
   function api(badge: () => Promise<BadgeView>): Api {
     return { listWorkTypes: () => Promise.resolve(rows), driftBadge: badge, startDiscovery: never, status: never, draft: never, evidence: never, openIssue: () => undefined, procedure: never, preview: never, approve: never, versions: never, searchUsers: never, assignOwner: never };
   }

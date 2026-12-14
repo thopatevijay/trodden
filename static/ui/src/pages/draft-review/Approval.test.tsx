@@ -139,6 +139,36 @@ describe('review edits and approve', () => {
     expect(within(dialog).getByRole('button', { name: en['common.reload'] })).toBeTruthy();
   });
 
+  it('two tabs: a tab loaded on base 0 after another tab approved v1 gets the reload message, never "Approve v2"', async () => {
+    // The page loaded on base 0; meanwhile another tab approved v1, so the dialog's preview is on base 1.
+    const { api, calls } = fakeApi({ preview: () => Promise.resolve({ ...PREVIEW, baseN: 1, next: 2 }) });
+    renderReview(api);
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve v1' }));
+    const dialog = await screen.findByRole('dialog');
+    const alert = await within(dialog).findByRole('alert');
+    expect(within(alert).getByText(en['approve.conflict.title'])).toBeTruthy();
+    expect(within(dialog).queryByText('Approve v2?')).toBeNull();
+    expect(within(dialog).queryByRole('button', { name: 'Approve v2' })).toBeNull();
+    expect(within(dialog).getByRole('button', { name: en['common.reload'] })).toBeTruthy();
+    expect(calls.approve).toEqual([]);
+  });
+
+  it('two tabs racing after the preview: approve sends the page base, and the server refusal shows the reload message', async () => {
+    const sent: number[] = [];
+    const { api } = fakeApi({
+      approve: (_r, baseN) => {
+        sent.push(baseN);
+        return Promise.resolve({ ok: false, error: 'STALE_DRAFT', current: 1 });
+      },
+    });
+    renderReview(api);
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve v1' }));
+    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(await within(dialog).findByRole('button', { name: 'Approve v1' }));
+    expect(within(await within(dialog).findByRole('alert')).getByText(en['approve.conflict.title'])).toBeTruthy();
+    expect(sent).toEqual([0]);
+  });
+
   it('not authorised, error and nothing-to-approve states', async () => {
     const forbidden = fakeApi({ approve: () => Promise.resolve(NF) });
     renderReview(forbidden.api);

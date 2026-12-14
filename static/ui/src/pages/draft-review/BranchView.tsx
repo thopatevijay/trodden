@@ -45,6 +45,7 @@ function BranchStep({ b, review }: { b: BranchVM; review: Review | null }) {
   return (
     <div className={edit?.rejected === true ? 'branch-step step-excluded' : 'branch-step'}>
       <StepLabel name={b.stepName} llm={b.stepLlm} owner={owner} excluded={edit?.rejected === true} />
+      <p className="step-meta"><span>{b.stepTeam}</span></p>
       {edit !== null && <StepEditor edit={edit} />}
     </div>
   );

@@ -23,6 +23,17 @@ const TABLES = [
   'CREATE TABLE audit (id TEXT PRIMARY KEY, idem_key TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, procedure_id TEXT NULL, version_n INTEGER NULL, actor_account_id TEXT NOT NULL, data_json TEXT NOT NULL, created_at INTEGER NOT NULL)',
 ];
 
+/**
+ * Whether a statement has a subquery inside a `JOIN … ON` clause. Forge SQL answers a correlated one
+ * (`LEFT JOIN version v ON … AND v.n = (SELECT MAX(n) … WHERE procedure_id = p.id)`) with
+ * ER_UNKNOWN_ERROR (live, 2026-12-14, BL-01 7691606098) while SQLite accepts it. A derived table
+ * (`JOIN (SELECT …) m ON …`) and a subquery in `WHERE` or the select list are fine. The ON clause runs
+ * to the next JOIN, WHERE, GROUP BY, HAVING, ORDER BY or LIMIT.
+ */
+export function hasSubqueryInJoinOn(sql: string): boolean {
+  return /\bJOIN\b[^]*?\bON\b(?:(?!\b(?:JOIN|WHERE|GROUP|HAVING|ORDER|LIMIT)\b)[^])*?\(\s*SELECT\b/i.test(sql);
+}
+
 export interface SqliteDb {
   readonly driver: SqlDriver;
   readonly db: DatabaseSync;
@@ -44,6 +55,9 @@ export function sqliteDb(): SqliteDb {
           // so the test engine refuses it the same way and the bug class can't pass tests again.
           if (/\bLIMIT\s+\?/i.test(q)) {
             return Promise.reject(Object.assign(new Error('Incorrect arguments to LIMIT'), { code: 'SQL_EXECUTION_ERROR', context: { debug: { code: 'ER_WRONG_ARGUMENTS', errno: 1210 } } }));
+          }
+          if (hasSubqueryInJoinOn(q)) {
+            return Promise.reject(Object.assign(new Error('Unknown SQL execution error'), { code: 'SQL_EXECUTION_ERROR', context: { debug: { code: 'ER_UNKNOWN_ERROR', errno: 1105 } } }));
           }
           const stmt = db.prepare(q.replace(/^INSERT IGNORE/i, 'INSERT OR IGNORE').replace(/ FROM DUAL /i, ' ')); // MySQL → SQLite dialect
           const args = params.map((p) => (typeof p === 'boolean' ? Number(p) : p));

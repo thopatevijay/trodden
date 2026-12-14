@@ -8,7 +8,7 @@ import { ensureMigrated } from '../../adapters/sql/migrate';
 import type { ResolvedRange, RunRow } from '../../adapters/sql/runs';
 import { buildDraft } from '../../domain/discovery/draft';
 import { buildCase, type Case } from '../../domain/history';
-import { parseIssueId, parseIssueTypeId, parseProjectId, type ProcedureId, type RunId } from '../../domain/ids';
+import { parseIssueId, parseIssueTypeId, parseProjectId, type FieldId, type ProcedureId, type RunId } from '../../domain/ids';
 import { mine } from '../../domain/mining';
 import { isCompound } from '../../domain/rules/condition';
 import { caseFacts } from '../../domain/sop/facts';
@@ -44,20 +44,37 @@ class Stop extends Error {
   }
 }
 
-/** Reads the work type's resolved cases as the app: attribute fields, search, status changelog. */
-export async function collectCases(run: Pick<RunRow, 'projectId' | 'issueTypeId'>, jira: JiraTransport): Promise<Case[]> {
+/**
+ * Reads the work type's resolved cases as the app: attribute fields, search, status changelog. With a
+ * team field (ADR-0031), the same search and bulkfetch also read it, so each event carries its team;
+ * the team field stays out of the attributes unless it already is an attribute field.
+ */
+export async function collectCases(run: Pick<RunRow, 'projectId' | 'issueTypeId'>, jira: JiraTransport, teamFieldId: FieldId | null = null): Promise<Case[]> {
   const projectId = parseProjectId(run.projectId);
   const issueTypeId = parseIssueTypeId(run.issueTypeId);
   if (projectId === null || issueTypeId === null) throw new Stop(ERROR.internal);
   const fields = await attributeFields(jira);
-  const issues = await searchResolved(jira, projectId, issueTypeId, PIPELINE_MAX_ISSUES, fields);
-  const histories = await fetchStatusHistories(jira, issues.map((i) => i.issueId));
+  const extra = teamFieldId !== null && !fields.includes(teamFieldId);
+  const issues = await searchResolved(jira, projectId, issueTypeId, PIPELINE_MAX_ISSUES, extra ? [...fields, teamFieldId] : fields);
+  const histories = await fetchStatusHistories(jira, issues.map((i) => i.issueId), teamFieldId === null ? [] : [teamFieldId]);
   return issues.flatMap((issue) => {
     const issueId = parseIssueId(issue.issueId);
     if (issueId === null) return [];
-    const changes = changeRecords(issue, histories.get(issue.issueId) ?? []);
-    return [buildCase({ issueId, projectId, issueTypeId, resolvedAt: issue.resolvedAt, attributes: issue.attributes, changes, teamFieldId: null })];
+    const changes = changeRecords(issue, histories.get(issue.issueId) ?? [], teamFieldId);
+    const attributes = extra ? Object.fromEntries(Object.entries(issue.attributes).filter(([k]) => k !== teamFieldId)) : issue.attributes;
+    return [buildCase({ issueId, projectId, issueTypeId, resolvedAt: issue.resolvedAt, attributes, changes, teamFieldId })];
   });
+}
+
+/** The project's team field (ADR-0031), failing soft to none: a lookup error never fails the run. */
+async function teamFieldOf(projectId: string, deps: PipelineDeps, log: (line: Record<string, unknown>) => void, runId: string): Promise<FieldId | null> {
+  if (deps.teamField === undefined) return null;
+  try {
+    return await deps.teamField(projectId);
+  } catch (err: unknown) {
+    log({ event: 'collect', runId, outcome: 'team_field_failed', code: err instanceof Error ? err.name : 'unknown' });
+    return null;
+  }
 }
 
 /** Earliest and latest resolution time of the cases (the review header's date range), or null. */
@@ -103,7 +120,7 @@ export async function collectRun(runId: string, deps: PipelineDeps): Promise<Col
   const attempt = await store.startStep(runId, 'collect', started);
   try {
     if (flow.state === 'queued') await flow.advance('start');
-    const cases = await collectCases(run, jira);
+    const cases = await collectCases(run, jira, await teamFieldOf(run.projectId, deps, log, runId));
     const mineStarted = now();
     const result = resultFor(cases, run);
     const mineMs = now() - mineStarted;
