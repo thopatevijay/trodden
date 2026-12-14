@@ -1,6 +1,7 @@
 /** Response shapes of the project-page resolvers (src/handlers/resolvers/projectPage.ts, draft.ts). */
 import type { DraftGet, Evidence, EvidenceTarget } from './pages/draft-review/types';
 import type { BadgeView, DriftApi } from './screens/procedure/drift/driftApi';
+import type { SopApi } from './screens/procedure/sop/sopApi';
 import type { ApproveOutcome, ApprovePreview, BadRequest, ProcedureView, ReviewEdits, UserOption, VersionsView } from './pages/draft-review/procedureTypes';
 
 export type RunState = 'queued' | 'collecting' | 'mining' | 'labelling' | 'drafted' | 'failed';
@@ -45,6 +46,8 @@ export interface Api {
   drift?: DriftApi;
   /** `drift.badge` (M3-04): open alerts across browsable projects. Absent → no badges. */
   driftBadge?(): Promise<BadgeView | NotFound>;
+  /** `sop.*` (M3-01/M3-02): the SOP comparison on the procedure page. Absent → the panel is not shown. */
+  sop?: SopApi;
 }
 
 /** Exactly the guard's "not found" (no access or missing); other `{ ok: false }` answers (STALE_DRAFT, bad_request) are not it. */
