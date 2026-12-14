@@ -1,28 +1,18 @@
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SAMPLE_ACTIVITIES } from '../../../src/domain/sample/refund-ground-truth';
-import { TRANSITION_IDS } from '../../../src/domain/sample/schema';
+import { TRANSITION_IDS, type SampleProperty, type SampleSchema } from '../../../src/domain/sample/schema';
 import { dryRun, LOAD_PROPERTY, LOAD_TAG, loadCase, loadPlan, loadProjectName, parseArgs, readEnv, redactor, removeLoad, seed, type Fetch, type SeedDeps, type SeedEnv } from './seed';
 
 const ENV: SeedEnv = { site: 'trodden-dev.atlassian.net', email: 'canary@example.com', token: 'canary-value-123' };
 const BASIC = Buffer.from(`${ENV.email}:${ENV.token}`).toString('base64');
 
-const SAMPLE = {
-  v: 1,
-  projectId: '10300',
-  projectKey: 'TRODS',
-  issueTypeId: '10050',
-  otherIssueTypeId: '10002',
-  workflowName: 'Trodden sample workflow',
-  schemeId: '10400',
-  currency: 'USD',
-  fields: {
-    amount: { id: 'customfield_10500', options: {} },
-    accountType: { id: 'customfield_10501', options: { Enterprise: '1', Business: '2', Personal: '3' } },
-    team: { id: 'customfield_10502', options: { Support: '11', Finance: '12', 'Finance approvals': '13', 'Legal ops': '14' } },
-  },
-  statusIds: Object.fromEntries(SAMPLE_ACTIVITIES.map((a, i) => [a, String(20000 + i)])),
-};
+/** The sample's `trodden.sample` project property as recorded live (M2-04): the wrapper, schema inside. */
+const RECORDED_PROPERTY = (JSON.parse(readFileSync('fixtures/sample-schema/M2-04-project-property.json', 'utf8')) as { body: { value: SampleProperty } }).body.value;
+const SAMPLE = RECORDED_PROPERTY.schema as SampleSchema;
+const SAMPLE_ID = RECORDED_PROPERTY.projectId;
+const SAMPLE_KEY = RECORDED_PROPERTY.projectKey;
 
 interface FakeIssue {
   projectId: string;
@@ -35,11 +25,11 @@ interface FakeIssue {
 /** An in-memory Jira answering exactly the calls the seeder makes. `failOn` throws a network error. */
 function fakeJira(opts: { failOnTransition?: number } = {}) {
   const projects = new Map<string, { key: string; name: string; properties: Record<string, unknown> }>([
-    ['10300', { key: 'TRODS', name: 'Trodden sample: refunds (TRODS)', properties: { 'trodden.sample': SAMPLE } }],
+    [SAMPLE_ID, { key: SAMPLE_KEY, name: `Trodden sample: refunds (${SAMPLE_KEY})`, properties: { 'trodden.sample': RECORDED_PROPERTY } }],
   ]);
   const issues = new Map<string, FakeIssue>();
   const calls: { method: string; path: string; auth: string | undefined; url: string }[] = [];
-  const toStatus = Object.fromEntries(SAMPLE_ACTIVITIES.map((a) => [TRANSITION_IDS[a], SAMPLE.statusIds[a] as string]));
+  const toStatus = Object.fromEntries(SAMPLE_ACTIVITIES.map((a) => [TRANSITION_IDS[a], SAMPLE.statusIds[a]]));
   let nextId = 70000;
   let transitions = 0;
   const json = (status: number, body: unknown = null) => Promise.resolve({ status, headers: { get: () => null }, text: () => Promise.resolve(body === null ? '' : JSON.stringify(body)) });
@@ -85,7 +75,7 @@ function fakeJira(opts: { failOnTransition?: number } = {}) {
       const id = String(nextId++);
       const fields = body.fields as Record<string, { id: string }>;
       const props = Object.fromEntries((body.properties as { key: string; value: unknown }[]).map((p) => [p.key, p.value]));
-      issues.set(id, { projectId: fields.project?.id ?? '', labels: (body.fields as { labels: string[] }).labels, props, status: SAMPLE.statusIds.received as string, statusChanges: 0 });
+      issues.set(id, { projectId: fields.project?.id ?? '', labels: (body.fields as { labels: string[] }).labels, props, status: SAMPLE.statusIds.received, statusChanges: 0 });
       return json(201, { id });
     }
     if (m === 'PUT' && (r = /^\/rest\/api\/3\/issue\/(\d+)\/properties\/(.+)$/.exec(path))) {
@@ -126,7 +116,7 @@ function deps(fetch: Fetch): SeedDeps & { lines: string[] } {
   return { fetch, out: (l) => lines.push(redact(l)), sleep: () => Promise.resolve(), concurrency: 4, lines };
 }
 
-const loadIssues = (jira: ReturnType<typeof fakeJira>) => [...jira.issues.values()].filter((i) => i.projectId !== '10300');
+const loadIssues = (jira: ReturnType<typeof fakeJira>) => [...jira.issues.values()].filter((i) => i.projectId !== SAMPLE_ID);
 
 describe('load cases', () => {
   it('are the M2-04 ground truth with seeded noise: deterministic, resolved, no self-transitions', () => {
@@ -153,7 +143,7 @@ describe('seed-load-project against a fake Jira', () => {
     expect(made.every((i) => i.status === SAMPLE.statusIds.done && (i.props[LOAD_PROPERTY] as { complete?: boolean }).complete === true)).toBe(true);
     const load = [...jira.projects.values()].find((p) => p.key === 'TRODLOAD');
     expect(load?.name).toBe(loadProjectName('TRODLOAD'));
-    expect(load?.properties[LOAD_PROPERTY]).toMatchObject({ tag: LOAD_TAG, sampleProjectId: '10300' });
+    expect(load?.properties[LOAD_PROPERTY]).toMatchObject({ tag: LOAD_TAG, sampleProjectId: SAMPLE_ID });
     expect(jira.calls.some((c) => c.path === '/rest/api/3/workflowscheme/project')).toBe(true);
   });
 
@@ -188,15 +178,25 @@ describe('seed-load-project against a fake Jira', () => {
     const jira = fakeJira();
     await seed(20, ENV, deps(jira.fetch));
     jira.projects.set('10999', { key: 'TRODLOAD9', name: loadProjectName('TRODLOAD9'), properties: {} }); // untagged look-alike
-    jira.projects.set('10998', { key: 'TRODLOAD8', name: loadProjectName('TRODLOAD8'), properties: { [LOAD_PROPERTY]: { tag: LOAD_TAG }, 'trodden.sample': SAMPLE } });
-    const sampleBefore = JSON.stringify(jira.projects.get('10300'));
+    jira.projects.set('10998', { key: 'TRODLOAD8', name: loadProjectName('TRODLOAD8'), properties: { [LOAD_PROPERTY]: { tag: LOAD_TAG }, 'trodden.sample': RECORDED_PROPERTY } });
+    const sampleBefore = JSON.stringify(jira.projects.get(SAMPLE_ID));
     const d = deps(jira.fetch);
     expect(await removeLoad(ENV, d)).toEqual(['TRODLOAD']);
-    expect([...jira.projects.values()].map((p) => p.key).sort()).toEqual(['TRODLOAD8', 'TRODLOAD9', 'TRODS']);
-    expect(JSON.stringify(jira.projects.get('10300'))).toBe(sampleBefore);
+    expect([...jira.projects.values()].map((p) => p.key).sort()).toEqual(['TRODLOAD8', 'TRODLOAD9', SAMPLE_KEY].sort());
+    expect(JSON.stringify(jira.projects.get(SAMPLE_ID))).toBe(sampleBefore);
     expect(loadIssues(jira).filter((i) => i.projectId !== '10999' && i.projectId !== '10998')).toHaveLength(0);
     expect(jira.calls.filter((c) => c.method === 'DELETE').map((c) => c.path)).toHaveLength(1);
     expect(await removeLoad(ENV, deps(jira.fetch))).toEqual([]);
+  });
+
+  it('reads the sample schema from the recorded property wrapper, and refuses a property of another project', async () => {
+    const jira = fakeJira();
+    const sample = jira.projects.get(SAMPLE_ID);
+    if (sample === undefined) throw new Error('fake has no sample');
+    sample.properties['trodden.sample'] = { ...RECORDED_PROPERTY, projectId: '99999', schema: { ...SAMPLE, projectId: '99999' } };
+    await expect(seed(1, ENV, deps(jira.fetch))).rejects.toThrow(/no sample workspace/);
+    sample.properties['trodden.sample'] = SAMPLE; // a bare schema is not the property's shape
+    await expect(seed(1, ENV, deps(jira.fetch))).rejects.toThrow(/no sample workspace/);
   });
 
   it('calls only FORGE_DEV_SITE, with basic auth', async () => {

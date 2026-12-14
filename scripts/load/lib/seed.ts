@@ -15,7 +15,7 @@
  *   property and not the sample's `trodden.sample` property.
  */
 import { prng, refundGroundTruth, type AccountType, type SampleStep } from '../../../src/domain/sample/refund-ground-truth';
-import { parseSampleSchema, TRANSITION_IDS, type SampleSchema } from '../../../src/domain/sample/schema';
+import { parseSampleProperty, TRANSITION_IDS, type SampleSchema } from '../../../src/domain/sample/schema';
 
 export const LOAD_TAG = 'trodden-load';
 export const LOAD_PROPERTY = 'trodden.load';
@@ -204,7 +204,8 @@ function isLoadProject(p: TaggedProject): boolean {
 
 async function findSample(call: Call): Promise<SampleSchema> {
   for (const p of await projectsByQuery(call, 'Trodden sample')) {
-    const schema = parseSampleSchema(p.properties[SAMPLE_PROPERTY]);
+    // The property is the M2-04 wrapper `{ v, projectId, projectKey, schema, objects }`, schema inside.
+    const schema = parseSampleProperty(p.properties[SAMPLE_PROPERTY])?.schema ?? null;
     if (schema !== null && schema.projectId === p.id) return schema;
   }
   throw new SeedError('no sample workspace on the dev site: seed it first from the Trodden admin page, then rerun');
