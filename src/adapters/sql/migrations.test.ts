@@ -204,6 +204,18 @@ const EXPECTED: Readonly<Record<string, { columns: string[]; primaryKey: string;
     unique: [['idem_key']],
     indexes: [['procedure_id', 'rev']],
   },
+  run_suggestion: {
+    columns: ['run_id', 'suggestions_json', 'outcome', 'sampled', 'created_at'],
+    primaryKey: 'run_id',
+    unique: [],
+    indexes: [],
+  },
+  suggestion_decision: {
+    columns: ['id', 'idem_key', 'run_id', 'item_idx', 'action', 'quote', 'sources_json', 'decided_by', 'role', 'created_at'],
+    primaryKey: 'id',
+    unique: [['idem_key']],
+    indexes: [['run_id']],
+  },
 };
 
 const RESERVED = ['procedure', 'check', 'order', 'key', 'index', 'group'];
