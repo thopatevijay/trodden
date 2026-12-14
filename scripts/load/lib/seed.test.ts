@@ -1,0 +1,264 @@
+import { execFileSync } from 'node:child_process';
+import { describe, expect, it } from 'vitest';
+import { SAMPLE_ACTIVITIES } from '../../../src/domain/sample/refund-ground-truth';
+import { TRANSITION_IDS } from '../../../src/domain/sample/schema';
+import { dryRun, LOAD_PROPERTY, LOAD_TAG, loadCase, loadPlan, loadProjectName, parseArgs, readEnv, redactor, removeLoad, seed, type Fetch, type SeedDeps, type SeedEnv } from './seed';
+
+const ENV: SeedEnv = { site: 'trodden-dev.atlassian.net', email: 'canary@example.com', token: 'canary-value-123' };
+const BASIC = Buffer.from(`${ENV.email}:${ENV.token}`).toString('base64');
+
+const SAMPLE = {
+  v: 1,
+  projectId: '10300',
+  projectKey: 'TRODS',
+  issueTypeId: '10050',
+  otherIssueTypeId: '10002',
+  workflowName: 'Trodden sample workflow',
+  schemeId: '10400',
+  currency: 'USD',
+  fields: {
+    amount: { id: 'customfield_10500', options: {} },
+    accountType: { id: 'customfield_10501', options: { Enterprise: '1', Business: '2', Personal: '3' } },
+    team: { id: 'customfield_10502', options: { Support: '11', Finance: '12', 'Finance approvals': '13', 'Legal ops': '14' } },
+  },
+  statusIds: Object.fromEntries(SAMPLE_ACTIVITIES.map((a, i) => [a, String(20000 + i)])),
+};
+
+interface FakeIssue {
+  projectId: string;
+  labels: string[];
+  props: Record<string, unknown>;
+  status: string;
+  statusChanges: number;
+}
+
+/** An in-memory Jira answering exactly the calls the seeder makes. `failOn` throws a network error. */
+function fakeJira(opts: { failOnTransition?: number } = {}) {
+  const projects = new Map<string, { key: string; name: string; properties: Record<string, unknown> }>([
+    ['10300', { key: 'TRODS', name: 'Trodden sample: refunds (TRODS)', properties: { 'trodden.sample': SAMPLE } }],
+  ]);
+  const issues = new Map<string, FakeIssue>();
+  const calls: { method: string; path: string; auth: string | undefined; url: string }[] = [];
+  const toStatus = Object.fromEntries(SAMPLE_ACTIVITIES.map((a) => [TRANSITION_IDS[a], SAMPLE.statusIds[a] as string]));
+  let nextId = 70000;
+  let transitions = 0;
+  const json = (status: number, body: unknown = null) => Promise.resolve({ status, headers: { get: () => null }, text: () => Promise.resolve(body === null ? '' : JSON.stringify(body)) });
+
+  const fetch: Fetch = (url, init) => {
+    const u = new URL(url);
+    const path = u.pathname;
+    const body = init.body === undefined ? {} : (JSON.parse(init.body) as Record<string, unknown>);
+    calls.push({ method: init.method, path, auth: init.headers.Authorization, url });
+    const m = init.method;
+    let r: RegExpExecArray | null;
+    if (m === 'GET' && path === '/rest/api/3/project/search') {
+      const query = (u.searchParams.get('query') ?? '').toLowerCase();
+      const values = [...projects].filter(([, p]) => p.name.toLowerCase().includes(query)).map(([id, p]) => ({ id, key: p.key, name: p.name, properties: p.properties }));
+      return json(200, { values });
+    }
+    if (m === 'GET' && (r = /^\/rest\/api\/3\/project\/([A-Z0-9]+)$/.exec(path))) return [...projects.values()].some((p) => p.key === r?.[1]) ? json(200, {}) : json(404, { errorMessages: ['nope'] });
+    if (m === 'GET' && path === '/rest/api/3/myself') return json(200, { accountId: 'acc-owner' });
+    if (m === 'POST' && path === '/rest/api/3/project') {
+      const id = String(nextId++);
+      projects.set(id, { key: body.key as string, name: body.name as string, properties: {} });
+      return json(201, { id, key: body.key });
+    }
+    if (m === 'PUT' && (r = /^\/rest\/api\/3\/project\/(\d+)\/properties\/(.+)$/.exec(path))) {
+      const p = projects.get(r[1] ?? '');
+      if (p) p.properties[decodeURIComponent(r[2] ?? '')] = body;
+      return json(200, {});
+    }
+    if (m === 'GET' && path === '/rest/api/3/issuetypescheme/project') return json(200, { values: [{ issueTypeScheme: { id: '900' } }] });
+    if (m === 'GET' && path === '/rest/api/3/issuetypescheme/mapping') return json(200, { values: [{ issueTypeId: '10002' }] });
+    if (m === 'PUT' && /^\/rest\/api\/3\/issuetypescheme\/900\/issuetype$/.test(path)) return json(204);
+    if (m === 'GET' && path === '/rest/api/3/issuetypescreenscheme/project') return json(200, { values: [{ issueTypeScreenScheme: { id: '901' } }] });
+    if (m === 'PUT' && (path === '/rest/api/3/issuetypescreenscheme/project' || path === '/rest/api/3/workflowscheme/project')) return json(204);
+    if (m === 'POST' && path === '/rest/api/3/search/jql') {
+      const pid = /project = (\d+)/.exec(body.jql as string)?.[1];
+      const all = [...issues].filter(([, i]) => i.projectId === pid && i.labels.includes(LOAD_TAG));
+      const start = body.nextPageToken === undefined ? 0 : Number(body.nextPageToken);
+      const page = all.slice(start, start + 100);
+      const more = start + 100 < all.length;
+      return json(200, { issues: page.map(([id, i]) => ({ id, properties: { [LOAD_PROPERTY]: i.props[LOAD_PROPERTY] } })), ...(more ? { nextPageToken: String(start + 100) } : { isLast: true }) });
+    }
+    if (m === 'POST' && path === '/rest/api/3/issue') {
+      const id = String(nextId++);
+      const fields = body.fields as Record<string, { id: string }>;
+      const props = Object.fromEntries((body.properties as { key: string; value: unknown }[]).map((p) => [p.key, p.value]));
+      issues.set(id, { projectId: fields.project?.id ?? '', labels: (body.fields as { labels: string[] }).labels, props, status: SAMPLE.statusIds.received as string, statusChanges: 0 });
+      return json(201, { id });
+    }
+    if (m === 'PUT' && (r = /^\/rest\/api\/3\/issue\/(\d+)\/properties\/(.+)$/.exec(path))) {
+      const i = issues.get(r[1] ?? '');
+      if (i) i.props[decodeURIComponent(r[2] ?? '')] = body;
+      return json(200, {});
+    }
+    if (m === 'PUT' && /^\/rest\/api\/3\/issue\/\d+$/.test(path)) return json(204);
+    if (m === 'POST' && (r = /^\/rest\/api\/3\/issue\/(\d+)\/transitions$/.exec(path))) {
+      transitions++;
+      if (opts.failOnTransition !== undefined && transitions === opts.failOnTransition) return Promise.reject(new Error(`boom ${init.headers.Authorization}`));
+      const i = issues.get(r[1] ?? '');
+      const to = toStatus[(body.transition as { id: string }).id];
+      if (!i || to === undefined || to === i.status) return json(400, { errorMessages: ['bad transition'] });
+      i.status = to;
+      i.statusChanges++;
+      return json(204);
+    }
+    if (m === 'GET' && (r = /^\/rest\/api\/3\/issue\/(\d+)\/changelog$/.exec(path))) {
+      const i = issues.get(r[1] ?? '');
+      const values = Array.from({ length: i?.statusChanges ?? 0 }, () => ({ items: [{ fieldId: 'status' }, { fieldId: 'customfield_10502' }] }));
+      return json(200, { values, isLast: true });
+    }
+    if (m === 'DELETE' && (r = /^\/rest\/api\/3\/project\/(\d+)$/.exec(path))) {
+      projects.delete(r[1] ?? '');
+      for (const [id, i] of issues) if (i.projectId === r[1]) issues.delete(id);
+      return json(204);
+    }
+    // An unknown call answers 401 and echoes the auth header, as a hostile body would.
+    return json(401, { message: `unexpected ${m} ${path} ${init.headers.Authorization}` });
+  };
+  return { fetch, projects, issues, calls };
+}
+
+function deps(fetch: Fetch): SeedDeps & { lines: string[] } {
+  const lines: string[] = [];
+  const redact = redactor([ENV.email, ENV.token]);
+  return { fetch, out: (l) => lines.push(redact(l)), sleep: () => Promise.resolve(), concurrency: 4, lines };
+}
+
+const loadIssues = (jira: ReturnType<typeof fakeJira>) => [...jira.issues.values()].filter((i) => i.projectId !== '10300');
+
+describe('load cases', () => {
+  it('are the M2-04 ground truth with seeded noise: deterministic, resolved, no self-transitions', () => {
+    const plan = loadPlan(500);
+    expect(plan).toEqual(loadPlan(500));
+    expect(plan.every((c) => c.steps[0]?.activity === 'received' && c.steps.at(-1)?.activity === 'done')).toBe(true);
+    expect(plan.every((c) => c.steps.every((s, i) => i === 0 || c.steps[i - 1]?.activity !== s.activity))).toBe(true);
+    const noisy = plan.filter((c) => c.noise !== 'none').length;
+    expect(noisy).toBeGreaterThan(25);
+    expect(noisy).toBeLessThan(80);
+    expect(loadCase(50).amount).toBe(loadCase(0).amount);
+  });
+});
+
+describe('seed-load-project against a fake Jira', () => {
+  it('creates 500 resolved, tagged cases in a new TRODLOAD project wired to the sample workflow', async () => {
+    const jira = fakeJira();
+    const d = deps(jira.fetch);
+    const s = await seed(500, ENV, d);
+    expect(s).toEqual({ projectKey: 'TRODLOAD', created: 500, resumed: 0, skipped: 0, duplicates: 0 });
+    const made = loadIssues(jira);
+    expect(made).toHaveLength(500);
+    expect(new Set(made.map((i) => (i.props[LOAD_PROPERTY] as { index: number }).index)).size).toBe(500);
+    expect(made.every((i) => i.status === SAMPLE.statusIds.done && (i.props[LOAD_PROPERTY] as { complete?: boolean }).complete === true)).toBe(true);
+    const load = [...jira.projects.values()].find((p) => p.key === 'TRODLOAD');
+    expect(load?.name).toBe(loadProjectName('TRODLOAD'));
+    expect(load?.properties[LOAD_PROPERTY]).toMatchObject({ tag: LOAD_TAG, sampleProjectId: '10300' });
+    expect(jira.calls.some((c) => c.path === '/rest/api/3/workflowscheme/project')).toBe(true);
+  });
+
+  it('resumes after an interruption without duplicates, finishing the interrupted case from its changelog', async () => {
+    const jira = fakeJira({ failOnTransition: 700 });
+    const first = deps(jira.fetch);
+    await expect(seed(500, ENV, first)).rejects.toThrow(/POST \/rest\/api\/3\/issue\/\d+\/transitions failed/);
+    const partial = loadIssues(jira);
+    expect(partial.length).toBeGreaterThan(0);
+    expect(partial.length).toBeLessThan(500);
+    const second = deps(jira.fetch);
+    const s = await seed(500, ENV, second);
+    expect(s.duplicates).toBe(0);
+    expect(s.created + s.resumed + s.skipped).toBe(500);
+    expect(s.resumed).toBeGreaterThan(0);
+    expect(second.lines[0]).toMatch(/^resuming load project TRODLOAD/);
+    const all = loadIssues(jira);
+    expect(all).toHaveLength(500);
+    expect(new Set(all.map((i) => (i.props[LOAD_PROPERTY] as { index: number }).index)).size).toBe(500);
+    // Every case took exactly its planned path: no step repeated or lost by the resume.
+    for (const i of all) {
+      const index = (i.props[LOAD_PROPERTY] as { index: number }).index;
+      expect(i.statusChanges).toBe(loadCase(index).steps.length - 1);
+      expect(i.status).toBe(SAMPLE.statusIds.done);
+    }
+    // A third run finds everything complete and makes no issue.
+    const third = await seed(500, ENV, deps(jira.fetch));
+    expect(third).toMatchObject({ created: 0, resumed: 0, skipped: 500 });
+  });
+
+  it('--remove deletes only the tagged load project and leaves the sample project untouched', async () => {
+    const jira = fakeJira();
+    await seed(20, ENV, deps(jira.fetch));
+    jira.projects.set('10999', { key: 'TRODLOAD9', name: loadProjectName('TRODLOAD9'), properties: {} }); // untagged look-alike
+    jira.projects.set('10998', { key: 'TRODLOAD8', name: loadProjectName('TRODLOAD8'), properties: { [LOAD_PROPERTY]: { tag: LOAD_TAG }, 'trodden.sample': SAMPLE } });
+    const sampleBefore = JSON.stringify(jira.projects.get('10300'));
+    const d = deps(jira.fetch);
+    expect(await removeLoad(ENV, d)).toEqual(['TRODLOAD']);
+    expect([...jira.projects.values()].map((p) => p.key).sort()).toEqual(['TRODLOAD8', 'TRODLOAD9', 'TRODS']);
+    expect(JSON.stringify(jira.projects.get('10300'))).toBe(sampleBefore);
+    expect(loadIssues(jira).filter((i) => i.projectId !== '10999' && i.projectId !== '10998')).toHaveLength(0);
+    expect(jira.calls.filter((c) => c.method === 'DELETE').map((c) => c.path)).toHaveLength(1);
+    expect(await removeLoad(ENV, deps(jira.fetch))).toEqual([]);
+  });
+
+  it('calls only FORGE_DEV_SITE, with basic auth', async () => {
+    const jira = fakeJira();
+    await seed(3, ENV, deps(jira.fetch));
+    expect(jira.calls.every((c) => c.url.startsWith('https://trodden-dev.atlassian.net/rest/api/3/'))).toBe(true);
+    expect(jira.calls.every((c) => c.auth === `Basic ${BASIC}`)).toBe(true);
+  });
+
+  it('never prints a credential: progress, errors with hostile bodies and network errors all stay clean', async () => {
+    const lines: string[] = [];
+    const jira = fakeJira({ failOnTransition: 5 });
+    const d = deps(jira.fetch);
+    const err = await seed(10, ENV, d).catch((e: unknown) => e);
+    const hostile: Fetch = (_url, init) => Promise.resolve({ status: 401, headers: { get: () => null }, text: () => Promise.resolve(JSON.stringify({ echo: init.headers.Authorization })) });
+    const err2 = await removeLoad(ENV, deps(hostile)).catch((e: unknown) => e);
+    lines.push(...d.lines, String(err), String(err2), String((err as Error).stack), String((err2 as Error).stack));
+    const out = lines.join('\n');
+    expect(String(err2)).toMatch(/returned 401/);
+    for (const secret of [ENV.token, ENV.email, BASIC]) expect(out).not.toContain(secret);
+  });
+});
+
+describe('environment and arguments', () => {
+  it('accepts only an atlassian.net dev site and names missing variables without values', () => {
+    expect(readEnv({ FORGE_DEV_SITE: 'https://trodden-dev.atlassian.net/', FORGE_EMAIL: 'a@b.c', FORGE_API_TOKEN: 't' })).toEqual({ ok: { site: 'trodden-dev.atlassian.net', email: 'a@b.c', token: 't' } });
+    expect(readEnv({ FORGE_DEV_SITE: 'evil.example.com', FORGE_EMAIL: 'a@b.c', FORGE_API_TOKEN: 'secret-xyz' })).toEqual({ problems: ['FORGE_DEV_SITE is not an *.atlassian.net host'] });
+    expect(JSON.stringify(readEnv({ FORGE_API_TOKEN: 'secret-xyz' }))).not.toContain('secret-xyz');
+  });
+
+  it('refuses any argument that could point it elsewhere, without echoing it', () => {
+    expect(parseArgs(['--count', '500'])).toEqual({ mode: 'seed', count: 500 });
+    expect(parseArgs(['--remove'])).toEqual({ mode: 'remove', count: 500 });
+    expect(parseArgs(['--count', '0'])).toHaveProperty('error');
+    const bad = parseArgs(['--site', 'other.atlassian.net']);
+    expect(bad).toHaveProperty('error');
+    expect(JSON.stringify(bad)).not.toContain('other.atlassian.net');
+  });
+
+  it('a dry run makes no call and prints which variables are set, never their values', () => {
+    const lines = dryRun(500, { FORGE_DEV_SITE: 'trodden-dev.atlassian.net', FORGE_EMAIL: ENV.email, FORGE_API_TOKEN: ENV.token }).join('\n');
+    expect(lines).toMatch(/would seed 500 resolved cases/);
+    for (const secret of [ENV.token, ENV.email, 'trodden-dev']) expect(lines).not.toContain(secret);
+  });
+
+  it('the CLI canary: a fake token never reaches stdout or stderr (dry run, missing env, refused argument)', () => {
+    const run = (args: string[]) => {
+      try {
+        return execFileSync(process.execPath, ['scripts/load/seed-load-project.mjs', ...args], {
+          env: { PATH: process.env.PATH ?? '', FORGE_API_TOKEN: 'canary-value-123', FORGE_EMAIL: 'canary@example.com' },
+          encoding: 'utf8',
+          stdio: ['ignore', 'pipe', 'pipe'],
+        });
+      } catch (e) {
+        const x = e as { stdout?: string; stderr?: string };
+        return `${x.stdout ?? ''}${x.stderr ?? ''}`;
+      }
+    };
+    const out = [run(['--dry-run']), run(['--count', '5']), run(['--remove']), run(['canary-value-123'])].join('\n');
+    expect(out).toMatch(/dry run: no Jira calls/);
+    expect(out).toMatch(/FORGE_DEV_SITE is not set/);
+    expect(out).not.toContain('canary-value-123');
+    expect(out).not.toContain('canary@example.com');
+  });
+});
