@@ -13,7 +13,7 @@ export interface WorkTypeRow {
   name: string;
   run: { runId: string; state: RunState } | null;
   /** The current approved version and the run it was approved from (its page is the approved view). */
-  current: { n: number; runId: string } | null;
+  current: { n: number; runId: string | null } | null;
 }
 export type ListWorkTypes = NotReady | NotFound | { state: 'ready'; canStart: boolean; workTypes: WorkTypeRow[] };
 export type StartDiscovery = NotReady | NotFound | { state: 'started'; runId: string; existing: boolean };
@@ -71,6 +71,8 @@ export interface HealthRun {
   casesN: number | null;
   tokens: number;
   errorCode: string | null;
+  /** The newest version approved from this run, or null. */
+  approvedN: number | null;
 }
 export interface HealthReady {
   state: 'ready';

@@ -36,6 +36,8 @@ export interface HealthRun {
   readonly casesN: number | null;
   readonly tokens: number;
   readonly errorCode: string | null;
+  /** The newest version approved from this run, or null: the badge reads "Approved vN", not "Draft". */
+  readonly approvedN: number | null;
 }
 
 export type AdminHealth =
@@ -125,6 +127,7 @@ export async function adminHealth(deps: HealthDeps): Promise<AdminHealth> {
       casesN: r.casesN,
       tokens: r.tokensIn + r.tokensOut,
       errorCode: r.errorCode,
+      approvedN: r.approvedN,
     })),
     failures: { since, total: byCode.reduce((n, f) => n + f.count, 0), byCode },
     spend: spendOf(utcDay(now), tokens, cap),
