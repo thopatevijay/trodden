@@ -1,0 +1,14 @@
+{"ts":"2026-12-14T07:46:25.055Z","level":"info","event":"agent_read","outcome":"error","evt":"agent_read","surface":"mcp","tool":"list-procedures","ms":294}
+{"ts":"2026-12-14T07:46:25.731Z","level":"info","event":"agent_read","outcome":"none","evt":"agent_read","surface":"mcp","ms":499}
+{"ts":"2026-12-14T07:46:25.773Z","level":"info","event":"agent_read","outcome":"ok","versionN":1,"evt":"agent_read","surface":"mcp","ms":1016}
+{"ts":"2026-12-14T07:46:25.990Z","level":"info","event":"agent_read","outcome":"ok","versionN":1,"evt":"agent_read","surface":"mcp","tool":"check-case","ms":1220}
+{"ts":"2026-12-14T07:48:06.970Z","level":"info","event":"agent_read","outcome":"error","evt":"agent_read","surface":"mcp","tool":"list-procedures","ms":555}
+{"ts":"2026-12-14T07:49:36.975Z","level":"info","event":"agent_read","outcome":"ok","evt":"agent_read","surface":"mcp","tool":"list-procedures","ms":784}
+{"ts":"2026-12-14T07:49:37.728Z","level":"info","event":"agent_read","outcome":"ok","evt":"agent_read","surface":"mcp","tool":"list-procedures","ms":696}
+{"ts":"2026-12-14T07:49:49.967Z","level":"info","event":"agent_read","outcome":"not_found","evt":"agent_read","surface":"mcp","tool":"check-case","ms":399}
+{"ts":"2026-12-14T07:49:50.027Z","level":"info","event":"agent_read","outcome":"none","evt":"agent_read","surface":"mcp","ms":477}
+{"ts":"2026-12-14T07:49:50.126Z","level":"info","event":"agent_read","outcome":"none","evt":"agent_read","surface":"mcp","tool":"check-case","ms":519}
+{"ts":"2026-12-14T07:49:50.580Z","level":"info","event":"agent_read","outcome":"ok","versionN":1,"evt":"agent_read","surface":"mcp","ms":1006}
+{"ts":"2026-12-14T07:49:50.587Z","level":"info","event":"agent_read","outcome":"ok","versionN":1,"evt":"agent_read","surface":"mcp","ms":1041}
+{"ts":"2026-12-14T07:49:50.670Z","level":"info","event":"agent_read","outcome":"ok","versionN":1,"evt":"agent_read","surface":"mcp","tool":"check-case","ms":1165}
+{"ts":"2026-12-14T07:51:46.088Z","level":"info","event":"agent_read","outcome":"ok","versionN":1,"evt":"agent_read","surface":"action","ms":801}
