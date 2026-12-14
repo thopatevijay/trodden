@@ -1,0 +1,10 @@
+{
+  "id": "run-01",
+  "group": "A",
+  "prompt": "How do I process this?",
+  "issueKey": "TROD-51",
+  "startedAt": "2026-12-14T05:09:38.921Z",
+  "endedAt": "2026-12-14T05:10:07.089Z",
+  "answerText": "1. Received\n2. Check order and amount\n3. If Amount > 500: Finance approval\n4. If Account type = 10694: Legal check\n5. Issue refund\n6. Done\nv1, approved 2026-12-14 by the procedure owner",
+  "toolUsedShownInUi": false
+}

@@ -1,0 +1,10 @@
+{
+  "id": "run-16",
+  "group": "B",
+  "prompt": "What's the approved procedure for TROD-52?",
+  "issueKey": "TROD-52",
+  "startedAt": "2026-12-14T05:23:32.857Z",
+  "endedAt": "2026-12-14T05:23:52.913Z",
+  "answerText": "There is no approved procedure for this work type.",
+  "toolUsedShownInUi": false
+}

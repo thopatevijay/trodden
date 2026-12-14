@@ -121,6 +121,27 @@ modules:
           type: string
           required: false
           description: The ID of the work type, only with a project key.
+  # M2-10 (ADR-0009, ADR-0013): the skill and the read-only agent; the action above is their only tool.
+  rovo:skill:
+    - key: approved-procedure
+      source:
+        dir: skills/approved-procedure
+      dependencies:
+        tools:
+          - get-approved-procedure
+  rovo:agent:
+    - key: trodden-procedure-guide
+      name: Trodden procedure guide
+      description: Tells you the procedure your team approved for a Jira work item, with its version. Read-only.
+      prompt: resource:agent-prompt;agent-instructions.md
+      conversationStarters:
+        - How should I handle this refund?
+        - What's the approved procedure for TROD-51?
+        - What do I do next on this item?
+      actions:
+        - get-approved-procedure
+      skills:
+        - approved-procedure
   jira:projectPage:
     - key: trodden-project-page
       title: Trodden
@@ -156,6 +177,8 @@ modules:
 resources:
   - key: main
     path: static/ui/build
+  - key: agent-prompt
+    path: prompts
 permissions:
   scopes:
     - read:jira-work

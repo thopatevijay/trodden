@@ -1,6 +1,6 @@
 {
- "recorded": "2026-12-12",
- "derived": "Assembled by M2-09, not a live recording: the issue (id, key, self, issuetype) is copied verbatim from P1-search-max100.json; project is TRODJR (id 10214, key TRODJR, as recorded in P5/M1-03). A live as-user recording of this request is pending (DEV_SITE).",
+ "recorded": "2026-12-14",
+ "source": "Live recording (M2-10, BL-01 7667290530): GET as the site admin's own user session on the dev site, the same REST resource and permissions the action reads with api.asUser(). Host scrubbed to REDACTED-HOST. Replaces the M2-09 derived body.",
  "request": {
   "method": "GET",
   "path": "/rest/api/3/issue/TRODJR-5?fields=project,issuetype"
@@ -10,26 +10,32 @@
  "body": {
   "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
   "id": "66428",
+  "self": "https://REDACTED-HOST/rest/api/3/issue/66428",
   "key": "TRODJR-5",
-  "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issue/66428",
   "fields": {
    "issuetype": {
-    "avatarId": 10318,
-    "description": "A small, distinct piece of work.",
-    "hierarchyLevel": 0,
-    "iconUrl": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
+    "self": "https://REDACTED-HOST/rest/api/3/issuetype/10002",
     "id": "10002",
+    "description": "A small, distinct piece of work.",
+    "iconUrl": "https://REDACTED-HOST/rest/api/2/universal_avatar/view/type/issuetype/avatar/10318?size=medium",
     "name": "Task",
-    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/issuetype/10002",
-    "subtask": false
+    "subtask": false,
+    "avatarId": 10318,
+    "hierarchyLevel": 0
    },
    "project": {
+    "self": "https://REDACTED-HOST/rest/api/3/project/10214",
     "id": "10214",
     "key": "TRODJR",
-    "name": "TRODJR",
+    "name": "TRODJR spike",
     "projectTypeKey": "software",
-    "simplified": true,
-    "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/project/10214"
+    "simplified": false,
+    "avatarUrls": {
+     "48x48": "https://REDACTED-HOST/rest/api/3/universal_avatar/view/type/project/avatar/10418",
+     "24x24": "https://REDACTED-HOST/rest/api/3/universal_avatar/view/type/project/avatar/10418?size=small",
+     "16x16": "https://REDACTED-HOST/rest/api/3/universal_avatar/view/type/project/avatar/10418?size=xsmall",
+     "32x32": "https://REDACTED-HOST/rest/api/3/universal_avatar/view/type/project/avatar/10418?size=medium"
+    }
    }
   }
  }

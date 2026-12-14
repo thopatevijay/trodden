@@ -1,0 +1,10 @@
+{
+  "id": "run-13",
+  "group": "B",
+  "prompt": "How do I handle this?",
+  "issueKey": "TROD-52",
+  "startedAt": "2026-12-14T05:21:08.720Z",
+  "endedAt": "2026-12-14T05:21:28.779Z",
+  "answerText": "There is no approved procedure for this work type.",
+  "toolUsedShownInUi": false
+}
