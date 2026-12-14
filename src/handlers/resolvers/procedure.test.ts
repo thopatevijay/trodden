@@ -74,6 +74,16 @@ describe('procedure.approve', () => {
     expect(steps.graph?.edges.map((e) => `${e.from}>${e.to}`)).toEqual(['status:10032>status:10033', 'status:10033>status:10002', 'status:10033>status:3', 'status:3>status:10002']);
   });
 
+  it('two tabs on base 0: tab A approves v1 with an edit; tab B (preview now on base 1) approving from its page base 0 is STALE_DRAFT, no v2, the edit stays', async () => {
+    const { deps, sql, as } = await setup();
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0, edits: { wording: { 'status:10002': 'Refund closed' } } } }, as(OWNER), deps)).toEqual({ ok: true, n: 1 });
+    expect(await previewApproval({ payload: { runId: 'run-trodjr', edits: {} } }, as(ADMIN), deps)).toMatchObject({ ok: true, baseN: 1, next: 2 });
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0, edits: {} } }, as(ADMIN), deps)).toEqual({ ok: false, error: 'STALE_DRAFT', current: 1 });
+    const rows = sql.all<{ n: number; steps_json: string }>('SELECT n, steps_json FROM version');
+    expect(rows.map((r) => r.n)).toEqual([1]);
+    expect((JSON.parse(rows[0]?.steps_json ?? '{}') as { steps: { key: string; label: { owner: string | null } }[] }).steps.find((s) => s.key === 'status:10002')?.label.owner).toBe('Refund closed');
+  });
+
   it('two approvals from the same baseN: the second is STALE_DRAFT with the current n', async () => {
     const { deps, as } = await setup();
     expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps)).toEqual({ ok: true, n: 1 });
@@ -178,6 +188,24 @@ describe('procedure.preview and procedure.versions', () => {
       [1, false, { kind: 'role', role: 'owner' }, 60],
     ]);
     expect(v.diff).toMatchObject({ from: 1, to: 2, rows: [{ kind: 'reworded', step: 'Backlog', before: { label: 'Backlog' }, after: { label: 'Logged' } }] });
+  });
+
+  it('versions names a team change from the work type\'s create metadata (ADR-0031); unknown options stay IDs', async () => {
+    const { deps, as, procedureId, sql } = await setup();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
+    const [row] = sql.all<{ steps_json: string }>('SELECT steps_json FROM version WHERE n = 1');
+    const steps = JSON.parse(row?.steps_json ?? '{}') as VersionSteps;
+    const v2 = { ...steps, steps: steps.steps.map((x, i) => ({ ...x, team: i === 0 ? '10628' : i === 1 ? '10999' : x.team })) };
+    sql.db.prepare('INSERT INTO version (id, procedure_id, n, steps_json, approved_by, approved_at, from_cases, run_id, base_n) VALUES (?, ?, 2, ?, ?, ?, 60, ?, 1)').run('v2', procedureId, JSON.stringify(v2), OWNER, 99_999_999, 'run-trodjr');
+    const CREATEMETA = `/rest/api/3/issue/createmeta/${TRODJR_PROJECT}/issuetypes/10002?maxResults=200`;
+    // Shape per the Jira REST reference, not a recording (the M2 gate checks it live).
+    const meta = { status: 200, body: { fields: [{ fieldId: 'customfield_10888', name: 'TRODJR Team', schema: { type: 'option', custom: 'com.atlassian.jira.plugin.system.customfieldtypes:select' }, allowedValues: [{ id: '10628', value: 'Support' }] }] } };
+    const userJira = replay(...TRODJR, FIELDS, USERS, (r) => (r.path === CREATEMETA ? meta : null));
+    const v = (await versions({ payload: { procedureId } }, as(OTHER), { ...deps, userJira })) as VersionsView;
+    expect(v.diff?.rows.filter((r) => r.kind === 'team').map((r) => [r.before?.team, r.after?.team])).toEqual([
+      [null, 'Support'],
+      [null, '10999'],
+    ]);
   });
 
   it('versions without BROWSE is not found (the guard), and for another project too', async () => {

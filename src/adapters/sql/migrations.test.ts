@@ -382,7 +382,7 @@ describe('ensureMigrated logging (BL-01, M1-GATE: the lazy path logged nothing)'
     await Promise.all([ensureMigrated({ source: 'projectPage', sink }), ensureMigrated({ source: 'adminHealth', sink })]);
     await ensureMigrated({ source: 'sample', sink });
     expect(out).toHaveLength(1);
-    expect(out[0]).toMatchObject({ level: 'info', event: 'migrations_run', state: 'ready', applied: ALL, trigger: 'projectPage' });
+    expect(out[0]).toMatchObject({ level: 'info', event: 'migrations_run', state: 'ready', applied: ALL, trigger: 'projectPage', component: 'migrationRunner' });
     expect(typeof out[0]?.['ms']).toBe('number');
   });
 
@@ -394,8 +394,8 @@ describe('ensureMigrated logging (BL-01, M1-GATE: the lazy path logged nothing)'
     clock += 30_000;
     await ensureMigrated({ source: 'discovery-label', sink, now: () => clock });
     expect(out).toMatchObject([
-      { level: 'error', event: 'migrations_run', state: 'error', code: 'Error', trigger: 'discovery-collect' },
-      { level: 'info', event: 'migrations_run', state: 'ready', applied: ALL, trigger: 'discovery-label' },
+      { level: 'error', event: 'migrations_run', state: 'error', code: 'Error', trigger: 'discovery-collect', component: 'migrationRunner' },
+      { level: 'info', event: 'migrations_run', state: 'ready', applied: ALL, trigger: 'discovery-label', component: 'migrationRunner' },
     ]);
   });
 });
@@ -407,8 +407,10 @@ describe('lifecycle handler', () => {
     // The run it started logs migrations_run first, then the trigger's own migrations line.
     expect(log).toHaveBeenCalledTimes(2);
     const [run, line] = log.mock.calls.map((c) => JSON.parse(String(c[0])) as Record<string, unknown>);
-    expect(run).toMatchObject({ event: 'migrations_run', state: 'ready', applied: ALL, trigger: 'avi:forge:installed:app' });
-    expect(line).toMatchObject({ event: 'migrations', state: 'ready', applied: ALL, trigger: 'avi:forge:installed:app', version: '2.0.0' });
+    expect(run).toMatchObject({ event: 'migrations_run', state: 'ready', applied: ALL, trigger: 'avi:forge:installed:app', component: 'migrationRunner' });
+    expect(line).toMatchObject({ event: 'migrations', state: 'ready', applied: ALL, trigger: 'avi:forge:installed:app', version: '2.0.0', component: 'migrationRunner' });
+    // The gate's Validation Gate greps the raw lines (owner decision, #31): both must match.
+    expect(log.mock.calls.every((c) => String(c[0]).includes('migrationRunner'))).toBe(true);
     expect(typeof line?.['ms']).toBe('number');
   });
 
@@ -424,6 +426,6 @@ describe('lifecycle handler', () => {
     const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     await expect(handler({})).rejects.toThrow('migrations failed');
     expect(JSON.parse(String(err.mock.calls[0]?.[0]))).toMatchObject({ event: 'migrations_run', state: 'error', trigger: 'unknown' });
-    expect(JSON.parse(String(err.mock.calls[1]?.[0]))).toMatchObject({ event: 'migrations_failed', trigger: 'unknown' });
+    expect(JSON.parse(String(err.mock.calls[1]?.[0]))).toMatchObject({ event: 'migrations_failed', trigger: 'unknown', component: 'migrationRunner' });
   });
 });

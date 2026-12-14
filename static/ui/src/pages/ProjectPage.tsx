@@ -22,8 +22,14 @@ function Header() {
   );
 }
 
-function rowAction(row: WorkTypeRow, canStart: boolean, open: (row: WorkTypeRow) => void, find: (row: WorkTypeRow) => void, primary: boolean) {
+/** A draft that still needs review: drafted, and not the run the current version was approved from. */
+const draftPending = (r: WorkTypeRow): boolean => r.run?.state === 'drafted' && r.run.runId !== r.current?.runId;
+const hasProcedure = (r: WorkTypeRow): boolean => r.run !== null || r.current !== null;
+
+function rowAction(row: WorkTypeRow, canStart: boolean, open: (row: WorkTypeRow, runId?: string) => void, find: (row: WorkTypeRow) => void, primary: boolean) {
   const state = row.run?.state ?? null;
+  const current = row.current;
+  if (current !== null && (state === null || state === 'failed' || row.run?.runId === current.runId)) return <button type="button" className="button" onClick={() => open(row, current.runId)}>{t('home.row.open')}</button>;
   if (state === 'drafted') return <button type="button" className={primary ? 'button button-primary' : 'button'} onClick={() => open(row)}>{t('home.row.review')}</button>;
   if (state !== null && state !== 'failed') return <button type="button" className="button" onClick={() => open(row)}>{t('home.row.viewProgress')}</button>;
   if (!canStart) return <span className="row-meta">{t('skeleton.noAction')}</span>;
@@ -34,9 +40,9 @@ function rowAction(row: WorkTypeRow, canStart: boolean, open: (row: WorkTypeRow)
   );
 }
 
-function WorkTypeList({ rows, canStart, open, find, drift }: { rows: WorkTypeRow[]; canStart: boolean; open: (r: WorkTypeRow) => void; find: (r: WorkTypeRow) => void; drift: DriftCounts }) {
-  const withRun = rows.filter((r) => r.run !== null);
-  const without = rows.filter((r) => r.run === null);
+function WorkTypeList({ rows, canStart, open, find, drift }: { rows: WorkTypeRow[]; canStart: boolean; open: (r: WorkTypeRow, runId?: string) => void; find: (r: WorkTypeRow) => void; drift: DriftCounts }) {
+  const withRun = rows.filter(hasProcedure);
+  const without = rows.filter((r) => !hasProcedure(r));
   const group = (title: string, list: WorkTypeRow[], firstPrimary: boolean) =>
     list.length === 0 ? null : (
       <section aria-label={title}>
@@ -50,8 +56,8 @@ function WorkTypeList({ rows, canStart, open, find, drift }: { rows: WorkTypeRow
           {list.map((row, i) => (
             <li key={row.id} className="row">
               <span className="row-name">{row.name}</span>
-              <span className="row-status"><StatusBadge run={row.run?.state ?? null} /> <DriftBadge counts={drift} issueTypeId={row.id} hasProcedure={row.run !== null} /></span>
-              <span>{rowAction(row, canStart, open, find, firstPrimary && i === list.findIndex((r) => r.run === null || r.run.state === 'drafted'))}</span>
+              <span className="row-status"><StatusBadge run={row.run?.state ?? null} current={row.current?.n ?? null} /> <DriftBadge counts={drift} issueTypeId={row.id} hasProcedure={hasProcedure(row)} /></span>
+              <span>{rowAction(row, canStart, open, find, firstPrimary && i === list.findIndex((r) => !hasProcedure(r) || draftPending(r)))}</span>
             </li>
           ))}
         </ul>
@@ -60,8 +66,8 @@ function WorkTypeList({ rows, canStart, open, find, drift }: { rows: WorkTypeRow
   return (
     <>
       {withRun.length === 0 && <Message tone="neutral" title={t('home.empty.title')} body={canStart ? t('skeleton.empty.body') : t('home.empty.bodyNoAdmin')} />}
-      {group(t('home.group.procedures'), withRun, withRun.some((r) => r.run?.state === 'drafted'))}
-      {group(t('home.group.noProcedure'), without, !withRun.some((r) => r.run?.state === 'drafted') && canStart)}
+      {group(t('home.group.procedures'), withRun, withRun.some(draftPending))}
+      {group(t('home.group.noProcedure'), without, !withRun.some(draftPending) && canStart)}
     </>
   );
 }
@@ -105,7 +111,7 @@ function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
       () => setStartError(true),
     );
   };
-  const open = (row: WorkTypeRow) => row.run !== null && onOpen({ kind: 'run', runId: row.run.runId, workType: row.name, issueTypeId: row.id, canStart });
+  const open = (row: WorkTypeRow, runId = row.run?.runId) => runId !== undefined && onOpen({ kind: 'run', runId, workType: row.name, issueTypeId: row.id, canStart });
   let body;
   if (data === 'loading') {
     body = (

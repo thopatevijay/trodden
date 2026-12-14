@@ -38,6 +38,19 @@ export function matchLabel(step, labels) {
   return hits.sort((a, b) => b.length - a.length)[0] ?? null;
 }
 
+/** A condition on a team line: "(If Amount > 500)" anywhere, or a leading "If …:" / "When …:". */
+const CONDITION = /\(\s*(?:if|when)\b[^)]*\)|^\s*(?:if|when)\b[^:]*:/gi;
+
+/**
+ * True when a numbered line is only a team name from `teams`, optionally with its condition
+ * ("Finance approvals (If Amount > 500)"): such a line names no step, so it can't be invented
+ * (ADR-0014 amendment, M2-GATE). Anything else on the line keeps it a step.
+ */
+export function isTeamLine(step, teams = []) {
+  const rest = normalise(String(step).replace(CONDITION, ' '));
+  return teams.some((t) => normalise(t) === rest);
+}
+
 /** `agent_read` lines of the action surface from `forge logs` output: { at, ms }. */
 export function parseLogs(text) {
   const reads = [];
@@ -73,7 +86,7 @@ function itemFor(run, expected) {
 export function scoreRun(run, reads, expected) {
   const text = String(run.answerText ?? '');
   const steps = numberedSteps(text);
-  const invented = steps.filter((s) => matchLabel(s, expected.labels) === null);
+  const invented = steps.filter((s) => matchLabel(s, expected.labels) === null && !isTeamLine(s, expected.teams ?? []));
   const during = readsDuring(run, reads);
   const hasText = (label) => normalise(text).includes(normalise(label));
   const applies = itemFor(run, expected)?.applies ?? null;

@@ -1,4 +1,4 @@
-import { fieldNames } from '../../adapters/jira/fields';
+import { EMPTY_FIELD_META, fieldMeta, fieldNames, optionName } from '../../adapters/jira/fields';
 import { forgeTransport, JiraError, type JiraTransport } from '../../adapters/jira/http';
 import { issueRefs, optionNames, type IssueRef } from '../../adapters/jira/issues';
 import { consoleSink, logLine } from '../../adapters/log';
@@ -180,7 +180,7 @@ export async function getDraft(req: ResolverRequest, ctx: ContextIds, deps: Draf
   ]);
   const base = { runId: run.id, state: run.state, casesN: run.casesN, errorCode: run.errorCode, isSample, range: isSample ? null : range, label: labelInfo(outcome) };
   if (stored === null) return { ...base, result: null };
-  if (stored.version === 1) return { ...base, result: await draftResult(stored.draft, null, projectId, deps) };
+  if (stored.version === 1) return { ...base, result: await draftResult(stored.draft, null, projectId, run.issueTypeId, deps) };
   if (stored.kind === 'not-enough-signal') {
     const r = stored.refusal;
     return { ...base, result: { kind: 'not-enough-signal', cases: r.cases, activities: r.activities, needCases: r.needCases, needActivities: r.needActivities } };
@@ -191,33 +191,43 @@ export async function getDraft(req: ResolverRequest, ctx: ContextIds, deps: Draf
   // A draft is shown only once labelled: before that the run is still in progress.
   if (run.state !== 'drafted') return { ...base, result: null };
   const llm = outcome === 'llm' && deps.labels !== undefined ? storedLabels(await deps.labels(run.id)) : new Map<string, string>();
-  return { ...base, result: await draftResult(stored.draft, stored.mining, projectId, deps, llm) };
+  return { ...base, result: await draftResult(stored.draft, stored.mining, projectId, run.issueTypeId, deps, llm) };
 }
 
 interface Names {
   readonly status: (activityId: string) => string;
   readonly fields: ReadonlyMap<FieldId, string>;
   readonly options: ReadonlyMap<FieldId, ReadonlyMap<string, string>>;
+  /** A team option ID's name (ADR-0031), or the ID when it is not known. */
+  readonly team: (optionId: string | null) => string | null;
 }
 
 const conditionsOf = (b: BranchRule): readonly Condition[] => (b.kind !== 'rule' ? [] : isCompound(b.rule) ? b.rule.all : [b.rule]);
 
-/** Every name the draft needs, as the viewer. A failed lookup leaves IDs showing (never a guess). */
-async function resolveNames(draft: Draft, projectId: ProjectId, deps: DraftDeps): Promise<Names> {
+/**
+ * Every name the draft needs, as the viewer. A failed lookup leaves IDs showing (never a guess). Team
+ * option IDs are named from the work type's create metadata, read only when a step has a team
+ * (ADR-0031); it also names any option the evidence issues did not.
+ */
+async function resolveNames(draft: Draft, projectId: ProjectId, issueTypeId: string, deps: DraftDeps): Promise<Names> {
   const conditions = draft.branches.flatMap(conditionsOf);
   const fieldIds = [...new Set(conditions.map((c) => c.fieldId))];
   const categorical = [...new Set(conditions.filter((c) => c.op === 'eq' || c.op === 'in').map((c) => c.fieldId))];
   const sampleIds = [...new Set(draft.branches.filter((b) => b.kind === 'rule').flatMap((b) => b.evidenceKeys.slice(0, 20)))].slice(0, 100);
-  const [statuses, fields, options] = await Promise.all([
+  const hasTeams = draft.steps.some((s) => s.team !== null);
+  const [statuses, fields, options, meta] = await Promise.all([
     statusNames(deps.userJira, projectId).catch((err: unknown) => (warn(deps, 'status_names_failed', err), new Map<string, string>())),
     fieldNames(deps.userJira, fieldIds).catch((err: unknown) => (warn(deps, 'field_names_failed', err), new Map<FieldId, string>())),
     optionNames(deps.userJira, sampleIds, categorical).catch((err: unknown) => (warn(deps, 'option_names_failed', err), new Map<FieldId, Map<string, string>>())),
+    hasTeams ? fieldMeta(deps.userJira, projectId, issueTypeId).catch((err: unknown) => (warn(deps, 'field_meta_failed', err), EMPTY_FIELD_META)) : EMPTY_FIELD_META,
   ]);
   const status = (activityId: string): string => {
     const id = parseStatusId(activityId.replace(/^status:/, ''));
     return (id === null ? undefined : statuses.get(id)) ?? activityId;
   };
-  return { status, fields, options };
+  const merged = new Map<FieldId, ReadonlyMap<string, string>>(categorical.map((id) => [id, new Map([...(meta.options.get(id) ?? []), ...(options.get(id) ?? [])])]));
+  const team = (optionId: string | null): string | null => (optionId === null ? null : (optionName(meta, optionId) ?? optionId));
+  return { status, fields, options: merged, team };
 }
 
 function conditionRow(c: Condition, names: Names): ConditionRow {
@@ -254,15 +264,15 @@ function branchRow(b: BranchRule, draft: Draft, names: Names): BranchRow {
     ...base,
     kind: 'rule',
     conditions: conditionsOf(b).map((c) => conditionRow(c, names)),
-    plain: toPlain(b.rule, plainNames),
+    plain: toPlain(b.rule, plainNames, Object.fromEntries([...names.options].map(([id, byId]) => [id, Object.fromEntries(byId)]))),
     n: b.support.n,
     N: b.support.N,
     counterExamples: b.counterExamples.matchedSkipped.length + b.counterExamples.tookUnmatched.length,
   };
 }
 
-async function draftResult(draft: Draft, mining: MiningAggregates | null, projectId: ProjectId, deps: DraftDeps, llm: ReadonlyMap<string, string> = new Map()): Promise<DraftResult> {
-  const names = await resolveNames(draft, projectId, deps);
+async function draftResult(draft: Draft, mining: MiningAggregates | null, projectId: ProjectId, issueTypeId: string, deps: DraftDeps, llm: ReadonlyMap<string, string> = new Map()): Promise<DraftResult> {
+  const names = await resolveNames(draft, projectId, issueTypeId, deps);
   const loops = mining?.reworkLoops ?? [];
   const branchSteps = new Set<string>(draft.branches.map((b) => b.step));
   const steps: StepRow[] = draft.steps.map((s) => ({
@@ -270,7 +280,7 @@ async function draftResult(draft: Draft, mining: MiningAggregates | null, projec
     activityId: s.activityId,
     name: names.status(s.activityId),
     llm: llm.get(s.key) ?? s.label.llm,
-    team: s.team,
+    team: names.team(s.team),
     n: s.support.n,
     N: s.support.N,
     rework: loops.filter((l) => l.to === s.activityId).reduce((sum, l) => sum + l.cases, 0),
