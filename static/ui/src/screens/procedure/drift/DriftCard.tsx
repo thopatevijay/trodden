@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { isNotFound } from '../../../api';
+import { trapKeys } from '../../../components/focus';
 import { formatDateTime } from '../../../i18n/format';
 import { t, type MessageKey } from '../../../i18n/t';
 import type { AlertView, Decision, DriftApi, DriftCase, DriftListView, ResolvedView } from './driftApi';
@@ -71,7 +72,7 @@ function Confirm({ choice, alert, version, busy, error, onConfirm, onCancel, onR
   const vars = { version, next: version + 1, count: alert.k };
   const c = CONFIRM[choice];
   return (
-    <div className="message message-warning confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={bodyId} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
+    <div className="message message-warning confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={bodyId} onKeyDown={(e) => trapKeys(e, busy ? null : onCancel)}>
       <h4 id={titleId} ref={heading} tabIndex={-1}>{t(c.title, vars)}</h4>
       <p id={bodyId}>{t(c.body, vars)}</p>
       {choice === 'exception' && (

@@ -40,12 +40,12 @@ body { margin: 0; background: var(--ds-surface, #FFFFFF); color: var(--ds-text, 
 .button:focus-visible, .link-button:focus-visible { outline: 2px solid var(--ds-border-focused, #388BFF); outline-offset: 2px; }
 .button:disabled { cursor: not-allowed; background: var(--ds-background-disabled, #091E4208); color: var(--ds-text-disabled, #091E424F); }
 .link-button { background: none; border: none; padding: 0; color: var(--ds-link, #0C66E4); font: inherit; cursor: pointer; text-decoration: underline; min-height: 44px; }
-@media (min-width: 768px) { .link-button { min-height: 0; } }
+@media (min-width: 768px) { .link-button { min-height: 24px; } }
 
 .message { border-radius: var(--ds-border-radius, 3px); padding: var(--ds-space-200, 16px); margin: 0 0 var(--ds-space-300, 24px); background: var(--ds-background-neutral, #091E420F); }
 .message-danger { background: var(--ds-background-danger, #FFECEB); }
 .message-information { background: var(--ds-background-information, #E9F2FF); }
-.message h2 { font: var(--ds-font-heading-small, 653 16px/20px ui-sans-serif, sans-serif); margin: 0 0 var(--ds-space-100, 8px); }
+.message h1, .message h2 { font: var(--ds-font-heading-small, 653 16px/20px ui-sans-serif, sans-serif); margin: 0 0 var(--ds-space-100, 8px); }
 .message p { margin: 0 0 var(--ds-space-150, 12px); }
 .message p:last-child { margin-bottom: 0; }
 
@@ -329,7 +329,7 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .breadcrumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: var(--ds-space-100, 8px); margin: 0 0 var(--ds-space-200, 16px); padding: 0; color: var(--ds-text-subtle, #44546F); }
 .breadcrumbs li + li::before { content: "/"; margin-right: var(--ds-space-100, 8px); color: var(--ds-text-subtlest, #626F86); }
 .breadcrumbs .link-button { min-height: 44px; }
-@media (min-width: 768px) { .breadcrumbs .link-button { min-height: 0; } }
+@media (min-width: 768px) { .breadcrumbs .link-button { min-height: 24px; } }
 .owner:has(.owner-combobox) { flex-direction: column; align-items: flex-start; }
 /* Review round 2 (M2-08). */
 .nowrap { white-space: nowrap; }
@@ -590,4 +590,11 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 @media (max-width: 767px) {
   .approve-pending-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .approve-pending-short { display: inline; }
+}
+
+/* Accessibility baseline (M3-09, WCAG 2.2 AA). Every focusable element shows the focus ring unless a
+   more specific rule draws its own (2.4.7, 2.4.13); motion stops under reduced motion (2.3.3). */
+:focus-visible { outline: 2px solid var(--ds-border-focused, #388BFF); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }

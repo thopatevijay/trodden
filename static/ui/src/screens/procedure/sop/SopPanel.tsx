@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isNotFound, type Api } from '../../../api';
+import { cancelAndReturn, trapKeys } from '../../../components/focus';
 import { t, type MessageKey } from '../../../i18n/t';
 import { GapSummary } from './GapSummary';
 import { MappingRow } from './MappingRow';
@@ -55,6 +56,22 @@ function usePoll(load: Load, sop: SopApi, procedureId: string, reload: () => voi
     }, POLL_MS);
     return () => clearInterval(timer);
   }, [mapping, sop, procedureId, reload, announce]);
+}
+
+/** Asks before replacing the pasted SOP: focus moves in, Tab stays inside, Esc and Cancel return to "Replace". */
+function ReplaceConfirm({ onReplace, onCancel }: { onReplace: () => void; onCancel: () => void }) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+  return (
+    <div className="message message-warning confirm" role="alertdialog" aria-labelledby="sop-replace-title" aria-describedby="sop-replace-body" onKeyDown={(e) => trapKeys(e, onCancel)}>
+      <h4 id="sop-replace-title" ref={heading} tabIndex={-1}>{t('sop.replace.confirmTitle')}</h4>
+      <p id="sop-replace-body">{t('sop.replace.confirmBody')}</p>
+      <p className="actions">
+        <button type="button" className="button button-primary" onClick={onReplace}>{t('sop.replace.confirmAction')}</button>
+        <button type="button" className="button" onClick={onCancel}>{t('common.cancel')}</button>
+      </p>
+    </div>
+  );
 }
 
 export function SopPanel({ api, sop, procedureId, runId, isSample, onGapCount }: SopPanelProps) {
@@ -154,18 +171,9 @@ export function SopPanel({ api, sop, procedureId, runId, isSample, onGapCount }:
       <>
         <p className="sop-collapsed">
           <span>{t('sop.paste.collapsed', { count: v.sentences.length })}</span>
-          {v.canDecide && replacing === 'idle' && <button type="button" className="link-button" onClick={() => setReplacing('confirm')}>{t('sop.paste.replace')}</button>}
+          {v.canDecide && replacing === 'idle' && <button type="button" className="link-button" data-return-focus="sop-replace" onClick={() => setReplacing('confirm')}>{t('sop.paste.replace')}</button>}
         </p>
-        {replacing === 'confirm' && (
-          <div className="message message-warning confirm" role="alertdialog" aria-labelledby="sop-replace-title" aria-describedby="sop-replace-body">
-            <h4 id="sop-replace-title">{t('sop.replace.confirmTitle')}</h4>
-            <p id="sop-replace-body">{t('sop.replace.confirmBody')}</p>
-            <p className="actions">
-              <button type="button" className="button button-primary" onClick={() => setReplacing('input')}>{t('sop.replace.confirmAction')}</button>
-              <button type="button" className="button" onClick={() => setReplacing('idle')}>{t('common.cancel')}</button>
-            </p>
-          </div>
-        )}
+        {replacing === 'confirm' && <ReplaceConfirm onReplace={() => setReplacing('input')} onCancel={cancelAndReturn('sop-replace', () => setReplacing('idle'))} />}
         {fallbackReason !== null && (
           <div className={`message ${off ? 'message-neutral' : 'message-warning'}`} role="status">
             <h3 className="sop-h3">{t(off ? 'sop.banner.llmOff.title' : 'sop.error.mapping.title')}</h3>
