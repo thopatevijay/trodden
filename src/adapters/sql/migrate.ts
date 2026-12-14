@@ -54,6 +54,9 @@ interface Memo {
 
 const memos = new Map<string, Memo>();
 
+/** `component` on every migration log line, so the gate's `grep -q 'migrationRunner'` finds the run (M2-GATE, owner decision). */
+export const MIGRATION_COMPONENT = 'migrationRunner';
+
 /** The invocation's installation; one shared key where there is no Forge runtime (tests, local tools). */
 function currentInstallation(): string {
   try {
@@ -71,13 +74,13 @@ function start(options: EnsureOptions, now: () => number): Memo {
   const trigger = options.source ?? 'unknown';
   m.done = (options.runner === undefined ? runMigrations() : runMigrations(options.runner)).then(
     (applied): MigrationState => {
-      log('info', 'migrations_run', { state: 'ready', applied, ms: now() - started, trigger }, options.sink);
+      log('info', 'migrations_run', { state: 'ready', applied, ms: now() - started, trigger, component: MIGRATION_COMPONENT }, options.sink);
       return (m.settled = { state: 'ready', applied });
     },
     (err: unknown): MigrationState => {
       m.failedAt = now();
       m.settled = { state: 'error', error: errorText(err) };
-      log('error', 'migrations_run', { state: 'error', code: err instanceof Error ? err.name : 'unknown', ms: m.failedAt - started, trigger }, options.sink);
+      log('error', 'migrations_run', { state: 'error', code: err instanceof Error ? err.name : 'unknown', ms: m.failedAt - started, trigger, component: MIGRATION_COMPONENT }, options.sink);
       return m.settled;
     },
   );
