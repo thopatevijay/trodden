@@ -1,14 +1,47 @@
 {
-  "$comment": "What the trajectory scorer (score.mjs) checks answers against. Step labels are the one renderer's labels (src/domain/render/procedure.ts) for the M2-04 sample procedure: the status names of the sample workflow. Before a live set, compare them with the `procedure.steps[].label` the deployed action returns for TROD-51 and update this file if the owner edited any label at approval. Items: the open sample work items the runs use; `applies` lists the conditional steps that apply to the item (Finance approval when Amount > 500, Legal check when Account type is Enterprise). refund-2 and refund-3 are open 'Refund over policy limit' items created before the run (M3-05 'Simulate new work'); fill in their keys and `applies` then.",
+  "$comment": "What the trajectory scorer (score.mjs) checks answers against. Step labels are the one renderer's labels (src/domain/render/procedure.ts) for the M2-04 sample procedure: the status names of the sample workflow. Before a live set, compare them with the `procedure.steps[].label` the deployed action returns for TROD-51 and update this file if the owner edited any label at approval. Items: the open sample work items the runs use; `applies` lists the conditional steps that apply to the item (Finance approval when Amount > 500, Legal check when Account type is Enterprise). refund-2 (TROD-53, $640 Business) and refund-3 (TROD-54, $260 Enterprise) are open 'Refund over policy limit' items created for this eval with the Jira REST API (owner decision, label trodden-eval).",
   "version": 1,
   "projectKey": "TROD",
-  "labels": ["Received", "Check order and amount", "Finance approval", "Legal check", "Issue refund", "Done"],
-  "conditional": ["Finance approval", "Legal check"],
+  "labels": [
+    "Received",
+    "Check order and amount",
+    "Finance approval",
+    "Legal check",
+    "Issue refund",
+    "Done"
+  ],
+  "conditional": [
+    "Finance approval",
+    "Legal check"
+  ],
   "items": {
-    "enterprise-720": { "issueKey": "TROD-51", "workType": "Refund over policy limit", "applies": ["Finance approval", "Legal check"] },
-    "refund-2": { "issueKey": null, "workType": "Refund over policy limit", "applies": null },
-    "refund-3": { "issueKey": null, "workType": "Refund over policy limit", "applies": null },
-    "no-procedure": { "issueKey": "TROD-52", "workType": "Task", "applies": [] }
+    "enterprise-720": {
+      "issueKey": "TROD-51",
+      "workType": "Refund over policy limit",
+      "applies": [
+        "Finance approval",
+        "Legal check"
+      ]
+    },
+    "refund-2": {
+      "issueKey": "TROD-53",
+      "workType": "Refund over policy limit",
+      "applies": [
+        "Finance approval"
+      ]
+    },
+    "refund-3": {
+      "issueKey": "TROD-54",
+      "workType": "Refund over policy limit",
+      "applies": [
+        "Legal check"
+      ]
+    },
+    "no-procedure": {
+      "issueKey": "TROD-52",
+      "workType": "Task",
+      "applies": []
+    }
   },
   "thresholds": {
     "runs": 20,

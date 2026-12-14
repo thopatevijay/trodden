@@ -9,7 +9,6 @@ Deploying Trodden to development...
 ℹ Deploying to environment
 ✔ Deployed
 Deployed Trodden to the development environment.
-ℹ The version of your app [11.18.0] that was just deployed to [development] is eligible for the Runs on Atlassian program.
+ℹ The version of your app [11.24.0] that was just deployed to [development] is eligible for the Runs on Atlassian program.
 To know more about Runs on Atlassian, go to https://go.atlassian.com/runs-on-atlassian.
 Run forge storage entities indexes list -e development to check the status of the indexes.
-exit 0
