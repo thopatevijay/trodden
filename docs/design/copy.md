@@ -130,6 +130,7 @@ Defined in: `components.md`
 | `path.action.exclude` | Exclude from this version |
 | `path.action.include` | Include in this version |
 | `path.actionsAria` | Actions for step {number}: {label} |
+| `path.actionsAriaBranch` | Actions for branch step: {label} |
 | `path.wordingLimit` | Up to 80 characters |
 | `path.branch.title` | Path splits |
 | `path.branch.when` | When {field} {operator} {value, number} |
