@@ -2,7 +2,7 @@ import { Queue } from '@forge/events';
 import { forgeTransport, JiraError, type JiraTransport } from '../../adapters/jira/http';
 import { projectWorkTypes } from '../../adapters/jira/issueTypes';
 import { isProjectAdmin, isSiteAdmin } from '../../adapters/permissions';
-import { ensureMigrated, type MigrationState } from '../../adapters/sql/migrate';
+import { ensureMigrated, PAGE_WAIT_MS, type MigrationState } from '../../adapters/sql/migrate';
 import { sqlRunStore, type RunStore } from '../../adapters/sql/runs';
 import { listProcedures, type ListedProcedureRow } from '../../adapters/sql/versions';
 import type { ProjectId } from '../../domain/ids';
@@ -44,7 +44,7 @@ export function forgeDeps(): PageDeps {
     enqueue: async (event) => {
       await queue.push({ body: { runId: event.runId } });
     },
-    migrated: () => ensureMigrated({ source: 'projectPage' }),
+    migrated: () => ensureMigrated({ source: 'projectPage', waitMs: PAGE_WAIT_MS }),
     now: Date.now,
     procedures: (projectId) => listProcedures(projectId),
   };
