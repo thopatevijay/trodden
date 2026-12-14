@@ -50,6 +50,13 @@ const asUserTransport: UsersTransport = (accountIds) => {
   return api.asUser().requestJira(route`/rest/api/3/user/bulk?${params}`, { headers: { Accept: 'application/json' } });
 };
 
+/** The same lookup as the app, for queue consumers that have no user (M3-06's Teamwork Graph copy). */
+export const asAppUsersTransport: UsersTransport = (accountIds) => {
+  const params = new URLSearchParams(accountIds.map((id): [string, string] => ['accountId', id]));
+  params.set('maxResults', String(NAMES_PER_CALL));
+  return api.asApp().requestJira(route`/rest/api/3/user/bulk?${params}`, { headers: { Accept: 'application/json' } });
+};
+
 function chunks<T>(items: readonly T[], size: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));

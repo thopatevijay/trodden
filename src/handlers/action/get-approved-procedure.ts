@@ -141,8 +141,9 @@ export async function resolveType(jira: JiraTransport, permissions: PermissionOp
  * Names for the renderer, as the user, each only when needed and in parallel: status names when a
  * step has no owner or LLM wording, field names when a branch has a rule, and the approver's name
  * when "Show names" is on. Each fails soft (the renderer falls back to IDs or "the procedure owner").
+ * Also used as the app by the Teamwork Graph consumer (M3-06).
  */
-export async function namesFor(v: VersionRow, s: Subject, showNames: boolean, deps: ActionDeps): Promise<RenderNames> {
+export async function namesFor(v: Pick<VersionRow, 'steps' | 'approvedBy'>, s: Pick<Subject, 'projectId' | 'projectKey' | 'title'>, showNames: boolean, deps: Pick<ActionDeps, 'jira' | 'names'>): Promise<RenderNames> {
   const needsStatus = v.steps.steps.some((x) => x.label.owner === null && x.label.llm === null);
   const fieldIds = [...new Set(v.steps.branches.flatMap((b) => (b.kind !== 'rule' ? [] : isCompound(b.rule) ? b.rule.all.map((c) => c.fieldId) : [b.rule.fieldId])))] as FieldId[];
   const none = new Map<string, string>();
