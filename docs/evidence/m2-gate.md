@@ -120,3 +120,8 @@ LLM spend: 1,169 input + 148 output tokens on Haiku ($0.50 / $2.50 per 1M) ≈ *
 ## Site state after the gate
 
 Gate build deployed (development, major 11). TROD sample with **v1 approved** (owner: the site admin). TROD-53 and TROD-54 (label `trodden-eval`) remain for M3. **Expose tools: on.** Agent sessions from the context set-up remain on TROD-51 to TROD-54 ("Needs input").
+
+
+## AC 8: manual download check (owner)
+
+2026-12-14: under Chrome automation, "Download skill.md" reported Downloaded but no file landed (runs 1 and 2). The owner then clicked "Download skill.md" by hand on the TROD "Refund over policy limit" procedure page. A file landed in Downloads showing v1 with the same 6 steps. **AC 8: PASS (owner manual check).** The automation-only download gap is logged on BL-01.
