@@ -486,7 +486,7 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .skill-md-status p, .skill-md .message { margin: 0; }
 .skill-md-copy { align-self: stretch; }
 .code-block, .code-input { font-family: var(--ds-font-family-code, ui-monospace, "Atlassian Mono", Menlo, monospace); font-size: 12px; line-height: 16px; }
-.code-block { box-sizing: border-box; display: block; width: 100%; min-height: 200px; padding: var(--ds-space-100, 8px); border: var(--ds-border-width, 1px) solid var(--ds-border-input, #8590A2); border-radius: var(--ds-border-radius, 3px); background: var(--ds-background-input, #FFFFFF); color: var(--ds-text, #172B4D); resize: vertical; white-space: pre; overflow: auto; }
+.code-block { box-sizing: border-box; display: block; width: 100%; min-height: 200px; padding: var(--ds-space-100, 8px); border: var(--ds-border-width, 1px) solid var(--ds-border-input, #8590A2); border-radius: var(--ds-border-radius, 3px); background: var(--ds-background-input, #FFFFFF); color: var(--ds-text, #172B4D); resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere; overflow: auto; }
 .code-block:focus { outline: 2px solid var(--ds-border-focused, #388BFF); outline-offset: 2px; }
 .mcp-setup { border: var(--ds-border-width, 1px) solid var(--ds-border, #091E4224); border-radius: var(--ds-border-radius, 3px); padding: var(--ds-space-200, 16px); margin: 0 0 var(--ds-space-300, 24px); max-width: 760px; }
 .mcp-setup h2 { font: var(--ds-font-heading-small, 653 16px/20px ui-sans-serif, sans-serif); margin: 0 0 var(--ds-space-100, 8px); }
@@ -496,3 +496,7 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .mcp-setup [role="status"]:empty { display: none; }
 .mcp-steps { margin: var(--ds-space-150, 12px) 0 0; padding-left: var(--ds-space-300, 24px); }
 .mcp-steps li + li { margin-top: var(--ds-space-050, 4px); }
+.skill-md > .link-button { min-height: 44px; }
+@media (min-width: 768px) { .skill-md > .link-button { min-height: 24px; } }
+@media (max-width: 767px) { .procedure-bar > .skill-md-button { width: 100%; } }
+.skill-md .message { align-self: stretch; }
