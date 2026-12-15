@@ -7,7 +7,7 @@ import { audienceText, humanAccounts, mapPrincipals, schemeReason, UNPUBLISHABLE
 const call = schemeRecording.calls.find((c) => c.path.includes('/permissionscheme'));
 const permissions = (call?.body as { permissions: { permission: string; holder: Holder }[] }).permissions;
 const RECORDED: BrowseScheme = { grants: permissions.filter((p) => p.permission === 'BROWSE_PROJECTS').map((p) => p.holder), issueSecurity: false };
-/** The recorded user objects (M2-08), as `user/permission/search` returns them: 8 humans, 2 apps. */
+/** The live recording of `user/permission/search` on TROD (2026-12-15): 16 humans, 23 apps. */
 const USERS = usersRecording.body as BrowseUser[];
 
 describe('principals on the recorded permission scheme (ADR-0025 amended: USER principals)', () => {
@@ -18,7 +18,7 @@ describe('principals on the recorded permission scheme (ADR-0025 amended: USER p
   it('maps project roles, the application role and a user grant to one USER principal per human account', () => {
     const a = mapPrincipals(RECORDED, USERS);
     const humans = USERS.filter((u) => u.accountType === 'atlassian').map((u) => u.accountId).sort();
-    expect(humans).toHaveLength(8);
+    expect(humans).toHaveLength(16);
     expect(a).toEqual({ principals: humans.map((atlassianAccountId) => ({ type: 'USER', atlassianAccountId })) });
   });
 

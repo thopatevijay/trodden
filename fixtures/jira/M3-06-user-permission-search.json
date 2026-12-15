@@ -1,124 +1,207 @@
 {
- "recorded": "derived",
- "source": "DERIVED, not a live recording (M3-06, offline run 2026-12-14; the dev site was held for the M2 gate). Body = the 10 user objects recorded by M2-08 (M2-08-user-assignable-search.json, 2 of them accountType app), as GET /user/permission/search returns the same user shape. Live recording owed: as the app on the sample project.",
- "request": {
-  "method": "GET",
-  "path": "/rest/api/3/user/permission/search?permissions=BROWSE_PROJECTS&projectKey=TRODJR&startAt=0&maxResults=1000"
- },
- "status": 200,
- "headers": {},
- "body": [
-  {
-   "accountId": "acc-02",
-   "accountType": "app",
-   "active": true,
-   "appType": "agent",
-   "avatarUrls": {},
-   "displayName": "User acc-02",
-   "emailAddress": "REDACTED-EMAIL",
-   "guest": false,
-   "locale": "en_US",
-   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-02"
+  "recorded": "2026-12-15",
+  "source": "Live recording, 2026-12-15 ~09:59 UTC, dev site, sample project TROD (10258). Read-only GET from the site admin's browser session. The same calls made AS THE APP by twg-publish at 07:18 and 09:55 UTC returned the same statuses and counts: issuesecuritylevelscheme 404, permissionscheme 200, user/permission/search 200 with 39 users (metered jira_call lines; docs/evidence/teamwork-graph.md). Scrubbed: account IDs -> acc-NN, display names, emails, avatars and self links dropped, host -> example.atlassian.net. Each user object is trimmed to the fields the adapter reads (accountId, accountType, active). 16 active atlassian accounts = the 16 USER principals; 23 app accounts are dropped.",
+  "request": {
+    "method": "GET",
+    "path": "/rest/api/3/user/permission/search?permissions=BROWSE_PROJECTS&projectKey=TROD&startAt=0&maxResults=1000"
   },
-  {
-   "accountId": "acc-03",
-   "accountType": "atlassian",
-   "active": true,
-   "avatarUrls": {},
-   "displayName": "User acc-03",
-   "emailAddress": "REDACTED-EMAIL",
-   "guest": false,
-   "locale": "en_US",
-   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-03"
-  },
-  {
-   "accountId": "acc-04",
-   "accountType": "atlassian",
-   "active": true,
-   "avatarUrls": {},
-   "displayName": "User acc-04",
-   "emailAddress": "REDACTED-EMAIL",
-   "guest": false,
-   "locale": "en_US",
-   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-04"
-  },
-  {
-   "accountId": "acc-05",
-   "accountType": "atlassian",
-   "active": true,
-   "avatarUrls": {},
-   "displayName": "User acc-05",
-   "emailAddress": "REDACTED-EMAIL",
-   "guest": false,
-   "locale": "en_US",
-   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-05"
-  },
-  {
-   "accountId": "acc-06",
-   "accountType": "atlassian",
-   "active": true,
-   "avatarUrls": {},
-   "displayName": "User acc-06",
-   "emailAddress": "REDACTED-EMAIL",
-   "guest": false,
-   "locale": "en_US",
-   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-06"
-  },
-  {
-   "accountId": "acc-07",
-   "accountType": "atlassian",
-   "active": true,
-   "avatarUrls": {},
-   "displayName": "User acc-07",
-   "emailAddress": "REDACTED-EMAIL",
-   "guest": false,
-   "locale": "en_US",
-   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-07"
-  },
-  {
-   "accountId": "acc-08",
-   "accountType": "app",
-   "active": true,
-   "appType": "agent",
-   "avatarUrls": {},
-   "displayName": "User acc-08",
-   "emailAddress": "REDACTED-EMAIL",
-   "guest": false,
-   "locale": "en_US",
-   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-08"
-  },
-  {
-   "accountId": "acc-09",
-   "accountType": "atlassian",
-   "active": true,
-   "avatarUrls": {},
-   "displayName": "User acc-09",
-   "emailAddress": "REDACTED-EMAIL",
-   "guest": false,
-   "locale": "en_US",
-   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-09"
-  },
-  {
-   "accountId": "acc-10",
-   "accountType": "atlassian",
-   "active": true,
-   "avatarUrls": {},
-   "displayName": "User acc-10",
-   "emailAddress": "REDACTED-EMAIL",
-   "guest": false,
-   "locale": "en_US",
-   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-10"
-  },
-  {
-   "accountId": "acc-11",
-   "accountType": "atlassian",
-   "active": true,
-   "avatarUrls": {},
-   "displayName": "User acc-11",
-   "emailAddress": "REDACTED-EMAIL",
-   "guest": false,
-   "locale": "en_US",
-   "self": "https://api.atlassian.com/ex/jira/REDACTED-CLOUD-ID/rest/api/3/user?accountId=acc-11"
-  }
- ]
+  "status": 200,
+  "headers": {},
+  "body": [
+    {
+      "accountId": "acc-02",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-03",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-04",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-05",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-06",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-07",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-08",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-09",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-10",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-11",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-12",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-13",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-14",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-15",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-01",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-16",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-17",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-18",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-19",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-20",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-21",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-22",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-23",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-24",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-25",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-26",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-27",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-28",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-29",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-30",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-31",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-32",
+      "accountType": "atlassian",
+      "active": true
+    },
+    {
+      "accountId": "acc-33",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-34",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-35",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-36",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-37",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-38",
+      "accountType": "app",
+      "active": true
+    },
+    {
+      "accountId": "acc-39",
+      "accountType": "app",
+      "active": true
+    }
+  ]
 }
