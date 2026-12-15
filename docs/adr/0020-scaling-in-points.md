@@ -1,6 +1,6 @@
 # 0020. Scaling is modelled in Jira points
 
-Status: accepted (2026-12-12, /kickoff Approval 2); amended 2026-12-15 with M3-11's measured points: apply for the per-tenant tier before launch (see Measured (M3-11)); amended 2026-12-15 with the design response to M3-11 (named field lookup, reconciler watermark; projected, re-measure owed)
+Status: accepted (2026-12-12, /kickoff Approval 2); amended 2026-12-15 with M3-11's measured points: apply for the per-tenant tier before launch (see Measured (M3-11)); amended 2026-12-15 with the design response to M3-11 (named field lookup, reconciler watermark), then re-measured live the same day (see Measured after the design response): the two levers hold; the Teamwork Graph sweep (M3-06) is now the largest term; the per-tenant tier application stays "before launch"
 
 ## Context
 
@@ -103,3 +103,62 @@ Owner decision on #42: fix the two measured levers, then re-measure live before 
 - **Reconciler pass with no new resolutions:** 1 call and 1 point per procedure, against 557 measured for 3 procedures. At the §1 load (20 procedures, 24 passes, 240 resolutions a day, each re-read in about 1.27 passes because of the 16-minute overlap), that is about 785 points per site per day, against 89,120.
 - **Per site per day:** about 17,494 lean and 23,305 with authors, against 447,829 / 453,640. That is 89 / 66 sites inside 65,000 points per hour at an even spread, and 17 / 13 at a 5× peak hour. The per-tenant tier application stays "before launch" until the re-measure confirms these numbers.
 - The live re-measure adds a new dated "Measured" section, which `scripts/load/points-report.mjs --check` verifies.
+
+## Measured after the design response, 2026-12-15
+
+Evidence: [`docs/evidence/points-load-test-v2.json`](../evidence/points-load-test-v2.json) and the "Re-measure" section of [`points-load-test.md`](../evidence/points-load-test.md). The M3-11 JSON and tables above are the baseline and are unchanged.
+- **Run:** one dev site, app 12.6.0 (development; PR #110 merged with main at 01d79d6, including M3-06 #102), 2026-12-15 13:45 UTC to 16:18 UTC. Same flows, labels, formula and §1 assumptions as M3-11. Points are derived, as above. No points header was seen (`pointsSource: derived`).
+- **Reconciler passes were taken at :18 past the hour.** That is when the hourly trigger fired on this deploy, not :56 as in M3-11. The first pass after the deploy (14:18) was skipped as planned. The 0-missing pass is 15:18, after nothing was resolved. The pass after 20 more is 16:18, after TRODLOAD-501 to 521 were resolved between 15:21 and 15:23. TRODLOAD v1 was approved at 13:51, before the first pass.
+- **The Teamwork Graph sweep shares the runId.** Since M3-06 the hourly run is `[conformance, teamwork-graph]`, both under one `rec-…` runId. The report splits the run at the conformance sweep's `reconcile` line. The "Reconciler pass" rows are the conformance sweep only, and the Teamwork Graph sweep is its own row (`<runId>#teamwork-graph`), scaled per procedure like the reconciler.
+- `node scripts/load/points-report.mjs --check docs/evidence/points-load-test-v2.json docs/adr/0020-scaling-in-points.md` recomputes the tables below from the JSON.
+
+| Flow | Jira calls | Objects | Points, lean | Points, with authors |
+|---|---|---|---|---|
+| Discovery, 50 sample cases | 55 | 661 | 716 | 1,266 |
+| Discovery, 500 load cases, suggestions off | 9 | 2,625 | 2,634 | 6,190 |
+| Discovery, 500 load cases, suggestions on | 59 | 2,625 | 2,684 | 6,240 |
+| One conformance check | 3 | 5 | 8 | 14 |
+| Reconciler pass, 0 missing checks | 4 | 0 | 4 | 4 |
+| Reconciler pass, after 20 more items resolved | 4 | 21 | 25 | 25 |
+| Teamwork Graph sweep, same hourly run (M3-06) | 8 | 4 | 168 | 172 |
+| One agent read (with the permission call) | 4 | 5 | 9 | 11 |
+
+| Per site per day | lean | with authors |
+|---|---|---|
+| Discovery (re-discovery of each procedure monthly) | 1,789 | 4,160 |
+| Conformance checks | 1,920 | 3,360 |
+| Reconciler passes | 480 | 480 |
+| Teamwork Graph sweep (hourly audience re-list) | 20,160 | 20,640 |
+| Agent reads | 9,000 | 11,000 |
+| **Total points per site per day** | 33,349 | 39,640 |
+| Sites inside 65,000 points per hour, even spread | 46 | 39 |
+| Sites inside 65,000 points per hour, 5× peak hour | 9 | 7 |
+| Active sites at which the per-tenant tier is needed | 9 | 7 |
+
+| Timing | Measured | SLO |
+|---|---|---|
+| Discovery wall time, 50 cases | 4 s | n/a |
+| Discovery wall time, 500 cases | 6.4 s | ≤ 300 s |
+| Resolve to verdict | 3.5 s | ≤ 120 s |
+
+**Old (M3-11, app 11.61.0) against new (app 12.6.0), with authors:**
+
+| | M3-11 | Now |
+|---|---|---|
+| One agent read | 5 calls, 357 points | 4 calls, 11 points |
+| Reconciler pass, 0 missing (conformance sweep) | 7 calls, 557 points, 3 procedures | 4 calls, 4 points, 4 procedures |
+| Reconciler pass, after 20 more resolved | 7 calls, 557 points | 4 calls, 25 points (reads the 21 new resolutions only) |
+| Teamwork Graph sweep per hourly run | not built | 8 calls, 172 points (2 of 4 versions re-listed) |
+| Total per site per day | 453,640 | 39,640 |
+| Sites inside 65,000 points per hour, even spread | 3 | 39 |
+| Sites inside 65,000 points per hour, 5× peak hour | 0 | 7 |
+
+**What the numbers say:**
+- **Agent read:** the field lookup is 1 call, 2 objects, 3 points: `field/search?id=` for the 2 rule fields. It was 345 points. On 12.6.0 the read also no longer needs the status-names call, because #113 stores the LLM wording in the version. A read that does need status names (a step without stored wording) is 5 calls, 13 lean / 15 with authors, measured on 12.3.0 (`agt-26d29aed-44a9-44c5-8ddf-a347e9b51dbf`). At 15 points per read the total is 43,640 per site per day: 35 sites at an even spread, 7 at the peak.
+- **Reconciler:** a pass with nothing new costs 1 call and 1 point per procedure, as projected. The pass after 21 resolutions read exactly those 21 issues (22 points for TRODLOAD's search). M3-11's pass re-read the 500 newest. All 21 were checked by the resolve trigger within 1.8 to 3.6 s, so the pass enqueued 0, as in M3-11. Points do not depend on that split.
+- **The Teamwork Graph sweep (M3-06) is now the largest term: 20,160 lean / 20,640 with authors per site per day.** Every hour it re-lists the audience of each published version: about 84 points lean / 86 with authors per version. 79 of those points are one `user_search` that returns the site's 39 users at 2 points each. In this pass 2 of 4 versions were re-listed; the other 2 were not in a published state. At steady state every published version is re-listed: 24 × 20 × 86 = 41,280 per site per day with authors. The site total is then 60,280: 25 sites at an even spread, 5 at a 5× peak. The `user_search` cost also grows with the number of users who can browse the project, so a larger site costs more than this 39-user dev site. Not fixed here; it is the next lever.
+- **Without the Teamwork Graph sweep** (the two levers alone): 19,000 per site per day with authors (13,189 lean). That is 82 sites (118 lean) at an even spread, 16 (23 lean) at a 5× peak hour. The projection above was 23,305 with authors (66 / 13 sites). The measured figure is lower because the agent read lost its status-names call as well.
+- **Discovery and conformance** reproduce M3-11 exactly. The seeded data and code paths are the same, and discovery still lists all fields once per run (345 points), which is outside the hot path.
+- **SLOs:** both pass. Discovery of 500 cases took 6.4 s (≤ 5 min). Resolve to verdict took 3.5 s (≤ 2 min; the slowest of the 21 checks took 3.6 s).
+
+**Decision:** the per-tenant points tier application stays **"before launch"**. Measured with authors, the §1 load fits 39 active sites at an even spread and 7 at a 5× peak hour; at Teamwork Graph steady state, 25 and 5. Both are far below the "about 500" of the original decision. The next lever is the Teamwork Graph re-list: re-list only on a signal, or less often than hourly. It needs its own ADR before code.
