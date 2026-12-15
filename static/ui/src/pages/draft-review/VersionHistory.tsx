@@ -153,8 +153,9 @@ export function VersionHistory({ api, procedureId, workType, retired, canReview 
             {load.data.versions.map((v) => (
               <li key={v.n}>
                 <button type="button" className={`history-item${v.n === selected ? ' history-item-selected' : ''}`} aria-current={v.n === selected ? 'true' : undefined} onClick={() => select(v.n)}>
-                  <span className="history-pill">{t('history.version.label', { version: v.n })}{v.current && <span className="badge badge-success">{t('history.current')}</span>}</span>
-                  <span>{t('history.version.approver', { role: actorText(v.approver) })}</span>
+                  {/* The spaces between parts keep the button's name readable ("v2 Current Approved by …"). */}
+                  <span className="history-pill">{t('history.version.label', { version: v.n })}{v.current && <>{' '}<span className="badge badge-success">{t('history.current')}</span></>}</span>{' '}
+                  <span>{t('history.version.approver', { role: actorText(v.approver) })}</span>{' '}
                   <span className="muted">{t('history.version.fromCases', { count: v.fromCases })}</span>
                 </button>
               </li>

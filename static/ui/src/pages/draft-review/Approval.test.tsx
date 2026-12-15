@@ -104,9 +104,18 @@ describe('review edits and approve', () => {
     expect(screen.getByText('Approved by you from 50 cases')).toBeTruthy();
   });
 
+  it('a skip link goes to the approve bar, and only while the bar is shown (draft-review.md, 2.4.1)', async () => {
+    renderReview(fakeApi().api);
+    const bar = await screen.findByRole('region', { name: en['draft.approveBarAria'] });
+    const skip = screen.getByRole('link', { name: en['draft.skip.approve'] });
+    expect(skip.getAttribute('href')).toBe(`#${bar.id}`);
+    expect(bar.tabIndex).toBe(-1);
+  });
+
   it('opening the run a current version was approved from is read-only', async () => {
     renderReview(fakeApi({ procedure: () => Promise.resolve({ ...proc('owner', 1), currentRunId: 'run-1' }) }).api);
     expect(await screen.findByText(/This draft is approved as v1/)).toBeTruthy();
+    expect(screen.queryByRole('link', { name: en['draft.skip.approve'] })).toBeNull();
     expect(screen.getByText('Approved by a project admin from 50 cases')).toBeTruthy();
     expect(screen.queryByRole('region', { name: en['draft.approveBarAria'] })).toBeNull();
   });
@@ -202,6 +211,9 @@ describe('version history', () => {
     expect(await screen.findByText('Approved by the procedure owner on 12 Dec 2026 at 15:04')).toBeTruthy();
     expect(screen.getByText('Approved by a project admin')).toBeTruthy();
     expect(screen.getByText('From 56 resolved cases')).toBeTruthy();
+    // Each version button's name keeps its parts apart (not "v2CurrentApproved by…").
+    const versions = within(screen.getByRole('navigation', { name: en['history.versions'] })).getAllByRole('button');
+    expect(versions.map((b) => b.textContent)).toContainEqual(expect.stringMatching(/^v\d+ Current Approved by .+ From /));
     const table = screen.getByRole('table');
     expect(within(table).getAllByRole('row').map((r) => r.textContent)).toEqual(['ChangeStepv1v2', 'RewordedTriageTriage of case 50 of 50Check refund policy 50 of 50']);
     await expectAccessible(container);

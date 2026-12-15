@@ -162,6 +162,10 @@ describe('populated, from the recorded M3-01 sample mapping', () => {
     expect(written[0]?.textContent).toContain(t('sop.match.count', { k: 0, n: 31 }));
     expect(written[0]?.textContent).toContain('Finance approval when Amount < 100');
     expect(within(group('sop-gap-unmatched')).getByText(t('sop.gap.none'))).toBeTruthy();
+    // No middle-dot meta strings (design README §2): the Jira status sits on its own line.
+    const jira = container.querySelectorAll('.sop-match-jira');
+    expect(jira.length).toBeGreaterThan(0);
+    expect([...container.querySelectorAll('.sop-match, .sop-counter')].filter((el) => el.textContent?.includes('·'))).toEqual([]);
     await expectAccessible(container);
   });
 

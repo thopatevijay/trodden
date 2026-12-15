@@ -38,7 +38,8 @@ export const MappingRow = forwardRef<HTMLLIElement, MappingRowProps>(function Ma
         shown !== null && (
           <p className="sop-match">
             {mappingText(shown, view)}
-            {jira !== null && <span className="muted"> {t('sop.match.jiraSep')} {t('sop.match.jira', { name: jira })}</span>}
+            {/* Its own line, not a middle-dot meta string (design README §2); the space keeps the names apart. */}
+            {jira !== null && <>{' '}<span className="muted sop-match-jira">{t('sop.match.jira', { name: jira })}</span></>}
           </p>
         )
       )}
