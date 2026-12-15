@@ -27,6 +27,13 @@ Gates never defer features. A failure means fix and re-run, never "known issue".
 5. Migrations run on install ([ADR-0023](../../docs/adr/0023-migrations-on-lifecycle.md)): the UI
    shows "Setting up…" and then ready.
 6. Load the sample **through the admin UI**.
+7. **Find the demo items by summary and label, never by key.** The seeder creates cases concurrently,
+   so keys change on every reseed (a reseed moved the $720 item from TROD-51 to TROD-50; BL-01
+   7702805344). The $720 item is the `trodden-sample` item "Refund over policy limit: $720 Enterprise
+   account"; the guard item is "Vendor payment exception". If the trajectory set is re-run, create the
+   two eval items with exactly the summaries and label in `evals/trajectory/expected.json` and find
+   all four with `node evals/trajectory/score.mjs --jql`. Record the keys found on the day in the
+   scene log.
 
 **Walk the storyboard.** For each scene, record the time, the observed result and the issue keys in
 `docs/evidence/m3-gate.md`. Screenshots go in `.review/M3-GATE/` (gitignored).

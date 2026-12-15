@@ -1,5 +1,7 @@
+import SectionMessage, { SectionMessageAction } from '@atlaskit/section-message';
 import { useCallback, useEffect, useState } from 'react';
 import { isNotFound } from '../../../api';
+import { useSlow } from '../../../components/useSlow';
 import { t, type MessageKey } from '../../../i18n/t';
 import { SuggestionItem, type ItemState } from './SuggestionItem';
 import { SuggestionsToggle } from './SuggestionsToggle';
@@ -62,11 +64,14 @@ interface BodyProps {
   readonly decide: (idx: number, a: DecideAction) => void;
 }
 
-function Notice({ tone, title, body }: { tone: 'information' | 'danger'; title: string; body?: string }) {
+/** A notice in the section (components.md §11): `@atlaskit/section-message`, headed under the section's h2. */
+function Notice({ tone, title, body, retry }: { tone: 'information' | 'error'; title: string; body?: string; retry?: () => void }) {
+  const actions = retry === undefined ? undefined : [<SectionMessageAction key="retry" onClick={retry}>{t('common.retry')}</SectionMessageAction>];
   return (
-    <div className={`message message-${tone} notice`}>
-      <h3><span aria-hidden="true">{tone === 'danger' ? '⚠ ' : 'ⓘ '}</span>{title}</h3>
-      {body !== undefined && <p>{body}</p>}
+    <div className="suggestions-notice">
+      <SectionMessage appearance={tone} title={title} headingLevel="h3" {...(actions === undefined ? {} : { actions })}>
+        {body !== undefined && <p>{body}</p>}
+      </SectionMessage>
     </div>
   );
 }
@@ -94,6 +99,7 @@ const NO_LABELS: ReadonlyMap<string, string> = new Map();
 
 export function SuggestionsSection({ api, runId, editable, pollMs = 4_000, stepLabels = NO_LABELS, openIssue, onSummary }: SuggestionsSectionProps) {
   const { load, setLoad, reload } = useSuggestions(api, runId, pollMs);
+  const slow = useSlow(load.kind === 'loading');
   const [states, setStates] = useState<Record<number, ItemState>>({});
   const [setting, setSetting] = useState({ saving: false, saveError: false });
   const put = (idx: number, s: ItemState) => setStates((m) => ({ ...m, [idx]: s }));
@@ -126,16 +132,9 @@ export function SuggestionsSection({ api, runId, editable, pollMs = 4_000, stepL
   };
 
   let body;
-  if (load.kind === 'loading') body = <div aria-busy="true"><p className="muted">{t('suggestions.loading')}</p><div className="skeleton" /><div className="skeleton" /></div>;
-  else if (load.kind === 'error') {
-    body = (
-      <div className="message message-danger notice">
-        <h3><span aria-hidden="true">⚠ </span>{t('suggestions.error')}</h3>
-        <p>{t('suggestions.errorBody')}</p>
-        <p><button type="button" className="button" onClick={reload}>{t('common.retry')}</button></p>
-      </div>
-    );
-  } else body = <Body view={load.view} canDecide={canDecide} states={states} stepLabels={stepLabels} openIssue={openIssue} decide={decide} />;
+  if (load.kind === 'loading') body = <div aria-busy="true"><p className="muted">{t('suggestions.loading')}</p><div className="skeleton" /><div className="skeleton" />{slow && <p className="muted" role="status">{t('common.loading.slow')}</p>}</div>;
+  else if (load.kind === 'error') body = <Notice tone="error" title={t('suggestions.error')} body={t('suggestions.errorBody')} retry={reload} />;
+  else body = <Body view={load.view} canDecide={canDecide} states={states} stepLabels={stepLabels} openIssue={openIssue} decide={decide} />;
   return (
     <section aria-labelledby="suggestions-title" className="suggestions-section">
       <h2 id="suggestions-title" className="section-title">{t('suggestions.title')}</h2>

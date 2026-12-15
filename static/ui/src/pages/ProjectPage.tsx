@@ -5,6 +5,7 @@ import { StatusBadge } from '../components/StatusBadge';
 import { t } from '../i18n/t';
 import { DraftReview } from './draft-review';
 import { DriftBadge, DriftPartial, useDriftCounts, type DriftCounts } from '../screens/home/DriftBadge';
+import { HowItWorks } from '../screens/home/HowItWorks';
 
 /** Polling interval while setting up or while a run is active (docs/design/screens/home.md). */
 export const POLL_MS = 2_000;
@@ -162,14 +163,7 @@ function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
       <p className="visually-hidden" aria-live="polite">{live}</p>
       <div className="layout">
         <div>{body}</div>
-        <aside className="rail" aria-labelledby="how">
-          <h2 id="how">{t('home.how.title')}</h2>
-          <ol>
-            <li>{t('home.how.1')}</li>
-            <li>{t('home.how.2')}</li>
-            <li>{t('home.how.3')}</li>
-          </ol>
-        </aside>
+        <HowItWorks />
       </div>
     </main>
   );

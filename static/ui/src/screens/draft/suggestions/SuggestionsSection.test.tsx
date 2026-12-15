@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '../../../i18n/t';
 import { SuggestionsSection } from './SuggestionsSection';
 import type { DecideAction, DecideBad, SettingView, SuggestionsApi, SuggestionsView } from './suggestionsApi';
@@ -60,6 +60,26 @@ describe('Suggested from comments: states', () => {
     expect(screen.getByRole('heading', { level: 2, name: t('suggestions.title') })).toBeTruthy();
     expect(container.querySelectorAll('.skeleton')).toHaveLength(2);
     await expectAccessible(container);
+  });
+
+  it('loading past 2 s: the slow message joins the skeletons', async () => {
+    vi.useFakeTimers();
+    try {
+      await show(never);
+      expect(screen.queryByText(t('common.loading.slow'))).toBeNull();
+      act(() => void vi.advanceTimersByTime(2_000));
+      expect(screen.getByRole('status').textContent).toBe(t('common.loading.slow'));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('notices are section messages headed under the section (components.md §11)', async () => {
+    await show(() => Promise.reject(new Error('x')));
+    expect(screen.getByRole('heading', { level: 3, name: t('suggestions.error') })).toBeTruthy();
+    cleanup();
+    await show({ ...READY, state: 'unavailable', reason: 'kill_switch', items: [] });
+    expect(screen.getByRole('heading', { level: 3, name: t('suggestions.unavailableTitle') })).toBeTruthy();
   });
 
   it('error: message and Retry, which reloads', async () => {
@@ -171,13 +191,21 @@ describe('Suggested from comments: items', () => {
     expect(screen.getByText(t('accept.dismissed'))).toBeTruthy();
   });
 
-  it('saving: the item’s buttons are disabled while its choice is saved', async () => {
-    const { container } = await show(READY, { over: { decide: () => never() } });
-    fireEvent.click(screen.getByRole('button', { name: t('accept.acceptAria', { item: READY.items[0]?.label ?? '' }) }));
+  it('saving: the pressed button shows loading and keeps focus; only its sibling is disabled', async () => {
+    const sent: string[] = [];
+    const { container } = await show(READY, { over: { decide: (_r, idx, a) => (sent.push(`${idx}:${a}`), never()) } });
+    const accept = () => screen.getByRole<HTMLButtonElement>('button', { name: t('accept.acceptAria', { item: READY.items[0]?.label ?? '' }) });
+    accept().focus();
+    fireEvent.click(accept());
     await flush();
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: t('accept.acceptAria', { item: READY.items[0]?.label ?? '' }) }).disabled).toBe(true);
+    expect([accept().disabled, accept().getAttribute('aria-disabled'), accept().getAttribute('aria-busy')]).toEqual([false, 'true', 'true']);
+    expect(accept().className).toContain('is-loading');
+    expect(document.activeElement).toBe(accept());
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: t('accept.dismissAria', { item: READY.items[0]?.label ?? '' }) }).disabled).toBe(true);
     expect(screen.getByRole<HTMLButtonElement>('button', { name: t('accept.acceptAria', { item: READY.items[1]?.label ?? '' }) }).disabled).toBe(false);
-    expect(screen.getByText(t('accept.saving'))).toBeTruthy();
+    fireEvent.click(accept());
+    expect(sent).toEqual(['0:accept']);
+    expect(screen.getByText(t('accept.saving')).className).toBe('visually-hidden');
     await expectAccessible(container);
   });
 
