@@ -181,6 +181,36 @@ and appears once under the lead at 375. No durations appear on this page.
 
 Status labels (`status.*`), sample and kill-switch strings are in `tokens.md` §4 and `README.md` §7.
 
+## Team field setting (ADR-0033)
+
+A section under the work-type list (main column), heading `teamField.title` (h2, `group-title`). It says
+which field each step's team comes from. One prose column (max 760 px).
+
+- **Everyone who can browse:** one line for the state in effect: `teamField.current.none`,
+  `teamField.current.sample` or `teamField.current.setting`, then `teamField.help` and `teamField.readOnly`
+  (muted). No field list is read for them, so no field name is shown.
+- **Project admin or a procedure owner in this project:** a labelled native select (`teamField.label`;
+  44 px at 375, 40 px and max 480 px from 768), then `teamField.help` and `teamField.nextRun` (muted,
+  the select's description), then a primary `teamField.save` button. Save is disabled until the choice
+  differs from the stored one. Options:
+  - first, the empty choice: `teamField.option.none`, or `teamField.option.sampleDefault` on the sample
+    project;
+  - a stored field that is no longer listed (deleted or changed type): `teamField.option.unavailable`;
+  - then the site's single-select and radio fields by name. Names are untrusted text, shown as text
+    (ADR-0012). Two fields with the same name show `teamField.option.withId`.
+- Below the button, a polite live region shows `teamField.saving`, `teamField.saved` (success text),
+  `teamField.refused` or `teamField.saveError` (danger text).
+
+| State | What shows |
+|---|---|
+| Loading | `teamField.loading` (muted, `aria-busy`) |
+| Error | Danger message (h3) `teamField.error` with `common.retry` |
+| Fields loading / error (owner path) | `teamField.optionsLoading`; danger message `teamField.optionsError` with `common.retry` |
+| Empty: no allowed field on the site | The current-state line, then a neutral message `teamField.empty.title` / `teamField.empty.body` |
+| No access | The section is not rendered (the page shows not found) |
+
+A change never rewrites a draft or an approved version: `teamField.nextRun` says so next to the control.
+
 ## Accessibility
 
 - One `h1` (`home.title`); group headings are `h2`. The table has a caption (visually hidden) equal

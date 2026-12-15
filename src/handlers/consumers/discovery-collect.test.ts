@@ -7,7 +7,8 @@ import { memoryRunStore } from '../../adapters/sql/runs.fake';
 import { buildDraft } from '../../domain/discovery/draft';
 import type { FieldId, ProcedureId, RunId } from '../../domain/ids';
 import { collectCases, collectRun } from './discovery-collect';
-import { COLLECT_QUEUE, LABEL_QUEUE, type RunResultV2 } from './pipeline';
+import type { KeyValueStore } from '../../adapters/kvs/store';
+import { COLLECT_QUEUE, LABEL_QUEUE, projectTeamField, teamFieldSources, type RunResultV2 } from './pipeline';
 
 /** `@forge/api` stubbed to answer `requestJira` from M0-03's recordings, by path. */
 const recordings = vi.hoisted(() => {
@@ -74,6 +75,58 @@ describe('discovery-collect: the team field (ADR-0031)', () => {
     expect(await collectRun('run-1', failing)).toBe('collected');
     expect(asked).toEqual([TRODJR_PROJECT]);
     expect(lines).toContainEqual(expect.objectContaining({ event: 'collect', outcome: 'team_field_failed' }));
+  });
+});
+
+describe('discovery-collect: the project team-field setting (ADR-0033)', () => {
+  // TRODJR (10214) is a real, non-sample project. Its recorded wide changelog carries the "TRODJR Team"
+  // single select (customfield_10888, P8-fields.json) beside status; every change's author is the app.
+  const TEAM = 'customfield_10888';
+  const wide = () => {
+    recordings.answer = (path) => {
+      if (path === '/rest/api/3/field') return asResponse(fixture('P8-fields.json'));
+      if (path === '/rest/api/3/search/jql') return asResponse(fixture('P1-search-max100.json'));
+      if (path === '/rest/api/3/changelog/bulkfetch') return asResponse(fixture('P2-bulkfetch-wide-default.json'));
+      throw new Error(`no recording for ${path}`);
+    };
+  };
+  const kvsWith = (value?: unknown): KeyValueStore => ({ get: <T>(k: string) => Promise.resolve((k === `settings:project:${TRODJR_PROJECT}:teamField` ? value : undefined) as T | undefined), set: () => Promise.resolve() });
+  const notSample = () => Promise.resolve(null);
+  async function draftWith(value?: unknown) {
+    wide();
+    const { store } = await queuedRun();
+    const teamField = (p: string) => projectTeamField(p, teamFieldSources(kvsWith(value), notSample));
+    expect(await collectRun('run-1', { ...setup().deps(store), teamField })).toBe('collected');
+    const result = JSON.parse((await store.getResult('run-1')) ?? '{}') as RunResultV2;
+    if (result.kind !== 'draft') throw new Error(result.kind);
+    return result.draft;
+  }
+
+  it('a non-sample project with the setting set: steps carry teams (option IDs) from that field', async () => {
+    const draft = await draftWith({ fieldId: TEAM });
+    const teams = draft.steps.map((s) => s.team);
+    expect(teams.some((t) => t !== null)).toBe(true);
+    for (const t of teams) if (t !== null) expect(t).toMatch(/^\d+$/);
+    expect(JSON.stringify(draft)).not.toContain('712020:');
+  });
+
+  it('unset: every step has no team ("Team not recorded"), as before', async () => {
+    const draft = await draftWith(undefined);
+    expect(draft.steps.every((s) => s.team === null)).toBe(true);
+    expect((await draftWith({ fieldId: null })).steps.every((s) => s.team === null)).toBe(true);
+  });
+
+  it('only the team annotation changes: steps, branches and counts are identical (ADR-0008)', async () => {
+    const strip = (d: Awaited<ReturnType<typeof draftWith>>) => JSON.parse(JSON.stringify(d, (k: string, v: unknown) => (k === 'team' ? null : v))) as unknown;
+    expect(strip(await draftWith({ fieldId: TEAM }))).toEqual(strip(await draftWith(undefined)));
+  });
+
+  it('the setting wins over the sample default; the sample default applies when unset; an unparseable project ID means none', async () => {
+    const sample = () => Promise.resolve('customfield_10885' as FieldId);
+    expect(await projectTeamField('10300', teamFieldSources(kvsWith(), sample))).toBe('customfield_10885');
+    const set: KeyValueStore = { get: <T>() => Promise.resolve({ fieldId: TEAM } as T), set: () => Promise.resolve() };
+    expect(await projectTeamField('10300', teamFieldSources(set, sample))).toBe(TEAM);
+    expect(await projectTeamField('not-a-project', teamFieldSources(set, sample))).toBeNull();
   });
 });
 

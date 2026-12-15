@@ -84,8 +84,9 @@ sample (seeds history on empty sites)         audit (append-only, every module w
 | 27 | Rework in traces | First-pass traces: one step per activity; quick flips merged; reopens become rework loops on the earlier step | [0027](adr/0027-rework-first-pass-traces.md) |
 | 28 | Decision-rule semantics | Positives vs cases that reached the decision point; match/rest leaves; ≥ 5 per leaf, purity ≥ 0.9; depth 2 inside the best leaf; else owner decides | [0028](adr/0028-decision-rule-semantics.md) |
 | 30 | Sample loader is project admin | Loading, resuming or adopting the sample adds the clicking site admin to the sample project's admin role (by role ID, Connect role excluded), so they can approve; no new scope; approve/BROWSE checks unchanged | [0030](adr/0030-sample-loader-project-admin.md) |
-| 31 | Step team and option names | Team field = the sample's Team field (else none until a setting exists), read in the same changelog bulkfetch; ADR-0027 majority rule; team and categorical option IDs named at read time from the work type's create metadata, ID fallback | [0031](adr/0031-step-team-and-option-names.md) |
+| 31 | Step team and option names | Team field = the sample's Team field (superseded by 0033: per-project setting), read in the same changelog bulkfetch; ADR-0027 majority rule; team and categorical option IDs named at read time from the work type's create metadata, ID fallback | [0031](adr/0031-step-team-and-option-names.md) |
 | 32 | Accepted suggestions in versions | Owner-accepted comment activities ride in `steps_json.accepted` (optional; old versions unchanged), after their anchor step, labelled "accepted from comments, N cases"; never a counted step; quote only to agents inside the envelope; not in conformance or drift | [0032](adr/0032-accepted-suggestions-in-versions.md) |
+| 33 | Project team field setting | Per-project KVS `settings:project:<id>:teamField` (field ID); single select or radio only; project admin or a procedure owner in the project; setting > sample default > none; next run only; `GET /field` only on the owner path | [0033](adr/0033-project-team-field-setting.md) |
 
 ## 4. System diagram
 

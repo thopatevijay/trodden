@@ -1,6 +1,6 @@
 import { kvs } from '@forge/kvs';
 import { DEFAULT_DISPLAY_SETTINGS, type DisplaySettings } from '../../domain/privacy/display';
-import type { ProcedureId } from '../../domain/ids';
+import { parseFieldId, type FieldId, type ProcedureId, type ProjectId } from '../../domain/ids';
 
 /** The part of `@forge/kvs` this app uses; tests pass an in-memory map. */
 export interface KeyValueStore {
@@ -41,6 +41,23 @@ export async function getSuggestFromComments(id: ProcedureId, store: KeyValueSto
 export async function setSuggestFromComments(id: ProcedureId, on: boolean, store: KeyValueStore = forgeKvs): Promise<boolean> {
   await store.set(suggestSettingKey(id), { on });
   return on;
+}
+
+/**
+ * The project's team field (ADR-0033): `settings:project:<projectId>:teamField` → `{ fieldId }`, the
+ * field ID only, never its name (ADR-0024). Absent, null or not a field ID → no setting.
+ */
+export const projectTeamFieldKey = (projectId: ProjectId): string => `settings:project:${projectId}:teamField`;
+
+export async function getProjectTeamField(projectId: ProjectId, store: KeyValueStore = forgeKvs): Promise<FieldId | null> {
+  const v = await store.get<{ fieldId?: unknown }>(projectTeamFieldKey(projectId));
+  return parseFieldId(v?.fieldId);
+}
+
+/** Stores the choice (`null` clears it); the caller has already checked who may change it and the field type. */
+export async function setProjectTeamField(projectId: ProjectId, fieldId: FieldId | null, store: KeyValueStore = forgeKvs): Promise<FieldId | null> {
+  await store.set(projectTeamFieldKey(projectId), { fieldId });
+  return fieldId;
 }
 
 /**
