@@ -119,6 +119,8 @@ export interface SeedDeps {
   readonly sleep: (ms: number) => Promise<void>;
   readonly concurrency?: number;
   readonly timeoutMs?: number;
+  /** Clock for the removal deadline; defaults to `Date.now`. */
+  readonly now?: () => number;
 }
 
 export class SeedError extends Error {
@@ -128,7 +130,7 @@ export class SeedError extends Error {
   }
 }
 
-type Method = 'GET' | 'POST' | 'PUT' | 'DELETE';
+type Method = 'GET' | 'POST' | 'PUT';
 type Call = (method: Method, path: string, body?: unknown, accept?: readonly number[]) => Promise<{ status: number; body: unknown }>;
 
 const MAX_429 = 8;
@@ -141,7 +143,8 @@ function client(env: SeedEnv, deps: SeedDeps): Call {
     for (let attempt = 0, limited = 0; ; ) {
       const init = {
         method,
-        headers: { Authorization: auth, Accept: 'application/json', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+        // `X-Atlassian-Token: no-check`: a body-less POST (the async project delete) passes Jira's XSRF check.
+        headers: { Authorization: auth, Accept: 'application/json', 'X-Atlassian-Token': 'no-check', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
         signal: AbortSignal.timeout(deps.timeoutMs ?? 30_000),
       };
@@ -411,12 +414,55 @@ export async function seed(count: number, env: SeedEnv, deps: SeedDeps): Promise
   return { projectKey: project.key, ...tally, duplicates };
 }
 
+/** How long `--remove` waits for one project's asynchronous delete, and how often it polls. */
+export const REMOVE_DEADLINE_MS = 10 * 60 * 1000;
+export const REMOVE_POLL_MS = 3000;
+const TASK_FAILED = ['FAILED', 'CANCEL_REQUESTED', 'CANCELLED', 'DEAD'];
+
+/** The task ID of an async response: `id`, or the tail of `self` (`…/rest/api/3/task/<id>`). */
+function taskIdOf(body: unknown): string | null {
+  if (!isRecord(body)) return null;
+  const self = typeof body.self === 'string' ? (/\/task\/(\d+)$/.exec(body.self)?.[1] ?? null) : null;
+  return idOf(body.id) ?? self;
+}
+
+/** Polls `GET /task/{id}` until it completes, printing progress; a failed task or the deadline is an error. */
+async function waitForTask(call: Call, taskId: string, key: string, deps: SeedDeps): Promise<void> {
+  const now = deps.now ?? Date.now;
+  const deadline = now() + REMOVE_DEADLINE_MS;
+  let last = '';
+  for (;;) {
+    const task = (await call('GET', `/rest/api/3/task/${q(taskId)}`)).body;
+    const status = isRecord(task) && typeof task.status === 'string' ? task.status : 'UNKNOWN';
+    if (status === 'COMPLETE') return;
+    if (TASK_FAILED.includes(status)) throw new SeedError(`removing ${key}: delete task ${taskId} ended ${status}`);
+    const progress = isRecord(task) && typeof task.progress === 'number' ? `${task.progress}%` : status;
+    if (progress !== last) deps.out(`removing ${key}: ${progress}`);
+    last = progress;
+    if (now() >= deadline) throw new SeedError(`removing ${key}: delete task ${taskId} still ${status} after ${REMOVE_DEADLINE_MS / 1000} s; rerun --remove to check`);
+    await deps.sleep(REMOVE_POLL_MS);
+  }
+}
+
+/**
+ * Deletes one project with the asynchronous `POST /project/{id}/delete` (the synchronous DELETE timed
+ * out on 521 issues, BL-01), then waits for its task. A 404 means it is already gone.
+ */
+async function deleteProject(call: Call, p: TaggedProject, deps: SeedDeps): Promise<void> {
+  const res = await call('POST', `/rest/api/3/project/${q(p.id)}/delete`, undefined, [303, 404]);
+  if (res.status === 404) return;
+  const taskId = taskIdOf(res.body);
+  if (taskId === null) throw new SeedError(`removing ${p.key}: the delete returned no task`);
+  deps.out(`removing load project ${p.key} (${p.id}): task ${taskId}`);
+  await waitForTask(call, taskId, p.key, deps);
+}
+
 /** Deletes every tagged load project; never one carrying the sample's property. */
 export async function removeLoad(env: SeedEnv, deps: SeedDeps): Promise<string[]> {
   const call = client(env, deps);
   const removed: string[] = [];
   for (const p of (await projectsByQuery(call, 'Trodden load test')).filter(isLoadProject)) {
-    await call('DELETE', `/rest/api/3/project/${q(p.id)}?enableUndo=false`, undefined, [404]);
+    await deleteProject(call, p, deps);
     deps.out(`removed load project ${p.key} (${p.id})`);
     removed.push(p.key);
   }

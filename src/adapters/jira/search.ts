@@ -78,21 +78,21 @@ export function searchResolved(
   return searchPages(transport, resolvedJql(projectId, issueTypeId), ['resolutiondate', 'status', 'issuetype', 'created'], max, attributeFields);
 }
 
-/** JQL dates are minutes in the caller's time zone: a day of margin, then the exact cut client-side. */
-export const SINCE_MARGIN_MS = 24 * 60 * 60 * 1000;
-
-function jqlDate(ms: number): string {
-  const d = new Date(ms);
-  const p = (n: number): string => String(n).padStart(2, '0');
-  return `${d.getUTCFullYear()}/${p(d.getUTCMonth() + 1)}/${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+/**
+ * A window ending now, as relative minutes: `resolved >= "-<m>m"` needs no time zone (absolute JQL dates
+ * are the caller's zone, which forced a 24 h margin before). One extra minute covers the rounding; the
+ * exact cut is client-side. Oldest first, so a capped page still makes progress (the reconciler).
+ */
+export function resolvedWindowJql(projectId: ProjectId, issueTypeId: IssueTypeId, since: number, now: number): string {
+  const minutes = Math.max(1, Math.ceil((now - since) / 60_000) + 1);
+  return `project = ${projectId} AND issuetype = ${issueTypeId} AND resolved >= "-${minutes}m" ORDER BY resolved ASC`;
 }
 
-export function resolvedSinceJql(projectId: ProjectId, issueTypeId: IssueTypeId, since: number): string {
-  return `project = ${projectId} AND issuetype = ${issueTypeId} AND resolved >= "${jqlDate(since - SINCE_MARGIN_MS)}" ORDER BY resolved DESC`;
-}
-
-/** Issues of a work type resolved at or after `since` (epoch ms), newest first, minimal fields (the reconciler). */
-export async function searchResolvedSince(transport: JiraTransport, projectId: ProjectId, issueTypeId: IssueTypeId, since: number, max: number): Promise<ResolvedIssue[]> {
-  const issues = await searchPages(transport, resolvedSinceJql(projectId, issueTypeId, since), ['resolutiondate'], max, []);
-  return issues.filter((i) => i.resolvedAt >= since);
+/** Issues of a work type resolved at or after `since`, oldest first, `resolutiondate` only; `capped` when the page cap was hit. */
+export async function searchResolvedWindow(
+  transport: JiraTransport,
+  q: { readonly projectId: ProjectId; readonly issueTypeId: IssueTypeId; readonly since: number; readonly now: number; readonly max: number },
+): Promise<{ readonly issues: ResolvedIssue[]; readonly capped: boolean }> {
+  const read = await searchPages(transport, resolvedWindowJql(q.projectId, q.issueTypeId, q.since, q.now), ['resolutiondate'], q.max, []);
+  return { issues: read.filter((i) => i.resolvedAt >= q.since), capped: read.length >= q.max };
 }

@@ -1,0 +1,56 @@
+{
+ "recorded": "derived 2026-12-15 (not a live recording)",
+ "note": "GET /rest/api/3/field/search response shape from the Jira OpenAPI spec (PageBeanField); each value is the recorded P8-fields.json entry for that ID (id, name, schema, key). The live as-user recording is owed with the re-measure (ADR-0020, design response to M3-11).",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/field/search?id=customfield_10071&id=customfield_10072&id=customfield_10888&maxResults=3"
+ },
+ "status": 200,
+ "headers": {
+  "content-type": "application/json;charset=UTF-8",
+  "ratelimit-policy": "\"jira-burst-based\";q=100;w=1",
+  "x-ratelimit-limit": "350",
+  "x-ratelimit-remaining": "348"
+ },
+ "body": {
+  "isLast": true,
+  "maxResults": 3,
+  "startAt": 0,
+  "total": 3,
+  "values": [
+   {
+    "id": "customfield_10071",
+    "name": "Amount",
+    "schema": {
+     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+     "customId": 10071,
+     "type": "string"
+    },
+    "key": "customfield_10071",
+    "description": ""
+   },
+   {
+    "id": "customfield_10072",
+    "name": "Vendor",
+    "schema": {
+     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+     "customId": 10072,
+     "type": "string"
+    },
+    "key": "customfield_10072",
+    "description": ""
+   },
+   {
+    "id": "customfield_10888",
+    "name": "TRODJR Team",
+    "schema": {
+     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+     "customId": 10888,
+     "type": "option"
+    },
+    "key": "customfield_10888",
+    "description": ""
+   }
+  ]
+ }
+}

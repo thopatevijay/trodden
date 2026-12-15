@@ -213,5 +213,5 @@ KVS holds the per-install daily LLM token counter (updated in a KVS transaction)
   - minimal `fieldIds`
   - comments fetched only when suggestions are enabled (sampled ≤ 50)
   - conformance checks batched through the queue
-  - an application for a per-tenant points tier before launch (M3-11 measured 3 sites at the §1 load), plus the two measured levers: named field lookups (BL-01 7707285373) and a reconciler high-water mark (BL-01 7723258325)
+  - an application for a per-tenant points tier before launch (M3-11 measured 3 sites at the §1 load), plus the two measured levers: named field lookups (BL-01 7707285373) and a reconciler high-water mark (BL-01 7723258325). Both are built (ADR-0020, "Design response to M3-11"): agent reads name only the rule fields (`field/search?id=…`, 1 + k points, read live, so no staleness), and the reconciler reads only since a per-version watermark that advances after a successful pass. Their effect is projected from offline replays until the live re-measure
 - **LLM cost at 100×:** 5,000 sites × 20 discoveries a month × $0.02 ≈ $2,000 a month, covered by per-site Marketplace pricing.

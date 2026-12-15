@@ -7,13 +7,14 @@ vi.mock('@forge/api', () => ({ default: {}, route: () => '', assumeTrustedRoute:
 const { TEXT } = await import('../action/get-approved-procedure');
 const { runCheckCase } = await import('./check-case');
 const { harness, mcpCall, trodjr1At, trodjrV1 } = await import('./mcp.testkit');
+const { FIELD_SEARCH } = await import('../../adapters/jira/replay');
 type Recorded = import('../../adapters/jira/replay').Recorded;
 type JiraReq = { method: string; path: string };
 
 const PROC = { id: 'proc-trodjr', projectId: '10214', issueTypeId: '10002' };
 const issueRoute = (body: Recorded) => (r: JiraReq) => (r.path.startsWith('/rest/api/3/issue/TRODJR-1?') || r.path.startsWith('/rest/api/3/issue/66424?') ? body : null);
 const STATUSES = (r: JiraReq) => (r.path === '/rest/api/3/project/10214/statuses' ? 'M1-03-project-statuses.json' : null);
-const FIELDS = (r: JiraReq) => (r.path === '/rest/api/3/field' ? 'P8-fields.json' : null);
+const FIELDS = FIELD_SEARCH;
 const MISSING = (r: JiraReq) => (r.path.startsWith('/rest/api/3/issue/') ? 'P7-issue-in-project-without-browse.json' : null);
 const ok = <R extends { status: string }>(r: R): Extract<R, { status: 'ok' }> => {
   if (r.status !== 'ok') throw new Error(`not ok: ${JSON.stringify(r)}`);
