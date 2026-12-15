@@ -13,14 +13,19 @@ export type SampleActivity = (typeof SAMPLE_ACTIVITIES)[number];
 
 export type StatusCategory = 'TODO' | 'IN_PROGRESS' | 'DONE';
 
-/** Status names and categories of the sample workflow. */
+/**
+ * Status names and categories of the sample workflow. The names are terse, as real Jira workflows
+ * often are, so the LLM's step wording visibly differs from the "Jira status:" name in the demo
+ * (owner decision 2026-12-15). Display only: activities are keyed by status ID (ADR-0024), and
+ * nothing in the ground truth, the counts or the seeder's structure depends on a name.
+ */
 export const SAMPLE_STATUSES: Readonly<Record<SampleActivity, { readonly name: string; readonly category: StatusCategory }>> = {
-  received: { name: 'Received', category: 'TODO' },
-  check: { name: 'Check order and amount', category: 'IN_PROGRESS' },
-  financeApproval: { name: 'Finance approval', category: 'IN_PROGRESS' },
-  legalCheck: { name: 'Legal check', category: 'IN_PROGRESS' },
-  issueRefund: { name: 'Issue refund', category: 'IN_PROGRESS' },
-  done: { name: 'Done', category: 'DONE' },
+  received: { name: 'NEW', category: 'TODO' },
+  check: { name: 'CHK-AMT', category: 'IN_PROGRESS' },
+  financeApproval: { name: 'FIN APPR', category: 'IN_PROGRESS' },
+  legalCheck: { name: 'LEGAL RVW', category: 'IN_PROGRESS' },
+  issueRefund: { name: 'REFUND ISSUED', category: 'IN_PROGRESS' },
+  done: { name: 'CLOSED', category: 'DONE' },
 };
 
 /** Teams, never people (ADR-0026). Options of the Team select field. */

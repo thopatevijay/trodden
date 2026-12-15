@@ -254,7 +254,10 @@ describe('prompts.json', () => {
     expect(prompts.runs.every((r) => r.item in expected.items)).toBe(true);
   });
 
-  it('uses the renderer labels of the sample procedure: its status names when no step is reworded', () => {
-    expect([...expected.labels].sort()).toEqual(Object.values(SAMPLE_STATUSES).map((x) => x.name).sort());
+  it('uses the renderer labels of the sample procedure: one wording per step, never the raw Jira status name', () => {
+    const jira = Object.values(SAMPLE_STATUSES).map((x) => x.name.toLowerCase());
+    expect(expected.labels).toHaveLength(jira.length);
+    expect(expected.labels.filter((l) => jira.includes(l.toLowerCase()))).toEqual([]);
+    expect(expected.conditional.every((c) => expected.labels.includes(c))).toBe(true);
   });
 });

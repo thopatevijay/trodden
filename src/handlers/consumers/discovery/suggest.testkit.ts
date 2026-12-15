@@ -34,7 +34,7 @@ export const IDS: SampleIds = {
   firstIssueId: 70000,
   t0: Date.UTC(2026, 11, 1),
 };
-export const NAMES: Record<string, string> = { '10401': 'Received', '10402': 'Check order and amount', '10403': 'Finance approval', '10404': 'Legal check', '10405': 'Issue refund', '10001': 'Done' };
+export const NAMES: Record<string, string> = { '10401': 'NEW', '10402': 'CHK-AMT', '10403': 'FIN APPR', '10404': 'LEGAL RVW', '10405': 'REFUND ISSUED', '10001': 'CLOSED' };
 
 /** A comment body as REST v3 returns it (P4 recording): one ADF paragraph. */
 export const adf = (text: string) => ({ type: 'doc', version: 1, content: [{ type: 'paragraph', content: [{ type: 'text', text }] }] });

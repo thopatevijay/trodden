@@ -75,9 +75,9 @@ describe('suggestions.list (M3-08)', () => {
     const v = view(await list(req({ runId: RUN }), s.as(OTHER), s.deps));
     expect(v).toMatchObject({ on: true, state: 'ready', sampled: 50, canDecide: false });
     expect(v.items.map((i) => [i.label, i.afterStep, i.k, i.decision])).toEqual([
-      ['Look up past refunds on the account', 'Check order and amount', 2, 'pending'],
-      ['Review the note before issuing', 'Finance approval', 1, 'pending'],
-      ['Long comment reviewed', 'Issue refund', 1, 'pending'],
+      ['Look up past refunds on the account', 'CHK-AMT', 2, 'pending'],
+      ['Review the note before issuing', 'FIN APPR', 1, 'pending'],
+      ['Long comment reviewed', 'REFUND ISSUED', 1, 'pending'],
     ]);
     expect(v.items[0]?.quote).toBe(COMMENTS[0]?.text.slice(0, 52));
     expect(v.items[0]?.sources).toEqual([{ issueId: '70003', issueKey: keyOf('70003') }, { issueId: '70004', issueKey: keyOf('70004') }]);
