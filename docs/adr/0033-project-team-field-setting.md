@@ -37,7 +37,7 @@ The constraints are fixed elsewhere: the team comes from a **field**, never the 
 
 **Points.** `GET /rest/api/3/field` runs only in `teamField.options` and `teamField.set`, which only an admin or owner reaches from the project page. Agent surfaces (`namesFor`, MCP, `skill.md`, the issue panel) and discovery's per-case path make no new call: discovery reads the field values in the same search and changelog bulkfetch as ADR-0031.
 
-**UI.** A "Team field" section on the project page under the work-type list (docs/design/screens/home.md, "Team field setting"): a native select of the allowed fields with Save and "Use no team field" for those who can change it, a read-only line for everyone else. Loading, error, empty (no allowed field on the site), saving, saved and refused states; strings in the catalogue; axe lines in `static/ui/src/test/screens.ts`.
+**UI.** A "Team field" section on the project page under the work-type list (docs/design/screens/home.md, "Team field setting"): a native select of the allowed fields (its empty choice clears the setting) and a Save button for those who can change it, a read-only line for everyone else. Loading, error, empty (no allowed field on the site), saving, saved and refused states; strings in the catalogue; axe lines in `static/ui/src/test/screens.ts`.
 
 ## Alternatives rejected
 

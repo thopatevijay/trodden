@@ -108,6 +108,32 @@ describe('TeamFieldSetting (ADR-0033)', () => {
     expect(screen.getByRole('option', { name: t('teamField.option.withId', { name: 'Ops', id: 'customfield_2' }) })).toBeTruthy();
   });
 
+  it('a stored field no longer listed shows as unavailable, with an explainer until another is chosen', async () => {
+    const h = apiWith({ ...VIEW, fieldId: 'customfield_10999', source: 'setting' });
+    const { container } = render(<TeamFieldSetting api={h.api} />);
+    await flush();
+    await flush();
+    expect(select().value).toBe('customfield_10999');
+    expect(container.textContent).toContain(t('teamField.unavailableNote'));
+    fireEvent.change(select(), { target: { value: 'customfield_10888' } });
+    expect(container.textContent).not.toContain(t('teamField.unavailableNote'));
+    await expectNoAxeViolations(container);
+  });
+
+  it('the current-state line stays visible while the fields load and when they fail, with Try again', async () => {
+    let rejectOptions: (e: Error) => void = () => undefined;
+    const api: TeamFieldApi = { get: () => Promise.resolve(VIEW), options: () => new Promise((_, reject) => (rejectOptions = reject)), set: () => new Promise(() => undefined) };
+    const { container } = render(<TeamFieldSetting api={api} />);
+    await flush();
+    expect(container.textContent).toContain(t('teamField.optionsLoading'));
+    expect(container.textContent).toContain(t('teamField.current.none'));
+    await act(() => (rejectOptions(new Error('down')), Promise.resolve()));
+    expect(container.textContent).toContain(t('teamField.optionsError'));
+    expect(container.textContent).toContain(t('teamField.current.none'));
+    expect(screen.getByRole('button', { name: t('common.retry') })).toBeTruthy();
+    await expectNoAxeViolations(container);
+  });
+
   it('not found (no access) renders nothing', async () => {
     const { api } = apiWith({ ok: false, error: 'not_found' });
     const { container } = render(<TeamFieldSetting api={api} />);

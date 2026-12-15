@@ -1,7 +1,8 @@
+import Button from '@atlaskit/button/new';
+import SectionMessage from '@atlaskit/section-message';
 import { useCallback, useEffect, useId, useState } from 'react';
 import { isNotFound } from '../../api';
-import { Message } from '../../components/Message';
-import { t } from '../../i18n/t';
+import { t, type MessageKey } from '../../i18n/t';
 import { isTeamFieldView, type TeamFieldApi, type TeamFieldOption, type TeamFieldView } from './teamFieldApi';
 
 /**
@@ -9,19 +10,33 @@ import { isTeamFieldView, type TeamFieldApi, type TeamFieldOption, type TeamFiel
  * who can browse sees which kind of field is in effect; a project admin or a procedure owner can choose a
  * single-select or radio field. The field list is read only for them (`teamField.options`), and the
  * server re-checks who may change it. Field names are untrusted text, rendered as text (ADR-0012).
+ * Buttons use the default appearance: the page's one primary action is in the work-type list.
  */
 
 type Loaded = 'loading' | 'failed' | 'hidden' | TeamFieldView;
 type Status = null | 'saving' | 'saved' | 'error' | 'refused';
 
-function currentKey(v: TeamFieldView) {
+function currentKey(v: TeamFieldView): MessageKey {
   return v.source === 'setting' ? 'teamField.current.setting' : v.source === 'sample' ? 'teamField.current.sample' : 'teamField.current.none';
+}
+
+const Current = ({ view }: { view: TeamFieldView }) => <p className="team-field-current">{t(currentKey(view))}</p>;
+
+/** An error outcome with a "Try again" button (default appearance). */
+function ErrorBlock({ messageKey, retry }: { messageKey: MessageKey; retry: () => void }) {
+  return (
+    <SectionMessage appearance="error" title={t(messageKey)}>
+      <div className="team-field-retry">
+        <Button onClick={retry}>{t('common.retry')}</Button>
+      </div>
+    </SectionMessage>
+  );
 }
 
 function ReadOnly({ view }: { view: TeamFieldView }) {
   return (
     <>
-      <p className="team-field-current">{t(currentKey(view))}</p>
+      <Current view={view} />
       <p className="muted">{t('teamField.help')}</p>
       <p className="muted">{t('teamField.readOnly')}</p>
     </>
@@ -35,12 +50,17 @@ function labelsOf(fields: readonly TeamFieldOption[]): Map<string, string> {
   return new Map(fields.map((f) => [f.id, (count.get(f.name) ?? 0) > 1 ? t('teamField.option.withId', { name: f.name, id: f.id }) : f.name]));
 }
 
+const OUTCOMES: Record<'saved' | 'error' | 'refused', { appearance: 'success' | 'error'; title: MessageKey }> = {
+  saved: { appearance: 'success', title: 'teamField.saved' },
+  refused: { appearance: 'error', title: 'teamField.refused' },
+  error: { appearance: 'error', title: 'teamField.saveError' },
+};
+
 function StatusLine({ status }: { status: Status }) {
+  if (status === null) return null;
   if (status === 'saving') return <p className="muted">{t('teamField.saving')}</p>;
-  if (status === 'saved') return <p className="setting-saved">{t('teamField.saved')}</p>;
-  if (status === 'refused') return <p className="error-text">{t('teamField.refused')}</p>;
-  if (status === 'error') return <p className="error-text">{t('teamField.saveError')}</p>;
-  return null;
+  const o = OUTCOMES[status];
+  return <SectionMessage appearance={o.appearance} title={t(o.title)}>{null}</SectionMessage>;
 }
 
 interface PickerProps {
@@ -62,31 +82,37 @@ function Picker({ view, fields, status, onSave }: PickerProps) {
   return (
     <>
       <label className="team-field-label" htmlFor={id}>{t('teamField.label')}</label>
-      <select id={id} className="select team-field-select" value={choice} disabled={saving} aria-describedby={`${id}-help`} onChange={(e) => setChoice(e.target.value)}>
+      <select id={id} className="select team-field-select" dir="auto" value={choice} disabled={saving} aria-describedby={`${id}-help`} onChange={(e) => setChoice(e.target.value)}>
         <option value="">{fallback}</option>
         {missing && <option value={stored}>{t('teamField.option.unavailable', { id: stored })}</option>}
-        {fields.map((f) => <option key={f.id} value={f.id}>{labels.get(f.id)}</option>)}
+        {fields.map((f) => <option key={f.id} value={f.id} dir="auto">{labels.get(f.id)}</option>)}
       </select>
       <div id={`${id}-help`}>
+        {missing && choice === stored && <p className="team-field-note">{t('teamField.unavailableNote')}</p>}
         <p className="muted">{t('teamField.help')}</p>
         <p className="muted">{t('teamField.nextRun')}</p>
       </div>
-      <p className="actions">
-        <button type="button" className="button button-primary" disabled={saving || choice === stored} onClick={() => onSave(choice === '' ? null : choice)}>{t('teamField.save')}</button>
-      </p>
+      <div className="team-field-actions">
+        <Button isDisabled={saving || choice === stored} onClick={() => onSave(choice === '' ? null : choice)}>{t('teamField.save')}</Button>
+      </div>
       <div aria-live="polite"><StatusLine status={status} /></div>
     </>
   );
 }
 
-function Editor({ api, view, onSaved }: { api: TeamFieldApi; view: TeamFieldView; onSaved: (v: TeamFieldView) => void }) {
+function useOptions(api: TeamFieldApi) {
   const [fields, setFields] = useState<'loading' | 'failed' | readonly TeamFieldOption[]>('loading');
-  const [status, setStatus] = useState<Status>(null);
   const load = useCallback(() => {
     setFields('loading');
     api.options().then((r) => setFields(isNotFound(r) ? 'failed' : r.fields), () => setFields('failed'));
   }, [api]);
   useEffect(load, [load]);
+  return [fields, load] as const;
+}
+
+function Editor({ api, view, onSaved }: { api: TeamFieldApi; view: TeamFieldView; onSaved: (v: TeamFieldView) => void }) {
+  const [fields, load] = useOptions(api);
+  const [status, setStatus] = useState<Status>(null);
   const save = (fieldId: string | null) => {
     setStatus('saving');
     api.set(fieldId).then(
@@ -99,17 +125,17 @@ function Editor({ api, view, onSaved }: { api: TeamFieldApi; view: TeamFieldView
       () => setStatus('error'),
     );
   };
-  if (fields === 'loading') return <p className="muted" aria-busy="true">{t('teamField.optionsLoading')}</p>;
-  if (fields === 'failed') return <Message tone="danger" level={3} title={t('teamField.optionsError')} action={{ label: t('common.retry'), onClick: load }} />;
-  if (fields.length === 0 && view.source !== 'setting') {
-    return (
-      <>
-        <p className="team-field-current">{t(currentKey(view))}</p>
-        <Message tone="neutral" level={3} title={t('teamField.empty.title')} body={t('teamField.empty.body')} />
-      </>
-    );
-  }
-  return <Picker view={view} fields={fields} status={status} onSave={save} />;
+  let body;
+  if (fields === 'loading') body = <p className="muted" aria-busy="true">{t('teamField.optionsLoading')}</p>;
+  else if (fields === 'failed') body = <ErrorBlock messageKey="teamField.optionsError" retry={load} />;
+  else if (fields.length === 0 && view.source !== 'setting') body = <SectionMessage appearance="information" title={t('teamField.empty.title')}><p>{t('teamField.empty.body')}</p></SectionMessage>;
+  else body = <Picker view={view} fields={fields} status={status} onSave={save} />;
+  return (
+    <>
+      <Current view={view} />
+      {body}
+    </>
+  );
 }
 
 export function TeamFieldSetting({ api }: { api: TeamFieldApi }) {
@@ -123,7 +149,7 @@ export function TeamFieldSetting({ api }: { api: TeamFieldApi }) {
   if (view === 'hidden') return null;
   let body;
   if (view === 'loading') body = <p className="muted" aria-busy="true">{t('teamField.loading')}</p>;
-  else if (view === 'failed') body = <Message tone="danger" level={3} title={t('teamField.error')} action={{ label: t('common.retry'), onClick: load }} />;
+  else if (view === 'failed') body = <ErrorBlock messageKey="teamField.error" retry={load} />;
   else if (!view.canChange) body = <ReadOnly view={view} />;
   else body = <Editor api={api} view={view} onSaved={setView} />;
   return (

@@ -636,10 +636,16 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 /* Team field setting (ADR-0033, home.md "Team field setting"): under the work-type list, max one prose column. */
 .team-field { margin-top: var(--ds-space-400, 32px); max-width: 760px; }
 .team-field-current { margin: 0 0 var(--ds-space-100, 8px); }
-.team-field > .muted, .team-field .muted { margin: 0 0 var(--ds-space-100, 8px); }
-.team-field-label { display: block; font-weight: var(--ds-font-weight-medium, 500); margin: 0 0 var(--ds-space-050, 4px); }
-.team-field-select { min-height: 44px; margin: 0 0 var(--ds-space-100, 8px); }
+.team-field .muted { margin: 0 0 var(--ds-space-100, 8px); }
+.team-field-label { display: block; font-weight: var(--ds-font-weight-medium, 500); margin: var(--ds-space-150, 12px) 0 var(--ds-space-050, 4px); }
+/* Long or odd names are clipped with an ellipsis inside the control; the open list shows them whole. */
+.team-field-select { min-height: 44px; margin: 0 0 var(--ds-space-100, 8px); max-width: 100%; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.team-field-select:focus-visible { outline: 2px solid var(--ds-border-focused, #388BFF); outline-offset: 2px; }
 @media (min-width: 768px) { .team-field-select { max-width: 480px; min-height: 40px; } }
-.team-field .actions { margin: var(--ds-space-150, 12px) 0 var(--ds-space-100, 8px); }
-.team-field .message h3 { font: var(--ds-font-heading-xsmall, 653 14px/16px ui-sans-serif, sans-serif); margin: 0 0 var(--ds-space-100, 8px); }
-.team-field .setting-saved, .team-field .error-text { margin: 0; }
+.team-field-note { margin: 0 0 var(--ds-space-100, 8px); color: var(--ds-text-subtle, #44546F); }
+.team-field-actions, .team-field-retry { margin: var(--ds-space-150, 12px) 0; }
+.team-field-actions button, .team-field-retry button { min-height: 44px; }
+@media (max-width: 767px) { .team-field-actions button { width: 100%; } }
+@media (min-width: 768px) { .team-field-actions button, .team-field-retry button { min-height: 32px; } }
+.page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-100, 8px) var(--ds-space-150, 12px); margin: 0 0 var(--ds-space-100, 8px); }
+.page-title-row .page-title { margin: 0; }

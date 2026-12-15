@@ -4,7 +4,8 @@
  * the production build (vite.config.ts builds index.html only) and never deployed.
  *
  * Admin page: page=admin&state=…&kill=off|on|loading|error|saveError (kill switch, M2-06).
- * Home states: loading, settingUp, error, notFound, empty, emptyReadOnly, list, running, failed, approved.
+ * Home states: loading, settingUp, error, notFound, empty, emptyReadOnly, list, running, failed, approved, approvedReadOnly,
+ * sample, sampleReadOnly (the last two show the "Sample data" badge).
  * Draft review (`state=draft-…`): draft-refund, draft-partial, draft-trodjr, draft-sample, draft-fallback,
  * draft-readonly, draft-running, draft-mining, draft-failed, draft-signal, draft-empty, draft-nopath,
  * draft-loading, draft-error, draft-evidence-error, draft-teams.
@@ -27,7 +28,8 @@
  * Accepted comment activities in versions (ADR-0032): `acc=1|removed|only` on draft-approved, draft-v2 (approve dialog, history);
  * issue panel `state=panel-accepted`.
  * Team field on home (ADR-0033, any home state, e.g. state=list): `team=none|set|sample|unavailable|empty|readonly|readonlySet|
- * readonlySample|loading|error|optionsLoading|optionsError|saving|refused|saveError` (choose a field, then Save, for the last three).
+ * readonlySample|odd|dup|loading|error|optionsLoading|optionsError|saving|refused|saveError` (choose a field, then Save, for the last three),
+ * plus `save=never|reject|refuse` to hold or fail any Save (e.g. team=set&save=never, then clear).
  */
 import { StrictMode, type ReactElement } from 'react';
 import type { AdminApi, AdminHealth as Health, Api, HealthReady, ListWorkTypes, RunStatus } from './api';
@@ -91,6 +93,11 @@ const types = (run: 'none' | 'queued' | 'drafted' | 'failed' | 'approved') => [
   { id: '10022', name: 'Story', run: null, current: null },
   { id: '10002', name: 'Task', run: run === 'none' ? null : { runId: 'run-1', state: run === 'approved' ? 'drafted' as const : run }, current: run === 'approved' ? { n: 1, runId: 'run-1' } : null },
 ];
+/** The sample project's work types (TROD): the refund work type approved, Task with no procedure. */
+const SAMPLE_TYPES = [
+  { id: '10205', name: 'Refund over policy limit', run: { runId: 'run-1', state: 'drafted' as const }, current: { n: 1, runId: 'run-1' } },
+  { id: '10002', name: 'Task', run: null, current: null },
+];
 const lists: Record<string, () => Promise<ListWorkTypes>> = {
   loading: never,
   settingUp: () => Promise.resolve({ state: 'setting_up' }),
@@ -102,6 +109,9 @@ const lists: Record<string, () => Promise<ListWorkTypes>> = {
   running: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('queued') }),
   failed: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('failed') }),
   approved: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('approved') }),
+  approvedReadOnly: () => Promise.resolve({ state: 'ready', canStart: false, workTypes: types('approved') }),
+  sample: () => Promise.resolve({ state: 'ready', canStart: true, isSample: true, workTypes: SAMPLE_TYPES }),
+  sampleReadOnly: () => Promise.resolve({ state: 'ready', canStart: false, isSample: true, workTypes: SAMPLE_TYPES }),
 };
 
 const REFUND = refund as DraftGet;
@@ -377,16 +387,29 @@ const teamViews: Record<string, TeamFieldView> = {
   readonlySet: { ...TEAM_VIEW, fieldId: 'customfield_10888', source: 'setting', canChange: false },
   readonlySample: { ...TEAM_VIEW, ...SAMPLE_TEAM, canChange: false },
 };
-function teamFieldPreview(kind: string): TeamFieldApi {
+/** Untrusted and odd names: markup, a 120-character name, right-to-left and non-Latin scripts. */
+const ODD_FIELDS = [
+  { id: 'customfield_10501', name: '<b>Ops</b>' },
+  { id: 'customfield_10502', name: `Customer operations escalation owner (regional, follow-the-sun) for refunds, chargebacks and exceptions over policy…` },
+  { id: 'customfield_10503', name: 'فريق الدعم' },
+  { id: 'customfield_10504', name: 'サポートチーム' },
+];
+const DUP_FIELDS = [...TEAM_FIELDS, { id: 'customfield_10020', name: 'Team' }, { id: 'customfield_10031', name: 'Team' }].sort((a, b) => a.name.localeCompare(b.name));
+const fieldsFor = (kind: string) =>
+  kind === 'empty' ? [] : kind === 'odd' ? ODD_FIELDS : kind === 'dup' ? DUP_FIELDS : kind.toLowerCase().includes('sample') ? [...TEAM_FIELDS, { id: 'customfield_10885', name: 'Team' }].sort((a, b) => a.name.localeCompare(b.name)) : TEAM_FIELDS;
+
+/** `team=` picks the view; `save=never|reject|refuse` (or team=saving|saveError|refused) holds or fails Save. */
+function teamFieldPreview(kind: string, saveParam: string | null): TeamFieldApi {
   const view = teamViews[kind] ?? TEAM_VIEW;
-  const fields = kind === 'empty' ? [] : kind === 'sample' ? [...TEAM_FIELDS, { id: 'customfield_10885', name: 'Team' }].sort((a, b) => a.name.localeCompare(b.name)) : TEAM_FIELDS;
+  const fields = fieldsFor(kind);
+  const save = saveParam ?? (kind === 'saving' ? 'never' : kind === 'saveError' ? 'reject' : kind === 'refused' ? 'refuse' : null);
   return {
     get: () => (kind === 'loading' ? never() : kind === 'error' ? Promise.reject(new Error('preview')) : Promise.resolve(view)),
     options: () => (kind === 'optionsLoading' ? never() : kind === 'optionsError' ? Promise.reject(new Error('preview')) : Promise.resolve({ ok: true, fields })),
     set: (fieldId) => {
-      if (kind === 'saving') return never();
-      if (kind === 'saveError') return Promise.reject(new Error('preview'));
-      if (kind === 'refused') return Promise.resolve({ ok: false, error: 'bad_request', reason: 'bad_field_type' });
+      if (save === 'never') return never();
+      if (save === 'reject') return Promise.reject(new Error('preview'));
+      if (save === 'refuse') return Promise.resolve({ ok: false, error: 'bad_request', reason: 'bad_field_type' });
       return Promise.resolve(fieldId === null ? { ...view, fieldId: view.defaultFieldId, source: view.defaultFieldId === null ? 'none' : 'sample' } : { ...view, fieldId, source: 'setting' });
     },
   };
@@ -406,7 +429,7 @@ function homeApi(state: string, params: URLSearchParams): Api {
   evidence: (_r, _t, page) => Promise.resolve(evidence(9, 9, page)),
   openIssue: () => undefined,
   ...procedureApi(state, params),
-  ...(teamParam === null ? {} : { teamField: teamFieldPreview(teamParam) }),
+  ...(teamParam === null ? {} : { teamField: teamFieldPreview(teamParam, params.get('save')) }),
   };
 }
 

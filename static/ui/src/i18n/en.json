@@ -642,9 +642,9 @@
   "teamField.loading": "Loading the team field…",
   "teamField.error": "Couldn't load the team field setting.",
   "teamField.current.none": "No team field is chosen, so steps show “Team not recorded”.",
-  "teamField.current.sample": "Steps take their team from the sample's Team field.",
+  "teamField.current.sample": "Steps take their team from the sample's default Team field.",
   "teamField.current.setting": "Steps take their team from a field chosen for this project.",
-  "teamField.help": "Each step shows the most common value of this field in the cases that took it. Only single-select and radio-button fields can hold a team.",
+  "teamField.help": "Each step shows the most common value of the team field in the cases that took it. Only single-select and radio-button fields can hold a team.",
   "teamField.nextRun": "A change applies to the next “Find the procedure” run. Drafts and approved versions keep the teams they have.",
   "teamField.readOnly": "Only a project admin or a procedure owner can change this.",
   "teamField.label": "Field that holds the team",
@@ -660,5 +660,6 @@
   "teamField.saving": "Saving…",
   "teamField.saved": "Saved. The next “Find the procedure” run uses this field.",
   "teamField.saveError": "Couldn't save. The setting is unchanged.",
-  "teamField.refused": "That field can't hold a team. Choose a single-select or radio-button field."
+  "teamField.refused": "That field can't hold a team. Choose a single-select or radio-button field.",
+  "teamField.unavailableNote": "This field was deleted or can no longer hold a team. Choose another field, or steps show “Team not recorded”."
 }

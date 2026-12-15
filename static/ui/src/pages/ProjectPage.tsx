@@ -15,11 +15,16 @@ const SETUP_GIVE_UP_MS = 60_000;
 
 type View = { kind: 'home' } | { kind: 'run'; runId: string; workType: string; issueTypeId: string; canStart: boolean };
 
-function Header() {
+/** Title and lead; on the sample project, the "Sample data" badge and its note (home.md). */
+function Header({ sample }: { sample: boolean }) {
   return (
     <>
-      <h1 className="page-title">{t('home.title')}</h1>
+      <div className="page-title-row">
+        <h1 className="page-title">{t('home.title')}</h1>
+        {sample && <span className="badge badge-neutral">{t('common.sampleData')}</span>}
+      </div>
       <p className="lead">{t('home.lead')}</p>
+      {sample && <p className="muted">{t('common.sampleData.note')}</p>}
     </>
   );
 }
@@ -161,7 +166,7 @@ function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
   }
   return (
     <main className="page">
-      <Header />
+      <Header sample={data !== 'loading' && data !== 'failed' && !isNotFound(data) && data.state === 'ready' && data.isSample === true} />
       <p className="visually-hidden" aria-live="polite">{live}</p>
       <div className="layout">
         <div>{body}</div>
