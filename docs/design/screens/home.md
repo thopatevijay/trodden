@@ -191,7 +191,8 @@ the work-type group h2s). It says which field each step's team comes from. One p
   `teamField.current.sample` or `teamField.current.setting`, then `teamField.help` and `teamField.readOnly`
   (muted). No field list is read for them, so no field name is shown.
 - **Project admin or a procedure owner in this project:** the same current-state line (it stays while
-  the field list loads or fails), then a labelled native select (`teamField.label`; 44 px at 375, 40 px
+  the field list loads or fails; when the stored field is missing from the list it reads
+  `teamField.current.unavailable`), then a labelled native select (`teamField.label`; 44 px at 375, 40 px
   and max 480 px from 768; long names are clipped with an ellipsis in the closed control, `dir="auto"`),
   then `teamField.help` and `teamField.nextRun` (muted, the select's description), then a
   **default-appearance** `teamField.save` button (full width at 375). Save is disabled until the choice
@@ -203,10 +204,12 @@ the work-type group h2s). It says which field each step's team comes from. One p
   - then the site's single-select and radio fields by name. Names are untrusted text, shown as text
     (ADR-0012). Two fields with the same name show `teamField.option.withId`.
 - Below the button, a polite live region: `teamField.saving` (muted text), then an Atlaskit section
-  message with its icon: success `teamField.saved`; error `teamField.refused` or `teamField.saveError`.
+  message with its icon: success `teamField.saved`, or `teamField.savedNone` when the saved choice leaves
+  no field in use (cleared, no sample default); error `teamField.refused` or `teamField.saveError`.
 
 **One primary per page.** The page's only primary button is the work-type list's next action
-(`home.md` Layout). Save and every "Try again" in this section use the default appearance.
+(`home.md` Layout). Save and every "Try again" in this section use the default appearance: the same
+`.button` (filled `color.background.neutral`) as the row buttons.
 
 | State | What shows |
 |---|---|
@@ -219,7 +222,8 @@ the work-type group h2s). It says which field each step's team comes from. One p
 A change never rewrites a draft or an approved version: `teamField.nextRun` says so next to the control.
 
 **Sample data badge.** On the live sample project, `listWorkTypes` returns `isSample: true`. The title
-row then shows the neutral badge `common.sampleData`, and `common.sampleData.note` appears under the lead.
+row then shows the neutral badge `common.sampleData`, and `common.sampleData.note` (muted) sits directly
+under the lead (`space.100`), followed by the lead's usual `space.300` gap before the first group heading.
 
 ## Accessibility
 

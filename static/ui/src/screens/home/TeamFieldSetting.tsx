@@ -1,4 +1,3 @@
-import Button from '@atlaskit/button/new';
 import SectionMessage from '@atlaskit/section-message';
 import { useCallback, useEffect, useId, useState } from 'react';
 import { isNotFound } from '../../api';
@@ -10,24 +9,26 @@ import { isTeamFieldView, type TeamFieldApi, type TeamFieldOption, type TeamFiel
  * who can browse sees which kind of field is in effect; a project admin or a procedure owner can choose a
  * single-select or radio field. The field list is read only for them (`teamField.options`), and the
  * server re-checks who may change it. Field names are untrusted text, rendered as text (ADR-0012).
- * Buttons use the default appearance: the page's one primary action is in the work-type list.
+ * Buttons use the default appearance (`.button`, as the work-type rows): the page's one primary action is in the list.
  */
 
 type Loaded = 'loading' | 'failed' | 'hidden' | TeamFieldView;
-type Status = null | 'saving' | 'saved' | 'error' | 'refused';
+type Status = null | 'saving' | 'saved' | 'savedNone' | 'error' | 'refused';
 
-function currentKey(v: TeamFieldView): MessageKey {
-  return v.source === 'setting' ? 'teamField.current.setting' : v.source === 'sample' ? 'teamField.current.sample' : 'teamField.current.none';
+/** `unavailable`: the stored field is missing from the field list (owner path only; readers never load it). */
+function currentKey(v: TeamFieldView, unavailable = false): MessageKey {
+  if (v.source === 'setting') return unavailable ? 'teamField.current.unavailable' : 'teamField.current.setting';
+  return v.source === 'sample' ? 'teamField.current.sample' : 'teamField.current.none';
 }
 
-const Current = ({ view }: { view: TeamFieldView }) => <p className="team-field-current">{t(currentKey(view))}</p>;
+const Current = ({ view, unavailable = false }: { view: TeamFieldView; unavailable?: boolean }) => <p className="team-field-current">{t(currentKey(view, unavailable))}</p>;
 
 /** An error outcome with a "Try again" button (default appearance). */
 function ErrorBlock({ messageKey, retry }: { messageKey: MessageKey; retry: () => void }) {
   return (
     <SectionMessage appearance="error" title={t(messageKey)}>
       <div className="team-field-retry">
-        <Button onClick={retry}>{t('common.retry')}</Button>
+        <button type="button" className="button" onClick={retry}>{t('common.retry')}</button>
       </div>
     </SectionMessage>
   );
@@ -50,8 +51,9 @@ function labelsOf(fields: readonly TeamFieldOption[]): Map<string, string> {
   return new Map(fields.map((f) => [f.id, (count.get(f.name) ?? 0) > 1 ? t('teamField.option.withId', { name: f.name, id: f.id }) : f.name]));
 }
 
-const OUTCOMES: Record<'saved' | 'error' | 'refused', { appearance: 'success' | 'error'; title: MessageKey }> = {
+const OUTCOMES: Record<'saved' | 'savedNone' | 'error' | 'refused', { appearance: 'success' | 'error'; title: MessageKey }> = {
   saved: { appearance: 'success', title: 'teamField.saved' },
+  savedNone: { appearance: 'success', title: 'teamField.savedNone' },
   refused: { appearance: 'error', title: 'teamField.refused' },
   error: { appearance: 'error', title: 'teamField.saveError' },
 };
@@ -93,7 +95,7 @@ function Picker({ view, fields, status, onSave }: PickerProps) {
         <p className="muted">{t('teamField.nextRun')}</p>
       </div>
       <div className="team-field-actions">
-        <Button isDisabled={saving || choice === stored} onClick={() => onSave(choice === '' ? null : choice)}>{t('teamField.save')}</Button>
+        <button type="button" className="button" disabled={saving || choice === stored} onClick={() => onSave(choice === '' ? null : choice)}>{t('teamField.save')}</button>
       </div>
       <div aria-live="polite"><StatusLine status={status} /></div>
     </>
@@ -119,7 +121,8 @@ function Editor({ api, view, onSaved }: { api: TeamFieldApi; view: TeamFieldView
       (r) => {
         if (isTeamFieldView(r)) {
           onSaved(r);
-          setStatus('saved');
+          // Cleared with no sample default: no field is in use, so say what steps will show.
+          setStatus(r.fieldId === null ? 'savedNone' : 'saved');
         } else setStatus(!isNotFound(r) && r.reason === 'bad_field_type' ? 'refused' : 'error');
       },
       () => setStatus('error'),
@@ -130,9 +133,10 @@ function Editor({ api, view, onSaved }: { api: TeamFieldApi; view: TeamFieldView
   else if (fields === 'failed') body = <ErrorBlock messageKey="teamField.optionsError" retry={load} />;
   else if (fields.length === 0 && view.source !== 'setting') body = <SectionMessage appearance="information" title={t('teamField.empty.title')}><p>{t('teamField.empty.body')}</p></SectionMessage>;
   else body = <Picker view={view} fields={fields} status={status} onSave={save} />;
+  const unavailable = fields !== 'loading' && fields !== 'failed' && view.source === 'setting' && view.fieldId !== null && !fields.some((f) => f.id === view.fieldId);
   return (
     <>
-      <Current view={view} />
+      <Current view={view} unavailable={unavailable} />
       {body}
     </>
   );

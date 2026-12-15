@@ -661,5 +661,7 @@
   "teamField.saved": "Saved. The next “Find the procedure” run uses this field.",
   "teamField.saveError": "Couldn't save. The setting is unchanged.",
   "teamField.refused": "That field can't hold a team. Choose a single-select or radio-button field.",
-  "teamField.unavailableNote": "This field was deleted or can no longer hold a team. Choose another field, or steps show “Team not recorded”."
+  "teamField.unavailableNote": "This field was deleted or can no longer hold a team. Choose another field, or steps show “Team not recorded”.",
+  "teamField.savedNone": "Saved. The next “Find the procedure” run shows “Team not recorded”.",
+  "teamField.current.unavailable": "The chosen field is unavailable, so steps show “Team not recorded”."
 }

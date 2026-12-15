@@ -37,6 +37,7 @@ function apiWith(view: TeamFieldView | NotFound, fields = FIELDS) {
 const flush = () => act(() => Promise.resolve());
 const select = () => screen.getByLabelText<HTMLSelectElement>(t('teamField.label'));
 const save = () => screen.getByRole<HTMLButtonElement>('button', { name: t('teamField.save') });
+const sectionText = (c: HTMLElement) => c.querySelector('.team-field')?.textContent ?? '';
 
 describe('TeamFieldSetting (ADR-0033)', () => {
   it('a reader who cannot change it sees the state read-only, and the field list is never read', async () => {
@@ -97,6 +98,20 @@ describe('TeamFieldSetting (ADR-0033)', () => {
     expect(h.sets).toEqual([null]);
   });
 
+  it('clearing with no sample default says steps will show "Team not recorded", not "uses this field"', async () => {
+    const h = apiWith({ ...VIEW, fieldId: 'customfield_10888', source: 'setting' });
+    const { container } = render(<TeamFieldSetting api={h.api} />);
+    await flush();
+    await flush();
+    fireEvent.change(select(), { target: { value: '' } });
+    fireEvent.click(save());
+    await h.answer({ ...VIEW });
+    expect(sectionText(container)).toContain(t('teamField.savedNone'));
+    expect(sectionText(container)).not.toContain(t('teamField.saved'));
+    expect(sectionText(container)).toContain(t('teamField.current.none'));
+    await expectNoAxeViolations(container);
+  });
+
   it('field names are untrusted text: markup shows as text, and duplicate names show their IDs', async () => {
     const evil = '<img src=x onerror=alert(1)>Team';
     const h = apiWith(VIEW, [{ id: 'customfield_1', name: evil }, { id: 'customfield_2', name: 'Ops' }, { id: 'customfield_3', name: 'Ops' }]);
@@ -115,6 +130,8 @@ describe('TeamFieldSetting (ADR-0033)', () => {
     await flush();
     expect(select().value).toBe('customfield_10999');
     expect(container.textContent).toContain(t('teamField.unavailableNote'));
+    expect(container.textContent).toContain(t('teamField.current.unavailable'));
+    expect(container.textContent).not.toContain(t('teamField.current.setting'));
     fireEvent.change(select(), { target: { value: 'customfield_10888' } });
     expect(container.textContent).not.toContain(t('teamField.unavailableNote'));
     await expectNoAxeViolations(container);

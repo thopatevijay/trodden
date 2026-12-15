@@ -23,8 +23,8 @@ function Header({ sample }: { sample: boolean }) {
         <h1 className="page-title">{t('home.title')}</h1>
         {sample && <span className="badge badge-neutral">{t('common.sampleData')}</span>}
       </div>
-      <p className="lead">{t('home.lead')}</p>
-      {sample && <p className="muted">{t('common.sampleData.note')}</p>}
+      <p className={sample ? 'lead lead-with-note' : 'lead'}>{t('home.lead')}</p>
+      {sample && <p className="muted sample-note">{t('common.sampleData.note')}</p>}
     </>
   );
 }

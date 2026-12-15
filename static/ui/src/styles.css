@@ -639,13 +639,14 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .team-field .muted { margin: 0 0 var(--ds-space-100, 8px); }
 .team-field-label { display: block; font-weight: var(--ds-font-weight-medium, 500); margin: var(--ds-space-150, 12px) 0 var(--ds-space-050, 4px); }
 /* Long or odd names are clipped with an ellipsis inside the control; the open list shows them whole. */
-.team-field-select { min-height: 44px; margin: 0 0 var(--ds-space-100, 8px); max-width: 100%; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
+.team-field-select { min-height: 44px; margin: 0 0 var(--ds-space-100, 8px); max-width: 100%; text-overflow: ellipsis; overflow: hidden; white-space: nowrap; padding-inline-end: var(--ds-space-400, 32px); }
 .team-field-select:focus-visible { outline: 2px solid var(--ds-border-focused, #388BFF); outline-offset: 2px; }
 @media (min-width: 768px) { .team-field-select { max-width: 480px; min-height: 40px; } }
 .team-field-note { margin: 0 0 var(--ds-space-100, 8px); color: var(--ds-text-subtle, #44546F); }
 .team-field-actions, .team-field-retry { margin: var(--ds-space-150, 12px) 0; }
-.team-field-actions button, .team-field-retry button { min-height: 44px; }
-@media (max-width: 767px) { .team-field-actions button { width: 100%; } }
-@media (min-width: 768px) { .team-field-actions button, .team-field-retry button { min-height: 32px; } }
+/* Save and Try again are `.button` (as the work-type rows): full width at 375, auto from 768. */
 .page-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-100, 8px) var(--ds-space-150, 12px); margin: 0 0 var(--ds-space-100, 8px); }
 .page-title-row .page-title { margin: 0; }
+/* Sample note (home.md): directly under the lead, then the lead's usual gap before the first group. */
+.lead.lead-with-note { margin-bottom: var(--ds-space-100, 8px); }
+.sample-note { max-width: 680px; margin: 0 0 var(--ds-space-300, 24px); }
