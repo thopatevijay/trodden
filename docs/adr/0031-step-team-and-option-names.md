@@ -33,7 +33,7 @@ Every lookup fails soft. A reader without Create permission, a field missing fro
 
 ## Consequences
 
-- Steps carry teams only on the sample project until a team-field setting exists. A real project shows no team, as before.
+- Steps carry teams only on the sample project until a team-field setting exists. A real project shows no team, as before ("Team not recorded" on each step). Seen on the M3-11 load project, whose cases set the sample's own Team field: it is still not read there, because the field is chosen per project from the sample's schema, never by sharing a field (BL-01 7707555188). Whether a project admin can choose a team field is an open owner decision.
 - A reader who cannot create issues of the work type sees option IDs in the agent text. The read is still allowed. Field names still resolve while the names budget has room.
 - The create-metadata response shape is taken from the Jira REST reference and was not recorded live, because the dev site was in use. The M2 gate run checks it live (BL-01 7656612560).
 - Versions approved before this change have `team: null`. The gate approves a fresh v1 after a clean reinstall.
