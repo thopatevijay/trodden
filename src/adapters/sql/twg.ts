@@ -6,8 +6,10 @@ import { execute, query, type ClientOptions } from './client';
 /**
  * Teamwork Graph status on the version row (ADR-0025 amended, M3-06). Writing `twg_status` and
  * `twg_reason` is the one allowed `UPDATE` on `version`; everything else on the row stays append-only.
- * LIMITs are inline literals and the newest-version join uses a derived MAX table, never a correlated
- * subquery inside `JOIN … ON` (Forge SQL, BL-01).
+ * LIMITs are inline literals. The newest-version read is a plain key join to `version`, newest first,
+ * keeping each procedure's first row (the shape getCurrent and #106 use): never a correlated subquery
+ * inside `JOIN … ON` (Forge SQL: ER_UNKNOWN_ERROR, BL-01 7691606098), nor a derived MAX(n) table joined
+ * back to `version` (Forge SQL lost current versions that way, BL-01 7700893272).
  */
 export const TWG_SQL = {
   byId: 'SELECT id, procedure_id, n, steps_json, approved_by, approved_at, from_cases, twg_status, twg_reason FROM version WHERE id = ?',
@@ -15,9 +17,13 @@ export const TWG_SQL = {
   set: 'UPDATE version SET twg_status = ?, twg_reason = ? WHERE id = ?',
   /** Retry: back to pending, unless it is already published. */
   retry: "UPDATE version SET twg_status = 'pending', twg_reason = NULL WHERE id = ? AND twg_status <> 'done'",
-  /** Each procedure's newest version with its status (the sweep list); retired ones are filtered by the caller. */
+  /**
+   * Every procedure's versions with their status, newest first (the sweep list); `latestForSweep` keeps each
+   * procedure's first row and filters retired ones. A cut-off at the LIMIT drops whole procedures from the
+   * tail, never a newest version, because each procedure's rows start with its newest.
+   */
   latest:
-    'SELECT v.id, v.procedure_id, v.n, v.approved_at, v.twg_status, v.twg_reason, p.project_id, p.retired_at FROM work_procedure p JOIN (SELECT procedure_id, MAX(n) AS max_n FROM version GROUP BY procedure_id) m ON m.procedure_id = p.id JOIN version v ON v.procedure_id = m.procedure_id AND v.n = m.max_n ORDER BY p.id LIMIT 500',
+    'SELECT v.id, v.procedure_id, v.n, v.approved_at, v.twg_status, v.twg_reason, p.project_id, p.retired_at FROM work_procedure p JOIN version v ON v.procedure_id = p.id ORDER BY p.id, v.n DESC LIMIT 2500',
 } as const;
 
 const num = (v: unknown): number => Number(v);
@@ -72,6 +78,9 @@ export async function markPending(versionId: string, client: ClientOptions = {})
   return (await execute(TWG_SQL.retry, [versionId], client)).affectedRows === 1;
 }
 
+/** Procedures swept at most (one row each). */
+export const SWEEP_MAX = 500;
+
 export interface SweepVersion {
   readonly versionId: string;
   readonly procedureId: ProcedureId;
@@ -84,7 +93,11 @@ export interface SweepVersion {
 export async function latestForSweep(client: ClientOptions = {}): Promise<SweepVersion[]> {
   type Row = { id: string; procedure_id: string; n: unknown; approved_at: unknown; twg_status: unknown; twg_reason: unknown; project_id: unknown; retired_at: unknown };
   const rows = await query<Row>(TWG_SQL.latest, [], client);
-  return rows
+  // Rows come newest version first within each procedure, so a procedure's first row is its newest.
+  const newest = new Map<string, Row>();
+  for (const r of rows) if (!newest.has(r.procedure_id)) newest.set(r.procedure_id, r);
+  return [...newest.values()]
+    .slice(0, SWEEP_MAX)
     .filter((r) => r.retired_at === null || r.retired_at === undefined || num(r.retired_at) < num(r.approved_at))
     .map((r) => ({ versionId: r.id, procedureId: r.procedure_id as ProcedureId, projectId: String(r.project_id), n: num(r.n), status: decodeStatus(String(r.twg_status), strOrNull(r.twg_reason)) }));
 }

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ERROR_DETAIL_MAX, failuresSince, pendingPublications, recentRuns, recordRunStep, sqlRunStore } from './runs';
+import { latestForSweep } from './twg';
 import { sqliteDb, type SqliteDb } from './sqlite.testkit';
 
 /** Runs the production statements on a real SQL engine (node:sqlite). */
@@ -106,5 +107,22 @@ describe('health reads (M1-04)', () => {
     v.run('v5', 'proc-4', 1, 'pending', null); // retired after approval: not counted
     v.run('v6', 'proc-5', 1, 'not_published', 'unpublishable:anyone:k'); // shown with its reason, not pending
     expect(await pendingPublications({ driver: t.driver })).toBe(2);
+  });
+
+  it('latestForSweep lists each procedure\'s newest version once, skipping retired-after-approval ones, in one statement (M3-06)', async () => {
+    const t = seeded();
+    t.db.exec("INSERT INTO work_procedure (id, project_id, issue_type_id, created_by, created_at, retired_at) VALUES ('proc-2', '10214', '10003', 'acc-1', 1, NULL), ('proc-3', '10214', '10004', 'acc-1', 1, 5)");
+    const v = t.db.prepare("INSERT INTO version (id, procedure_id, n, steps_json, approved_by, approved_at, from_cases, base_n, twg_status, twg_reason) VALUES (?, ?, ?, '[]', 'acc-1', ?, 60, 0, ?, ?)");
+    v.run('v1', 'proc-1', 1, 1, 'done', 'audience:k');
+    v.run('v2', 'proc-1', 2, 2, 'pending', null);
+    v.run('v3', 'proc-2', 1, 1, 'failed', 'twg_503');
+    v.run('v4', 'proc-3', 1, 1, 'pending', null); // retired after approval: not swept
+    t.statements.length = 0;
+    const swept = await latestForSweep({ driver: t.driver });
+    expect(swept.map((s) => [s.procedureId, s.versionId, s.n, s.status.kind])).toEqual([
+      ['proc-1', 'v2', 2, 'pending'],
+      ['proc-2', 'v3', 1, 'failed'],
+    ]);
+    expect(t.statements).toHaveLength(1);
   });
 });
