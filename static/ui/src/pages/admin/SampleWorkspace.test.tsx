@@ -48,6 +48,8 @@ describe('SampleWorkspace states (admin.md)', () => {
   it('loading: header and skeletons', async () => {
     const { container } = await show(never);
     expect(screen.getByRole('heading', { level: 1, name: t('admin.title') })).toBeTruthy();
+    // The same h2 style as the other admin sections (health, kill switch).
+    expect(screen.getByRole('heading', { level: 2, name: t('admin.sample.title') }).className).toBe('section-heading');
     expect(container.querySelectorAll('.skeleton')).toHaveLength(2);
     await expectAccessible(container);
   });

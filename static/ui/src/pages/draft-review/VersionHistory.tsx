@@ -3,6 +3,7 @@ import { isNotFound, type Api } from '../../api';
 import { t, type MessageKey } from '../../i18n/t';
 import { TwgChip, TwgStatus, type RetryTwg } from '../../screens/procedure/history/TwgStatus';
 import { actorText } from './dialog';
+import { AcceptedChanges } from './Accepted';
 import type { DiffKind, DiffView, SideView, TwgView, VersionsView } from './procedureTypes';
 
 /**
@@ -107,7 +108,9 @@ function Detail({ data, timeZone, locale, onCompare, onRetry }: { data: Versions
               <span>{t('history.diff.with', { to })}</span>
             </label>
           </div>
-          {data.diff.rows.length === 0 ? <p className="muted">{t('history.diff.none')}</p> : <DiffRows rows={data.diff.rows} from={data.diff.from} to={data.diff.to} />}
+          {data.diff.rows.length === 0 && (data.diff.accepted ?? []).length === 0 && <p className="muted">{t('history.diff.none')}</p>}
+          {data.diff.rows.length > 0 && <DiffRows rows={data.diff.rows} from={data.diff.from} to={data.diff.to} />}
+          <AcceptedChanges rows={data.diff.accepted ?? []} />
         </>
       )}
     </section>
@@ -169,8 +172,9 @@ export function VersionHistory({ api, procedureId, workType, retired, canReview 
             {data.versions.map((v) => (
               <li key={v.n}>
                 <button type="button" className={`history-item${v.n === selected ? ' history-item-selected' : ''}`} aria-current={v.n === selected ? 'true' : undefined} onClick={() => select(v.n)}>
-                  <span className="history-pill">{t('history.version.label', { version: v.n })}{v.current && <span className="badge badge-success">{t('history.current')}</span>}</span>
-                  <span>{t('history.version.approver', { role: actorText(v.approver) })}</span>
+                  {/* The spaces between parts keep the button's name readable ("v2 Current Approved by …"). */}
+                  <span className="history-pill">{t('history.version.label', { version: v.n })}{v.current && <>{' '}<span className="badge badge-success">{t('history.current')}</span></>}</span>{' '}
+                  <span>{t('history.version.approver', { role: actorText(v.approver) })}</span>{' '}
                   <span className="muted">{t('history.version.fromCases', { count: v.fromCases })}</span>
                   {v.twg != null && <TwgChip twg={v.twg} short />}
                 </button>

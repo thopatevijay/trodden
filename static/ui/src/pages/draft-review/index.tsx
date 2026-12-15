@@ -15,6 +15,7 @@ import { VersionHistory } from './VersionHistory';
 import { DriftCard } from '../../screens/procedure/drift/DriftCard';
 import { SopPanel } from '../../screens/procedure/sop/SopPanel';
 import { McpSetup } from './McpSetup';
+import { AcceptedList } from './Accepted';
 import { SkillMdDownload } from './SkillMdDownload';
 import { SuggestionsSection, type SuggestionsSummary } from '../../screens/draft/suggestions/SuggestionsSection';
 
@@ -202,11 +203,13 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
     reloadProc();
     setTimeout(() => h1.current?.focus(), 0);
   };
+  const showBar = canEdit && draft !== null && proc !== null;
   const sop = api.sop !== undefined && draft !== null && proc !== null && view.kind === 'done' ? { sopApi: api.sop, isSample: view.draft.isSample, procedureId: proc.procedureId } : null;
   return (
     <main className={`page draft-review${sop !== null ? ' has-sop' : ''}`}>
       {draft !== null && <a className="skip-link" href="#steps">{t('draft.skip.path')}</a>}
       {sop !== null && <a className="skip-link" href="#sop" onClick={() => setTab('sop')}>{t('draft.skip.sop')}</a>}
+      {showBar && <a className="skip-link" href="#approve-bar">{t('draft.skip.approve')}</a>}
       <nav aria-label={t('draft.breadcrumb.home')} className="back">
         <button type="button" className="link-button" onClick={onBack}>{t('draft.back')}</button>
       </nav>
@@ -217,6 +220,7 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
         <>
           <p className="approved-meta">{t('draft.approved.meta', { approver: approved !== null ? t('common.you') : proc?.currentApproval === null || proc === null ? t('common.roleOwner') : actorText(proc.currentApproval.approver), count: approved !== null ? draft.N : (proc?.currentApproval?.fromCases ?? draft.N) })}</p>
           <p className="message message-information">{t('draft.approved.readOnly', { version: approvedHere })}</p>
+          {proc !== null && <AcceptedList items={proc.currentAccepted ?? []} stepName={(key) => stepLabels(draft).get(key) ?? key} />}
           {api.drift !== undefined && proc !== null && <DriftCard api={api.drift} procedureId={proc.procedureId} onRevised={onRestart} onFindAgain={restart} />}
           {proc !== null && proc.mcpUrl !== undefined && <McpSetup url={proc.mcpUrl} />}
         </>
@@ -236,7 +240,7 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
           </section>
         </div>
       )}
-      {canEdit && draft !== null && proc !== null && <ApproveBar next={proc.baseN + 1} changes={count} pending={sugg.pending} onApprove={() => setDialog(true)} />}
+      {showBar && proc !== null && <ApproveBar next={proc.baseN + 1} changes={count} pending={sugg.pending} onApprove={() => setDialog(true)} />}
       {dialog && proc !== null && (
         <ApproveDialog api={api} runId={runId} baseN={proc.baseN} edits={edits} role={proc.viewer.role === 'owner' ? 'owner' : 'admin'} onClose={() => setDialog(false)} onApproved={onApproved} onReload={() => (setDialog(false), reloadProc())} onHistory={() => (setDialog(false), setMode('history'))} />
       )}

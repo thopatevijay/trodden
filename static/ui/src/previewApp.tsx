@@ -24,6 +24,8 @@
  * Teamwork Graph on history (M3-06, with state=draft-v2 then History): `twg=done|pending|not_connected|failed|retired|
  * anyone|issue_security|role_on_issue|unknown_holder|too_many_users`, plus `twgview=readonly` (no Retry) or
  * `twgview=retryerror` (Retry fails) or `twgview=retrying` (Retry never answers).
+ * Accepted comment activities in versions (ADR-0032): `acc=1|removed|only` on draft-approved, draft-v2 (approve dialog, history);
+ * issue panel `state=panel-accepted`.
  */
 import { StrictMode, type ReactElement } from 'react';
 import type { AdminApi, AdminHealth as Health, Api, HealthReady, ListWorkTypes, RunStatus } from './api';
@@ -153,9 +155,19 @@ function twgPreview(params: URLSearchParams): TwgView | null {
 }
 
 /** Preview answers for the M2-08 procedure resolvers, chosen by `state`; the dialog is derived from the edits it is sent. */
+/**
+ * `acc=1|removed|only` (ADR-0032): the version carries an owner-accepted comment activity after Triage;
+ * `removed`: v2 drops it (history and changes say removed); `only`: the activity is the only change.
+ */
+const ACCEPTED = [{ afterStepKey: 'status:10002', label: 'Look up past refunds on the account', cases: 2, step: 'Triage of case' }];
+const acceptedChange = (acc: string | null) => ACCEPTED.map((a) => ({ ...a, kind: acc === 'removed' ? ('removed' as const) : ('added' as const), step: 'Triage of case' }));
+
 function procedureApi(state: string, params: URLSearchParams): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versions' | 'searchUsers' | 'assignOwner' | 'skillMd' | 'twgRetry'> {
   const v2 = state === 'draft-v2' || state.startsWith('draft-history');
   const approved = state.startsWith('draft-approved');
+  const accParam = params.get('acc');
+  const acc = accParam !== null;
+  const only = accParam === 'only';
   const role = state === 'draft-admin' || state.startsWith('draft-owner') ? 'admin' : state === 'draft-readonly' ? 'user' : 'owner';
   const proc = {
     procedureId: 'proc-1',
@@ -167,6 +179,7 @@ function procedureApi(state: string, params: URLSearchParams): Pick<Api, 'proced
     owner: role === 'owner' ? ({ kind: 'you' } as const) : ({ kind: 'role', role: 'owner' } as const),
     viewer: { canApprove: role !== 'user', canAssign: role === 'admin', role },
     mcpUrl: state === 'draft-approved-nomcp' ? null : 'https://mcp.atlassian.com/forge/8811e08e-b4c6-47b8-8923-166d97e1d09a',
+    currentAccepted: approved && acc ? ACCEPTED : [],
   } as const;
   const r = REFUND.result?.kind === 'draft' ? REFUND.result : null;
   // v1 as approved before this draft: Triage was worded "Case triage" and there was no Finance approval split.
@@ -197,7 +210,7 @@ function procedureApi(state: string, params: URLSearchParams): Pick<Api, 'proced
     const splits = kept.filter((x) => x.branch).length;
     // draft-approve-newer: another tab approved v1 after this page loaded on base 0 (BL-01, M2-GATE).
     const base = state === 'draft-approve-newer' ? proc.baseN + 1 : proc.baseN;
-    return { ok: true, next: base + 1, baseN: base, N: r?.N ?? 50, counts: { steps: kept.length, splits, exceptions: r?.rework.length ?? 0, rejected: edits.rejected.length }, wording: { llm, owner, jira: kept.length - llm - owner }, changes, steps };
+    return { ok: true, next: base + 1, baseN: base, N: r?.N ?? 50, counts: { steps: kept.length, splits, exceptions: r?.rework.length ?? 0, rejected: edits.rejected.length }, wording: { llm, owner, jira: kept.length - llm - owner }, changes: only ? [] : changes, steps, accepted: acc && accParam !== 'removed' ? ACCEPTED : [], acceptedChanges: acc && v2 ? acceptedChange(accParam) : [] };
   };
   const at = Date.UTC(2026, 11, 12, 15, 4);
   const history: VersionsView = {
@@ -209,10 +222,11 @@ function procedureApi(state: string, params: URLSearchParams): Pick<Api, 'proced
     diff: {
       from: 1,
       to: 2,
-      rows: [
+      rows: only ? [] : [
         { kind: 'added', key: 'status:10003', step: 'Finance approval', before: null, after: { position: 3, label: 'Finance approval step', team: null, n: 9, N: 9, rule: 'Amount > 500' } },
         { kind: 'reworded', key: 'status:10002', step: 'Triage', before: { position: 2, label: 'Case triage', team: null, n: 50, N: 50, rule: null }, after: { position: 2, label: 'Triage of case', team: null, n: 50, N: 50, rule: null } },
       ],
+      accepted: acc ? acceptedChange(accParam) : [],
     },
   };
   const versions = state === 'draft-history-empty' ? { versions: [], diff: null } : state === 'draft-history-one' ? { versions: [{ ...history.versions[1]!, current: true }], diff: null } : history;
@@ -424,6 +438,7 @@ const killSwitchApi = (kill: string): KillSwitchApi => ({
 
 const panels: Record<string, () => Promise<PanelView | { ok: false; error: 'not_found' }>> = {
   'panel-drift': () => Promise.resolve({ ...APPROVED, driftOpen: 1, lastAgentRead: { at: Date.now() - 5 * 60_000, surface: 'action', versionN: 1 } }),
+  'panel-accepted': () => Promise.resolve({ ...APPROVED, steps: APPROVED.steps.map((st) => (st.statusId === '10402' ? { ...st, alsoDone: [{ label: "Review the account's prior refunds", cases: 5 }] } : st)) }),
   'panel-approved': () => Promise.resolve({ ...APPROVED, lastAgentRead: { at: Date.now() - 5 * 60_000, surface: 'action', versionN: 1 } }),
   'panel-skipped': () => Promise.resolve(SKIPPED),
   'panel-names': () => Promise.resolve({ ...APPROVED, lastAgentRead: { at: Date.now() - 60_000, surface: 'mcp', versionN: 1, onBehalf: 'Priya Raman' } }),

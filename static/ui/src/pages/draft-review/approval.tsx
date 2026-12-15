@@ -44,7 +44,7 @@ export function useReview(enabled: boolean): { review: Review | null; edits: Rev
 /** `pending`: suggestions from comments not yet accepted or dismissed (components.md §13; short form at 375). */
 export function ApproveBar({ next, changes, pending = 0, onApprove }: { next: number; changes: number; pending?: number; onApprove: () => void }) {
   return (
-    <div className="approve-bar" role="region" aria-label={t('draft.approveBarAria')}>
+    <div id="approve-bar" className="approve-bar" role="region" aria-label={t('draft.approveBarAria')} tabIndex={-1}>
       <span className="muted">
         {changes > 0 ? t('draft.edits', { count: changes }) : ''}
         {pending > 0 && (

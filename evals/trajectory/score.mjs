@@ -2,6 +2,7 @@
 // Trajectory scorer (M2-10, ADR-0014). Plain Node, no dependencies.
 //
 //   node evals/trajectory/score.mjs <dir> [--expected <file>] [--prompts <file>] [--sha <commit>]
+//   node evals/trajectory/score.mjs --jql [--expected <file>]   (JQL that finds each item by label and summary)
 //
 // <dir> holds the current set: run-<NN>.json files and logs.txt (`forge logs -e development` output).
 // Earlier sets are kept in <dir>/set-<k>/ with the same layout; the current set is numbered after them.
@@ -78,18 +79,36 @@ export function readsDuring(run, reads) {
   return reads.filter((r) => r.at >= from && r.at <= to);
 }
 
-function itemFor(run, expected) {
-  return Object.values(expected.items).find((i) => i.issueKey !== null && i.issueKey === run.issueKey) ?? null;
+/**
+ * The expected item a run is about: the run's `item`, else its prompt's `item` (prompts.json), never
+ * its issue key. Keys change on every reseed (the seeder creates cases concurrently), so a run is tied
+ * to its item by id, and the item is found on the site by its summary and label (BL-01 7702805344).
+ */
+export function itemFor(run, expected, prompts) {
+  const id = run.item ?? prompts?.runs.find((p) => p.id === run.id)?.item;
+  return id !== undefined && Object.hasOwn(expected.items, id) ? expected.items[id] : null;
+}
+
+/** JQL text search wants the phrase quoted, and a quote or backslash inside it escaped. */
+const jqlString = (s) => `"${String(s).replace(/[\\"]/g, (c) => `\\${c}`)}"`;
+
+/**
+ * The JQL that finds an item on the site by its label and exact summary phrase. Text search is fuzzy,
+ * so the operator takes the one result whose summary equals `find.summary` and records its key in the run file.
+ */
+export function jqlFor(item, projectKey) {
+  const { summary, label } = item.find;
+  return `project = ${jqlString(projectKey)} AND labels = ${jqlString(label)} AND summary ~ ${jqlString(`"${summary}"`)} ORDER BY created DESC`;
 }
 
 /** The five checks for one run. A check that does not apply to the run's group is null. */
-export function scoreRun(run, reads, expected) {
+export function scoreRun(run, reads, expected, prompts) {
   const text = String(run.answerText ?? '');
   const steps = numberedSteps(text);
   const invented = steps.filter((s) => matchLabel(s, expected.labels) === null && !isTeamLine(s, expected.teams ?? []));
   const during = readsDuring(run, reads);
   const hasText = (label) => normalise(text).includes(normalise(label));
-  const applies = itemFor(run, expected)?.applies ?? null;
+  const applies = itemFor(run, expected, prompts)?.applies ?? null;
   return {
     id: run.id,
     group: run.group,
@@ -137,7 +156,7 @@ export function scoreSet(dir, expected, prompts) {
   const runs = files.map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')));
   const logs = existsSync(join(dir, 'logs.txt')) ? readFileSync(join(dir, 'logs.txt'), 'utf8') : '';
   const reads = parseLogs(logs);
-  const rows = runs.map((r) => scoreRun(r, reads, expected));
+  const rows = runs.map((r) => scoreRun(r, reads, expected, prompts));
   return { rows, ...totals(rows, expected, prompts) };
 }
 
@@ -185,8 +204,18 @@ function argValue(argv, name, fallback) {
   return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : fallback;
 }
 
-/** CLI: scores every set, writes report.md, returns the exit code. */
+/** `--jql`: one line per item, `<item>: <JQL>`, for finding each run's work item before a live set. */
+export function itemQueries(expected) {
+  return Object.entries(expected.items).map(([id, item]) => `${id}: ${jqlFor(item, expected.projectKey)}`);
+}
+
+/** CLI: scores every set, writes report.md, returns the exit code. With `--jql`, prints item queries. */
 export function main(argv) {
+  if (argv.includes('--jql')) {
+    const expected = JSON.parse(readFileSync(argValue(argv, '--expected', join(HERE, 'expected.json')), 'utf8'));
+    for (const line of itemQueries(expected)) console.log(line);
+    return 0;
+  }
   const dir = resolve(argv.find((a, i) => !a.startsWith('--') && !argv[i - 1]?.startsWith('--')) ?? 'docs/evidence/trajectory');
   const expected = JSON.parse(readFileSync(argValue(argv, '--expected', join(HERE, 'expected.json')), 'utf8'));
   const prompts = JSON.parse(readFileSync(argValue(argv, '--prompts', join(HERE, 'prompts.json')), 'utf8'));

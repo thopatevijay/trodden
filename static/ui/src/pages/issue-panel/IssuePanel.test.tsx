@@ -196,3 +196,14 @@ describe('AgentReadLine', () => {
     expect(container.querySelector('.ip-read-who')?.textContent).toBe(` ${t('issuePanel.reads.onBehalf', { name: 'Priya' })}`);
   });
 });
+
+describe('accepted comment activities (ADR-0032)', () => {
+  it('shows "Also done (accepted from comments, N cases)" under its step; the step count and order are unchanged', async () => {
+    const view: PanelView = { ...APPROVED, steps: APPROVED.steps.map((st) => (st.statusId === '10402' ? { ...st, alsoDone: [{ label: "Review the account's prior refunds", cases: 5 }] } : st)) };
+    const { container } = render(<IssuePanel api={api(() => Promise.resolve(view))} timeZone="UTC" />);
+    expect(await screen.findByText("Also done (accepted from comments, 5 cases): Review the account's prior refunds")).toBeTruthy();
+    expect([...container.querySelectorAll('.ip-step-list > li')].map((li) => li.querySelector('.ip-step-name')?.textContent)).toEqual(['Receive the refund request', 'Check order and amount', 'Get finance approval', 'Run the legal check', 'Issue the refund', 'Close the request']);
+    expect(screen.getByRole('heading', { level: 3, name: t('issuePanel.now', { current: 2, total: 6 }) })).toBeTruthy();
+    await expectAccessible(container);
+  });
+});

@@ -230,3 +230,24 @@ describe('panel.get states', () => {
     expect(view).toMatchObject({ versionN: 1, readsError: true, lastAgentRead: null });
   });
 });
+
+describe('panel.get accepted comment activities (ADR-0032)', () => {
+  const ACCEPTED = { label: "Review the account's prior refunds", afterStepKey: 'status:10033', quote: 'q', sources: [{ issueId: '66424', commentId: '1', start: 0, end: 1 }], cases: 5 };
+
+  it('lists the activity under its anchor step (label and distinct cases, no quote); steps, position and the budget are unchanged', async () => {
+    const plain = setup();
+    const s = setup({ version: { ...trodjrV1(), accepted: [ACCEPTED] } as unknown as VersionSteps });
+    const view = ok(await getPanel({}, ctx, s.deps));
+    const before = ok(await getPanel({}, ctx, plain.deps));
+    expect(view.steps.find((st) => st.key === 'status:10033')?.alsoDone).toEqual([{ label: ACCEPTED.label, cases: 5 }]);
+    expect(view.steps.filter((st) => st.alsoDone !== undefined)).toHaveLength(1);
+    expect(view.steps.map((st) => ({ ...st, alsoDone: undefined }))).toEqual(before.steps.map((st) => ({ ...st, alsoDone: undefined })));
+    expect(view.position).toEqual(before.position);
+    expect(JSON.stringify(view)).not.toContain('"quote"');
+    expect(s.jira.calls).toHaveLength(1);
+  });
+
+  it('a version without the field: no step carries alsoDone', async () => {
+    expect(ok(await getPanel({}, ctx, setup().deps)).steps.some((st) => 'alsoDone' in st)).toBe(false);
+  });
+});

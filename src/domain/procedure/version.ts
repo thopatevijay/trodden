@@ -7,6 +7,7 @@
 import type { Draft, StepKey } from '../draft';
 import type { ActivityId, IssueId, RunId } from '../ids';
 import type { BranchRule } from '../rules/decision-rules';
+import type { AcceptedActivity } from './accepted';
 
 /** ADR-0012: owner wording is capped, single-line plain text. */
 export const OWNER_LABEL_MAX = 80;
@@ -53,6 +54,11 @@ export interface VersionSteps {
   readonly rejected: readonly StepKey[];
   /** Absent on versions approved before M3-03; replay then falls back to the steps (ADR-0029). */
   readonly graph?: VersionGraph;
+  /**
+   * Owner-accepted comment activities, each after its anchor step (ADR-0032). Never counted steps.
+   * Written only when non-empty; absent on every version approved before ADR-0032.
+   */
+  readonly accepted?: readonly AcceptedActivity[];
 }
 
 /** The owner's review edits, sent with approve (no draft-edit table, M2-08). */
@@ -113,11 +119,23 @@ export function versionGraph(draft: Draft, observed: readonly ActivityId[]): Ver
   return { activities, edges: draft.edges.map((e) => ({ from: e.from, to: e.to, cases: e.cases })) };
 }
 
+/** ADR-0032: only activities anchored on a kept step are carried; none → no field (the old shape). */
+function carried(accepted: readonly AcceptedActivity[], steps: readonly VersionStep[]): { accepted?: readonly AcceptedActivity[] } {
+  const kept = new Set<string>(steps.map((s) => s.key));
+  const list = accepted.filter((a) => kept.has(a.afterStepKey));
+  return list.length === 0 ? {} : { accepted: list };
+}
+
 /**
  * The version's steps from the run's draft and the owner's edits. Counts are copied, never edited.
  * `observed` is every activity the run saw (its variants and filtered edges), for the replay graph.
  */
-export function buildVersionSteps(draft: Draft, edits: ReviewEdits, observed: readonly ActivityId[] = []): { ok: true; steps: VersionSteps } | { ok: false; error: EditError } {
+export function buildVersionSteps(
+  draft: Draft,
+  edits: ReviewEdits,
+  observed: readonly ActivityId[] = [],
+  accepted: readonly AcceptedActivity[] = [],
+): { ok: true; steps: VersionSteps } | { ok: false; error: EditError } {
   const rejected = new Set(edits.rejected);
   const kept = draft.steps.filter((s) => !rejected.has(s.key));
   if (kept.length === 0) return { ok: false, error: 'nothing_to_approve' };
@@ -136,6 +154,7 @@ export function buildVersionSteps(draft: Draft, edits: ReviewEdits, observed: re
       branches: draft.branches.filter((b) => !rejected.has(b.step)),
       rejected: draft.steps.filter((s) => rejected.has(s.key)).map((s) => s.key),
       graph: versionGraph(draft, observed),
+      ...carried(accepted, steps),
     },
   };
 }

@@ -57,6 +57,10 @@ export const SCREENS: readonly ScreenCase[] = [
   { screen: 'approve', state: 'populated', search: '?state=draft-refund', press: approve },
   { screen: 'approve', state: 'v2 with changes', search: '?state=draft-v2', press: () => [t('draft.approve', { version: 2 })] },
   { screen: 'approve', state: 'approved', search: '?state=draft-approved' },
+  { screen: 'approve', state: 'with accepted activity', search: '?state=draft-v2&acc=1', press: () => [t('draft.approve', { version: 2 })] },
+  { screen: 'approve', state: 'approved with accepted activity', search: '?state=draft-approved&acc=1' },
+  { screen: 'approve', state: 'accepted activity removed', search: '?state=draft-v2&acc=removed', press: () => [t('draft.approve', { version: 2 })] },
+  { screen: 'approve', state: 'only an accepted activity changed', search: '?state=draft-v2&acc=only', press: () => [t('draft.approve', { version: 2 })] },
   // Version history
   { screen: 'history', state: 'loading', search: '?state=draft-history-loading', press: history },
   { screen: 'history', state: 'error', search: '?state=draft-history-error', press: history },
@@ -73,6 +77,9 @@ export const SCREENS: readonly ScreenCase[] = [
   { screen: 'history twg', state: 'retrying', search: '?state=draft-v2&twg=failed&twgview=retrying', press: twgRetry },
   { screen: 'history twg', state: 'not published (permissions)', search: '?state=draft-v2&twg=anyone', press: history },
   { screen: 'history twg', state: 'retired', search: '?state=draft-v2&twg=retired', press: history },
+  { screen: 'history', state: 'accepted activity added', search: '?state=draft-v2&acc=1', press: history },
+  { screen: 'history', state: 'accepted activity removed', search: '?state=draft-v2&acc=removed', press: history },
+  { screen: 'history', state: 'only an accepted activity changed', search: '?state=draft-v2&acc=only', press: history },
   // Suggested from comments (on the draft)
   { screen: 'suggestions', state: 'loading', search: '?state=draft-refund&sugg=loading' },
   { screen: 'suggestions', state: 'error', search: '?state=draft-refund&sugg=error' },
@@ -104,6 +111,7 @@ export const SCREENS: readonly ScreenCase[] = [
   { screen: 'issue panel', state: 'empty (no version)', search: '?state=panel-noversion' },
   { screen: 'issue panel', state: 'not found', search: '?state=panel-notfound' },
   { screen: 'issue panel', state: 'populated', search: '?state=panel-approved' },
+  { screen: 'issue panel', state: 'accepted activity', search: '?state=panel-accepted' },
   { screen: 'issue panel', state: 'skipped step', search: '?state=panel-skipped' },
   { screen: 'issue panel', state: 'workflow changed', search: '?state=panel-changed' },
   { screen: 'issue panel', state: 'drift', search: '?state=panel-drift' },
