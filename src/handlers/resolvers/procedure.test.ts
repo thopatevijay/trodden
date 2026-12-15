@@ -1,7 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import type { ChatResponse } from '@forge/llm';
+import type { HarnessDeps } from '../../adapters/llm/harness';
 import type { AdminRequest, AdminResponse } from '../../adapters/jira/admin';
 import { replay, TRODJR, TRODJR_PROJECT, type Route } from '../../adapters/jira/replay';
+import { writeRunLabels } from '../../adapters/sql/runs';
 import { memoryRunStore } from '../../adapters/sql/runs.fake';
 import { sqliteDb } from '../../adapters/sql/sqlite.testkit';
 import { appendSuggestionDecision, writeRunSuggestions } from '../../adapters/sql/suggestions';
@@ -10,6 +13,8 @@ import type { VersionSteps } from '../../domain/procedure/version';
 import { GUARD, guarded, NOT_FOUND, type Permissions } from '../guard';
 import { RESOLVERS } from './index';
 import { runAction } from '../action/get-approved-procedure';
+import { llmLabels } from '../consumers/discovery-label';
+import type { RunResultV2 } from '../consumers/pipeline';
 import { harness, mcpCall, project } from '../mcp/mcp.testkit';
 import { approve, assignOwner, getProcedure, previewApproval, retire, retryPublication, searchUsers, skillMd, versions, type ApprovePreview, type ProcedureDeps, type VersionsView } from './procedure';
 
@@ -384,6 +389,64 @@ describe('Teamwork Graph (M3-06): enqueue on approve and retire, twg.retry, the 
     expect(await retryPublication({ payload: { procedureId } }, as(OWNER), deps)).toBe(NOT_FOUND);
     expect(pushed).toEqual([]);
     expect(RESOLVERS['twg.retry']?.[GUARD]).toBe('browse');
+  });
+});
+
+describe('LLM wording is approved with the version (fix, 2026-12-15)', () => {
+  const L1 = JSON.parse(readFileSync('fixtures/llm/L1-label-steps-forced-tool.json', 'utf8')) as { response: ChatResponse };
+  const WORDING: Readonly<Record<string, string>> = { 'status:10032': 'Log the request', 'status:10033': 'Work the request', 'status:10002': 'Close the request', 'status:3': 'Rework it' };
+  /** The recorded L1 response with the TRODJR step keys: same envelope, finish reason and usage. */
+  function recorded(): ChatResponse {
+    const choice = L1.response.choices[0];
+    const call = choice?.message.tool_calls?.[0];
+    if (choice === undefined || call === undefined) throw new Error('bad fixture');
+    const args = JSON.stringify({ steps: Object.entries(WORDING).map(([key, label]) => ({ key, label })) }) as unknown as object;
+    return { ...L1.response, choices: [{ ...choice, message: { ...choice.message, tool_calls: [{ ...call, function: { ...call.function, arguments: args } }] } }] };
+  }
+  const llm: HarnessDeps = { chat: () => Promise.resolve(recorded()), killSwitch: () => Promise.resolve(false), dailyCap: () => Promise.resolve(400_000), tokensToday: () => Promise.resolve({ tokensIn: 0, tokensOut: 0, calls: 0 }), addTokens: () => Promise.resolve(), callsUsed: () => Promise.resolve(0), recordUsage: () => Promise.resolve(1), log: () => undefined };
+
+  /** The drafted TRODJR run labelled the product way: `llmLabels` writes `run_label`, the label step records `llm`. */
+  async function labelled() {
+    const s = await setup();
+    const result = JSON.parse(RESULT) as Extract<RunResultV2, { kind: 'draft' }>;
+    const labeller = llmLabels({ jira: replay(...TRODJR), harness: llm, writeLabels: (runId, json, at) => writeRunLabels(runId, json, at, { driver: s.sql.driver }), log: () => undefined });
+    expect(await labeller(result, 'run-trodjr', TRODJR_PROJECT)).toEqual({ source: 'llm' });
+    await s.store.startStep('run-trodjr', 'label', 4);
+    await s.store.finishStep('run-trodjr', 'label', { at: 5, outcome: 'llm' });
+    return s;
+  }
+
+  it('the approve dialog counts the LLM wording, and an owner edit wins over it', async () => {
+    const { deps, as } = await labelled();
+    const p = (await previewApproval({ payload: { runId: 'run-trodjr', edits: { wording: { 'status:3': 'Send it back' } } } }, as(OWNER), deps)) as ApprovePreview;
+    expect(p.wording).toEqual({ llm: 3, owner: 1, jira: 0 });
+    expect(p.steps.map((x) => x.label)).toEqual(expect.arrayContaining(['Log the request', 'Work the request', 'Close the request', 'Send it back']));
+    expect(p.counts).toMatchObject({ steps: 4, rejected: 0 });
+  });
+
+  it('steps_json stores the LLM wording with source llm; counts and structure are the run’s', async () => {
+    const { deps, sql, as } = await labelled();
+    const plain = await setup();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), plain.deps);
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps)).toEqual({ ok: true, n: 1 });
+    const read = (db: typeof sql) => JSON.parse(db.all<{ steps_json: string }>('SELECT steps_json FROM version')[0]?.steps_json ?? '{}') as VersionSteps;
+    const v = read(sql);
+    expect(v.steps.map((x) => [x.key, x.label])).toEqual(Object.entries(WORDING).map(([key, llmLabel]) => [key, { owner: null, llm: llmLabel, source: 'llm' }]));
+    const unlabelled = read(plain.sql);
+    const shape = (x: VersionSteps) => ({ ...x, steps: x.steps.map((st) => ({ ...st, label: null })) });
+    expect(shape(v)).toEqual(shape(unlabelled));
+  });
+
+  it('the served procedure (action, MCP, skill.md) shows the approved LLM wording; a version stored with Jira names still renders them', async () => {
+    const { deps, sql, as } = await labelled();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
+    const stored = JSON.parse(sql.all<{ steps_json: string }>('SELECT steps_json FROM version')[0]?.steps_json ?? '{}') as VersionSteps;
+    const PROC = { id: 'proc-trodjr', projectId: TRODJR_PROJECT, issueTypeId: '10002' };
+    const routes: Route[] = [(q) => (q.path === '/rest/api/3/project/TRODJR' ? project('10214', 'TRODJR') : null), ...TRODJR, FIELDS];
+    const served = await runAction(mcpCall({ projectKey: 'TRODJR', issueTypeId: '10002' }).payload, { principal: { accountId: OWNER } }, harness({ procedures: [{ ...PROC, version: stored }], routes }).deps);
+    for (const label of ['Log the request', 'Work the request', 'Close the request']) expect(served.text).toContain(label);
+    const old = await runAction(mcpCall({ projectKey: 'TRODJR', issueTypeId: '10002' }).payload, { principal: { accountId: OWNER } }, harness({ procedures: [PROC], routes }).deps);
+    expect(old.text).not.toContain('Log the request');
   });
 });
 

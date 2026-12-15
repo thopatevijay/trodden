@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { applyLabels, labelViews, mergeProposals } from './apply';
+import { applyLabels, labelViews, mergeProposals, withLlmWording } from './apply';
 import { recordedDraft, recordedName } from './testkit';
 import type { StepKey } from '../draft';
 
@@ -16,6 +16,16 @@ describe('applyLabels', () => {
       { stepKey: 'status:10001', deterministicLabel: 'Open', llmLabel: 'Case opened', labelSource: 'llm' },
       { stepKey: 'status:10002', deterministicLabel: 'Triage', labelSource: 'deterministic' },
     ]);
+  });
+});
+
+describe('withLlmWording', () => {
+  it('lays stored wording over label.llm only; a key without wording keeps the draft label; empty → the same draft', () => {
+    const draft = applyLabels(recordedDraft(), { labels: [{ stepKey: 'status:10002' as StepKey, label: 'Triage it' }] }, recordedName);
+    const out = withLlmWording(draft, new Map([['status:10001', 'Case opened']]));
+    expect(withoutLabels(out)).toEqual(withoutLabels(draft));
+    expect(out.steps.slice(0, 2).map((s) => s.label)).toEqual([{ deterministic: 'Open', llm: 'Case opened' }, { deterministic: 'Triage', llm: 'Triage it' }]);
+    expect(withLlmWording(draft, new Map())).toBe(draft);
   });
 });
 

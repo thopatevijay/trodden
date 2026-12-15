@@ -10,12 +10,13 @@ import { forgeKvs, getProcedureSettings } from '../../adapters/kvs/store';
 import { consoleSink, log, type LogSink } from '../../adapters/log';
 import { appendAudit, type AuditDeps } from '../../adapters/sql/audit';
 import type { ClientOptions } from '../../adapters/sql/client';
-import { sqlRunStore, type RunStore } from '../../adapters/sql/runs';
+import { readRunLabels, sqlRunStore, type RunStore } from '../../adapters/sql/runs';
 import { latestVersionRef, markPending } from '../../adapters/sql/twg';
 import { latestSuggestionDecisions, readRunSuggestions } from '../../adapters/sql/suggestions';
 import { approveVersion, clearRetirement, findProcedure, getCurrent, listVersions, maxVersion, retireProcedure, setOwner, STALE_DRAFT, typesWithCurrentVersion, type ProcedureRow, type VersionRow } from '../../adapters/sql/versions';
 import { approvalKey, minuteBucket, ownerKey, retireKey } from '../../domain/audit';
 import type { Draft } from '../../domain/draft';
+import { withLlmWording } from '../../domain/labelling/apply';
 import { parseAccountId, parseIssueTypeId, parseProcedureId, parseStatusId, type ActivityId, type FieldId, type ProcedureId, type ProjectId } from '../../domain/ids';
 import { END, START } from '../../domain/mining/types';
 import { acceptedActivities, diffAccepted, type AcceptedActivity, type AcceptedChange } from '../../domain/procedure/accepted';
@@ -30,6 +31,7 @@ import type { MiningAggregates, RunResultV2 } from '../consumers/pipeline';
 import { pushPublications } from '../consumers/twg-publish';
 import type { ContextIds, ResolverRequest } from '../context';
 import { notFound, userPermissions, type NotFound, type Permissions } from '../guard';
+import { storedLabels } from './draft';
 import { field } from './projectPage';
 
 /**
@@ -229,13 +231,23 @@ async function acceptedOf(runId: string, stepKeys: readonly string[], deps: Proc
   return acceptedActivities(stored.suggestions, await latestSuggestionDecisions(runId, deps.client), new Set(stepKeys));
 }
 
+/**
+ * The run's LLM wording (`run_label`, M2-06) on its draft: `run_result` is write-once and never holds
+ * it. Read only when the label step recorded `llm`, as the draft page does (`getDraft`).
+ */
+async function withWording(runId: string, draft: Draft, deps: ProcedureDeps): Promise<Draft> {
+  if ((await deps.store.stepOutcome(runId, 'label')) !== 'llm') return draft;
+  return withLlmWording(draft, storedLabels(await readRunLabels(runId, deps.client)));
+}
+
 async function versionFrom(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps) {
   const found = await byRun(req, ctx, deps);
   if (found === null || found.draft === null) return null;
-  const edits = parseEdits(field(req.payload, 'edits'), found.draft.steps.map((s) => s.key));
+  const draft = await withWording(found.run.id, found.draft, deps);
+  const edits = parseEdits(field(req.payload, 'edits'), draft.steps.map((s) => s.key));
   if (!edits.ok) return { found, error: edits.error };
-  const accepted = await acceptedOf(found.run.id, found.draft.steps.map((s) => s.key), deps);
-  const built = buildVersionSteps(found.draft, edits.edits, found.observed, accepted);
+  const accepted = await acceptedOf(found.run.id, draft.steps.map((s) => s.key), deps);
+  const built = buildVersionSteps(draft, edits.edits, found.observed, accepted);
   return built.ok ? { found, steps: built.steps } : { found, error: built.error };
 }
 
