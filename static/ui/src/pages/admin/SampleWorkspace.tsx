@@ -296,7 +296,7 @@ function SampleBody(props: StateProps) {
 function Section({ children, live }: { children: React.ReactNode; live: string }) {
   return (
     <section className="sample-section" aria-labelledby="sample-title">
-      <h2 id="sample-title" className="section-title">
+      <h2 id="sample-title" className="section-heading">
         {t('admin.sample.title')}
       </h2>
       {children}

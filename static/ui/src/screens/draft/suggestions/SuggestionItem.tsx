@@ -44,8 +44,21 @@ function CaseList({ item, id, open, openIssue }: Pick<SuggestionItemProps, 'item
   );
 }
 
+/**
+ * The pressed button shows it is saving (components.md §13 `isLoading`) and keeps focus: it is
+ * `aria-disabled`, not `disabled`, and ignores clicks. Only the other button is disabled.
+ */
+function DecideButton({ action, state, className, label, text, onDecide }: { action: DecideAction; state: ItemState; className: string; label: string; text: string; onDecide: (a: DecideAction) => void }) {
+  const pressed = state.saving === action;
+  return (
+    <button type="button" className={`${className}${pressed ? ' is-loading' : ''}`} disabled={state.saving !== null && !pressed} aria-disabled={pressed || undefined} aria-busy={pressed || undefined} aria-label={label} onClick={() => state.saving === null && onDecide(action)}>
+      {pressed && <span className="spinner" aria-hidden="true" />}
+      {text}
+    </button>
+  );
+}
+
 function Controls({ item, state, onDecide }: Pick<SuggestionItemProps, 'item' | 'state' | 'onDecide'>) {
-  const busy = state.saving !== null;
   if (item.decision !== 'pending') {
     return (
       <div className="accept-group" role="group" aria-label={item.label}>
@@ -53,18 +66,14 @@ function Controls({ item, state, onDecide }: Pick<SuggestionItemProps, 'item' | 
           {item.decision === 'accepted' && <span aria-hidden="true">✓ </span>}
           {t(item.decision === 'accepted' ? 'accept.accepted' : 'accept.dismissed')}
         </span>
-        <button type="button" className="link-button" disabled={busy} aria-label={t('accept.undoAria', { item: item.label })} onClick={() => onDecide('undo')}>{t('accept.undo')}</button>
+        <DecideButton action="undo" state={state} className="link-button" label={t('accept.undoAria', { item: item.label })} text={t('accept.undo')} onDecide={onDecide} />
       </div>
     );
   }
   return (
     <div className="accept-group" role="group" aria-label={item.label}>
-      <button type="button" className={`button${state.saving === 'accept' ? ' is-loading' : ''}`} disabled={busy} aria-busy={state.saving === 'accept'} aria-label={t('accept.acceptAria', { item: item.label })} onClick={() => onDecide('accept')}>
-        {t('accept.accept')}
-      </button>
-      <button type="button" className={`button button-subtle${state.saving === 'reject' ? ' is-loading' : ''}`} disabled={busy} aria-busy={state.saving === 'reject'} aria-label={t('accept.dismissAria', { item: item.label })} onClick={() => onDecide('reject')}>
-        {t('accept.dismiss')}
-      </button>
+      <DecideButton action="accept" state={state} className="button" label={t('accept.acceptAria', { item: item.label })} text={t('accept.accept')} onDecide={onDecide} />
+      <DecideButton action="reject" state={state} className="button button-subtle" label={t('accept.dismissAria', { item: item.label })} text={t('accept.dismiss')} onDecide={onDecide} />
     </div>
   );
 }
@@ -72,7 +81,7 @@ function Controls({ item, state, onDecide }: Pick<SuggestionItemProps, 'item' | 
 function Status({ state, canDecide, onDecide }: Pick<SuggestionItemProps, 'state' | 'canDecide' | 'onDecide'>) {
   return (
     <div aria-live="polite">
-      {state.saving !== null && <p className="muted">{t('accept.saving')}</p>}
+      {state.saving !== null && <p className="visually-hidden">{t('accept.saving')}</p>}
       {state.error !== null && (
         <div className="suggestion-error">
           <p className="error-text"><span aria-hidden="true">⚠ </span>{t(state.error)}</p>

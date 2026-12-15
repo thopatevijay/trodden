@@ -202,11 +202,13 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
     reloadProc();
     setTimeout(() => h1.current?.focus(), 0);
   };
+  const showBar = canEdit && draft !== null && proc !== null;
   const sop = api.sop !== undefined && draft !== null && proc !== null && view.kind === 'done' ? { sopApi: api.sop, isSample: view.draft.isSample, procedureId: proc.procedureId } : null;
   return (
     <main className={`page draft-review${sop !== null ? ' has-sop' : ''}`}>
       {draft !== null && <a className="skip-link" href="#steps">{t('draft.skip.path')}</a>}
       {sop !== null && <a className="skip-link" href="#sop" onClick={() => setTab('sop')}>{t('draft.skip.sop')}</a>}
+      {showBar && <a className="skip-link" href="#approve-bar">{t('draft.skip.approve')}</a>}
       <nav aria-label={t('draft.breadcrumb.home')} className="back">
         <button type="button" className="link-button" onClick={onBack}>{t('draft.back')}</button>
       </nav>
@@ -236,7 +238,7 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
           </section>
         </div>
       )}
-      {canEdit && draft !== null && proc !== null && <ApproveBar next={proc.baseN + 1} changes={count} pending={sugg.pending} onApprove={() => setDialog(true)} />}
+      {showBar && proc !== null && <ApproveBar next={proc.baseN + 1} changes={count} pending={sugg.pending} onApprove={() => setDialog(true)} />}
       {dialog && proc !== null && (
         <ApproveDialog api={api} runId={runId} baseN={proc.baseN} edits={edits} role={proc.viewer.role === 'owner' ? 'owner' : 'admin'} onClose={() => setDialog(false)} onApproved={onApproved} onReload={() => (setDialog(false), reloadProc())} onHistory={() => (setDialog(false), setMode('history'))} />
       )}
