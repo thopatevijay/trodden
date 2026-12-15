@@ -30,6 +30,15 @@ export function applyLabels(draft: Draft, out: Pick<LabelOutput, 'labels'>, name
   return { ...draft, steps };
 }
 
+/**
+ * The draft with the run's stored LLM wording (`run_label`, by step key) laid over `label.llm`; a key
+ * with no wording keeps the draft's. Only labels change: steps, keys, branches and counts stay as mined.
+ */
+export function withLlmWording(draft: Draft, wording: ReadonlyMap<string, string>): Draft {
+  if (wording.size === 0) return draft;
+  return { ...draft, steps: draft.steps.map((s) => ({ ...s, label: { ...s.label, llm: wording.get(s.key) ?? s.label.llm } })) };
+}
+
 export function labelViews(draft: Draft): StepLabelView[] {
   return draft.steps.map((s) => {
     const deterministicLabel = s.label.deterministic ?? s.activityId;
