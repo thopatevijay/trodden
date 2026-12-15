@@ -241,13 +241,13 @@ Defined in: `screens/home.md`
 | Key | English |
 |---|---|
 | `home.title` | Procedures |
-| `home.lead` | Trodden finds the procedure your team actually follows in resolved work, with the cases behind every step. Owners approve it; agents follow the approved version. |
+| `home.lead` | Trodden finds the procedure your team actually follows in resolved work, with the cases behind every step. Owners approve it; agents are served the approved version. |
 | `home.col.workType` | Work type |
 | `home.col.status` | Status |
 | `home.col.owner` | Owner |
 | `home.col.drift` | Drift |
 | `home.col.action` | Next step |
-| `home.group.procedures` | Procedures |
+| `home.group.procedures` | Work types in this project |
 | `home.group.noProcedure` | Other work types |
 | `home.row.fromCases` | From {count, plural, one {# resolved case} other {# resolved cases}} |
 | `home.row.find` | Find the procedure |

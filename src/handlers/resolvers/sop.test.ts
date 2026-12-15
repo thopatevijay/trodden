@@ -35,7 +35,7 @@ const IDS: SampleIds = {
   firstIssueId: 70000,
   t0: Date.UTC(2026, 11, 1),
 };
-const NAMES: Record<string, string> = { '10401': 'Received', '10402': 'Check order and amount', '10403': 'Finance approval', '10404': 'Legal check', '10405': 'Issue refund', '10001': 'Done', '10499': 'Manager sign-off' };
+const NAMES: Record<string, string> = { '10401': 'NEW', '10402': 'CHK-AMT', '10403': 'FIN APPR', '10404': 'LEGAL RVW', '10405': 'REFUND ISSUED', '10001': 'CLOSED', '10499': 'Manager sign-off' };
 
 /**
  * Jira for the sample work type, in the recorded response shapes (`M1-03-project-statuses.json`,

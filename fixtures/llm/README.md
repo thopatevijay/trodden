@@ -21,6 +21,15 @@ fields. Findings and costs: `docs/evidence/llm-cost.md`.
 | `L9-resolver-timed.json` | the L1 call made from a resolver: 1,882 ms, fits the 25 s limit |
 | `L10-max-completion-tokens-50.json` | truncation: `finish_reason: max_tokens`, tool call with `arguments: "{}"` |
 
+## Sample status names (2026-12-15)
+
+Every recording here predates the sample's status rename (owner decision 2026-12-15: `NEW`,
+`CHK-AMT`, `FIN APPR`, `LEGAL RVW`, `REFUND ISSUED`, `CLOSED`; `SAMPLE_STATUSES`). The recorded
+prompts still carry the old readable names ("Received", "Check order and amount", …). They are left
+as recorded, never edited: they replay by status ID (ADR-0024), so names change nothing structural.
+**Live re-record owed:** a labelling recording (`label_steps`) against a reseeded sample, to show the
+wording the LLM gives the terse names. No hand-built stand-in was added; no test needs one.
+
 ## M3-01 recordings (2026-12-14)
 
 Recorded on the dev site through the same spike app (`spikes/llm`, probes `m301-…`), which replays

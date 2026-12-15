@@ -35,10 +35,11 @@ type's next action the most visible thing on the page.
 ```
 ┌ Procedures ─────────────────────────────────────────────── [Sample data] ┐
 │ Trodden finds the procedure your team actually follows in resolved work, │
-│ with the cases behind every step. Owners approve it; agents follow the  │
-│ approved version.                                                        │
+│ with the cases behind every step. Owners approve it; agents are served  │
+│ the approved version.                                                    │
 ├──────────────────────────────────────────────────────┬───────────────────┤
 │ Work type          Status            Owner    Drift  │ How it works      │
+│ Work types in this project                           │                   │
 │ Refund over limit  [Draft]           You      -      │ 1 Find the        │
 │   From 50 resolved cases              [Review draft] │   procedure       │
 │ Account closure    [Approved v2]     Finance  [Drift │ 2 Approve it      │
@@ -140,13 +141,13 @@ and appears once under the lead at 375. No durations appear on this page.
 | Key | English |
 |---|---|
 | `home.title` | Procedures |
-| `home.lead` | Trodden finds the procedure your team actually follows in resolved work, with the cases behind every step. Owners approve it; agents follow the approved version. |
+| `home.lead` | Trodden finds the procedure your team actually follows in resolved work, with the cases behind every step. Owners approve it; agents are served the approved version. |
 | `home.col.workType` | Work type |
 | `home.col.status` | Status |
 | `home.col.owner` | Owner |
 | `home.col.drift` | Drift |
 | `home.col.action` | Next step |
-| `home.group.procedures` | Procedures |
+| `home.group.procedures` | Work types in this project |
 | `home.group.noProcedure` | Other work types |
 | `home.row.fromCases` | From {count, plural, one {# resolved case} other {# resolved cases}} |
 | `home.row.find` | Find the procedure |

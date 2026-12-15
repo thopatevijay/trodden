@@ -4,9 +4,19 @@ import type { FieldId, IssueTypeId, ProcedureId, ProjectId, RunId, StatusId } fr
 import { toPlain } from '../rules/condition';
 import { groundTruthEventLog, type SampleIds } from './event-log';
 import { DEMO_OTHER_INDEX, DEMO_REFUND_INDEX, SAMPLE_TOTAL, isComplete, planCase, reconcileStepsDone, remainingSteps, sampleKeyCandidates, samplePlan } from './plan';
-import { FINANCE_APPROVAL_OVER, REFUND_EXPECTED, REFUND_SEED, refundGroundTruth, type GroundTruthCase } from './refund-ground-truth';
+import { FINANCE_APPROVAL_OVER, REFUND_EXPECTED, REFUND_SEED, SAMPLE_ACTIVITIES, SAMPLE_STATUSES, refundGroundTruth, type GroundTruthCase } from './refund-ground-truth';
 
 const has = (c: GroundTruthCase, activity: string): boolean => c.steps.some((s) => s.activity === activity);
+
+describe('sample workflow statuses (owner decision 2026-12-15)', () => {
+  it('uses terse Jira-style names, unique, with only the final status in the Done category', () => {
+    const names = SAMPLE_ACTIVITIES.map((a) => SAMPLE_STATUSES[a].name);
+    expect(names).toEqual(['NEW', 'CHK-AMT', 'FIN APPR', 'LEGAL RVW', 'REFUND ISSUED', 'CLOSED']);
+    expect(new Set(names.map((n) => n.toLowerCase())).size).toBe(names.length);
+    expect(SAMPLE_ACTIVITIES.filter((a) => SAMPLE_STATUSES[a].category === 'DONE')).toEqual(['done']);
+    expect(SAMPLE_STATUSES.received.category).toBe('TODO');
+  });
+});
 
 describe('refund ground truth (AC 1)', () => {
   const truth = refundGroundTruth();
@@ -97,14 +107,14 @@ describe('buildDraft on the ground truth (AC 2)', () => {
   };
   const draft = buildDraft(groundTruthEventLog(refundGroundTruth(), ids), { runId: 'run-s' as RunId, procedureId: 'proc-s' as ProcedureId });
 
-  it('returns the spine Received → Check order and amount → Issue refund → Done', () => {
+  it('returns the spine received → check → issueRefund → done (by status ID)', () => {
     if (!('steps' in draft)) throw new Error(draft.kind);
     expect(draft.N).toBe(50);
     const spine = draft.steps.filter((s) => s.support.n === 50).map((s) => s.activityId);
     expect(spine).toEqual(['status:10401', 'status:10402', 'status:10405', 'status:10001']);
   });
 
-  it('explains Finance approval by amount gt 500 (9 of 9) and Legal check by Enterprise (7 of 7)', () => {
+  it('explains financeApproval by amount gt 500 (9 of 9) and legalCheck by Enterprise (7 of 7)', () => {
     if (!('steps' in draft)) throw new Error(draft.kind);
     const byStep = new Map(draft.branches.map((b) => [b.activityId, b]));
     const finance = byStep.get('status:10403' as never);
