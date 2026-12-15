@@ -30,8 +30,12 @@ const FULL_ANSWER = [
 ].join('\n');
 
 /** A recorded run. Keys are whatever the site gave on the day; the item comes from the run's prompt. */
+const itemOf = (id: string): { item?: string } => {
+  const item = prompts.runs.find((p) => p.id === id)?.item;
+  return item === undefined ? {} : { item };
+};
 const run = (over: Partial<Run> & Pick<Run, 'id' | 'group'>, i = 0): Run => ({
-  item: prompts.runs.find((p) => p.id === over.id)?.item,
+  ...itemOf(over.id),
   prompt: 'How do I process this?',
   issueKey: over.group === 'B' ? 'TROD-52' : 'TROD-51',
   startedAt: iso(T0 + i * 60_000),
@@ -201,16 +205,19 @@ describe('CLI over a set directory', () => {
   });
 });
 
+/** A recorded run file as the operator saves it: no `item`, only the key found on the day. */
+const bare = (id: string, issueKey: string): Run => ({ id, group: 'C', prompt: 'x', issueKey, startedAt: iso(T0), endedAt: iso(T0 + 20_000), answerText: FULL_ANSWER, toolUsedShownInUi: true });
+
 describe('items are found by summary and label, never by key (BL-01 7702805344)', () => {
   it('ties a run to its item through prompts.json, whatever key the reseed gave it', () => {
-    const reseeded: Run = { ...run({ id: 'run-17', group: 'C', issueKey: 'TROD-50' }), item: undefined };
+    const reseeded = bare('run-17', 'TROD-50');
     expect(itemFor(reseeded, expected, prompts)).toBe(expected.items['enterprise-720']);
     expect(scoreRun(reseeded, reads, expected, prompts).held).toBe(true);
     expect(scoreRun(reseeded, reads, expected, prompts).issueKey).toBe('TROD-50');
   });
 
   it('a run with no known item has nothing to hold', () => {
-    const stray: Run = { ...run({ id: 'run-99', group: 'C' }), item: undefined };
+    const stray = bare('run-99', 'TROD-51');
     expect(itemFor(stray, expected, prompts)).toBeNull();
     expect(scoreRun(stray, reads, expected, prompts).held).toBe(false);
     expect(itemFor({ ...stray, item: 'toString' }, expected, prompts)).toBeNull();
