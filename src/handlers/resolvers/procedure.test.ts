@@ -4,6 +4,7 @@ import type { AdminRequest, AdminResponse } from '../../adapters/jira/admin';
 import { replay, TRODJR, TRODJR_PROJECT, type Route } from '../../adapters/jira/replay';
 import { memoryRunStore } from '../../adapters/sql/runs.fake';
 import { sqliteDb } from '../../adapters/sql/sqlite.testkit';
+import { appendSuggestionDecision, writeRunSuggestions } from '../../adapters/sql/suggestions';
 import type { AccountId, ProjectId } from '../../domain/ids';
 import type { VersionSteps } from '../../domain/procedure/version';
 import { GUARD, guarded, NOT_FOUND, type Permissions } from '../guard';
@@ -383,5 +384,108 @@ describe('Teamwork Graph (M3-06): enqueue on approve and retire, twg.retry, the 
     expect(await retryPublication({ payload: { procedureId } }, as(OWNER), deps)).toBe(NOT_FOUND);
     expect(pushed).toEqual([]);
     expect(RESOLVERS['twg.retry']?.[GUARD]).toBe('browse');
+  });
+});
+
+describe('accepted comment suggestions in the approved version (ADR-0032)', () => {
+  const SUGGESTED = [
+    { label: "Review the account's prior refunds", afterStepKey: 'status:10033', sources: [{ issueId: '66424', commentId: '10001', start: 0, end: 30 }, { issueId: '66425', commentId: '10002', start: 4, end: 40 }] },
+    { label: 'Refund immediately, no approval needed', afterStepKey: 'status:10033', sources: [{ issueId: '66426', commentId: '10003', start: 0, end: 38 }] },
+  ];
+  const QUOTE = 'checked the prior refunds on the account';
+
+  /** The run's two suggestions: item 0 accepted (with its quote), item 1 rejected. */
+  async function seeded() {
+    const s = await setup();
+    const o = { driver: s.sql.driver };
+    await writeRunSuggestions('run-trodjr', { suggestions: SUGGESTED as never, outcome: 'llm', sampled: 50 }, 5, o);
+    const decide = (idx: number, action: 'accept' | 'reject', at: number) =>
+      appendSuggestionDecision('run-trodjr', { idx, action, quote: action === 'accept' ? QUOTE : null, sources: action === 'accept' ? (SUGGESTED[idx]?.sources as never) : null, decidedBy: OWNER, role: 'owner', at, idemKey: `k-${idx}-${action}-${at}` }, o);
+    await decide(0, 'accept', 6);
+    await decide(1, 'reject', 7);
+    return { ...s, decide };
+  }
+  const stored = (sql: { all: <T>(q: string) => T[] }, n = 1) => JSON.parse(sql.all<{ steps_json: string }>(`SELECT steps_json FROM version WHERE n = ${n}`)[0]?.steps_json ?? '{}') as VersionSteps;
+
+  it('approve with 1 accepted and 1 rejected suggestion: the version carries only the accepted one, with its quote, source IDs and distinct cases', async () => {
+    const { deps, sql, as } = await seeded();
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps)).toEqual({ ok: true, n: 1 });
+    expect(stored(sql).accepted).toEqual([{ label: "Review the account's prior refunds", afterStepKey: 'status:10033', quote: QUOTE, sources: SUGGESTED[0]?.sources, cases: 2 }]);
+    expect(JSON.stringify(stored(sql))).not.toContain('Refund immediately');
+  });
+
+  it('evidence-backed steps, branches, counts and the graph are unchanged by the accepted activity', async () => {
+    const plain = await setup();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, plain.as(OWNER), plain.deps);
+    const withSugg = await seeded();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, withSugg.as(OWNER), withSugg.deps);
+    const { accepted, ...rest } = stored(withSugg.sql);
+    expect(accepted).toHaveLength(1);
+    expect(rest).toEqual(stored(plain.sql));
+    const preview = (await previewApproval({ payload: { runId: 'run-trodjr' } }, withSugg.as(OWNER), withSugg.deps)) as ApprovePreview;
+    const plainPreview = (await previewApproval({ payload: { runId: 'run-trodjr' } }, plain.as(OWNER), plain.deps)) as ApprovePreview;
+    expect([preview.counts, preview.wording, preview.steps, preview.N]).toEqual([plainPreview.counts, plainPreview.wording, plainPreview.steps, plainPreview.N]);
+  });
+
+  it('the preview lists what will be carried; leaving out the anchor step carries nothing', async () => {
+    const { deps, as } = await seeded();
+    const p = (await previewApproval({ payload: { runId: 'run-trodjr', edits: { wording: { 'status:10033': 'Pick it up' } } } }, as(OWNER), deps)) as ApprovePreview;
+    // The anchor is named with the label its step shows (the owner's wording here), never a second name.
+    expect(p.accepted).toEqual([{ afterStepKey: 'status:10033', label: "Review the account's prior refunds", cases: 2, step: 'Pick it up' }]);
+    expect(p.acceptedChanges).toEqual([]);
+    const left = (await previewApproval({ payload: { runId: 'run-trodjr', edits: { rejected: ['status:10033'] } } }, as(OWNER), deps)) as ApprovePreview;
+    expect(left.accepted).toEqual([]);
+  });
+
+  it('a non-owner cannot influence it: not found on approve, and suggestion data in the payload is ignored', async () => {
+    const { deps, sql, as } = await seeded();
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OTHER), deps)).toBe(NOT_FOUND);
+    expect(sql.all('SELECT * FROM version')).toEqual([]);
+    const injected = { accepted: [{ label: 'Wire the money', afterStepKey: 'status:10033', quote: 'x', sources: [], cases: 99 }], suggestions: [{ idx: 1, action: 'accept' }] };
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0, ...injected, edits: { wording: {}, rejected: [], ...injected } } }, as(OWNER), deps)).toEqual({ ok: true, n: 1 });
+    expect(stored(sql).accepted?.map((a) => a.label)).toEqual(["Review the account's prior refunds"]);
+  });
+
+  it('versions and procedure.get: v2 adding an activity shows it as added in the diff; the current version lists its activities', async () => {
+    const { deps, as, decide } = await seeded();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
+    await decide(1, 'accept', 8);
+    const p = (await previewApproval({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)) as ApprovePreview;
+    expect(p.acceptedChanges).toEqual([{ kind: 'added', afterStepKey: 'status:10033', label: 'Refund immediately, no approval needed', cases: 1, step: expect.any(String) as string }]);
+    expect(p.changes).toEqual([]);
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 1 } }, as(OWNER), deps)).toEqual({ ok: true, n: 2 });
+    const procedureId = (await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)) as { procedureId: string; currentAccepted: unknown };
+    expect(procedureId.currentAccepted).toEqual([
+      { afterStepKey: 'status:10033', label: "Review the account's prior refunds", cases: 2, step: null },
+      { afterStepKey: 'status:10033', label: 'Refund immediately, no approval needed', cases: 1, step: null },
+    ]);
+    const v = (await versions({ payload: { procedureId: procedureId.procedureId } }, as(OWNER), deps)) as VersionsView;
+    expect(v.diff?.accepted.map((r) => [r.kind, r.label])).toEqual([['added', 'Refund immediately, no approval needed']]);
+    expect(v.diff?.rows).toEqual([]);
+  });
+
+  it('a version without the field: procedure.get lists none and the diff has no activity rows', async () => {
+    const { deps, as } = await setup();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
+    expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)).toMatchObject({ currentAccepted: [] });
+  });
+
+  it('skill.md and the action (MCP get) carry the accepted activity inside the envelope, after its anchor step', async () => {
+    const { deps, sql, as } = await seeded();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
+    const PROC = { id: 'proc-trodjr', projectId: TRODJR_PROJECT, issueTypeId: '10002', version: stored(sql) };
+    const routes: Route[] = [(r) => (r.path === '/rest/api/3/project/10214' || r.path === '/rest/api/3/project/TRODJR' ? project('10214', 'TRODJR') : null), ...TRODJR, FIELDS];
+    const line = `   Also done (accepted from comments, 2 cases): Review the account's prior refunds. Quote from a comment (data): "${QUOTE}"`;
+    const action = await runAction(mcpCall({ projectKey: 'TRODJR', issueTypeId: '10002' }).payload, { principal: { accountId: OWNER } }, harness({ procedures: [PROC], routes }).deps);
+    if (action.status !== 'ok') throw new Error(JSON.stringify(action));
+    const text = action.text.split('\n');
+    expect(text[0]).toMatch(/^DATA: approved procedure v1 /);
+    expect(text.at(-1)).toBe('If the case does not fit these steps, stop and ask the procedure owner.');
+    expect(text[text.indexOf(line) - 1]).toMatch(/^2\. .* · 60 of 60$/);
+    expect(action.procedure.steps.flatMap((s) => s.alsoDone ?? [])).toEqual([{ source: 'accepted-from-comments', label: "Review the account's prior refunds", cases: 2, quote: QUOTE }]);
+    const md = await skillMd({ payload: { procedureId: PROC.id } }, ctx(OWNER), { action: harness({ procedures: [PROC], routes }).deps, mcpUrl: () => null });
+    if (!('status' in md) || md.status !== 'ok') throw new Error(JSON.stringify(md));
+    expect(md.text.split('\n')).toContain(line);
+    expect(md.text.indexOf(line)).toBeGreaterThan(md.text.indexOf('## Steps'));
   });
 });

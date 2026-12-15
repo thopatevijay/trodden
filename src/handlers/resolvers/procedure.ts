@@ -12,11 +12,13 @@ import { appendAudit, type AuditDeps } from '../../adapters/sql/audit';
 import type { ClientOptions } from '../../adapters/sql/client';
 import { sqlRunStore, type RunStore } from '../../adapters/sql/runs';
 import { latestVersionRef, markPending } from '../../adapters/sql/twg';
+import { latestSuggestionDecisions, readRunSuggestions } from '../../adapters/sql/suggestions';
 import { approveVersion, clearRetirement, findProcedure, getCurrent, listVersions, maxVersion, retireProcedure, setOwner, STALE_DRAFT, typesWithCurrentVersion, type ProcedureRow, type VersionRow } from '../../adapters/sql/versions';
 import { approvalKey, minuteBucket, ownerKey, retireKey } from '../../domain/audit';
 import type { Draft } from '../../domain/draft';
 import { parseAccountId, parseIssueTypeId, parseProcedureId, parseStatusId, type ActivityId, type FieldId, type ProcedureId, type ProjectId } from '../../domain/ids';
 import { END, START } from '../../domain/mining/types';
+import { acceptedActivities, diffAccepted, type AcceptedActivity, type AcceptedChange } from '../../domain/procedure/accepted';
 import { diff, type DiffRow, type StepSide } from '../../domain/procedure/diff';
 import { buildVersionSteps, parseEdits, type EditError, type VersionSteps } from '../../domain/procedure/version';
 import { viewOf, type TwgView } from '../../domain/delivery/status';
@@ -135,6 +137,40 @@ export interface ProcedureView {
   readonly viewer: { readonly canApprove: boolean; readonly canAssign: boolean; readonly role: 'owner' | 'admin' | 'user' };
   /** `https://mcp.atlassian.com/forge/<appId>` for the "Use with MCP clients" panel (M2-11), or null. */
   readonly mcpUrl: string | null;
+  /** The current version's owner-accepted comment activities (ADR-0032); empty when none. No quote. */
+  readonly currentAccepted: readonly AcceptedView[];
+}
+
+/** An accepted comment activity as the pages show it (ADR-0032): never a counted step, no quote. */
+export interface AcceptedView {
+  readonly afterStepKey: string;
+  readonly label: string;
+  /** Distinct cases the quote came from: "accepted from comments, N cases". */
+  readonly cases: number;
+  /** The anchor step's display label (owner, else LLM wording); null → the page names it from the Jira status. */
+  readonly step: string | null;
+}
+
+/** An accepted activity added or removed between two versions; `step` is the anchor's Jira name, resolved now. */
+export interface AcceptedChangeView extends AcceptedView {
+  readonly kind: AcceptedChange['kind'];
+  /** Always named: the display label, else the Jira name resolved now. */
+  readonly step: string;
+}
+
+/** The anchor's display label in a version, the same one its step shows: owner, else LLM wording. */
+const anchorLabel = (s: VersionSteps, key: string): string | null => {
+  const step = s.steps.find((x) => x.key === key);
+  return step === undefined ? null : (step.label.owner ?? step.label.llm);
+};
+
+export const acceptedViews = (s: VersionSteps): AcceptedView[] => (s.accepted ?? []).map((a) => ({ afterStepKey: a.afterStepKey, label: a.label, cases: a.cases, step: anchorLabel(s, a.afterStepKey) }));
+
+function acceptedChangeViews(a: VersionSteps, b: VersionSteps, status: (activityId: string) => string): AcceptedChangeView[] {
+  return diffAccepted(a.accepted, b.accepted).map((c) => {
+    const step = anchorLabel(c.kind === 'added' ? b : a, c.afterStepKey) ?? status(c.afterStepKey);
+    return { kind: c.kind, afterStepKey: c.afterStepKey, label: c.label, cases: c.cases, step };
+  });
 }
 
 export async function getProcedure(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps): Promise<ProcedureView | NotFound> {
@@ -145,7 +181,7 @@ export async function getProcedure(req: ResolverRequest, ctx: ContextIds, deps: 
   const owner = p.ownerAccountId === null ? null : await actorOf(p.ownerAccountId, 'owner', p, ctx, deps);
   const currentApproval = current === null ? null : { approver: await actorOf(current.approvedBy, current.approvedBy === p.ownerAccountId ? 'owner' : 'admin', p, ctx, deps), fromCases: current.fromCases };
   const role = roles.isOwner ? 'owner' : roles.isAdmin ? 'admin' : 'user';
-  return { procedureId: p.id, baseN, current: current?.n ?? null, currentRunId: current?.runId ?? null, currentApproval, retired: baseN > 0 && current === null, owner, viewer: { canApprove: roles.isOwner || roles.isAdmin, canAssign: roles.isAdmin, role }, mcpUrl: deps.mcpUrl?.() ?? null };
+  return { procedureId: p.id, baseN, current: current?.n ?? null, currentRunId: current?.runId ?? null, currentApproval, retired: baseN > 0 && current === null, owner, viewer: { canApprove: roles.isOwner || roles.isAdmin, canAssign: roles.isAdmin, role }, mcpUrl: deps.mcpUrl?.() ?? null, currentAccepted: current === null ? [] : acceptedViews(current.steps) };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -177,6 +213,20 @@ export interface ApprovePreview {
   readonly changes: readonly DiffView[];
   /** In path order: spine steps numbered 1…, each branch step right after the step it splits from, unnumbered, with its branch's count. */
   readonly steps: readonly PreviewStep[];
+  /** Owner-accepted comment activities this version will carry, each after its anchor step (ADR-0032). */
+  readonly accepted: readonly AcceptedView[];
+  /** Accepted activities added or removed from the current version; empty for v1. */
+  readonly acceptedChanges: readonly AcceptedChangeView[];
+}
+
+/**
+ * The run's owner-accepted comment activities (ADR-0032): only stored per-item decisions count, never
+ * the approve payload. No suggestions, or a fallback run, reads no decisions.
+ */
+async function acceptedOf(runId: string, stepKeys: readonly string[], deps: ProcedureDeps): Promise<AcceptedActivity[]> {
+  const stored = await readRunSuggestions(runId, deps.client);
+  if (stored === null || stored.outcome.startsWith('fallback:') || stored.suggestions.length === 0) return [];
+  return acceptedActivities(stored.suggestions, await latestSuggestionDecisions(runId, deps.client), new Set(stepKeys));
 }
 
 async function versionFrom(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps) {
@@ -184,7 +234,8 @@ async function versionFrom(req: ResolverRequest, ctx: ContextIds, deps: Procedur
   if (found === null || found.draft === null) return null;
   const edits = parseEdits(field(req.payload, 'edits'), found.draft.steps.map((s) => s.key));
   if (!edits.ok) return { found, error: edits.error };
-  const built = buildVersionSteps(found.draft, edits.edits, found.observed);
+  const accepted = await acceptedOf(found.run.id, found.draft.steps.map((s) => s.key), deps);
+  const built = buildVersionSteps(found.draft, edits.edits, found.observed, accepted);
   return built.ok ? { found, steps: built.steps } : { found, error: built.error };
 }
 
@@ -208,6 +259,8 @@ export async function previewApproval(req: ResolverRequest, ctx: ContextIds, dep
     wording: { llm: s.steps.filter((x) => x.label.source === 'llm').length, owner: s.steps.filter((x) => x.label.source === 'owner').length, jira: s.steps.filter((x) => x.label.source === 'deterministic').length },
     changes: current === null ? [] : diff(current.steps, s).map((r) => diffView(r, names)),
     steps: pathSteps(s, names.status),
+    accepted: acceptedViews(s),
+    acceptedChanges: current === null ? [] : acceptedChangeViews(current.steps, s, names.status),
   };
 }
 
@@ -388,7 +441,7 @@ export interface VersionsView {
   readonly versions: readonly { readonly n: number; readonly approvedAt: number; readonly fromCases: number; readonly approver: ActorDisplay; readonly current: boolean; readonly twg: TwgView | null }[];
   /** The viewer may press Retry (the owner or a project admin). */
   readonly canRetry: boolean;
-  readonly diff: { readonly from: number; readonly to: number; readonly rows: readonly DiffView[] } | null;
+  readonly diff: { readonly from: number; readonly to: number; readonly rows: readonly DiffView[]; readonly accepted: readonly AcceptedChangeView[] } | null;
 }
 
 function pick(list: readonly VersionRow[], n: unknown): VersionRow | undefined {
@@ -407,7 +460,7 @@ export async function versions(req: ResolverRequest, ctx: ContextIds, deps: Proc
   const from = pick(list, field(req.payload, 'from')) ?? list.find((v) => to !== undefined && v.n < to.n);
   if (to === undefined || from === undefined) return { versions: rows, canRetry, diff: null };
   const names = await nameMaps([from.steps, to.steps], p, deps);
-  return { versions: rows, canRetry, diff: { from: from.n, to: to.n, rows: diff(from.steps, to.steps).map((r) => diffView(r, names)) } };
+  return { versions: rows, canRetry, diff: { from: from.n, to: to.n, rows: diff(from.steps, to.steps).map((r) => diffView(r, names)), accepted: acceptedChangeViews(from.steps, to.steps, names.status) } };
 }
 
 // ---------------------------------------------------------------------------------------------------
