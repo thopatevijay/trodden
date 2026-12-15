@@ -228,9 +228,14 @@ LIVE-OWED (P-17).
 - No connection: the recorded G8 response gives `not_connected` without throwing. With no stored ID, no call is made.
 - Upsert: the recorded G1 response gives `done`. v2 reuses `externalId` = procedure ID with a higher `updateSequenceNumber` (M0-06 G2: that replaces the object).
 
-### Live results (LIVE-OWED; fill in on the dev site)
+### Live results (dev site)
 
-- [ ] Before connecting: approve v1 on the sample project; history shows "Not connected" and "Not connected: how to connect". Time:
+- [x] Before connecting: history shows "Not connected" and "Not connected: how to connect". **PASS, 2026-12-15 07:18 UTC**, dev build 12.0.0 (the major version with the object scopes and `graph:connector`; `forge install --upgrade` needed no browser consent).
+  - The existing TROD v1 ("Refund over policy limit", approved 2026-12-14) was shown, not a new approval. It had been approved before the build, so it stayed "Publishing" (pending) until the first hourly sweep after the upgrade.
+  - Log: `reconcile sweep=teamwork-graph outcome=done enqueued=3`, then `twg_publish outcome=not_connected jiraCalls=4` for TROD's procedure (`ffa6956c-…`).
+  - Its metered Jira reads as the app: `issuesecuritylevelscheme` 404 (no scheme; read as "none"), `permissionscheme` 200, `project` 200, `user/permission/search` 200 with 39 user objects (79 derived points).
+  - History then showed the "Not connected" chip on the v1 row and in the detail, the "Not connected: how to connect" disclosure (3 steps), and "Retry publishing". Screenshot: `docs/screenshots/m3-06-history-not-connected.jpg`.
+  - The other 2 procedures in the sweep wrote `failed` / `jira_not_found`: `GET /project/{id}` returns 404 as the app (BL-01).
 - [ ] After the owner connects (P-17): Retry (or the sweep) sets "Published". Search text in Rovo search:  · time to found:  · principals used (count, types):
 - [ ] A second user without BROWSE (P-18) doesn't find it, or: no second user available
 - [ ] Approve v2: the same `externalId` now holds v2's content (Rovo search result shows "(v2)")

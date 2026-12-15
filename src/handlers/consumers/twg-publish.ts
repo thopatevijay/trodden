@@ -158,7 +158,7 @@ export async function publishVersion(versionId: string, deps: TwgPublishDeps): P
     if (before?.status.kind === 'failed') outcome = 'failed';
     else await deps.enqueue({ versionId }, Math.min(MAX_DELAY_SEC, s.retryAfterSec ?? 30));
   }
-  log({ event: 'twg_publish', runId, versionId, procedureId: s.procedureId ?? null, n: s.n ?? null, outcome, status: s.status === undefined ? undefined : statusLabel(s.status), code: s.code, jiraCalls: jira.calls(), ms: now() - started });
+  log({ event: 'twg_publish', runId, versionId, procedureId: s.procedureId ?? null, versionN: s.n, outcome, status: s.status === undefined ? undefined : statusLabel(s.status), code: s.code, jiraCalls: jira.calls(), ms: now() - started });
   return outcome;
 }
 
