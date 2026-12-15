@@ -101,7 +101,7 @@ forge deploy -e development --non-interactive
 forge install --upgrade --site "$FORGE_DEV_SITE" --product jira -e development --non-interactive
 node scripts/load/seed-load-project.mjs --count 500
 # (run discoveries and flows through the UI / action, then:)
-forge logs -e development --since 1h > "$TMPDIR/m3-11-logs.txt"
+forge logs -e development --since 1h -n 2000 > "$TMPDIR/m3-11-logs.txt"   # -n: the CLI default is 20 lines (BL-01 7688644898)
 node scripts/load/points-report.mjs "$TMPDIR/m3-11-logs.txt" --out docs/evidence/points-load-test.json
 node scripts/load/points-report.mjs --check docs/evidence/points-load-test.json docs/adr/0020-scaling-in-points.md
 grep -n 'Measured' docs/adr/0020-scaling-in-points.md

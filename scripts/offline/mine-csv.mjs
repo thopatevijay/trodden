@@ -3,29 +3,10 @@
 //
 // Usage: node scripts/offline/mine-csv.mjs offline/out/events.csv > offline/out/ours.json
 //
-// src/domain is TypeScript with extensionless imports and one parameter property, which Node 24's
-// default type-stripping cannot load. The hooks below resolve `./x` to `./x.ts` (or `./x/index.ts`)
-// and compile .ts with Node's built-in `stripTypeScriptTypes` in transform mode: no flags, no deps.
-import { existsSync, readFileSync } from 'node:fs';
-import module from 'node:module';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-
-module.registerHooks({
-  resolve(specifier, context, next) {
-    if (specifier.startsWith('.') && context.parentURL?.endsWith('.ts') && !/\.[cm]?[jt]s$/.test(specifier)) {
-      for (const suffix of ['.ts', '/index.ts']) {
-        const url = new URL(specifier + suffix, context.parentURL);
-        if (existsSync(fileURLToPath(url))) return { url: url.href, format: 'module', shortCircuit: true };
-      }
-    }
-    return next(specifier, context);
-  },
-  load(url, context, next) {
-    if (!url.endsWith('.ts')) return next(url, context);
-    const source = readFileSync(fileURLToPath(url), 'utf8');
-    return { format: 'module', source: module.stripTypeScriptTypes(source, { mode: 'transform', sourceUrl: url }), shortCircuit: true };
-  },
-});
+// src/domain is TypeScript; scripts/lib/register-ts.mjs lets Node load it (no flags, no deps).
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import '../lib/register-ts.mjs';
 
 const root = new URL('../../', import.meta.url);
 const domain = await import(new URL('src/domain/index.ts', root).href);

@@ -1,0 +1,142 @@
+# Points and load test (M3-11)
+
+**Status: measured on the dev site, 2026-12-14/15, app 11.61.0.** The numbers are in "Numbers" below and in
+`docs/evidence/points-load-test.json`. ADR-0020's "Measured (M3-11)" section and architecture §11 quote them.
+Points are derived, not observed (see Method).
+
+## What is measured
+
+The binding shared limit is Jira's points budget: **65,000 points per hour per app, across all
+tenants** (ADR-0020). This test measures the real flows end to end on the one dev site:
+
+| Flow | Run on the dev site | Log key |
+|---|---|---|
+| Discovery, 50 sample cases | discovery on the sample work type (M2-04) | `discovery50` |
+| Discovery, 500 load cases, suggestions off / on | discovery on the `TRODLOAD` work type, twice | `discovery500Off`, `discovery500On` |
+| One conformance check (M3-03) | resolve one approved-procedure issue | `conformance` |
+| Reconciler pass, 0 and 20 missing checks | the hourly trigger, before and after 20 issues resolve with checks withheld | `reconciler0`, `reconciler20` |
+| One agent read, with its permission call | `get-approved-procedure` (Rovo action or MCP tool) on a work type | `agentRead` |
+
+Timings: discovery wall time (run created to drafted) for 50 and 500 cases against the 5 min SLO, and
+resolve to verdict against the 2 min SLO (architecture §1).
+
+## Method
+
+**Instrumentation** (`src/adapters/jira/points.ts`). Every outbound Jira call of these flows goes
+through a metered transport that writes one allow-listed log line (`src/adapters/log`):
+
+```json
+{"ts":"…","level":"info","event":"jira_call","runId":"<discovery runId | chk-… | rec-… | agt-…>",
+ "flow":"discovery|conformance|reconciler|agent","endpoint":"search|changelog_bulk|issue|permissions_check|…",
+ "httpStatus":200,"objects":342,"users":0,"authors":342,"points":343,"pointsAuthors":1027,
+ "pointsSource":"derived","pointsHeader":false,"burstRemaining":199,"burstQuota":100,"ms":172}
+```
+
+- **Points are derived, not observed.** M0-03 found no header reporting points on 983 responses, so
+  `points` applies the documented formula (1 per call + 1 per returned object + 2 per user object) to
+  the objects actually returned. `pointsAuthors` also counts every embedded user object (history and
+  comment authors) at 2 points: the conservative reading, and the headline.
+- `pointsHeader` turns `true` if Jira ever sends `Beta-RateLimit-Policy`, `Beta-RateLimit` or
+  `RateLimit-Reason`; the report then marks `pointsSource: "header-seen"` for a follow-up.
+- The line carries no issue text, no path query, no account ID and no names. Unit test:
+  `src/adapters/jira/points.test.ts` replays the M0-03 recordings and checks that no recorded string reaches the line.
+- Retries count: `jiraClient` wraps the metered transport, so a 5xx retry is its own line.
+- Discovery's `label` line carries `wallMs` (run created to drafted); the conformance line carries
+  `lagMs` (issue resolved to verdict written) and its `runId`; the reconciler's line carries its `runId`.
+
+**Load project** (`scripts/load/seed-load-project.mjs`, logic in `scripts/load/lib/seed.ts`).
+- It creates `TRODLOAD` (or the next free `TRODLOAD2…9`) with the sample's work type, screens and workflow scheme.
+- It seeds 500 resolved cases: case *i* is M2-04 ground-truth case *i* mod 50. 10% of cases get one
+  seeded noise edit (skip a middle step, swap two adjacent steps, or one more rework loop). With seed 20261214: 447 clean,
+  23 skip, 13 reorder, 17 rework; 1,778 transitions.
+- Resumable: each issue is created with its label and its `trodden.load` property in one call. A rerun
+  skips complete cases, finishes an interrupted case from its changelog, and creates only the missing ones.
+- `--remove` deletes only projects named `Trodden load test (KEY)` that carry `trodden.load` and not the
+  sample's `trodden.sample`. The sample project itself is never modified: the load project only
+  *uses* the sample's workflow scheme and screen scheme.
+- It runs only against `FORGE_DEV_SITE` (an `*.atlassian.net` host; no flag can point it elsewhere).
+  It reads `FORGE_EMAIL` and `FORGE_API_TOKEN` from the environment and never prints them: every line
+  goes through a redactor, and errors carry the method, path and status only. Canary tests are in
+  `scripts/load/lib/seed.test.ts` and in the ticket's validation gate.
+- The seeder calls Jira as the owner over basic auth, not as the app, so seeding spends none of the app's points.
+
+**Report** (`scripts/load/points-report.mjs`, logic in `scripts/load/lib/report.ts`). It reads
+`forge logs` output and totals points per run by `runId`. It assigns runs to flows by shape: discovery by its
+`collect` case count and whether it fetched comments, the reconciler by `enqueued`, and the agent read
+by its permission call. `--label <flow>=<runId>` overrides a pick. It writes the JSON only when every
+flow and both discovery timings are present, and prints the ADR tables. `--check` recomputes the
+arithmetic from the JSON's flows and assumptions and requires every table line, verbatim, in the
+ADR's dated "Measured" section.
+
+## Arithmetic (definitions)
+
+Per site per day, at the architecture §1 load, in both readings:
+
+| Term | Formula | Assumption |
+|---|---|---|
+| Discovery | procedures × re-discoveries per month ÷ 30 × points(discovery, 500 cases; suggestions on if measured) | 20 procedures, monthly |
+| Conformance | checks per day × points(one check) | 240 checks per day (M0-03's "medium", 10 per hour); `--checks-per-day` to change |
+| Reconciler | 24 passes × procedures × points(0-missing pass) ÷ procedures in the measured pass | hourly |
+| Agent reads | reads per day × points(one read) | 1,000 per day |
+| Sites, even spread | ⌊65,000 ÷ (per site per day ÷ 24)⌋ | |
+| Sites, peak hour | ⌊65,000 ÷ (per site per day ÷ 24 × 5)⌋ | a 5× peak hour |
+| Per-tenant tier needed at | the peak-hour figure | confirms or corrects "about 500" |
+
+## Numbers (live run, 2026-12-14/15, app 11.61.0)
+
+The tables are `points-report.mjs` output on the combined logs. The JSON is `docs/evidence/points-load-test.json`, and ADR-0020 has the same tables (`--check` verifies them).
+
+| Flow | Jira calls | Objects | Points, lean | Points, with authors |
+|---|---|---|---|---|
+| Discovery, 50 sample cases | 55 | 661 | 716 | 1,266 |
+| Discovery, 500 load cases, suggestions off | 9 | 2,625 | 2,634 | 6,190 |
+| Discovery, 500 load cases, suggestions on | 59 | 2,625 | 2,684 | 6,240 |
+| One conformance check | 3 | 5 | 8 | 14 |
+| Reconciler pass, 0 missing checks | 7 | 550 | 557 | 557 |
+| Reconciler pass, after 20 more items resolved | 7 | 550 | 557 | 557 |
+| One agent read (with the permission call) | 5 | 350 | 355 | 357 |
+
+| Per site per day | lean | with authors |
+|---|---|---|
+| Discovery (re-discovery of each procedure monthly) | 1,789 | 4,160 |
+| Conformance checks | 1,920 | 3,360 |
+| Reconciler passes | 89,120 | 89,120 |
+| Agent reads | 355,000 | 357,000 |
+| **Total points per site per day** | 447,829 | 453,640 |
+| Sites inside 65,000 points per hour, even spread | 3 | 3 |
+| Sites inside 65,000 points per hour, 5× peak hour | 0 | 0 |
+| Active sites at which the per-tenant tier is needed | 0 | 0 |
+
+| Timing | Measured | SLO |
+|---|---|---|
+| Discovery wall time, 50 cases | 7.1 s | n/a |
+| Discovery wall time, 500 cases | 9.2 s | ≤ 300 s |
+| Resolve to verdict | 3.7 s | ≤ 120 s |
+
+**Runs used** (runIds in the JSON, passed with `--label`):
+
+| Flow | runId | What ran |
+|---|---|---|
+| discovery50 | `4d58ec4f-55f4-4a81-915e-08a6f57603f0` | "Find the procedure again" on TROD (sample, 50 resolved cases; suggestions on: 50 comment fetches, 14 comments) |
+| discovery500Off | `1da0f1ba-cb08-415c-99ae-a65f03918450` | first discovery on TRODLOAD (500 cases), suggestions off |
+| discovery500On | `4d957e0e-77ad-4788-8d26-bb51dbf57adb` | TRODLOAD again with "Suggest from comments" on (50 comment fetches; the load cases have no comments) |
+| conformance | `chk-ede5250a-9a20-4748-acdf-3bd08588c584` | TRODLOAD-501 created and resolved (Received → Check → Issue refund → Done) after TRODLOAD v1 was approved; verdict conforming |
+| reconciler0 | `rec-0a6ab72c-5fe0-465b-8e5a-7bb57a948582` | the 17:56 UTC pass, the first after TRODLOAD v1 was approved, with nothing resolved since approval (3 procedures) |
+| reconciler20 | `rec-9a806592-990c-4bf7-847c-e9651269a10a` | the 04:56 UTC pass (2026-12-15) after TRODLOAD-501…521 were resolved since approval |
+| agentRead | `agt-e034601b-b7b3-4683-9597-477210dc830e` | `get-approved-procedure` through the MCP tool on TROD and its work type (with the permission call) |
+
+**Deviations from the plan, stated plainly:**
+- **Reconciler pass with 20 missing checks:** the 20 issues were resolved since approval, but the resolve trigger checked each one within seconds, so the pass enqueued 0. The Jira points of a pass don't depend on that split: the search returns every issue resolved since approval, and the checked/missing filter runs in SQL. So the pass is the right measure of its Jira cost. It was picked with `--label`. It read the same 550 objects as the 0-missing pass: TRODLOAD's search is capped at the 500 newest resolved issues (`SWEEP_MAX_ISSUES`), so the 21 new resolutions displaced older ones.
+- **Discovery 500, suggestions off:** turning "Suggest from comments" on at 17:17 UTC ran the suggest step on the existing off run `1da0f1ba…`. Its comment fetches after 17:10 UTC were dropped from the report input, so the off figure is the run as it ran before the setting changed.
+- **Combined input:** the per-flow `forge logs -n` captures were combined into one de-duplicated, time-ordered file.
+- **Durations:** sample and load timestamps are seed-time. The timings above are system timings (run created → drafted; resolved → verdict), not case durations.
+
+**Levers found** (BL-01): the agent read's full field list (7707285373), the reconciler's since-approval re-read (7723258325), and the newly advertised points policy header, not yet captured (7723258913).
+
+## Limitations
+
+- Derived points: if Jira counts objects differently (nested fields, per-page minimums), the real cost differs; the two readings bracket it.
+- One dev site: cross-tenant figures are arithmetic from per-site measurements, labelled as such.
+- Load data is seeded through the API in minutes, so the 500 cases' timestamps are seed-time (no durations are read from them).
+- Suggestions on vs off differ only once M3-08's comment sampling has landed; until then the report notes that no discovery fetched comments.
+- Unused schemes the project template creates for `TRODLOAD` stay after `--remove` (Jira keeps unused schemes). They hold no data.

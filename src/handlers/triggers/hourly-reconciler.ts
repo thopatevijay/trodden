@@ -1,5 +1,6 @@
 import { jiraClient, RateLimited } from '../../adapters/jira/client';
 import { forgeTransport, type JiraTransport } from '../../adapters/jira/http';
+import { correlationId, emitVia, metered } from '../../adapters/jira/points';
 import { PIPELINE_MAX_ISSUES, searchResolvedSince } from '../../adapters/jira/search';
 import { checkedResolutions } from '../../adapters/sql/checks';
 import type { ClientOptions } from '../../adapters/sql/client';
@@ -79,12 +80,15 @@ export const SWEEPS: Sweep[] = [conformanceSweep];
 export async function runReconciler(deps: ReconcilerDeps, sweeps: readonly Sweep[] = SWEEPS): Promise<void> {
   const { now = Date.now, budgetMs = RECONCILE_BUDGET_MS, log = jsonLog } = deps;
   const started = now();
+  // One correlation ID per pass: every Jira call of every sweep is metered under it (M3-11).
+  const runId = correlationId('rec');
+  const passDeps: ReconcilerDeps = { ...deps, jira: metered(deps.jira, { flow: 'reconciler', runId, emit: emitVia(log), now }) };
   for (const sweep of sweeps) {
     try {
-      const counts = await sweep.run(deps, started + budgetMs);
-      log({ event: 'reconcile', sweep: sweep.name, outcome: 'done', ...counts, ms: now() - started });
+      const counts = await sweep.run(passDeps, started + budgetMs);
+      log({ event: 'reconcile', runId, sweep: sweep.name, outcome: 'done', ...counts, ms: now() - started });
     } catch {
-      log({ event: 'reconcile', sweep: sweep.name, outcome: 'failed', ms: now() - started });
+      log({ event: 'reconcile', runId, sweep: sweep.name, outcome: 'failed', ms: now() - started });
     }
   }
 }

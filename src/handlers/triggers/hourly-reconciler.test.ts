@@ -61,10 +61,15 @@ describe('hourly reconciler: conformance sweep on the recorded TRODJR search', (
   });
 
   it('a second hour after every check is written enqueues nothing', async () => {
-    const { deps, pushed, check } = await setup();
+    const { deps, pushed, check, logs } = await setup();
     for (const i of RECORDED) await check(i.id, Date.parse(i.fields.resolutiondate));
     await runReconciler(deps);
     expect(pushed).toEqual([]);
+    // M3-11: the pass's Jira calls are metered under the pass's correlation ID, the same as its reconcile line.
+    const done = logs.find((l) => l.event === 'reconcile');
+    const calls = logs.filter((l) => l.event === 'jira_call');
+    expect(done?.runId).toMatch(/^rec-/);
+    expect(calls.map((l) => [l.flow, l.endpoint, l.runId, l.objects])).toEqual([['reconciler', 'search', done?.runId, RECORDED.length]]);
   });
 
   it('issues resolved before approved_at are never enqueued, even inside the JQL margin', async () => {

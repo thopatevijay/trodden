@@ -30,7 +30,8 @@ export interface PermissionOptions {
   readonly log?: (line: string) => void;
 }
 
-const asUserTransport: PermissionTransport = (body) =>
+/** The real transport, as the calling user; exported so the agent read can meter it (M3-11). */
+export const asUserPermissionTransport: PermissionTransport = (body) =>
   api.asUser().requestJira(route`/rest/api/3/permissions/check`, {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
@@ -66,7 +67,7 @@ function parse(json: unknown): Granted {
 
 /** One call; throws `CheckFailed` with a code on any failure. */
 async function check(body: PermissionCheckBody, options: PermissionOptions): Promise<Granted> {
-  const transport = options.transport ?? asUserTransport;
+  const transport = options.transport ?? asUserPermissionTransport;
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new CheckFailed('TIMEOUT')), options.timeoutMs ?? DEFAULT_PERMISSION_TIMEOUT_MS);

@@ -79,7 +79,18 @@ describe('conformance-check consumer, replaying the recorded TRODJR changelog bu
     expect(after).toEqual([[procedureId, 1]]);
     expect(jira.calls.map((c) => `${c.method} ${c.path.split('?')[0]}`)).toEqual(['GET /rest/api/3/issue/66483', 'POST /rest/api/3/changelog/bulkfetch']);
     expect(jira.calls[1]?.body).toEqual({ issueIdsOrKeys: [ISSUE], fieldIds: ['status'] });
-    expect(logs).toEqual([{ event: 'conformance', issueId: ISSUE, procedureId, outcome: 'checked', versionN: 1, verdict: expected.verdict, deviations: expected.deviations.length, unknown: 0, jiraCalls: 2, ms: 0 }]);
+    const checks = logs.filter((l) => l.event === 'conformance');
+    const { runId, lagMs, ...line } = checks[0] ?? {};
+    expect(checks).toHaveLength(1);
+    expect(runId).toMatch(/^chk-/);
+    expect(typeof lagMs).toBe('number');
+    expect(line).toEqual({ event: 'conformance', issueId: ISSUE, procedureId, outcome: 'checked', versionN: 1, verdict: expected.verdict, deviations: expected.deviations.length, unknown: 0, jiraCalls: 2, ms: 0 });
+    // M3-11: one jira_call points line per Jira call, under the check's correlation ID.
+    const calls = logs.filter((l) => l.event === 'jira_call');
+    expect(calls.map((l) => [l.flow, l.endpoint, l.runId])).toEqual([
+      ['conformance', 'issue', runId],
+      ['conformance', 'changelog_bulk', runId],
+    ]);
   });
 
   it('a duplicate delivery writes no second check and does not call afterCheck again', async () => {
@@ -112,7 +123,7 @@ describe('conformance-check consumer, replaying the recorded TRODJR changelog bu
     expect(await checkIssue(ISSUE, deps)).toBe('requeued');
     expect(pushed).toEqual([{ event: { issueId: ISSUE }, delay: 43 }]);
     expect(Object.keys(pushed[0]?.event ?? {})).toEqual(['issueId']);
-    expect(logs[0]).toMatchObject({ event: 'conformance', issueId: ISSUE, outcome: 'rate_limited', delaySec: 43 });
+    expect(logs.filter((l) => l.event === 'conformance')[0]).toMatchObject({ event: 'conformance', issueId: ISSUE, outcome: 'rate_limited', delaySec: 43 });
     expect(sql.all('SELECT id FROM conformance_check')).toEqual([]);
   });
 

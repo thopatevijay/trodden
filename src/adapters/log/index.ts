@@ -79,6 +79,22 @@ const ALLOWED = {
   done: flag,
   existing: flag,
   applied: tokens,
+  // Jira points (M3-11, ADR-0020): one `jira_call` line per outbound call; counts and enums only.
+  flow: token,
+  endpoint: token,
+  httpStatus: count,
+  objects: count,
+  users: count,
+  authors: count,
+  points: count,
+  pointsAuthors: count,
+  pointsSource: token,
+  pointsHeader: flag,
+  burstRemaining: count,
+  burstQuota: count,
+  // Latency SLOs (M3-11): discovery wall time (run created → drafted) and resolve → verdict.
+  wallMs: count,
+  lagMs: count,
 } as const satisfies Record<string, (v: unknown) => boolean>;
 
 export type LogField = keyof typeof ALLOWED;

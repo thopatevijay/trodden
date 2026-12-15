@@ -2,6 +2,7 @@ import { Queue } from '@forge/events';
 import { fetchCaseComments } from '../../../adapters/jira/comments';
 import { jiraClient, RateLimited } from '../../../adapters/jira/client';
 import { forgeTransport, type JiraTransport } from '../../../adapters/jira/http';
+import { emitVia, metered } from '../../../adapters/jira/points';
 import { statusNames } from '../../../adapters/jira/issueTypes';
 import { getSuggestFromComments } from '../../../adapters/kvs/store';
 import { forgeHarnessDeps, type HarnessDeps } from '../../../adapters/llm/harness';
@@ -89,7 +90,8 @@ export async function suggestRun(runId: string, deps: SuggestDeps): Promise<Sugg
   if (result?.kind !== 'draft') return 'noop';
   const started = now();
   const attempt = await store.startStep(runId, 'suggest', started);
-  const jira = jiraClient(deps.jira, { random });
+  // M3-11: comment fetches are metered under the discovery runId (suggestions on vs off).
+  const jira = jiraClient(metered(deps.jira, { flow: 'discovery', runId, emit: emitVia(log), now }), { random });
   const sampled = sampleCases(runCases(result));
   const finish = async (outcome: string, r: Omit<RunSuggestions, 'at'> | null): Promise<void> => {
     if (r !== null) await deps.writeSuggestions(runId, r, now());
