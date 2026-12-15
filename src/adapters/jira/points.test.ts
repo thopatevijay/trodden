@@ -33,6 +33,7 @@ describe('endpointClass', () => {
     expect(endpointClass('/rest/api/3/permissions/check')).toBe('permissions_check');
     expect(endpointClass('/rest/api/3/project/10214/statuses')).toBe('project_statuses');
     expect(endpointClass('/rest/api/3/user/assignable/search?project=X')).toBe('user_search');
+    expect(endpointClass('/rest/api/3/user/permission/search?permissions=BROWSE_PROJECTS&projectKey=TROD')).toBe('user_search');
     expect(endpointClass('/rest/api/3/something/else')).toBe('other');
   });
 });

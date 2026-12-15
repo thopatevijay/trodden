@@ -5,6 +5,7 @@ import { deleteDocument, forgeGraph, upsertDocument, type GraphApi, type GraphOu
 import { browseScheme, browseUsers, projectInfo, siteBaseUrl, type ProjectInfo } from '../../adapters/jira/browse';
 import { jiraClient, RateLimited } from '../../adapters/jira/client';
 import { forgeTransport, JiraError, type JiraTransport } from '../../adapters/jira/http';
+import { correlationId, emitVia, metered } from '../../adapters/jira/points';
 import { asAppUsersTransport, lookupNames } from '../../adapters/jira/users';
 import { forgeKvs, getProcedureSettings, type KeyValueStore } from '../../adapters/kvs/store';
 import type { ClientOptions } from '../../adapters/sql/client';
@@ -146,7 +147,9 @@ async function step(versionId: string, jira: JiraTransport, deps: TwgPublishDeps
 export async function publishVersion(versionId: string, deps: TwgPublishDeps): Promise<PublishOutcome> {
   const { client = {}, now = Date.now, log = jsonLog } = deps;
   const started = now();
-  const jira = jiraClient(deps.jira);
+  // Every Jira read is metered under one correlation ID per message (M3-11, ADR-0020).
+  const runId = correlationId('pub');
+  const jira = jiraClient(metered(deps.jira, { flow: 'publication', runId, emit: emitVia(log), now }));
   const before = await twgVersion(versionId, client);
   const s = await step(versionId, jira, deps);
   if (s.status !== undefined) await setTwgStatus(versionId, s.status, client);
@@ -155,7 +158,7 @@ export async function publishVersion(versionId: string, deps: TwgPublishDeps): P
     if (before?.status.kind === 'failed') outcome = 'failed';
     else await deps.enqueue({ versionId }, Math.min(MAX_DELAY_SEC, s.retryAfterSec ?? 30));
   }
-  log({ event: 'twg_publish', versionId, procedureId: s.procedureId ?? null, n: s.n ?? null, outcome, status: s.status === undefined ? undefined : statusLabel(s.status), code: s.code, jiraCalls: jira.calls(), ms: now() - started });
+  log({ event: 'twg_publish', runId, versionId, procedureId: s.procedureId ?? null, n: s.n ?? null, outcome, status: s.status === undefined ? undefined : statusLabel(s.status), code: s.code, jiraCalls: jira.calls(), ms: now() - started });
   return outcome;
 }
 
