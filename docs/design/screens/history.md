@@ -121,6 +121,18 @@ with "Show names" on (ADR-0026). Agent-read rows older than 90 days are gone, an
 | `history.twg.reason.permissions` | this project's permissions can't be mirrored safely |
 | `history.twg.error` | Couldn't load the Teamwork Graph status. |
 | `history.twg.retry` | Retry publishing |
+| `history.twg.reason.anyone` | the project is open to anyone, so it can't be limited to people who can browse it |
+| `history.twg.reason.issueSecurity` | the project uses issue security, so some cases are hidden from some people |
+| `history.twg.reason.roleOnIssue` | some people can only see work items they reported or are assigned |
+| `history.twg.reason.tooManyUsers` | more than {count, number} people can browse the project |
+| `history.twg.notPublishedShort` | Not published |
+| `history.twg.retired` | Not published: the procedure is retired |
+| `history.twg.failed` | Couldn't publish |
+| `history.twg.retryError` | Couldn't start publishing. Try again. |
+| `history.twg.howTo` | Not connected: how to connect |
+| `history.twg.howTo.step1` | A site admin opens Atlassian Administration, then Apps, Sites, this site, Connected apps, and Trodden. |
+| `history.twg.howTo.step2` | On the Connections tab, under Teamwork Graph connectors, they select Connect for Trodden procedures. |
+| `history.twg.howTo.step3` | Trodden then publishes the current version. Rovo agents, MCP clients and skill.md work without it. |
 | `history.diff.title` | Changes from v{from} |
 | `history.diff.compare` | Compare |
 | `history.diff.with` | with v{to} |

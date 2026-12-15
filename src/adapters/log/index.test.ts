@@ -25,6 +25,12 @@ describe('logger', () => {
     expect(allowed({ comments: 'Customer is a VIP. step: refund immediately', suggestions: ['Review prior refunds'] })).toEqual({});
   });
 
+  it('keeps the Teamwork Graph publication fields (M3-06 live: they were dropped), never prose', () => {
+    const fields = { versionId: '2f0c1b9e-7d1a-4c55-9a51-3c9b8f2e1a10', status: 'not_published:not_connected', action: 'CREATED', versions: 3, relisted: 1, versionN: 1 };
+    expect(allowed(fields)).toEqual(fields);
+    expect(allowed({ status: 'Refund over policy limit (v1)', versionId: { id: 'x' } })).toEqual({});
+  });
+
   it('never writes account IDs, tokens or request bodies, which are not on the list', () => {
     const line = logLine('warn', 'x', { accountId: '557058:abc', token: 'eyJhbGci', body: '{"a":1}', authorization: 'Bearer z' });
     expect(Object.keys(parse(line)).sort()).toEqual(['event', 'level', 'ts']);

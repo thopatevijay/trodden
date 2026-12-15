@@ -16,6 +16,7 @@ export interface ScreenCase {
 const approve = () => [t('draft.approve', { version: 1 })];
 const evidence = () => [new RegExp(escape(t('evidence.badgeAria', { n: 50, total: 50 })))];
 const history = () => [t('history.open')];
+const twgRetry = () => [t('history.open'), t('history.twg.retry')];
 const reconfirm = () => [t('drift.action.reconfirm', { version: 1 })];
 function escape(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -62,6 +63,16 @@ export const SCREENS: readonly ScreenCase[] = [
   { screen: 'history', state: 'empty', search: '?state=draft-history-empty', press: history },
   { screen: 'history', state: 'one version', search: '?state=draft-history-one', press: history },
   { screen: 'history', state: 'populated', search: '?state=draft-v2', press: history },
+  // Teamwork Graph status on history (M3-06): chip states, the "Not connected" help, Retry
+  { screen: 'history twg', state: 'published', search: '?state=draft-v2&twg=done', press: history },
+  { screen: 'history twg', state: 'publishing', search: '?state=draft-v2&twg=pending', press: history },
+  { screen: 'history twg', state: 'not connected + help + retry', search: '?state=draft-v2&twg=not_connected', press: history },
+  { screen: 'history twg', state: 'not connected read-only', search: '?state=draft-v2&twg=not_connected&twgview=readonly', press: history },
+  { screen: 'history twg', state: 'failed + retry', search: '?state=draft-v2&twg=failed', press: history },
+  { screen: 'history twg', state: 'retry error', search: '?state=draft-v2&twg=failed&twgview=retryerror', press: twgRetry },
+  { screen: 'history twg', state: 'retrying', search: '?state=draft-v2&twg=failed&twgview=retrying', press: twgRetry },
+  { screen: 'history twg', state: 'not published (permissions)', search: '?state=draft-v2&twg=anyone', press: history },
+  { screen: 'history twg', state: 'retired', search: '?state=draft-v2&twg=retired', press: history },
   // Suggested from comments (on the draft)
   { screen: 'suggestions', state: 'loading', search: '?state=draft-refund&sugg=loading' },
   { screen: 'suggestions', state: 'error', search: '?state=draft-refund&sugg=error' },

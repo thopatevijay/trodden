@@ -97,6 +97,12 @@ const ALLOWED = {
   // Latency SLOs (M3-11): discovery wall time (run created → drafted) and resolve → verdict.
   wallMs: count,
   lagMs: count,
+  // Teamwork Graph publication (M3-06): IDs, enum labels and counts only.
+  versionId: token,
+  status: token,
+  action: token,
+  versions: count,
+  relisted: count,
 } as const satisfies Record<string, (v: unknown) => boolean>;
 
 export type LogField = keyof typeof ALLOWED;

@@ -5,7 +5,7 @@ import { sampleResolvers } from './sample';
 import { killSwitchResolver, settingsResolvers } from './settings';
 import { start, status } from './discovery';
 import { forgeDraftDeps, getDraft, getEvidence, type DraftDeps } from './draft';
-import { approve, assignOwner, forgeProcedureDeps, forgeSkillMdDeps, getProcedure, previewApproval, retire, searchUsers, skillMd, versions, type ProcedureDeps, type SkillMdDeps } from './procedure';
+import { approve, assignOwner, forgeProcedureDeps, forgeSkillMdDeps, getProcedure, previewApproval, retire, retryPublication, searchUsers, skillMd, versions, type ProcedureDeps, type SkillMdDeps } from './procedure';
 import { forgeDeps, listWorkTypes, type PageDeps } from './projectPage';
 import { forgePanelDeps, getPanel, type PanelDeps } from './panel';
 import { clear as sopClear, decide as sopDecide, forgeSopDeps, get as sopGet, save as sopSave, status as sopStatus, type SopDeps } from './sop';
@@ -56,6 +56,8 @@ export const RESOLVERS: Readonly<Record<string, GuardedResolver<unknown>>> = ins
   'procedure.versions': guarded('browse', (req, ctx) => versions(req, ctx, liveProc())),
   'procedure.assignOwner': guarded('project_admin', (req, ctx) => assignOwner(req, ctx, liveProc())),
   'procedure.searchUsers': guarded('project_admin', (req, ctx) => searchUsers(req, ctx, liveProc())),
+  // Teamwork Graph (M3-06): publish the current version again; the owner or a project admin, checked inside.
+  'twg.retry': guarded('browse', (req, ctx) => retryPublication(req, ctx, liveProc())),
   // skill.md download (M2-11): the current version through M2-09's core as the user; audited as skill_md.
   'procedure.skillMd': guarded('browse', (req, ctx) => skillMd(req, ctx, liveSkill())),
   // Issue panel (M2-12): the context issue read as the user is the BROWSE check (ADR-0011 amendment),

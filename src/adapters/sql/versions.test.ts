@@ -6,6 +6,8 @@ import type { Draft } from '../../domain/draft';
 import type { ProcedureId, ProjectId } from '../../domain/ids';
 import { buildVersionSteps } from '../../domain/procedure/version';
 import { PANEL_SQL } from './panel';
+import { HEALTH_SQL } from './runs';
+import { TWG_SQL } from './twg';
 import { sqliteDb } from './sqlite.testkit';
 
 vi.mock('@forge/sql', () => ({ sql: {}, migrationRunner: {} }));
@@ -132,8 +134,13 @@ describe('current-version reads use the plain key join that getCurrent uses', ()
     ['SQL.procedures', SQL.procedures],
     ['SQL.proceduresInProject', SQL.proceduresInProject],
     ['PANEL_SQL.procedure', PANEL_SQL.procedure],
+    ['TWG_SQL.latest', TWG_SQL.latest],
   ])('%s joins no derived aggregate table', (_name, statement) => {
     expect(statement).not.toMatch(derivedAggregate);
     expect(statement).toMatch(/JOIN version v ON v\.procedure_id = p\.id\b/);
+  });
+
+  it('HEALTH_SQL.pendingPublications joins no derived aggregate table (M3-06)', () => {
+    expect(HEALTH_SQL.pendingPublications).not.toMatch(derivedAggregate);
   });
 });

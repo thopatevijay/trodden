@@ -1,0 +1,12 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`twgDocument: the shared render, inside the envelope (ADR-0012, ADR-0025) > has the same steps as skill.md for the same version (snapshot of the shared render) 1`] = `
+[
+  "1. Received (Support) · 50 of 50",
+  "2. Check (Support) · 50 of 50",
+  "3. If a condition recorded in Trodden holds: Finance approval (Finance approvals) · 9 of 9",
+  "4. If a condition recorded in Trodden holds: Legal check (Legal ops) · 7 of 7",
+  "5. Issue refund (Finance) · 50 of 50",
+  "6. Done (Finance) · 50 of 50",
+]
+`;

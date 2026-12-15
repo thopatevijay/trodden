@@ -21,6 +21,9 @@
  * drift-deciding, drift-decide-error, drift-conflict, drift-decided. Home badge: state=list with `drift=open|error`.
  * Suggested from comments (M3-08, on any draft state, e.g. draft-refund): `sugg=ready|readonly|off|offreadonly|pending|
  * unavailable|paused|empty|loading|error|saveFailed|saving|accepted`.
+ * Teamwork Graph on history (M3-06, with state=draft-v2 then History): `twg=done|pending|not_connected|failed|retired|
+ * anyone|issue_security|role_on_issue|unknown_holder|too_many_users`, plus `twgview=readonly` (no Retry) or
+ * `twgview=retryerror` (Retry fails) or `twgview=retrying` (Retry never answers).
  */
 import { StrictMode, type ReactElement } from 'react';
 import type { AdminApi, AdminHealth as Health, Api, HealthReady, ListWorkTypes, RunStatus } from './api';
@@ -28,7 +31,7 @@ import { DraftReview } from './pages/draft-review';
 import refund from './pages/draft-review/fixtures/draft-get-refund.json';
 import trodjr from './pages/draft-review/fixtures/draft-get-trodjr.json';
 import type { DraftGet, Evidence } from './pages/draft-review/types';
-import type { ApprovePreview, BadRequest, DiffView, ReviewEdits, VersionsView } from './pages/draft-review/procedureTypes';
+import type { ApprovePreview, BadRequest, DiffView, ReviewEdits, TwgReason, TwgView, VersionsView } from './pages/draft-review/procedureTypes';
 import { ProjectPage } from './pages/ProjectPage';
 import { IssuePanel } from './pages/issue-panel';
 import { DriftCard } from './screens/procedure/drift/DriftCard';
@@ -140,8 +143,17 @@ function evidence(n: number, N: number, page: number): Evidence {
   return { n, N, page, pages, total: n, items, hidden: unlisted > 0 ? 1 : 0, deleted: unlisted > 1 ? 1 : 0, counter };
 }
 
+/** The `twg` preview parameter as the current version's Teamwork Graph status (M3-06). */
+function twgPreview(params: URLSearchParams): TwgView | null {
+  const p = params.get('twg');
+  if (p === null) return null;
+  const reasons: readonly string[] = ['anyone', 'issue_security', 'role_on_issue', 'unknown_holder', 'too_many_users'];
+  if (reasons.includes(p)) return { status: 'unpublishable', reason: p as TwgReason };
+  return p === 'done' || p === 'pending' || p === 'not_connected' || p === 'failed' || p === 'retired' ? { status: p } : null;
+}
+
 /** Preview answers for the M2-08 procedure resolvers, chosen by `state`; the dialog is derived from the edits it is sent. */
-function procedureApi(state: string): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versions' | 'searchUsers' | 'assignOwner' | 'skillMd'> {
+function procedureApi(state: string, params: URLSearchParams): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versions' | 'searchUsers' | 'assignOwner' | 'skillMd' | 'twgRetry'> {
   const v2 = state === 'draft-v2' || state.startsWith('draft-history');
   const approved = state.startsWith('draft-approved');
   const role = state === 'draft-admin' || state.startsWith('draft-owner') ? 'admin' : state === 'draft-readonly' ? 'user' : 'owner';
@@ -190,9 +202,10 @@ function procedureApi(state: string): Pick<Api, 'procedure' | 'preview' | 'appro
   const at = Date.UTC(2026, 11, 12, 15, 4);
   const history: VersionsView = {
     versions: [
-      { n: 2, approvedAt: at, fromCases: 56, approver: { kind: 'role', role: 'owner' }, current: true },
-      { n: 1, approvedAt: at - 86_400_000, fromCases: 50, approver: { kind: 'role', role: 'admin' }, current: false },
+      { n: 2, approvedAt: at, fromCases: 56, approver: { kind: 'role', role: 'owner' }, current: true, twg: twgPreview(params) },
+      { n: 1, approvedAt: at - 86_400_000, fromCases: 50, approver: { kind: 'role', role: 'admin' }, current: false, twg: null },
     ],
+    canRetry: params.get('twgview') !== 'readonly',
     diff: {
       from: 1,
       to: 2,
@@ -222,6 +235,12 @@ function procedureApi(state: string): Pick<Api, 'procedure' | 'preview' | 'appro
       return Promise.resolve({ ok: true, users: found.map((n, i) => ({ accountId: `acc-${String(i + 10)}`, displayName: n })) });
     },
     assignOwner: () => (state === 'draft-owner-saveerror' ? Promise.reject(new Error('preview')) : Promise.resolve({ ok: true })),
+    twgRetry: () => {
+      const view = params.get('twgview');
+      if (view === 'retryerror') return Promise.reject(new Error('preview'));
+      if (view === 'retrying') return never();
+      return Promise.resolve({ ok: true, twg: { status: 'pending' } });
+    },
     skillMd: () => {
       if (state === 'draft-approved-skill-loading') return never();
       if (state === 'draft-approved-skill-error') return Promise.reject(new Error('preview'));
@@ -315,7 +334,7 @@ function draftApi(state: string, params: URLSearchParams): Api {
       return Promise.resolve(evidence(n, N, page));
     },
     openIssue: () => undefined,
-    ...procedureApi(state),
+    ...procedureApi(state, params),
     ...(sugg === undefined ? {} : { suggestions: sugg }),
     ...(sopParam === null ? {} : { sop: sopPreview(sopParam) }),
   };
@@ -333,7 +352,7 @@ function homeApi(state: string, params: URLSearchParams): Api {
   draft: () => Promise.resolve(REFUND),
   evidence: (_r, _t, page) => Promise.resolve(evidence(9, 9, page)),
   openIssue: () => undefined,
-  ...procedureApi(state),
+  ...procedureApi(state, params),
   };
 }
 

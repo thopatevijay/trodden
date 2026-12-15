@@ -1,0 +1,16 @@
+{
+  "recorded": "2026-12-15",
+  "source": "Live recording, 2026-12-15 ~09:59 UTC, dev site, sample project TROD (10258). Read-only GET from the site admin's browser session. The same calls made AS THE APP by twg-publish at 07:18 and 09:55 UTC returned the same statuses and counts: issuesecuritylevelscheme 404, permissionscheme 200, user/permission/search 200 with 39 users (metered jira_call lines; docs/evidence/teamwork-graph.md). Scrubbed: account IDs -> acc-NN, display names, emails, avatars and self links dropped, host -> example.atlassian.net. A 404 here means the project has no issue security scheme.",
+  "request": {
+    "method": "GET",
+    "path": "/rest/api/3/project/10258/issuesecuritylevelscheme"
+  },
+  "status": 404,
+  "headers": {},
+  "body": {
+    "errorMessages": [
+      "Security level for project 10258 does not exist."
+    ],
+    "errors": {}
+  }
+}
