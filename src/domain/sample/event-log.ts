@@ -1,6 +1,6 @@
 /**
  * The ground truth as the event log discovery would read back from Jira (M2-04 AC 2). Each case
- * becomes the change records the seed consumer writes: a creation record (status Received, team
+ * becomes the change records the seed consumer writes: a creation record (the received status, team
  * Support), then for every step a Team change *before* the status change (BL-01 7653265181), each in
  * its own changelog history. They go through the real `buildCase`, as the collect consumer's do.
  */

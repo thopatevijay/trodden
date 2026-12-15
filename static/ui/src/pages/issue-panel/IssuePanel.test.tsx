@@ -43,7 +43,7 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
     render(<IssuePanel api={api(() => Promise.resolve(APPROVED))} timeZone="UTC" />);
     const list = await screen.findByRole('list');
     const items = within(list).getAllByRole('listitem');
-    expect(items.map((li) => li.querySelector('.ip-step-name')?.textContent)).toEqual(['Receive the refund request', 'Check order and amount', 'Get finance approval', 'Run the legal check', 'Issue the refund', 'Close the request']);
+    expect(items.map((li) => li.querySelector('.ip-step-name')?.textContent)).toEqual(['Receive the refund request', 'CHK-AMT', 'Get finance approval', 'Run the legal check', 'Issue the refund', 'Close the request']);
     expect(items[0]?.textContent).toContain(en['issuePanel.step.done']);
     expect(items[1]?.getAttribute('aria-current')).toBe('step');
     expect(items[1]?.textContent).toContain(en['issuePanel.step.current']);
@@ -202,7 +202,7 @@ describe('accepted comment activities (ADR-0032)', () => {
     const view: PanelView = { ...APPROVED, steps: APPROVED.steps.map((st) => (st.statusId === '10402' ? { ...st, alsoDone: [{ label: "Review the account's prior refunds", cases: 5 }] } : st)) };
     const { container } = render(<IssuePanel api={api(() => Promise.resolve(view))} timeZone="UTC" />);
     expect(await screen.findByText("Also done (accepted from comments, 5 cases): Review the account's prior refunds")).toBeTruthy();
-    expect([...container.querySelectorAll('.ip-step-list > li')].map((li) => li.querySelector('.ip-step-name')?.textContent)).toEqual(['Receive the refund request', 'Check order and amount', 'Get finance approval', 'Run the legal check', 'Issue the refund', 'Close the request']);
+    expect([...container.querySelectorAll('.ip-step-list > li')].map((li) => li.querySelector('.ip-step-name')?.textContent)).toEqual(['Receive the refund request', 'CHK-AMT', 'Get finance approval', 'Run the legal check', 'Issue the refund', 'Close the request']);
     expect(screen.getByRole('heading', { level: 3, name: t('issuePanel.now', { current: 2, total: 6 }) })).toBeTruthy();
     await expectAccessible(container);
   });

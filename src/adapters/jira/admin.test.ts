@@ -45,14 +45,14 @@ describe('Jira admin adapter (replaying M0-02)', () => {
     expect(await ensureField(t, { name: 'Amount', kind: 'number', options: [] }, new Set(['customfield_10900']))).toEqual({ id: 'customfield_10840', options: {}, created: true });
   });
 
-  it('ensureStatuses reuses an existing global status by name and creates only the rest', async () => {
+  it('ensureStatuses reuses an existing global status by name (case-insensitive) and creates only the rest', async () => {
     const t = replay((r) => {
-      if (r.method === 'GET') return { status: 200, retryAfter: null, body: { values: r.path.includes('Done') ? [{ id: '10001', name: 'Done', statusCategory: 'DONE' }] : [] } };
-      return { status: 200, retryAfter: null, body: [{ id: '10500', name: 'Received', statusCategory: 'TODO' }] };
+      if (r.method === 'GET') return { status: 200, retryAfter: null, body: { values: r.path.includes('CLOSED') ? [{ id: '6', name: 'Closed', statusCategory: 'DONE' }] : [] } };
+      return { status: 200, retryAfter: null, body: [{ id: '10500', name: 'NEW', statusCategory: 'TODO' }] };
     });
-    const out = await ensureStatuses(t, [{ name: 'Received', category: 'TODO' }, { name: 'Done', category: 'DONE' }]);
-    expect(out).toEqual([{ id: '10500', category: 'TODO', created: true }, { id: '10001', category: 'DONE', created: false }]);
-    expect(t.calls.filter((c) => c.method === 'POST')[0]?.body).toMatchObject({ scope: { type: 'GLOBAL' }, statuses: [{ name: 'Received' }] });
+    const out = await ensureStatuses(t, [{ name: 'NEW', category: 'TODO' }, { name: 'CLOSED', category: 'DONE' }]);
+    expect(out).toEqual([{ id: '10500', category: 'TODO', created: true }, { id: '6', category: 'DONE', created: false }]);
+    expect(t.calls.filter((c) => c.method === 'POST')[0]?.body).toMatchObject({ scope: { type: 'GLOBAL' }, statuses: [{ name: 'NEW' }] });
   });
 
   it('errors carry a code and Retry-After, never the body', async () => {

@@ -194,7 +194,7 @@ modules:
       prompt: resource:agent-prompt;agent-instructions.md
       conversationStarters:
         - How should I handle this refund?
-        - What's the approved procedure for TROD-51?
+        - What's the approved procedure for this work item?
         - What do I do next on this item?
       actions:
         - get-approved-procedure

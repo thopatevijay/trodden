@@ -106,3 +106,15 @@ describe('project home: an approved procedure (BL-01, M2-GATE: it showed "Draft 
     expect(within(row).getByRole('button', { name: t('home.row.review') })).toBeTruthy();
   });
 });
+
+describe('project home: headings (owner decision 2026-12-15)', () => {
+  it('the h1 is "Procedures" and the first group heading differs from it', async () => {
+    render(<ProjectPage api={api([{ id: '10206', name: 'Refund over policy limit', run: { runId: 'run-1', state: 'drafted' }, current: { n: 1, runId: 'run-1' } }])} />);
+    await settle();
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Procedures');
+    const groups = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    expect(groups[0]).toBe('Work types in this project');
+    expect(groups).not.toContain('Procedures');
+    expect(screen.getByText(/agents are served the approved version\./)).toBeTruthy();
+  });
+});
