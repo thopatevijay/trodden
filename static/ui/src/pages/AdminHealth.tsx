@@ -69,7 +69,7 @@ function RunItem({ run, when }: { run: HealthRun; when: Intl.DateTimeFormat }) {
     <li className="health-run">
       <span className="health-run-head">
         <span className="row-name">{run.workType.name ?? t('admin.health.runs.unknownType', { id: run.workType.id })}</span>
-        <StatusBadge run={run.state} />
+        <StatusBadge run={run.state} current={run.approvedN} />
       </span>
       {run.workType.name === null && <span className="row-meta">{t('admin.health.runs.unknownTypeHint')}</span>}
       {run.state === 'failed' && run.errorCode !== null && <span className="health-reason">{reason(run.errorCode)}</span>}

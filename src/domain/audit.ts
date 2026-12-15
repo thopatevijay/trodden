@@ -3,7 +3,7 @@
  * the same key, so a retried write is a no-op on the UNIQUE `audit.idem_key` (VARCHAR(191)).
  */
 
-export const AUDIT_KINDS = ['approval', 'drift_decision', 'publication', 'agent_read', 'owner', 'retire', 'sop_decision'] as const;
+export const AUDIT_KINDS = ['approval', 'drift_decision', 'publication', 'agent_read', 'owner', 'retire', 'sop_decision', 'suggestion_decision'] as const;
 export type AuditKind = (typeof AUDIT_KINDS)[number];
 
 /** `audit.idem_key` is VARCHAR(191). */

@@ -1,4 +1,5 @@
 import type { ObjectKind } from '../../domain/sample/schema';
+import { commentText } from '../../domain/suggestions/text';
 import { AdminError, asArray, idOf, isRecord, send, type AdminTransport } from './admin';
 
 /**
@@ -43,6 +44,22 @@ export async function setOption(t: AdminTransport, issueId: string, fieldId: str
 
 export async function transitionIssue(t: AdminTransport, issueId: string, transitionId: string): Promise<void> {
   await send(t, { method: 'POST', path: `/rest/api/3/issue/${q(issueId)}/transitions`, body: { transition: { id: transitionId } } });
+}
+
+/** Comments read back per sample case when resuming (the plan posts at most 2). */
+export const SAMPLE_COMMENTS_READ = 50;
+
+/** Plain text of an issue's comments, oldest first (to post only the missing ones on a resume). */
+export async function sampleCommentTexts(t: AdminTransport, issueId: string): Promise<string[]> {
+  const res = await send(t, { method: 'GET', path: `/rest/api/3/issue/${q(issueId)}/comment?startAt=0&maxResults=${SAMPLE_COMMENTS_READ}&orderBy=created` });
+  return asArray(isRecord(res.body) ? res.body.comments : null)
+    .filter(isRecord)
+    .map((c) => commentText(c.body));
+}
+
+/** Posts one fictional sample comment (M3-08), as the app. */
+export async function addSampleComment(t: AdminTransport, issueId: string, text: string): Promise<void> {
+  await send(t, { method: 'POST', path: `/rest/api/3/issue/${q(issueId)}/comment`, body: { body: adf(text) } });
 }
 
 /** The issue's status ID, or `null` when the issue is gone. */

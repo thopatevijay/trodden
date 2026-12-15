@@ -20,6 +20,8 @@ const TABLES = [
   'CREATE TABLE sop (id TEXT PRIMARY KEY, procedure_id TEXT NOT NULL, rev INTEGER NOT NULL, text_body TEXT NOT NULL, sentences_json TEXT NOT NULL, created_by TEXT NOT NULL, created_at INTEGER NOT NULL, CONSTRAINT uq_sop_procedure_rev UNIQUE (procedure_id, rev))',
   'CREATE TABLE sop_mapping (id TEXT PRIMARY KEY, procedure_id TEXT NOT NULL, rev INTEGER NOT NULL, sentence_idx INTEGER NOT NULL, mapping_json TEXT NOT NULL, source TEXT NOT NULL, reason TEXT NULL, created_at INTEGER NOT NULL, CONSTRAINT uq_sop_mapping_sentence UNIQUE (procedure_id, rev, sentence_idx))',
   'CREATE TABLE sop_decision (id TEXT PRIMARY KEY, idem_key TEXT NOT NULL UNIQUE, procedure_id TEXT NOT NULL, rev INTEGER NOT NULL, sentence_idx INTEGER NOT NULL, action TEXT NOT NULL, mapping_json TEXT NULL, decided_by TEXT NOT NULL, role TEXT NOT NULL, created_at INTEGER NOT NULL)',
+  'CREATE TABLE run_suggestion (run_id TEXT PRIMARY KEY, suggestions_json TEXT NOT NULL, outcome TEXT NOT NULL, sampled INTEGER NOT NULL, created_at INTEGER NOT NULL)',
+  'CREATE TABLE suggestion_decision (id TEXT PRIMARY KEY, idem_key TEXT NOT NULL UNIQUE, run_id TEXT NOT NULL, item_idx INTEGER NOT NULL, action TEXT NOT NULL, quote TEXT NULL, sources_json TEXT NULL, decided_by TEXT NOT NULL, role TEXT NOT NULL, created_at INTEGER NOT NULL)',
   'CREATE TABLE audit (id TEXT PRIMARY KEY, idem_key TEXT NOT NULL UNIQUE, kind TEXT NOT NULL, procedure_id TEXT NULL, version_n INTEGER NULL, actor_account_id TEXT NOT NULL, data_json TEXT NOT NULL, created_at INTEGER NOT NULL)',
 ];
 

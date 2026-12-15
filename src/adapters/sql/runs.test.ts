@@ -57,8 +57,26 @@ describe('health reads (M1-04)', () => {
     t.db.exec("UPDATE run SET state = 'drafted', collect_ms = 820, mine_ms = 3, cases_n = 60, tokens_in = 7 WHERE id = 'run-25'");
     const runs = await recentRuns({ driver: t.driver });
     expect(runs).toHaveLength(20);
-    expect(runs[0]).toEqual({ runId: 'run-25', projectId: '10214', issueTypeId: '10002', state: 'drafted', createdAt: 25, updatedAt: 25, collectMs: 820, mineMs: 3, labelMs: null, casesN: 60, llmCalls: 0, tokensIn: 7, tokensOut: 0, errorCode: null });
+    expect(runs[0]).toEqual({ runId: 'run-25', projectId: '10214', issueTypeId: '10002', state: 'drafted', createdAt: 25, updatedAt: 25, collectMs: 820, mineMs: 3, labelMs: null, casesN: 60, llmCalls: 0, tokensIn: 7, tokensOut: 0, errorCode: null, approvedN: null });
     expect(runs[19]?.runId).toBe('run-6');
+  });
+
+  it('recentRuns carries the newest version approved from each run, so an approved run is not badged "Draft" (BL-01 7700893272)', async () => {
+    const t = seeded();
+    insertRun(t, 'run-a', 1, 'drafted');
+    insertRun(t, 'run-b', 2, 'drafted');
+    insertRun(t, 'run-c', 3, 'drafted');
+    const insert = t.db.prepare("INSERT INTO version (id, procedure_id, n, steps_json, approved_by, approved_at, from_cases, run_id, base_n) VALUES (?, 'proc-1', ?, '{}', 'acc-1', ?, 50, ?, ?)");
+    insert.run('v-1', 1, 10, 'run-a', 0);
+    insert.run('v-2', 2, 20, 'run-b', 1);
+    insert.run('v-3', 3, 30, 'run-b', 2);
+    const runs = await recentRuns({ driver: t.driver });
+    expect(runs.map((r) => [r.runId, r.approvedN])).toEqual([
+      ['run-c', null],
+      ['run-b', 3],
+      ['run-a', 1],
+    ]);
+    expect(t.statements).toHaveLength(1);
   });
 
   it('failuresSince groups failed runs in the window by error_code, most first', async () => {

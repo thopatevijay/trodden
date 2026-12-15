@@ -22,7 +22,7 @@ const NOW = Date.UTC(2026, 11, 12, 15, 0, 0);
 
 const run = (over: Partial<RecentRun>): RecentRun => ({
   runId: 'run-1', projectId: '10214', issueTypeId: '10002', state: 'drafted', createdAt: NOW - 1000, updatedAt: NOW - 500,
-  collectMs: 820, mineMs: 3, labelMs: null, casesN: 60, llmCalls: 0, tokensIn: 0, tokensOut: 0, errorCode: null, ...over,
+  collectMs: 820, mineMs: 3, labelMs: null, casesN: 60, llmCalls: 0, tokensIn: 0, tokensOut: 0, errorCode: null, approvedN: null, ...over,
 });
 
 /** Recorded permission check: BROWSE on 10016 and 10214 only (M0-03). */
@@ -34,7 +34,7 @@ function deps(over: Partial<HealthDeps> = {}, kv: Record<string, unknown> = {}):
   return {
     since,
     migrated: () => Promise.resolve({ state: 'ready', applied: [] }),
-    recentRuns: () => Promise.resolve([run({}), run({ runId: 'run-2', projectId: '10215', state: 'failed', casesN: null, collectMs: null, mineMs: null, errorCode: 'jira_error' })]),
+    recentRuns: () => Promise.resolve([run({ approvedN: 1 }), run({ runId: 'run-2', projectId: '10215', state: 'failed', casesN: null, collectMs: null, mineMs: null, errorCode: 'jira_error' })]),
     failuresSince: (s) => {
       since.push(s);
       return Promise.resolve([{ code: 'jira_error', count: 2 }, { code: 'rate_limited', count: 1 }]);
@@ -76,9 +76,10 @@ describe('adminHealth resolver (M1-04)', () => {
     expect(res).toMatchObject({
       state: 'ready',
       runs: [
-        { runId: 'run-1', workType: { id: '10002', name: 'Task' }, state: 'drafted', collectMs: 820, mineMs: 3, casesN: 60, tokens: 0 },
+        // run-1 had v1 approved from it (BL-01 7700893272: the panel badged it "Draft").
+        { runId: 'run-1', workType: { id: '10002', name: 'Task' }, state: 'drafted', collectMs: 820, mineMs: 3, casesN: 60, tokens: 0, approvedN: 1 },
         // 10215: the recorded check grants no BROWSE, so the name is not resolved (IDs show).
-        { runId: 'run-2', workType: { id: '10002', name: null }, state: 'failed', errorCode: 'jira_error' },
+        { runId: 'run-2', workType: { id: '10002', name: null }, state: 'failed', errorCode: 'jira_error', approvedN: null },
       ],
       failures: { since: NOW - FAILURE_WINDOW_MS, total: 3, byCode: [{ code: 'jira_error', count: 2 }, { code: 'rate_limited', count: 1 }] },
       spend: { day: '2026-12-12', tokensIn: 51_400, tokensOut: 205, calls: 1 },

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { cancelAndReturn, trapKeys } from '../../components/focus';
 import { t, type MessageKey } from '../../i18n/t';
 import { SimulateWork } from '../../screens/admin/sample/SimulateWork';
 import type { FailureReason, SampleApi, SampleError, SampleResponse, SampleStatus } from './sampleApi';
@@ -83,10 +84,10 @@ function Buttons({ children }: { children: React.ReactNode }) {
   return <p className="actions">{children}</p>;
 }
 
-function Btn({ label, onClick, primary = false, danger = false, disabled = false }: { label: string; onClick: () => void; primary?: boolean; danger?: boolean; disabled?: boolean }) {
+function Btn({ label, onClick, primary = false, danger = false, disabled = false, returnFocus }: { label: string; onClick: () => void; primary?: boolean; danger?: boolean; disabled?: boolean; returnFocus?: string }) {
   const tone = primary ? ' button-primary' : danger ? ' button-danger' : '';
   return (
-    <button type="button" className={`button${tone}`} onClick={onClick} disabled={disabled}>
+    <button type="button" className={`button${tone}`} onClick={onClick} disabled={disabled} data-return-focus={returnFocus}>
       {label}
     </button>
   );
@@ -141,13 +142,14 @@ interface ConfirmProps {
 }
 
 /** Danger confirmation that names the project key; focus moves to it and Cancel returns. */
-function ConfirmPanel({ title, body, action, busy, onConfirm, onCancel }: ConfirmProps) {
+function ConfirmPanel({ title, body, action, busy, onConfirm, onCancel: close }: ConfirmProps) {
+  const onCancel = cancelAndReturn('sample-remove', close);
   const titleId = useId();
   const bodyId = useId();
   const ref = useRef<HTMLHeadingElement>(null);
   useEffect(() => ref.current?.focus(), []);
   return (
-    <div className="message message-warning confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={bodyId}>
+    <div className="message message-warning confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={bodyId} onKeyDown={(e) => trapKeys(e, busy ? null : onCancel)}>
       <h3 id={titleId} ref={ref} tabIndex={-1}>
         {title}
       </h3>
@@ -209,7 +211,7 @@ function Ready({ status, api, busy, act, confirm, setConfirm }: StateProps) {
           <SimulateWork simulation={status.simulation} busy={busy} onSimulate={() => act(() => api.simulate())} />
           <Buttons>
             <Btn label={t('admin.sample.open')} onClick={() => void api.openProject(status.key)} />
-            <Btn label={t('admin.sample.remove')} onClick={() => setConfirm('remove')} disabled={busy || simulating(status)} />
+            <Btn label={t('admin.sample.remove')} onClick={() => setConfirm('remove')} disabled={busy || simulating(status)} returnFocus="sample-remove" />
           </Buttons>
         </>
       )}
@@ -236,7 +238,7 @@ function Failed({ status, api, busy, act, confirm, setConfirm }: StateProps) {
             ) : (
               <>
                 <Btn label={t('admin.sample.resume')} primary disabled={busy} onClick={() => act(() => api.resume())} />
-                <Btn label={t('admin.sample.remove')} disabled={busy} onClick={() => setConfirm('remove')} />
+                <Btn label={t('admin.sample.remove')} disabled={busy} onClick={() => setConfirm('remove')} returnFocus="sample-remove" />
               </>
             )}
           </Buttons>

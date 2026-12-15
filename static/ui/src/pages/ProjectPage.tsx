@@ -22,14 +22,16 @@ function Header() {
   );
 }
 
+/** The latest run is the one the current version was approved from; a version that links no run claims a finished draft. */
+const approvedRun = (r: WorkTypeRow): boolean => r.current !== null && (r.current.runId === null ? r.run?.state === 'drafted' : r.run?.runId === r.current.runId);
 /** A draft that still needs review: drafted, and not the run the current version was approved from. */
-const draftPending = (r: WorkTypeRow): boolean => r.run?.state === 'drafted' && r.run.runId !== r.current?.runId;
+const draftPending = (r: WorkTypeRow): boolean => r.run?.state === 'drafted' && !approvedRun(r);
 const hasProcedure = (r: WorkTypeRow): boolean => r.run !== null || r.current !== null;
 
 function rowAction(row: WorkTypeRow, canStart: boolean, open: (row: WorkTypeRow, runId?: string) => void, find: (row: WorkTypeRow) => void, primary: boolean) {
   const state = row.run?.state ?? null;
   const current = row.current;
-  if (current !== null && (state === null || state === 'failed' || row.run?.runId === current.runId)) return <button type="button" className="button" onClick={() => open(row, current.runId)}>{t('home.row.open')}</button>;
+  if (current !== null && (state === null || state === 'failed' || approvedRun(row))) return <button type="button" className="button" onClick={() => open(row, current.runId ?? undefined)}>{t('home.row.open')}</button>;
   if (state === 'drafted') return <button type="button" className={primary ? 'button button-primary' : 'button'} onClick={() => open(row)}>{t('home.row.review')}</button>;
   if (state !== null && state !== 'failed') return <button type="button" className="button" onClick={() => open(row)}>{t('home.row.viewProgress')}</button>;
   if (!canStart) return <span className="row-meta">{t('skeleton.noAction')}</span>;
@@ -98,8 +100,24 @@ function useWorkTypes(api: Api) {
   return { data, slow, retry, setupTooLong: Date.now() - started.current > SETUP_GIVE_UP_MS };
 }
 
+const isActive = (w: WorkTypeRow): boolean => w.run !== null && w.run.state !== 'drafted' && w.run.state !== 'failed';
+
+/** "Draft ready for …" when a run the page was polling finishes (a live region for run progress, WCAG 4.1.3). */
+function useDraftedLive(data: ListWorkTypes | 'loading' | 'failed'): string {
+  const active = useRef(new Set<string>());
+  const [live, setLive] = useState('');
+  useEffect(() => {
+    if (data === 'loading' || data === 'failed' || isNotFound(data) || data.state !== 'ready') return;
+    const done = data.workTypes.filter((w) => w.run?.state === 'drafted' && active.current.has(w.run.runId));
+    if (done.length > 0) setLive(done.map((w) => t('home.live.drafted', { workType: w.name })).join(' '));
+    active.current = new Set(data.workTypes.filter(isActive).map((w) => w.run?.runId ?? ''));
+  }, [data]);
+  return live;
+}
+
 function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
   const { data, slow, retry, setupTooLong } = useWorkTypes(api);
+  const live = useDraftedLive(data);
   const canStart = data !== 'loading' && data !== 'failed' && !isNotFound(data) && data.state === 'ready' && data.canStart;
   const [startError, setStartError] = useState(false);
   const [drift, retryDrift] = useDriftCounts(api);
@@ -141,6 +159,7 @@ function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
   return (
     <main className="page">
       <Header />
+      <p className="visually-hidden" aria-live="polite">{live}</p>
       <div className="layout">
         <div>{body}</div>
         <aside className="rail" aria-labelledby="how">

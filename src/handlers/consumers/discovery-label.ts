@@ -7,6 +7,7 @@ import { parseStatusId, type ProjectId, type StatusId } from '../../domain/ids';
 import { mergeProposals, type MergeProposal } from '../../domain/labelling/apply';
 import { envelopeSteps, LABEL_PROMPT_V1, LABEL_PROMPT_VERSION, LABEL_TOOL, labelEnvelope } from '../../domain/labelling/prompt';
 import { validateLabels } from '../../domain/labelling/schema';
+import { forgeSuggestDeps, queueSuggest } from './discovery/suggest';
 import { errorDetail, failRun, forgePipelineDeps, jsonLog, runIdOf, STEP, stepper, ERROR, type PipelineDeps, type RunResultV2 } from './pipeline';
 
 /**
@@ -95,7 +96,10 @@ export const labelOutcome = (l: Labelled): string => (l.fallback === undefined ?
 
 export type LabelOutcome = 'drafted' | 'failed' | 'noop';
 
-export async function labelRun(runId: string, deps: PipelineDeps, labelDraft: LabelDraft = deterministicLabels): Promise<LabelOutcome> {
+/** Called once the run is drafted (M3-08 queues the optional `suggest` step); it must never throw. */
+export type AfterDrafted = (runId: string, procedureId: string) => Promise<unknown>;
+
+export async function labelRun(runId: string, deps: PipelineDeps, labelDraft: LabelDraft = deterministicLabels, afterDrafted?: AfterDrafted): Promise<LabelOutcome> {
   const { store, now = Date.now, log = jsonLog } = deps;
   const run = await store.getRun(runId);
   if (run === null || run.step !== STEP.collected || run.state === 'drafted' || run.state === 'failed') return 'noop';
@@ -112,6 +116,7 @@ export async function labelRun(runId: string, deps: PipelineDeps, labelDraft: La
     await store.finishStep(runId, 'label', { at: now(), outcome: labelOutcome(labelled) });
     await store.releaseActive(run.procedureId, runId);
     log({ event: 'label', runId, outcome: 'drafted', labelSource: labelled.source, ...(labelled.fallback === undefined ? {} : { fallback: labelled.fallback }), ms: now() - started });
+    if (afterDrafted !== undefined) await afterDrafted(runId, run.procedureId).catch(() => undefined);
     return 'drafted';
   } catch (err: unknown) {
     await failRun(store, run, flow, ERROR.internal, errorDetail(err, ERROR.internal));
@@ -128,5 +133,6 @@ export async function handler(event: { body?: unknown }): Promise<void> {
   const migrated = await ensureMigrated({ waitMs: 20_000, source: 'discovery-label' });
   if (migrated.state !== 'ready') throw new Error(`migrations not ready: ${migrated.state}`);
   const deps = forgePipelineDeps();
-  await labelRun(runId, deps, llmLabels({ jira: deps.jira }));
+  const suggest = forgeSuggestDeps();
+  await labelRun(runId, deps, llmLabels({ jira: deps.jira }), (id, procedureId) => queueSuggest(id, procedureId, suggest));
 }

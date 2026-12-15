@@ -130,6 +130,7 @@ Defined in: `components.md`
 | `path.action.exclude` | Exclude from this version |
 | `path.action.include` | Include in this version |
 | `path.actionsAria` | Actions for step {number}: {label} |
+| `path.actionsAriaBranch` | Actions for branch step: {label} |
 | `path.wordingLimit` | Up to 80 characters |
 | `path.branch.title` | Path splits |
 | `path.branch.when` | When {field} {operator} {value, number} |
@@ -289,6 +290,7 @@ Defined in: `screens/draft-review.md`
 | `draft.back` | Procedures |
 | `draft.meta.found` | Found from {count, plural, one {# resolved case} other {# resolved cases}} |
 | `draft.meta.honesty` | Steps, branches and counts come from the event log. The LLM only suggests wording, and you confirm it. |
+| `draft.meta.honestyComments` | Steps from Jira statuses, branches and counts come from the event log. The LLM suggests wording, and steps from comments that you accept. |
 | `draft.tab.procedure` | Procedure |
 | `draft.tab.sop` | Compare with SOP |
 | `draft.tab.sopCount` | Compare with SOP ({count, number}) |

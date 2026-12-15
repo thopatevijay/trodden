@@ -70,6 +70,10 @@ modules:
       timeoutSeconds: 120
     - key: twg-connection
       handler: handlers/triggers/twg-connection.handler
+    # Comment suggestions (M3-08, ADR-0020): the optional step after label; the event carries only { runId }.
+    - key: discovery-suggest
+      handler: handlers/consumers/discovery/suggest.handler
+      timeoutSeconds: 300
   # Migrations on install and upgrade (ADR-0023). Forge sends upgraded:app for major versions only;
   # ensureMigrated covers every other path lazily.
   trigger:
@@ -115,6 +119,9 @@ modules:
     - key: twg-publish-consumer
       queue: twg-publish
       function: twg-publish
+    - key: discovery-suggest-consumer
+      queue: discovery-suggest
+      function: discovery-suggest
   # The one agent read path (ADR-0009, M2-09); M2-10's skill and agent and M2-11's rovo:mcp reuse it.
   # Inputs come from the model and are only selectors (BL-01 7654903570). Shape as deployed by M0-05.
   action:

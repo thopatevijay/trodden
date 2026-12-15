@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { isNotFound } from '../../../api';
+import { trapKeys } from '../../../components/focus';
+import { formatDateTime } from '../../../i18n/format';
 import { t, type MessageKey } from '../../../i18n/t';
 import type { AlertView, Decision, DriftApi, DriftCase, DriftListView, ResolvedView } from './driftApi';
 import { WorkflowBanner } from './WorkflowBanner';
@@ -70,7 +72,7 @@ function Confirm({ choice, alert, version, busy, error, onConfirm, onCancel, onR
   const vars = { version, next: version + 1, count: alert.k };
   const c = CONFIRM[choice];
   return (
-    <div className="message message-warning confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={bodyId} onKeyDown={(e) => e.key === 'Escape' && onCancel()}>
+    <div className="message message-warning confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={bodyId} onKeyDown={(e) => trapKeys(e, busy ? null : onCancel)}>
       <h4 id={titleId} ref={heading} tabIndex={-1}>{t(c.title, vars)}</h4>
       <p id={bodyId}>{t(c.body, vars)}</p>
       {choice === 'exception' && (
@@ -197,7 +199,6 @@ const OUTCOME: Readonly<Record<ResolvedView['resolution'], MessageKey>> = { reco
 
 /** Decided alerts on this version: title, outcome badge, and who (as a role) decided when (viewer's time zone). */
 function Resolved({ items, version, timeZone }: { items: readonly ResolvedView[]; version: number; timeZone: string | undefined }) {
-  const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', ...(timeZone === undefined ? {} : { timeZone }) });
   return (
     <>
       <h3 className="drift-h3">{t('drift.list.resolved', { count: items.length })}</h3>
@@ -208,7 +209,7 @@ function Resolved({ items, version, timeZone }: { items: readonly ResolvedView[]
             <li key={r.id}>
               <span className="drift-resolved-title">{t(TITLE[r.kind], { step, status: step })}</span>{' '}
               <span className={r.resolution === 'exception' ? 'badge badge-neutral' : 'badge badge-success'}><span className="badge-icon" aria-hidden="true" />{t(r.resolution === 'exception' ? 'status.exception' : 'status.alertResolved')}</span>
-              <span className="muted drift-outcome">{t(OUTCOME[r.resolution], { role: t(r.role === 'owner' ? 'common.roleOwner' : 'common.roleAdmin'), date: date.format(r.at), next: version + 1 })}</span>
+              <span className="muted drift-outcome">{t(OUTCOME[r.resolution], { role: t(r.role === 'owner' ? 'common.roleOwner' : 'common.roleAdmin'), date: formatDateTime(r.at, { timeZone, style: 'date' }), next: version + 1 })}</span>
             </li>
           );
         })}

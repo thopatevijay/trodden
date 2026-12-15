@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Api, ListWorkTypes, WorkTypeRow } from '../api';
 import { t } from '../i18n/t';
 import type { BadgeView } from '../screens/procedure/drift/driftApi';
-import { ProjectPage } from './ProjectPage';
+import { POLL_MS, ProjectPage } from './ProjectPage';
 
 afterEach(cleanup);
 
@@ -37,6 +37,24 @@ const settle = async () => {
 };
 const rowOf = (name: string): HTMLElement => screen.getByText(name).closest('li') as HTMLElement;
 
+describe('project home: run progress is announced (M3-09)', () => {
+  it('a run the page was polling finishes: "Draft ready for …" in the polite live region', async () => {
+    vi.useFakeTimers();
+    const answers: ListWorkTypes[] = [
+      { state: 'ready', canStart: true, workTypes: [{ id: '10206', name: 'Refund over policy limit', run: { runId: 'run-1', state: 'mining' }, current: null }] },
+      { state: 'ready', canStart: true, workTypes: [{ id: '10206', name: 'Refund over policy limit', run: { runId: 'run-1', state: 'drafted' }, current: null }] },
+    ];
+    const live = () => document.querySelector('[aria-live="polite"]')?.textContent;
+    render(<ProjectPage api={{ ...api([]), listWorkTypes: () => Promise.resolve(answers.shift() ?? answers[0]!) }} />);
+    await settle();
+    expect(live()).toBe('');
+    await act(async () => void (await vi.advanceTimersByTimeAsync(POLL_MS)));
+    await settle();
+    expect(live()).toBe(t('home.live.drafted', { workType: 'Refund over policy limit' }));
+    vi.useRealTimers();
+  });
+});
+
 describe('project home: an approved procedure (BL-01, M2-GATE: it showed "Draft · Review draft")', () => {
   it('shows "Approved v1" and "Open", which opens the approved run', async () => {
     const opened: string[] = [];
@@ -66,6 +84,18 @@ describe('project home: an approved procedure (BL-01, M2-GATE: it showed "Draft 
     const chargeback = rowOf('Chargeback');
     expect(within(chargeback).getByText(t('status.approved', { version: 2 }))).toBeTruthy();
     expect(within(chargeback).getByRole('button', { name: t('home.row.viewProgress') })).toBeTruthy();
+  });
+
+  it('a current version whose row links no run still shows "Approved v1"; Open opens the latest run (BL-01 7700893272)', async () => {
+    const opened: string[] = [];
+    render(<ProjectPage api={api([{ id: '10206', name: 'Refund over policy limit', run: { runId: 'run-1', state: 'drafted' }, current: { n: 1, runId: null } }], opened)} />);
+    await settle();
+    const row = rowOf('Refund over policy limit');
+    expect(within(row).getByText(t('status.approved', { version: 1 }))).toBeTruthy();
+    expect(within(row).queryByText(t('status.draft'))).toBeNull();
+    fireEvent.click(within(row).getByRole('button', { name: t('home.row.open') }));
+    await settle();
+    expect(new Set(opened)).toEqual(new Set(['run-1']));
   });
 
   it('a draft with no approval still shows "Draft · Review draft"', async () => {

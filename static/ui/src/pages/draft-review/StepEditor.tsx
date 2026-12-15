@@ -73,7 +73,7 @@ function Editor({ edit, onDone }: { edit: StepEdit; onDone: () => void }) {
   );
 }
 
-/** Row actions: an "Actions" disclosure (44 px targets at 375); shown only to the owner or a project admin. */
+/** Row actions: an "Actions" disclosure (44 px targets at 375; Esc closes it and returns focus); shown only to the owner or a project admin. */
 export function StepEditor({ edit }: { edit: StepEdit }) {
   const [editing, setEditing] = useState(false);
   const [open, setOpen] = useState(false);
@@ -85,8 +85,8 @@ export function StepEditor({ edit }: { edit: StepEdit }) {
   };
   if (editing) return <Editor edit={edit} onDone={done} />;
   return (
-    <div className="step-actions">
-      <button ref={trigger} type="button" className="button actions-trigger" aria-expanded={open} aria-controls={menuId} aria-label={t('path.actionsAria', { number: edit.number ?? '', label: edit.label })} onClick={() => setOpen((o) => !o)}>
+    <div className="step-actions" onBlur={(e) => open && !e.currentTarget.contains(e.relatedTarget) && setOpen(false)} onKeyDown={(e) => open && e.key === 'Escape' && (e.stopPropagation(), setOpen(false), trigger.current?.focus())}>
+      <button ref={trigger} type="button" className="button actions-trigger" aria-expanded={open} aria-controls={menuId} aria-label={edit.number === null ? t('path.actionsAriaBranch', { label: edit.label }) : t('path.actionsAria', { number: edit.number, label: edit.label })} onClick={() => setOpen((o) => !o)}>
         {t('path.actions')}
       </button>
       {open && (

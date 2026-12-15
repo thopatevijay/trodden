@@ -10,8 +10,8 @@ afterEach(cleanup);
 const ready: HealthReady = {
   state: 'ready',
   runs: [
-    { runId: 'r1', projectId: '10214', workType: { id: '10002', name: 'Task' }, state: 'drafted', createdAt: Date.UTC(2026, 11, 12, 16, 0), collectMs: 820, mineMs: 3, labelMs: 1240, casesN: 60, tokens: 1500, errorCode: null },
-    { runId: 'r2', projectId: '10215', workType: { id: '10005', name: null }, state: 'failed', createdAt: Date.UTC(2026, 11, 12, 15, 0), collectMs: null, mineMs: null, labelMs: null, casesN: null, tokens: 0, errorCode: 'JIRA_RATE_LIMITED' },
+    { runId: 'r1', projectId: '10214', workType: { id: '10002', name: 'Task' }, state: 'drafted', createdAt: Date.UTC(2026, 11, 12, 16, 0), collectMs: 820, mineMs: 3, labelMs: 1240, casesN: 60, tokens: 1500, errorCode: null, approvedN: null },
+    { runId: 'r2', projectId: '10215', workType: { id: '10005', name: null }, state: 'failed', createdAt: Date.UTC(2026, 11, 12, 15, 0), collectMs: null, mineMs: null, labelMs: null, casesN: null, tokens: 0, errorCode: 'JIRA_RATE_LIMITED', approvedN: null },
   ],
   failures: { since: 0, total: 3, byCode: [{ code: 'rate_limited', count: 2 }, { code: 'weird_code', count: 1 }] },
   spend: { day: '2026-12-12', tokensIn: 51_400, tokensOut: 205, calls: 1, costUsd: 0.0262, cap: 400_000 },
@@ -50,6 +50,17 @@ describe('AdminHealth panel', () => {
     expect(screen.getByText(`Started ${kolkata}`)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Open the developer console' }));
     expect(a.opened).toEqual([ready.consoleUrl]);
+    await expectAccessible(container);
+  });
+
+  it('a run that a version was approved from shows "Approved vN", not "Draft" (BL-01 7700893272)', async () => {
+    const approvedRun = { ...ready.runs[0], runId: 'r0', workType: { id: '10206', name: 'Refund over policy limit' }, approvedN: 1 } as HealthReady['runs'][number];
+    const { container } = render(<AdminHealth api={api(() => Promise.resolve({ ...ready, runs: [approvedRun, ...ready.runs] }))} />);
+    const item = (await screen.findByText('Refund over policy limit')).closest('li') as HTMLElement;
+    expect(item.textContent).toContain('Approved v1');
+    expect(item.textContent).not.toContain('Draft');
+    // A drafted run with no version approved from it is still a draft.
+    expect((screen.getByText('Task').closest('li') as HTMLElement).textContent).toContain('Draft');
     await expectAccessible(container);
   });
 
