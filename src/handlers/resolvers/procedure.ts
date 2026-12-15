@@ -147,18 +147,30 @@ export interface AcceptedView {
   readonly label: string;
   /** Distinct cases the quote came from: "accepted from comments, N cases". */
   readonly cases: number;
+  /** The anchor step's display label (owner, else LLM wording); null → the page names it from the Jira status. */
+  readonly step: string | null;
 }
 
 /** An accepted activity added or removed between two versions; `step` is the anchor's Jira name, resolved now. */
 export interface AcceptedChangeView extends AcceptedView {
   readonly kind: AcceptedChange['kind'];
+  /** Always named: the display label, else the Jira name resolved now. */
   readonly step: string;
 }
 
-export const acceptedViews = (s: VersionSteps): AcceptedView[] => (s.accepted ?? []).map((a) => ({ afterStepKey: a.afterStepKey, label: a.label, cases: a.cases }));
+/** The anchor's display label in a version, the same one its step shows: owner, else LLM wording. */
+const anchorLabel = (s: VersionSteps, key: string): string | null => {
+  const step = s.steps.find((x) => x.key === key);
+  return step === undefined ? null : (step.label.owner ?? step.label.llm);
+};
+
+export const acceptedViews = (s: VersionSteps): AcceptedView[] => (s.accepted ?? []).map((a) => ({ afterStepKey: a.afterStepKey, label: a.label, cases: a.cases, step: anchorLabel(s, a.afterStepKey) }));
 
 function acceptedChangeViews(a: VersionSteps, b: VersionSteps, status: (activityId: string) => string): AcceptedChangeView[] {
-  return diffAccepted(a.accepted, b.accepted).map((c) => ({ kind: c.kind, afterStepKey: c.afterStepKey, label: c.label, cases: c.cases, step: status(c.afterStepKey) }));
+  return diffAccepted(a.accepted, b.accepted).map((c) => {
+    const step = anchorLabel(c.kind === 'added' ? b : a, c.afterStepKey) ?? status(c.afterStepKey);
+    return { kind: c.kind, afterStepKey: c.afterStepKey, label: c.label, cases: c.cases, step };
+  });
 }
 
 export async function getProcedure(req: ResolverRequest, ctx: ContextIds, deps: ProcedureDeps): Promise<ProcedureView | NotFound> {

@@ -28,6 +28,8 @@ export interface AcceptedView {
   label: string;
   /** Distinct cases the quote came from. */
   cases: number;
+  /** The anchor step's display label; null or absent → named from the page's own step labels. */
+  step?: string | null;
 }
 
 /** An accepted activity added or removed between versions; `step` is the anchor's name. */

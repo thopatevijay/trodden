@@ -23,7 +23,7 @@ export function AcceptedList({ items, stepName }: { items: readonly AcceptedView
         {items.map((a) => (
           <li key={`${a.afterStepKey}:${a.label}`}>
             <span dir="auto">{acceptedText(a)}</span>
-            <span className="muted"> {t('accepted.after', { step: stepName(a.afterStepKey) })}</span>
+            <span className="accepted-after muted" dir="auto">{t('accepted.after', { step: a.step ?? stepName(a.afterStepKey) })}</span>
           </li>
         ))}
       </ul>
@@ -40,7 +40,7 @@ export function AcceptedChanges({ rows }: { rows: readonly AcceptedChangeView[] 
         <li key={`${r.kind}:${r.afterStepKey}:${r.label}`}>
           <span className={`diff-kind diff-kind-${r.kind}`}>{t(r.kind === 'added' ? 'diff.acceptedAdded' : 'diff.acceptedRemoved')}</span>{' '}
           <span dir="auto">{acceptedText(r)}</span>
-          <span className="muted"> {t('accepted.after', { step: r.step })}</span>
+          <span className="accepted-after muted" dir="auto">{t('accepted.after', { step: r.step })}</span>
         </li>
       ))}
     </ul>

@@ -300,12 +300,19 @@ describe('accepted comment activities (ADR-0032)', () => {
     const { container } = renderReview(fakeApi({ procedure: () => Promise.resolve({ ...proc('owner', 1), currentRunId: 'run-1', currentAccepted: ACCEPTED }) }).api);
     const section = await screen.findByRole('region', { name: en['accepted.section.title'] });
     expect(within(section).getByText(line)).toBeTruthy();
-    expect(within(section).getByText(/After Case opened/)).toBeTruthy();
+    expect(within(section).getByText("After step: Case opened")).toBeTruthy();
     await expectAccessible(container);
     cleanup();
     renderReview(fakeApi({ procedure: () => Promise.resolve({ ...proc('owner', 1), currentRunId: 'run-1' }) }).api);
     expect(await screen.findByText(/This draft is approved as v1/)).toBeTruthy();
     expect(screen.queryByRole('region', { name: en['accepted.section.title'] })).toBeNull();
+  });
+
+  it('the anchor is named with the label its step shows, on a line of its own after the activity', async () => {
+    renderReview(fakeApi({ procedure: () => Promise.resolve({ ...proc('owner', 1), currentRunId: 'run-1', currentAccepted: [{ ...ACCEPTED[0]!, step: 'Open the case' }] }) }).api);
+    const after = await screen.findByText('After step: Open the case');
+    expect(after.className).toContain('accepted-after');
+    expect(after.previousElementSibling?.textContent).toBe(line);
   });
 
   it('version history shows activities added or removed between versions; an older payload without the field renders as before', async () => {

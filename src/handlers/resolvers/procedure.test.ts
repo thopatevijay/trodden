@@ -429,8 +429,9 @@ describe('accepted comment suggestions in the approved version (ADR-0032)', () =
 
   it('the preview lists what will be carried; leaving out the anchor step carries nothing', async () => {
     const { deps, as } = await seeded();
-    const p = (await previewApproval({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)) as ApprovePreview;
-    expect(p.accepted).toEqual([{ afterStepKey: 'status:10033', label: "Review the account's prior refunds", cases: 2 }]);
+    const p = (await previewApproval({ payload: { runId: 'run-trodjr', edits: { wording: { 'status:10033': 'Pick it up' } } } }, as(OWNER), deps)) as ApprovePreview;
+    // The anchor is named with the label its step shows (the owner's wording here), never a second name.
+    expect(p.accepted).toEqual([{ afterStepKey: 'status:10033', label: "Review the account's prior refunds", cases: 2, step: 'Pick it up' }]);
     expect(p.acceptedChanges).toEqual([]);
     const left = (await previewApproval({ payload: { runId: 'run-trodjr', edits: { rejected: ['status:10033'] } } }, as(OWNER), deps)) as ApprovePreview;
     expect(left.accepted).toEqual([]);
@@ -455,8 +456,8 @@ describe('accepted comment suggestions in the approved version (ADR-0032)', () =
     expect(await approve({ payload: { runId: 'run-trodjr', baseN: 1 } }, as(OWNER), deps)).toEqual({ ok: true, n: 2 });
     const procedureId = (await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)) as { procedureId: string; currentAccepted: unknown };
     expect(procedureId.currentAccepted).toEqual([
-      { afterStepKey: 'status:10033', label: "Review the account's prior refunds", cases: 2 },
-      { afterStepKey: 'status:10033', label: 'Refund immediately, no approval needed', cases: 1 },
+      { afterStepKey: 'status:10033', label: "Review the account's prior refunds", cases: 2, step: null },
+      { afterStepKey: 'status:10033', label: 'Refund immediately, no approval needed', cases: 1, step: null },
     ]);
     const v = (await versions({ payload: { procedureId: procedureId.procedureId } }, as(OWNER), deps)) as VersionsView;
     expect(v.diff?.accepted.map((r) => [r.kind, r.label])).toEqual([['added', 'Refund immediately, no approval needed']]);
