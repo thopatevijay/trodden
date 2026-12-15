@@ -1,11 +1,12 @@
 import { EMPTY_FIELD_META, fieldMeta, fieldNames, optionName } from '../../adapters/jira/fields';
 import { asArray, asString, forgeTransport, isRecord, JiraError, jiraJson, type JiraTransport } from '../../adapters/jira/http';
 import { statusNames } from '../../adapters/jira/issueTypes';
+import { correlationId, metered, meteredPermissions } from '../../adapters/jira/points';
 import { lookupNames } from '../../adapters/jira/users';
 import { getKillSwitch } from '../../adapters/kvs/settings';
 import { forgeKvs, getProcedureSettings, type KeyValueStore } from '../../adapters/kvs/store';
 import { consoleSink, log, type LogSink } from '../../adapters/log';
-import { canBrowse, type PermissionOptions } from '../../adapters/permissions';
+import { asUserPermissionTransport, canBrowse, type PermissionOptions } from '../../adapters/permissions';
 import { appendAgentRead } from '../../adapters/sql/audit';
 import { SqlError, type ClientOptions } from '../../adapters/sql/client';
 import { findProcedureByType } from '../../adapters/sql/procedure';
@@ -90,10 +91,12 @@ export function isPaused(store: KeyValueStore = forgeKvs): Promise<boolean> {
   return getKillSwitch(store).catch(() => true);
 }
 
+/** One per invocation (action, MCP tool or resolver): every Jira call of the read is metered under one ID (M3-11). */
 export function forgeActionDeps(): ActionDeps {
+  const meter = { flow: 'agent', runId: correlationId('agt') } as const;
   return {
-    jira: forgeTransport('user'),
-    permissions: {},
+    jira: metered(forgeTransport('user'), meter),
+    permissions: { transport: meteredPermissions(asUserPermissionTransport, meter) },
     sql: {},
     store: forgeKvs,
     isPaused: () => isPaused(forgeKvs),

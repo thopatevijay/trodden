@@ -95,6 +95,19 @@ describe('discovery-collect on recorded fixtures', () => {
     expect(store.ranges.get('run-1')).toEqual({ from: Math.min(...times), to: Math.max(...times) });
   });
 
+  it('writes one jira_call points line per Jira call under the runId (M3-11)', async () => {
+    const { store } = await queuedRun();
+    const logs: Record<string, unknown>[] = [];
+    await collectRun('run-1', { ...setup().deps(store), log: (l: Record<string, unknown>) => void logs.push(l) });
+    const calls = logs.filter((l) => l.event === 'jira_call');
+    expect(calls.map((l) => [l.runId, l.flow, l.endpoint, l.objects, l.points, l.pointsAuthors])).toEqual([
+      ['run-1', 'discovery', 'fields', expect.any(Number), expect.any(Number), expect.any(Number)],
+      ['run-1', 'discovery', 'search', 60, 61, 61],
+      ['run-1', 'discovery', 'changelog_bulk', 342, 343, 1027],
+    ]);
+    expect(logs.find((l) => l.event === 'collect')).toMatchObject({ jiraCalls: 3, cases: 60 });
+  });
+
   it('writes no raw events: the run_result has no per-event array', async () => {
     const { store } = await queuedRun();
     await collectRun('run-1', setup().deps(store));

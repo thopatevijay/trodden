@@ -3,6 +3,7 @@ import { changeRecords, fetchStatusHistories } from '../../adapters/jira/changel
 import { jiraClient, RateLimited } from '../../adapters/jira/client';
 import { forgeTransport, JiraError, type JiraTransport } from '../../adapters/jira/http';
 import { issueForCheck } from '../../adapters/jira/issues';
+import { correlationId, emitVia, metered } from '../../adapters/jira/points';
 import { insertCheck } from '../../adapters/sql/checks';
 import type { ClientOptions } from '../../adapters/sql/client';
 import { ensureMigrated } from '../../adapters/sql/migrate';
@@ -75,27 +76,29 @@ async function check(issueId: IssueId, jira: JiraTransport, deps: ConformanceDep
   const write = await insertCheck({ issueId, resolvedAt: issue.resolvedAt, versionN: current.n, procedureId, verdict: result.verdict, detail, createdAt: now() }, client, deps.newId);
   if (write === 'inserted') await (deps.afterCheck ?? afterCheck)(procedureId, current.n);
   const outcome: CheckOutcome = write === 'inserted' ? 'checked' : 'duplicate';
-  return { outcome, procedureId, fields: { versionN: current.n, verdict: result.verdict, deviations: result.deviations.length, unknown: result.unknownActivities.length } };
+  const counts = { versionN: current.n, verdict: result.verdict, deviations: result.deviations.length, unknown: result.unknownActivities.length, lagMs: now() - issue.resolvedAt };
+  return { outcome, procedureId, fields: counts };
 }
 
 /** Checks one issue. A 429 requeues `{ issueId }` after `Retry-After` plus jitter; other failures are left to the reconciler. */
 export async function checkIssue(issueId: IssueId, deps: ConformanceDeps): Promise<CheckOutcome> {
   const { now = Date.now, random = Math.random, log = jsonLog } = deps;
   const started = now();
-  const jira = jiraClient(deps.jira, { random });
+  const runId = correlationId('chk');
+  const jira = jiraClient(metered(deps.jira, { flow: 'conformance', runId, emit: emitVia(log), now }), { random });
   try {
     const step = await check(issueId, jira, deps);
-    log({ event: 'conformance', issueId, procedureId: step.procedureId ?? null, outcome: step.outcome, ...step.fields, jiraCalls: jira.calls(), ms: now() - started });
+    log({ event: 'conformance', runId, issueId, procedureId: step.procedureId ?? null, outcome: step.outcome, ...step.fields, jiraCalls: jira.calls(), ms: now() - started });
     return step.outcome;
   } catch (err: unknown) {
     if (err instanceof RateLimited) {
       const delay = Math.min(MAX_DELAY_SEC, err.retryAfterSec + 1 + Math.floor(random() * 10));
       await deps.enqueue({ issueId }, delay);
-      log({ event: 'conformance', issueId, outcome: 'rate_limited', delaySec: delay, jiraCalls: jira.calls() });
+      log({ event: 'conformance', runId, issueId, outcome: 'rate_limited', delaySec: delay, jiraCalls: jira.calls() });
       return 'requeued';
     }
     const code = err instanceof JiraError ? err.code : 'internal';
-    log({ event: 'conformance', issueId, outcome: 'failed', code, jiraCalls: jira.calls(), ms: now() - started });
+    log({ event: 'conformance', runId, issueId, outcome: 'failed', code, jiraCalls: jira.calls(), ms: now() - started });
     return 'failed';
   }
 }

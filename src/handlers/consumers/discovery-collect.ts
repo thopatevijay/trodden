@@ -2,6 +2,7 @@ import { changeRecords, fetchStatusHistories } from '../../adapters/jira/changel
 import { jiraClient, RateLimited } from '../../adapters/jira/client';
 import { attributeFields } from '../../adapters/jira/fields';
 import { JiraError, type JiraTransport } from '../../adapters/jira/http';
+import { emitVia, metered } from '../../adapters/jira/points';
 import { PIPELINE_MAX_ISSUES, searchResolved } from '../../adapters/jira/search';
 import { acquireLease, releaseLease } from '../../adapters/kvs/lease';
 import { ensureMigrated } from '../../adapters/sql/migrate';
@@ -116,7 +117,7 @@ export async function collectRun(runId: string, deps: PipelineDeps): Promise<Col
   }
   const flow = stepper(store, run, now);
   const started = now();
-  const jira = jiraClient(deps.jira, { random });
+  const jira = jiraClient(metered(deps.jira, { flow: 'discovery', runId, emit: emitVia(log), now }), { random });
   const attempt = await store.startStep(runId, 'collect', started);
   try {
     if (flow.state === 'queued') await flow.advance('start');
