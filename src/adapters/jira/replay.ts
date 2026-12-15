@@ -50,8 +50,8 @@ export const TRODJR_PROJECT = '10214';
 export const TRODJR_TASK = '10002';
 
 /**
- * `GET /field/search?id=…` answered from the derived `field-search-ids.json` (values from the recorded
- * P8 field list), keeping only the requested IDs, as Jira filters by `id`.
+ * `GET /field/search?id=…` answered from the live-recorded `field-search-ids.json` (2026-12-15, as the
+ * user), keeping only the requested IDs, as Jira filters by `id`.
  */
 export const FIELD_SEARCH = (req: { readonly path: string }): Recorded | null => {
   const [base, query = ''] = req.path.split('?');

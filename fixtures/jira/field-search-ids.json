@@ -1,55 +1,64 @@
 {
- "recorded": "derived 2026-12-15 (not a live recording)",
- "note": "GET /rest/api/3/field/search response shape from the Jira OpenAPI spec (PageBeanField); each value is the recorded P8-fields.json entry for that ID (id, name, schema, key). The live as-user recording is owed with the re-measure (ADR-0020, design response to M3-11).",
+ "recorded": "2026-12-15",
+ "note": "Live GET /rest/api/3/field/search response as the user (the site owner's session, same origin; the app's asUser call carries that user's permissions), app 12.3.0 deployed. Values in server order. Scrubbed per this README: it carries no account IDs, emails, names or hosts, so nothing was replaced. The browser session exposes no rate-limit headers, so only content-type is kept. Replaces the derived file from the points perf fix (ADR-0020, design response to M3-11).",
  "request": {
   "method": "GET",
   "path": "/rest/api/3/field/search?id=customfield_10071&id=customfield_10072&id=customfield_10888&maxResults=3"
  },
  "status": 200,
  "headers": {
-  "content-type": "application/json;charset=UTF-8",
-  "ratelimit-policy": "\"jira-burst-based\";q=100;w=1",
-  "x-ratelimit-limit": "350",
-  "x-ratelimit-remaining": "348"
+  "content-type": "application/json;charset=UTF-8"
  },
  "body": {
-  "isLast": true,
   "maxResults": 3,
   "startAt": 0,
   "total": 3,
+  "isLast": true,
   "values": [
    {
     "id": "customfield_10071",
     "name": "Amount",
     "schema": {
+     "type": "string",
      "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
-     "customId": 10071,
-     "type": "string"
+     "customId": 10071
     },
-    "key": "customfield_10071",
-    "description": ""
-   },
-   {
-    "id": "customfield_10072",
-    "name": "Vendor",
-    "schema": {
-     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
-     "customId": 10072,
-     "type": "string"
-    },
-    "key": "customfield_10072",
-    "description": ""
+    "typeDisplayName": "Short text (plain text only)",
+    "description": "Cost of the request",
+    "areOptionsSupported": false,
+    "isOptionsCountOverLimit": false,
+    "translatedName": "Amount",
+    "translatedDescription": "Cost of the request"
    },
    {
     "id": "customfield_10888",
     "name": "TRODJR Team",
     "schema": {
+     "type": "option",
      "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
-     "customId": 10888,
-     "type": "option"
+     "customId": 10888
     },
-    "key": "customfield_10888",
-    "description": ""
+    "typeDisplayName": "Select List (single choice)",
+    "description": "Trodden M0-03 spike",
+    "areOptionsSupported": true,
+    "isOptionsCountOverLimit": false,
+    "translatedName": "TRODJR Team",
+    "translatedDescription": "Trodden M0-03 spike"
+   },
+   {
+    "id": "customfield_10072",
+    "name": "Vendor",
+    "schema": {
+     "type": "string",
+     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+     "customId": 10072
+    },
+    "typeDisplayName": "Short text (plain text only)",
+    "description": "Supplier of items or service",
+    "areOptionsSupported": false,
+    "isOptionsCountOverLimit": false,
+    "translatedName": "Vendor",
+    "translatedDescription": "Supplier of items or service"
    }
   ]
  }
