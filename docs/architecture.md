@@ -207,11 +207,11 @@ KVS holds the per-install daily LLM token counter (updated in a KVS transaction)
 ## 11. Scaling story and cost at 100×
 
 - **Isolation:** Forge isolates storage and compute per installation.
-- **The binding shared limit is Jira's points budget:** 65,000 points per hour per app across all tenants. It is modelled in points once the M0-03 spike measures the real cost of `search/jql` and `changelog/bulkfetch` ([ADR-0020](adr/0020-scaling-in-points.md)). Every Jira call logs its derived points (`jira_call`, M3-11). The measured sites-per-hour figure is pending the M3-11 live load run ([`docs/evidence/points-load-test.md`](evidence/points-load-test.md)).
+- **The binding shared limit is Jira's points budget:** 65,000 points per hour per app across all tenants. Every Jira call logs its derived points (`jira_call`, M3-11). Measured on the dev site (M3-11, app 11.61.0, [ADR-0020](adr/0020-scaling-in-points.md), [`points-load-test.md`](evidence/points-load-test.md)), the §1 load costs 453,640 points per site per day, counting embedded authors (447,829 lean). That is **3 active sites** inside 65,000 points per hour at an even spread, and 0 at a 5× peak hour. Agent reads are 357,000 of those points: 345 of an agent read's points are one full field-list call. Reconciler passes are 89,120. Cross-tenant figures are arithmetic from one site.
 - **Controls:**
   - a discovery lease
   - minimal `fieldIds`
   - comments fetched only when suggestions are enabled (sampled ≤ 50)
   - conformance checks batched through the queue
-  - an application for a per-tenant points tier before passing about 500 active sites
+  - an application for a per-tenant points tier before launch (M3-11 measured 3 sites at the §1 load), plus the two measured levers: named field lookups (BL-01 7707285373) and a reconciler high-water mark (BL-01 7723258325)
 - **LLM cost at 100×:** 5,000 sites × 20 discoveries a month × $0.02 ≈ $2,000 a month, covered by per-site Marketplace pricing.

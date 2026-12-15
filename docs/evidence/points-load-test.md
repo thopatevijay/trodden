@@ -1,9 +1,8 @@
 # Points and load test (M3-11)
 
-**Status: method and tooling landed; the numbers are pending the live dev-site run.** Nothing below is
-a measurement yet. `docs/evidence/points-load-test.json` is written by the live run only, and ADR-0020's
-"Measured (M3-11)" section and architecture §11 quote it then. Until then, the only points figures are
-M0-03's derived single-call costs (`docs/evidence/jira-points.md`).
+**Status: measured on the dev site, 2026-12-14/15, app 11.61.0.** The numbers are in "Numbers" below and in
+`docs/evidence/points-load-test.json`. ADR-0020's "Measured (M3-11)" section and architecture §11 quote them.
+Points are derived, not observed (see Method).
 
 ## What is measured
 
@@ -83,10 +82,56 @@ Per site per day, at the architecture §1 load, in both readings:
 | Sites, peak hour | ⌊65,000 ÷ (per site per day ÷ 24 × 5)⌋ | a 5× peak hour |
 | Per-tenant tier needed at | the peak-hour figure | confirms or corrects "about 500" |
 
-## Numbers
+## Numbers (live run, 2026-12-14/15, app 11.61.0)
 
-Pending live measurement. See the live steps in the M3-11 PR. The JSON, the ADR-0020 "Measured
-(M3-11), <date>" section and architecture §11 are written together from one run.
+The tables are `points-report.mjs` output on the combined logs. The JSON is `docs/evidence/points-load-test.json`, and ADR-0020 has the same tables (`--check` verifies them).
+
+| Flow | Jira calls | Objects | Points, lean | Points, with authors |
+|---|---|---|---|---|
+| Discovery, 50 sample cases | 55 | 661 | 716 | 1,266 |
+| Discovery, 500 load cases, suggestions off | 9 | 2,625 | 2,634 | 6,190 |
+| Discovery, 500 load cases, suggestions on | 59 | 2,625 | 2,684 | 6,240 |
+| One conformance check | 3 | 5 | 8 | 14 |
+| Reconciler pass, 0 missing checks | 7 | 550 | 557 | 557 |
+| Reconciler pass, after 20 more items resolved | 7 | 550 | 557 | 557 |
+| One agent read (with the permission call) | 5 | 350 | 355 | 357 |
+
+| Per site per day | lean | with authors |
+|---|---|---|
+| Discovery (re-discovery of each procedure monthly) | 1,789 | 4,160 |
+| Conformance checks | 1,920 | 3,360 |
+| Reconciler passes | 89,120 | 89,120 |
+| Agent reads | 355,000 | 357,000 |
+| **Total points per site per day** | 447,829 | 453,640 |
+| Sites inside 65,000 points per hour, even spread | 3 | 3 |
+| Sites inside 65,000 points per hour, 5× peak hour | 0 | 0 |
+| Active sites at which the per-tenant tier is needed | 0 | 0 |
+
+| Timing | Measured | SLO |
+|---|---|---|
+| Discovery wall time, 50 cases | 7.1 s | n/a |
+| Discovery wall time, 500 cases | 9.2 s | ≤ 300 s |
+| Resolve to verdict | 3.7 s | ≤ 120 s |
+
+**Runs used** (runIds in the JSON, passed with `--label`):
+
+| Flow | runId | What ran |
+|---|---|---|
+| discovery50 | `4d58ec4f-55f4-4a81-915e-08a6f57603f0` | "Find the procedure again" on TROD (sample, 50 resolved cases; suggestions on: 50 comment fetches, 14 comments) |
+| discovery500Off | `1da0f1ba-cb08-415c-99ae-a65f03918450` | first discovery on TRODLOAD (500 cases), suggestions off |
+| discovery500On | `4d957e0e-77ad-4788-8d26-bb51dbf57adb` | TRODLOAD again with "Suggest from comments" on (50 comment fetches; the load cases have no comments) |
+| conformance | `chk-ede5250a-9a20-4748-acdf-3bd08588c584` | TRODLOAD-501 created and resolved (Received → Check → Issue refund → Done) after TRODLOAD v1 was approved; verdict conforming |
+| reconciler0 | `rec-0a6ab72c-5fe0-465b-8e5a-7bb57a948582` | the 17:56 UTC pass, the first after TRODLOAD v1 was approved, with nothing resolved since approval (3 procedures) |
+| reconciler20 | `rec-9a806592-990c-4bf7-847c-e9651269a10a` | the 04:56 UTC pass (2026-12-15) after TRODLOAD-501…521 were resolved since approval |
+| agentRead | `agt-e034601b-b7b3-4683-9597-477210dc830e` | `get-approved-procedure` through the MCP tool on TROD and its work type (with the permission call) |
+
+**Deviations from the plan, stated plainly:**
+- **Reconciler pass with 20 missing checks:** the 20 issues were resolved since approval, but the resolve trigger checked each one within seconds, so the pass enqueued 0. The Jira points of a pass don't depend on that split: the search returns every issue resolved since approval, and the checked/missing filter runs in SQL. So the pass is the right measure of its Jira cost. It was picked with `--label`. It read the same 550 objects as the 0-missing pass: TRODLOAD's search is capped at the 500 newest resolved issues (`SWEEP_MAX_ISSUES`), so the 21 new resolutions displaced older ones.
+- **Discovery 500, suggestions off:** turning "Suggest from comments" on at 17:17 UTC ran the suggest step on the existing off run `1da0f1ba…`. Its comment fetches after 17:10 UTC were dropped from the report input, so the off figure is the run as it ran before the setting changed.
+- **Combined input:** the per-flow `forge logs -n` captures were combined into one de-duplicated, time-ordered file.
+- **Durations:** sample and load timestamps are seed-time. The timings above are system timings (run created → drafted; resolved → verdict), not case durations.
+
+**Levers found** (BL-01): the agent read's full field list (7707285373), the reconciler's since-approval re-read (7723258325), and the newly advertised points policy header, not yet captured (7723258913).
 
 ## Limitations
 

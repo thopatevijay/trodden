@@ -1,0 +1,277 @@
+{
+  "v": 1,
+  "date": "2026-12-14",
+  "appVersion": "11.61.0",
+  "pointsSource": "derived",
+  "flows": {
+    "discovery50": {
+      "runId": "4d58ec4f-55f4-4a81-915e-08a6f57603f0",
+      "calls": 55,
+      "objects": 661,
+      "lean": 716,
+      "authors": 1266,
+      "cases": 50,
+      "commentCalls": 50,
+      "permissionCalls": 0,
+      "byEndpoint": {
+        "fields": {
+          "calls": 1,
+          "objects": 344,
+          "lean": 345,
+          "authors": 345
+        },
+        "search": {
+          "calls": 1,
+          "objects": 50,
+          "lean": 51,
+          "authors": 51
+        },
+        "changelog_bulk": {
+          "calls": 1,
+          "objects": 247,
+          "lean": 248,
+          "authors": 742
+        },
+        "project_statuses": {
+          "calls": 2,
+          "objects": 6,
+          "lean": 8,
+          "authors": 8
+        },
+        "comments": {
+          "calls": 50,
+          "objects": 14,
+          "lean": 64,
+          "authors": 120
+        }
+      }
+    },
+    "discovery500Off": {
+      "runId": "1da0f1ba-cb08-415c-99ae-a65f03918450",
+      "calls": 9,
+      "objects": 2625,
+      "lean": 2634,
+      "authors": 6190,
+      "cases": 500,
+      "commentCalls": 0,
+      "permissionCalls": 0,
+      "byEndpoint": {
+        "fields": {
+          "calls": 1,
+          "objects": 344,
+          "lean": 345,
+          "authors": 345
+        },
+        "search": {
+          "calls": 5,
+          "objects": 500,
+          "lean": 505,
+          "authors": 505
+        },
+        "changelog_bulk": {
+          "calls": 2,
+          "objects": 1778,
+          "lean": 1780,
+          "authors": 5336
+        },
+        "project_statuses": {
+          "calls": 1,
+          "objects": 3,
+          "lean": 4,
+          "authors": 4
+        }
+      }
+    },
+    "discovery500On": {
+      "runId": "4d957e0e-77ad-4788-8d26-bb51dbf57adb",
+      "calls": 59,
+      "objects": 2625,
+      "lean": 2684,
+      "authors": 6240,
+      "cases": 500,
+      "commentCalls": 50,
+      "permissionCalls": 0,
+      "byEndpoint": {
+        "fields": {
+          "calls": 1,
+          "objects": 344,
+          "lean": 345,
+          "authors": 345
+        },
+        "search": {
+          "calls": 5,
+          "objects": 500,
+          "lean": 505,
+          "authors": 505
+        },
+        "changelog_bulk": {
+          "calls": 2,
+          "objects": 1778,
+          "lean": 1780,
+          "authors": 5336
+        },
+        "project_statuses": {
+          "calls": 1,
+          "objects": 3,
+          "lean": 4,
+          "authors": 4
+        },
+        "comments": {
+          "calls": 50,
+          "objects": 0,
+          "lean": 50,
+          "authors": 50
+        }
+      }
+    },
+    "conformance": {
+      "runId": "chk-ede5250a-9a20-4748-acdf-3bd08588c584",
+      "calls": 3,
+      "objects": 5,
+      "lean": 8,
+      "authors": 14,
+      "commentCalls": 0,
+      "permissionCalls": 0,
+      "byEndpoint": {
+        "issue": {
+          "calls": 2,
+          "objects": 2,
+          "lean": 4,
+          "authors": 4
+        },
+        "changelog_bulk": {
+          "calls": 1,
+          "objects": 3,
+          "lean": 4,
+          "authors": 10
+        }
+      }
+    },
+    "reconciler0": {
+      "runId": "rec-0a6ab72c-5fe0-465b-8e5a-7bb57a948582",
+      "calls": 7,
+      "objects": 550,
+      "lean": 557,
+      "authors": 557,
+      "enqueued": 0,
+      "procedures": 3,
+      "commentCalls": 0,
+      "permissionCalls": 0,
+      "byEndpoint": {
+        "search": {
+          "calls": 7,
+          "objects": 550,
+          "lean": 557,
+          "authors": 557
+        }
+      }
+    },
+    "reconciler20": {
+      "runId": "rec-9a806592-990c-4bf7-847c-e9651269a10a",
+      "calls": 7,
+      "objects": 550,
+      "lean": 557,
+      "authors": 557,
+      "enqueued": 0,
+      "procedures": 3,
+      "commentCalls": 0,
+      "permissionCalls": 0,
+      "byEndpoint": {
+        "search": {
+          "calls": 7,
+          "objects": 550,
+          "lean": 557,
+          "authors": 557
+        }
+      }
+    },
+    "agentRead": {
+      "runId": "agt-e034601b-b7b3-4683-9597-477210dc830e",
+      "calls": 5,
+      "objects": 350,
+      "lean": 355,
+      "authors": 357,
+      "commentCalls": 0,
+      "permissionCalls": 1,
+      "byEndpoint": {
+        "project": {
+          "calls": 1,
+          "objects": 1,
+          "lean": 2,
+          "authors": 4
+        },
+        "permissions_check": {
+          "calls": 1,
+          "objects": 1,
+          "lean": 2,
+          "authors": 2
+        },
+        "project_statuses": {
+          "calls": 1,
+          "objects": 3,
+          "lean": 4,
+          "authors": 4
+        },
+        "fields": {
+          "calls": 1,
+          "objects": 344,
+          "lean": 345,
+          "authors": 345
+        },
+        "other": {
+          "calls": 1,
+          "objects": 1,
+          "lean": 2,
+          "authors": 2
+        }
+      }
+    }
+  },
+  "timings": {
+    "discovery50Ms": 7077,
+    "discovery500Ms": 9222,
+    "resolveToVerdictMs": 3708
+  },
+  "slo": {
+    "discovery500": true,
+    "resolveToVerdict": true
+  },
+  "assumptions": {
+    "budgetPerHour": 65000,
+    "proceduresPerSite": 20,
+    "rediscoveriesPerProcedurePerMonth": 1,
+    "daysPerMonth": 30,
+    "checksPerSitePerDay": 240,
+    "agentReadsPerSitePerDay": 1000,
+    "reconcilerPassesPerDay": 24,
+    "peakFactor": 5
+  },
+  "arithmetic": {
+    "lean": {
+      "discoveryPerDay": 1789,
+      "checksPerDay": 1920,
+      "reconcilerPerDay": 89120,
+      "agentReadsPerDay": 355000,
+      "perSitePerDay": 447829,
+      "perSitePerHour": 18659.5,
+      "sitesEvenSpread": 3,
+      "sitesPeakHour": 0,
+      "tierNeededAt": 0
+    },
+    "authors": {
+      "discoveryPerDay": 4160,
+      "checksPerDay": 3360,
+      "reconcilerPerDay": 89120,
+      "agentReadsPerDay": 357000,
+      "perSitePerDay": 453640,
+      "perSitePerHour": 18901.7,
+      "sitesEvenSpread": 3,
+      "sitesPeakHour": 0,
+      "tierNeededAt": 0
+    }
+  },
+  "notes": [
+    "Points are derived (1 per call + 1 per object + 2 per user object), not observed: no header reporting the points charged per call is read (M0-03 found none).",
+    "Cross-tenant figures are arithmetic from one dev site, not a multi-site measurement."
+  ]
+}

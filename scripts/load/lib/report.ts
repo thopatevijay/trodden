@@ -278,7 +278,7 @@ export function buildReport(text: string, opts: { appVersion: string; labels?: P
   const flows: Flows = Object.fromEntries(Object.entries(picked).map(([k, r]) => [k, flowPoints(r)]));
   const assumptions = opts.assumptions ?? DEFAULT_ASSUMPTIONS;
   const notes = [
-    'Points are derived (1 per call + 1 per object + 2 per user object), not observed: Jira sends no points header (M0-03).',
+    'Points are derived (1 per call + 1 per object + 2 per user object), not observed: no header reporting the points charged per call is read (M0-03 found none).',
     'Cross-tenant figures are arithmetic from one dev site, not a multi-site measurement.',
     ...(picked.discovery500On === undefined ? ['No discovery fetched comments (suggestions on = off): M3-08 comment sampling had not landed.'] : []),
   ];
@@ -309,7 +309,7 @@ export function measuredMarkdown(r: Report): string[] {
     discovery500On: 'Discovery, 500 load cases, suggestions on',
     conformance: 'One conformance check',
     reconciler0: 'Reconciler pass, 0 missing checks',
-    reconciler20: 'Reconciler pass, missing checks enqueued',
+    reconciler20: 'Reconciler pass, after 20 more items resolved',
     agentRead: 'One agent read (with the permission call)',
   };
   const flows = FLOW_NAMES.flatMap((f) => {
