@@ -560,6 +560,24 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 @media (min-width: 768px) { .skill-md > .link-button { min-height: 24px; } }
 @media (max-width: 767px) { .procedure-bar > .skill-md-button { width: 100%; } }
 .skill-md .message { align-self: stretch; }
+
+/* Teamwork Graph status on history (M3-06): chip shapes beside colour (tokens.md §4), help, Retry. */
+.twg-chip { white-space: normal; text-align: left; }
+.badge-icon-ring { background: none; border: 2px solid currentColor; width: 8px; height: 8px; box-sizing: border-box; }
+.badge-icon-square { border-radius: 1px; }
+.badge-icon-broken { background: linear-gradient(135deg, currentColor 40%, transparent 40%, transparent 60%, currentColor 60%); border-radius: 1px; }
+.twg-status { margin: var(--ds-space-150, 12px) 0 0; }
+.twg-status-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-075, 6px); }
+.twg-howto { margin: var(--ds-space-100, 8px) 0; max-width: 60ch; }
+.twg-howto summary { min-height: 44px; box-sizing: border-box; padding: var(--ds-space-100, 8px) 0; display: flex; align-items: center; width: 100%; cursor: pointer; color: var(--ds-link, #0C66E4); font-weight: var(--ds-font-weight-medium, 500); }
+@media (min-width: 768px) { .twg-howto summary { min-height: 24px; padding: 0; width: auto; } }
+.twg-howto summary:focus-visible { outline: 2px solid var(--ds-border-focused, #388BFF); outline-offset: 2px; }
+.twg-howto ol { margin: var(--ds-space-050, 4px) 0 0; padding-left: var(--ds-space-300, 24px); }
+.twg-status .actions { margin-top: var(--ds-space-100, 8px); }
+.history-item .twg-chip { margin-top: var(--ds-space-025, 2px); }
+.twg-reason { margin: var(--ds-space-050, 4px) 0 0; max-width: 60ch; }
+.twg-status-line:focus-visible { outline: 2px solid var(--ds-border-focused, #388BFF); outline-offset: 2px; }
+
 /* Suggested from comments (M3-08): per-item accept (components.md §13), quote as plain text. */
 .suggestions { list-style: none; margin: 0 0 var(--ds-space-300, 24px); padding: 0; }
 .suggestion { padding: var(--ds-space-150, 12px) 0; border-bottom: var(--ds-border-width, 1px) solid var(--ds-border, #091E4224); overflow-wrap: anywhere; }

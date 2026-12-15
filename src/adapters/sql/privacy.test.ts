@@ -23,9 +23,15 @@ describe('schema stores account IDs only (ADR-0026)', () => {
 describe('append-only exception is confined to privacy.ts (ADR-0026 note)', () => {
   it('only src/adapters/sql/privacy.ts updates or deletes audit rows or rewrites versions', () => {
     const offenders = files('src')
-      .filter((p) => p.endsWith('.ts') && !p.endsWith('.test.ts') && !p.includes('testkit') && p !== join('src', 'adapters', 'sql', 'privacy.ts'))
+      .filter((p) => p.endsWith('.ts') && !p.endsWith('.test.ts') && !p.includes('testkit') && p !== join('src', 'adapters', 'sql', 'privacy.ts') && p !== join('src', 'adapters', 'sql', 'twg.ts'))
       .filter((p) => /(update\s+`?(audit|version)`?\s|delete\s+from\s+`?audit`?)/i.test(readFileSync(p, 'utf8')));
     expect(offenders).toEqual([]);
+  });
+
+  it('the other UPDATE on version is twg.ts setting only twg_status and twg_reason (ADR-0025)', () => {
+    const sets = [...readFileSync(join('src', 'adapters', 'sql', 'twg.ts'), 'utf8').matchAll(/UPDATE version SET (.*?) WHERE/g)].map((m) => m[1] ?? '');
+    expect(sets).toHaveLength(2);
+    for (const set of sets) expect(set.split(',').map((c) => c.split('=')[0]?.trim())).toEqual(['twg_status', 'twg_reason']);
   });
 });
 

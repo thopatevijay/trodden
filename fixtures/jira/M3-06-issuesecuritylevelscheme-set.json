@@ -1,0 +1,22 @@
+{
+  "recorded": "derived",
+  "source": "DERIVED, not a live recording (M3-06, offline run 2026-12-14; the dev site was held for the M2 gate). The same call for a project with an issue security scheme: 200 with {id, name, defaultSecurityLevelId, levels}. Live recording owed. Still DERIVED after the 2026-12-15 live run: no project on the dev site has an issue security scheme, and creating one is out of scope.",
+  "request": {
+    "method": "GET",
+    "path": "/rest/api/3/project/10214/issuesecuritylevelscheme"
+  },
+  "status": 200,
+  "headers": {},
+  "body": {
+    "id": 10000,
+    "name": "Restricted refunds",
+    "defaultSecurityLevelId": 10021,
+    "levels": [
+      {
+        "id": "10021",
+        "name": "Finance only",
+        "description": ""
+      }
+    ]
+  }
+}

@@ -149,9 +149,9 @@ export const NAME_CALLS = 3;
  * metadata when a step has a team or a rule has a categorical value (ADR-0031: option IDs named now,
  * never stored), and the approver's name when "Show names" is on. Create metadata also names fields,
  * so `GET /field` runs beside it only while the names budget has room. Each fails soft (the renderer
- * falls back to IDs or "the procedure owner").
+ * falls back to IDs or "the procedure owner"). Also used as the app by the Teamwork Graph consumer (M3-06).
  */
-export async function namesFor(v: VersionRow, s: Subject, showNames: boolean, deps: ActionDeps): Promise<RenderNames> {
+export async function namesFor(v: Pick<VersionRow, 'steps' | 'approvedBy'>, s: Pick<Subject, 'projectId' | 'issueTypeId' | 'projectKey' | 'title'>, showNames: boolean, deps: Pick<ActionDeps, 'jira' | 'names'>): Promise<RenderNames> {
   const needsStatus = v.steps.steps.some((x) => x.label.owner === null && x.label.llm === null);
   const conditions = v.steps.branches.flatMap((b) => (b.kind !== 'rule' ? [] : isCompound(b.rule) ? b.rule.all : [b.rule]));
   const fieldIds = [...new Set(conditions.map((c) => c.fieldId))];

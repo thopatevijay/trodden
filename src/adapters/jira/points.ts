@@ -21,7 +21,7 @@ import { asArray, isRecord } from './http';
  * Only counts, IDs and enum values reach the line: never a path query, a body or any issue text.
  */
 
-export const FLOWS = ['discovery', 'conformance', 'reconciler', 'agent'] as const;
+export const FLOWS = ['discovery', 'conformance', 'reconciler', 'agent', 'publication'] as const;
 export type Flow = (typeof FLOWS)[number];
 
 export type EndpointClass =
@@ -53,7 +53,7 @@ const CLASSES: readonly (readonly [RegExp, EndpointClass])[] = [
   [/^\/rest\/api\/3\/issue\/[^/]+$/, 'issue'],
   [/^\/rest\/api\/3\/permissions\/check$/, 'permissions_check'],
   [/^\/rest\/api\/3\/mypermissions$/, 'mypermissions'],
-  [/^\/rest\/api\/3\/user(\/assignable)?\/search$/, 'user_search'],
+  [/^\/rest\/api\/3\/user(\/assignable|\/permission)?\/search$/, 'user_search'],
   [/^\/rest\/api\/3\/myself$/, 'myself'],
   [/^\/rest\/api\/3\/project\/[^/]+\/statuses$/, 'project_statuses'],
   [/^\/rest\/api\/3\/(statuses(\/search)?|status)$/, 'statuses'],
@@ -174,8 +174,8 @@ export const emitVia =
   (fields: LogFields): void =>
     sink({ event: 'jira_call', ...fields });
 
-/** A correlation ID for a flow that has no runId: `chk-`, `rec-` or `agt-` plus a UUID. */
-export const correlationId = (prefix: 'chk' | 'rec' | 'agt'): string => `${prefix}-${randomUUID()}`;
+/** A correlation ID for a flow that has no runId: `chk-`, `rec-`, `agt-` or `pub-` plus a UUID. */
+export const correlationId = (prefix: 'chk' | 'rec' | 'agt' | 'pub'): string => `${prefix}-${randomUUID()}`;
 
 type Response = { readonly status: number; readonly headers?: HeaderBag; json(): Promise<unknown> };
 
