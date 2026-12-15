@@ -3,6 +3,7 @@ import { isNotFound, type Api } from '../../api';
 import { t, type MessageKey } from '../../i18n/t';
 import { TwgChip, TwgStatus, type RetryTwg } from '../../screens/procedure/history/TwgStatus';
 import { actorText } from './dialog';
+import { AcceptedChanges } from './Accepted';
 import type { DiffKind, DiffView, SideView, TwgView, VersionsView } from './procedureTypes';
 
 /**
@@ -107,7 +108,9 @@ function Detail({ data, timeZone, locale, onCompare, onRetry }: { data: Versions
               <span>{t('history.diff.with', { to })}</span>
             </label>
           </div>
-          {data.diff.rows.length === 0 ? <p className="muted">{t('history.diff.none')}</p> : <DiffRows rows={data.diff.rows} from={data.diff.from} to={data.diff.to} />}
+          {data.diff.rows.length === 0 && (data.diff.accepted ?? []).length === 0 && <p className="muted">{t('history.diff.none')}</p>}
+          {data.diff.rows.length > 0 && <DiffRows rows={data.diff.rows} from={data.diff.from} to={data.diff.to} />}
+          <AcceptedChanges rows={data.diff.accepted ?? []} />
         </>
       )}
     </section>

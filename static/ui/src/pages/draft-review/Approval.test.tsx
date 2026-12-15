@@ -257,3 +257,51 @@ describe('history from the draft page', () => {
     expect(screen.getByText('Approved v2')).toBeTruthy();
   });
 });
+
+describe('accepted comment activities (ADR-0032)', () => {
+  const ACCEPTED = [{ afterStepKey: 'status:10001', label: 'Look up past refunds on the account', cases: 2 }];
+  const line = 'Also done (accepted from comments, 2 cases): Look up past refunds on the account';
+
+  it('the approve dialog lists the activity right after its step, unnumbered and without an evidence badge; the summary counts are unchanged', async () => {
+    const { api } = fakeApi({ preview: () => Promise.resolve({ ...PREVIEW, accepted: ACCEPTED, acceptedChanges: [] }) });
+    const { container } = renderReview(api);
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve v1' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Approve v1?' });
+    const items = within(await within(dialog).findByRole('region', { name: en['approve.section.what'] })).getAllByRole('listitem');
+    expect(items.map((li) => li.textContent)).toEqual(['1Case opened50 of 50 cases', line]);
+    expect(items[1]?.querySelector('.count')).toBeNull();
+    expect(within(dialog).getByText('4 steps, 1 split, 1 exception')).toBeTruthy();
+    await expectAccessible(container);
+  });
+
+  it('"Changes from v1" shows an accepted activity added, even when no step changed', async () => {
+    const preview = { ...PREVIEW, next: 2, baseN: 1, accepted: ACCEPTED, acceptedChanges: [{ ...ACCEPTED[0]!, kind: 'added' as const, step: 'Case opened' }] };
+    renderReview(fakeApi({ procedure: () => Promise.resolve(proc('owner', 1)), preview: () => Promise.resolve(preview) }).api);
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve v2' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Approve v2?' });
+    expect(await within(dialog).findByText(en['approve.section.changes'].replace('{previous}', '1'))).toBeTruthy();
+    expect(within(dialog).getByText(en['diff.acceptedAdded'])).toBeTruthy();
+    expect(within(dialog).queryByRole('table')).toBeNull();
+  });
+
+  it('the approved page lists the current version\'s accepted activities with their anchor step; none → no section', async () => {
+    const { container } = renderReview(fakeApi({ procedure: () => Promise.resolve({ ...proc('owner', 1), currentRunId: 'run-1', currentAccepted: ACCEPTED }) }).api);
+    const section = await screen.findByRole('region', { name: en['accepted.section.title'] });
+    expect(within(section).getByText(line)).toBeTruthy();
+    expect(within(section).getByText(/After Case opened/)).toBeTruthy();
+    await expectAccessible(container);
+    cleanup();
+    renderReview(fakeApi({ procedure: () => Promise.resolve({ ...proc('owner', 1), currentRunId: 'run-1' }) }).api);
+    expect(await screen.findByText(/This draft is approved as v1/)).toBeTruthy();
+    expect(screen.queryByRole('region', { name: en['accepted.section.title'] })).toBeNull();
+  });
+
+  it('version history shows activities added or removed between versions; an older payload without the field renders as before', async () => {
+    const versions: VersionsView = { ...VERSIONS, diff: { ...VERSIONS.diff!, rows: [], accepted: [{ ...ACCEPTED[0]!, kind: 'removed', step: 'Case opened' }] } };
+    const { container } = render(<VersionHistory workType="Refund over policy limit" api={fakeApi({ versions: () => Promise.resolve(versions) }).api} procedureId="proc-1" retired={false} onBack={() => undefined} timeZone="UTC" locale="en-GB" />);
+    expect(await screen.findByText(en['diff.acceptedRemoved'])).toBeTruthy();
+    expect(screen.getByText(line)).toBeTruthy();
+    expect(screen.queryByText(en['history.diff.none'])).toBeNull();
+    await expectAccessible(container);
+  });
+});

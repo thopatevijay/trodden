@@ -19,6 +19,8 @@ export interface PanelStep {
   support: { n: number; N: number };
   because: Because[] | null;
   ownerDecides: boolean;
+  /** Owner-accepted comment activities after this step (ADR-0032); absent when none. */
+  alsoDone?: { label: string; cases: number }[];
 }
 
 export interface Because {

@@ -3,6 +3,7 @@ import { isNotFound, type Api } from '../../api';
 import { t } from '../../i18n/t';
 import { trapKeys } from './dialog';
 import { DiffRows } from './VersionHistory';
+import { AcceptedChanges, acceptedText } from './Accepted';
 import type { ApprovePreview, ReviewEdits } from './procedureTypes';
 
 /**
@@ -56,34 +57,51 @@ function usePreview(api: Api, runId: string, baseN: number, edits: ReviewEdits, 
   }, [api, runId, baseN, edits, setState]);
 }
 
+/** The version's steps in path order, each owner-accepted comment activity right after its step (ADR-0032). */
+function ApproveSteps({ p }: { p: ApprovePreview }) {
+  return (
+    <div className="approve-steps" tabIndex={0} role="region" aria-label={t('approve.section.what')}>
+      <ol className="approve-step-list">
+      {p.steps.flatMap((s) => [
+        <li key={s.key} className={s.number === null ? 'approve-step approve-step-branch' : 'approve-step'}>
+          <span className="approve-step-label">
+            <span className="step-number" aria-hidden="true">{s.number ?? ''}</span>
+            <span dir="auto">{s.label}</span>
+            {s.number === null && <span className="lozenge lozenge-jira">{t('path.branch.title')}</span>}
+          </span>
+          <span className="count">{t('evidence.badgeLong', { n: s.n, total: s.N })}</span>
+        </li>,
+        ...(p.accepted ?? []).filter((a) => a.afterStepKey === s.key).map((a) => (
+          <li key={`accepted:${s.key}:${a.label}`} className="approve-step approve-step-accepted">
+            <span className="approve-step-label">
+              <span className="step-number" aria-hidden="true" />
+              <span dir="auto">{acceptedText(a)}</span>
+            </span>
+          </li>
+        )),
+      ])}
+      </ol>
+    </div>
+  );
+}
+
 function Summary({ p, role, onHistory }: { p: ApprovePreview; role: 'owner' | 'admin'; onHistory?: (() => void) | undefined }) {
   const leftOut = p.counts.rejected > 0 ? t('approve.leftOut.excluded', { count: p.counts.rejected }) : t('approve.leftOut.none');
+  const acceptedChanges = p.acceptedChanges ?? [];
   return (
     <>
-      {p.changes.length > 0 && (
+      {(p.changes.length > 0 || acceptedChanges.length > 0) && (
         <section>
           <h3>{t('approve.section.changes', { previous: p.baseN })}</h3>
-          <DiffRows rows={p.changes.slice(0, 5)} from={p.baseN} to={p.next} />
+          {p.changes.length > 0 && <DiffRows rows={p.changes.slice(0, 5)} from={p.baseN} to={p.next} />}
+          <AcceptedChanges rows={acceptedChanges} />
           {onHistory !== undefined && <p><button type="button" className="link-button" onClick={onHistory}>{t('approve.changes.more')}</button></p>}
         </section>
       )}
       <section>
         <h3>{t('approve.section.what')}</h3>
         <p id="approve-what">{t('approve.what.summary', { steps: p.counts.steps, splits: p.counts.splits, exceptions: p.counts.exceptions })}</p>
-        <div className="approve-steps" tabIndex={0} role="region" aria-label={t('approve.section.what')}>
-        <ol className="approve-step-list">
-          {p.steps.map((s) => (
-            <li key={s.key} className={s.number === null ? 'approve-step approve-step-branch' : 'approve-step'}>
-              <span className="approve-step-label">
-                <span className="step-number" aria-hidden="true">{s.number ?? ''}</span>
-                <span dir="auto">{s.label}</span>
-                {s.number === null && <span className="lozenge lozenge-jira">{t('path.branch.title')}</span>}
-              </span>
-              <span className="count">{t('evidence.badgeLong', { n: s.n, total: s.N })}</span>
-            </li>
-          ))}
-        </ol>
-        </div>
+        <ApproveSteps p={p} />
       </section>
       <section>
         <h3>{t('approve.section.evidence')}</h3>

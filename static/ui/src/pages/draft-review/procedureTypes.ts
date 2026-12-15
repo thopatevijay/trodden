@@ -18,6 +18,22 @@ export interface ProcedureView {
   viewer: { canApprove: boolean; canAssign: boolean; role: 'owner' | 'admin' | 'user' };
   /** The rovo:mcp server URL (M2-11); absent from an older backend, null when unknown. */
   mcpUrl?: string | null;
+  /** The current version's owner-accepted comment activities (ADR-0032); absent from an older backend. */
+  currentAccepted?: AcceptedView[];
+}
+
+/** An owner-accepted comment activity in a version (ADR-0032): never a counted step, no quote. */
+export interface AcceptedView {
+  afterStepKey: string;
+  label: string;
+  /** Distinct cases the quote came from. */
+  cases: number;
+}
+
+/** An accepted activity added or removed between versions; `step` is the anchor's name. */
+export interface AcceptedChangeView extends AcceptedView {
+  kind: 'added' | 'removed';
+  step: string;
 }
 
 /** `procedure.skillMd` (M2-11). */
@@ -58,6 +74,9 @@ export interface ApprovePreview {
   changes: DiffView[];
   /** Path order; spine steps numbered, branch steps `number: null` with their branch's count. */
   steps: { key: string; label: string; number: number | null; n: number; N: number }[];
+  /** Accepted comment activities this version carries (ADR-0032); absent from an older backend. */
+  accepted?: AcceptedView[];
+  acceptedChanges?: AcceptedChangeView[];
 }
 
 export type ApproveOutcome = { ok: true; n: number } | { ok: false; error: 'STALE_DRAFT'; current: number } | BadRequest;
@@ -74,7 +93,7 @@ export interface VersionsView {
   versions: { n: number; approvedAt: number; fromCases: number; approver: ActorDisplay; current: boolean; twg?: TwgView | null }[];
   /** The viewer may press Retry publishing (the owner or a project admin). */
   canRetry?: boolean;
-  diff: { from: number; to: number; rows: DiffView[] } | null;
+  diff: { from: number; to: number; rows: DiffView[]; accepted?: AcceptedChangeView[] } | null;
 }
 
 export interface UserOption {

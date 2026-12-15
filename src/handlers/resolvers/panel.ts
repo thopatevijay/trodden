@@ -46,6 +46,8 @@ export interface PanelStep {
   readonly because: readonly Because[] | null;
   /** The step is a split with no rule: the owner decides (no "because" line). */
   readonly ownerDecides: boolean;
+  /** Owner-accepted comment activities after this step (ADR-0032); absent when none. No quote. */
+  readonly alsoDone?: readonly { readonly label: string; readonly cases: number }[];
 }
 
 /** One condition of a rule that holds, named as the viewer: "Because Amount is 720 (> 500)". */
@@ -112,14 +114,23 @@ function becauseOf(branch: BranchRule | undefined, issue: PanelIssue): Because[]
 function stepsOf(version: VersionSteps, applicable: readonly StepKey[], issue: PanelIssue): PanelStep[] {
   const byKey = new Map(version.steps.map((s) => [s.key, s]));
   const branchOf = new Map<string, BranchRule>(version.branches.map((b) => [b.step, b]));
+  const also = alsoDoneOf(version);
   return applicable.flatMap((key) => {
     const s = byKey.get(key);
     if (s === undefined) return [];
     const statusId = s.activityId.startsWith('status:') ? s.activityId.slice('status:'.length) : null;
     const live = statusId === null ? null : (issue.statusNames[statusId] ?? null);
     const branch = branchOf.get(key);
-    return [{ key, statusId, label: s.label.owner ?? s.label.llm ?? live, labelSource: s.label.source, support: { n: s.support.n, N: s.support.N }, because: becauseOf(branch, issue), ownerDecides: branch?.kind === 'owner-decides' }];
+    const alsoDone = also.get(key);
+    return [{ key, statusId, label: s.label.owner ?? s.label.llm ?? live, labelSource: s.label.source, support: { n: s.support.n, N: s.support.N }, because: becauseOf(branch, issue), ownerDecides: branch?.kind === 'owner-decides', ...(alsoDone === undefined ? {} : { alsoDone }) }];
   });
+}
+
+/** The version's accepted activities by anchor step (ADR-0032), label and distinct cases only. */
+function alsoDoneOf(version: VersionSteps): Map<string, { label: string; cases: number }[]> {
+  const out = new Map<string, { label: string; cases: number }[]>();
+  for (const a of version.accepted ?? []) out.set(a.afterStepKey, [...(out.get(a.afterStepKey) ?? []), { label: a.label, cases: a.cases }]);
+  return out;
 }
 
 const NAMES_OFF: DisplaySettings = { showNames: false };
