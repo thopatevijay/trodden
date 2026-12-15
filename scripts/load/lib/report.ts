@@ -359,7 +359,9 @@ export function check(json: unknown, adr: string): string[] {
       if (stored !== v) problems.push(`arithmetic.${reading}.${k}: JSON says ${String(stored)}, recomputed ${v}`);
     }
   }
-  const section = adr.split(/^## /m).find((s) => s.startsWith('Measured') && s.includes(r.date));
+  // The date must be in the section's heading: an earlier Measured section may mention a later date in its body
+  // (M3-11's run ended on 2026-12-15, the date of the re-measure).
+  const section = adr.split(/^## /m).find((s) => s.startsWith('Measured') && (s.split('\n')[0] ?? '').includes(r.date));
   if (section === undefined) return [...problems, `ADR has no "## Measured" section dated ${r.date}`];
   for (const line of measuredMarkdown(r)) if (line !== '' && !section.includes(line)) problems.push(`ADR Measured section lacks: ${line}`);
   return problems;

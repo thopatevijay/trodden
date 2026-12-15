@@ -116,6 +116,14 @@ describe('buildReport and --check', () => {
     expect(check(tampered, adrWith(r)).join('\n')).toMatch(/arithmetic\.lean\.sitesEvenSpread: JSON says 500/);
     expect(check(r, '# 0020\n\n## Measured\n\npending live measurement\n')).toEqual([`ADR has no "## Measured" section dated ${r.date}`]);
   });
+
+  it('checks the section whose heading carries the date, not an earlier one that mentions it in its body', () => {
+    const r = report();
+    const earlier = `## Measured (M3-11), 2026-12-01\n\nRun ended ${r.date} 04:56 UTC.\n\n| Old | table |\n`;
+    const adr = `# 0020. Scaling\n\n${earlier}\n## Measured after the design response, ${r.date}\n\n${measuredMarkdown(r).join('\n')}\n`;
+    expect(check(r, adr)).toEqual([]);
+    expect(check(r, `# 0020. Scaling\n\n${earlier}`)).toEqual([`ADR has no "## Measured" section dated ${r.date}`]);
+  });
 });
 
 describe('the CLI', () => {
