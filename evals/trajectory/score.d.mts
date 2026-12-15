@@ -2,7 +2,10 @@
 export interface Run {
   readonly id: string;
   readonly group: 'A' | 'B' | 'C';
+  /** The expected item id; when absent, the run's prompt in prompts.json names it. */
+  readonly item?: string;
   readonly prompt: string;
+  /** The key the run used, as found on the site at run time: recorded, never used to find the item. */
   readonly issueKey: string | null;
   readonly startedAt: string;
   readonly endedAt: string;
@@ -10,7 +13,8 @@ export interface Run {
   readonly toolUsedShownInUi: boolean;
 }
 export interface Item {
-  readonly issueKey: string | null;
+  /** How to find the item on the site: its label and exact summary (keys change on every reseed). */
+  readonly find: { readonly summary: string; readonly label: string };
   readonly workType: string;
   readonly applies: readonly string[] | null;
 }
@@ -66,7 +70,10 @@ export function matchLabel(step: string, labels: readonly string[]): string | nu
 export function isTeamLine(step: string, teams?: readonly string[]): boolean;
 export function parseLogs(text: string): Read[];
 export function readsDuring(run: Run, reads: readonly Read[]): Read[];
-export function scoreRun(run: Run, reads: readonly Read[], expected: Expected): RunScore;
+export function itemFor(run: Run, expected: Expected, prompts?: Prompts): Item | null;
+export function jqlFor(item: Item, projectKey: string): string;
+export function itemQueries(expected: Expected): string[];
+export function scoreRun(run: Run, reads: readonly Read[], expected: Expected, prompts?: Prompts): RunScore;
 export function p95(values: readonly number[]): number | null;
 export function totals(rows: readonly RunScore[], expected: Expected, prompts: Prompts): Totals;
 export function scoreSet(dir: string, expected: Expected, prompts: Prompts): SetScore;

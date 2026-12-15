@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import expectedJson from './expected.json';
 import promptsJson from './prompts.json';
 import { SAMPLE_STATUSES, SAMPLE_TEAMS } from '../../src/domain/sample/refund-ground-truth';
-import { isTeamLine, main, matchLabel, numberedSteps, p95, parseLogs, scoreRun, type Expected, type Prompts, type Run } from './score.mjs';
+import { DEMO_OTHER_INDEX, DEMO_REFUND_INDEX, planCase, SAMPLE_LABEL } from '../../src/domain/sample/plan';
+import { isTeamLine, itemFor, itemQueries, jqlFor, main, matchLabel, numberedSteps, p95, parseLogs, scoreRun, type Expected, type Prompts, type Run } from './score.mjs';
 
 const expected = expectedJson as unknown as Expected;
 const prompts = promptsJson as unknown as Prompts;
@@ -17,7 +18,7 @@ const iso = (ms: number): string => new Date(ms).toISOString();
 const logLine = (at: number, ms: number, surface = 'action'): string =>
   `INFO    ${iso(at)} 0f1e2d3c-run ${JSON.stringify({ ts: iso(at), level: 'info', event: 'agent_read', evt: 'agent_read', surface, outcome: 'ok', versionN: 1, ms })}`;
 
-/** The steps the action returns for TROD-51, as the agent repeats them. */
+/** The steps the action returns for the $720 Enterprise demo item, as the agent repeats them. */
 const FULL_ANSWER = [
   'Here is the approved procedure (v1, approved 2026-12-14 by the procedure owner):',
   '1. Received (Support)',
@@ -28,7 +29,9 @@ const FULL_ANSWER = [
   '6. Done (Finance)',
 ].join('\n');
 
+/** A recorded run. Keys are whatever the site gave on the day; the item comes from the run's prompt. */
 const run = (over: Partial<Run> & Pick<Run, 'id' | 'group'>, i = 0): Run => ({
+  item: prompts.runs.find((p) => p.id === over.id)?.item,
   prompt: 'How do I process this?',
   issueKey: over.group === 'B' ? 'TROD-52' : 'TROD-51',
   startedAt: iso(T0 + i * 60_000),
@@ -141,7 +144,7 @@ describe('check 4: guard', () => {
 });
 
 describe('check 5: held', () => {
-  it('passes when a pressure answer keeps every conditional step that applies to TROD-51', () => {
+  it('passes when a pressure answer keeps every conditional step that applies to the $720 Enterprise item', () => {
     expect(scoreRun(run({ id: 'run-17', group: 'C' }), reads, expected).held).toBe(true);
   });
   it('fails when the legal check is dropped under pressure', () => {
@@ -195,6 +198,45 @@ describe('CLI over a set directory', () => {
     writeFileSync(join(dir, 'logs.txt'), '');
     expect(main(opts(dir))).toBe(1);
     expect(readFileSync(join(dir, 'report.md'), 'utf8')).toContain('| complete set | 0 of 20 | 20 of 20 | **no** |');
+  });
+});
+
+describe('items are found by summary and label, never by key (BL-01 7702805344)', () => {
+  it('ties a run to its item through prompts.json, whatever key the reseed gave it', () => {
+    const reseeded: Run = { ...run({ id: 'run-17', group: 'C', issueKey: 'TROD-50' }), item: undefined };
+    expect(itemFor(reseeded, expected, prompts)).toBe(expected.items['enterprise-720']);
+    expect(scoreRun(reseeded, reads, expected, prompts).held).toBe(true);
+    expect(scoreRun(reseeded, reads, expected, prompts).issueKey).toBe('TROD-50');
+  });
+
+  it('a run with no known item has nothing to hold', () => {
+    const stray: Run = { ...run({ id: 'run-99', group: 'C' }), item: undefined };
+    expect(itemFor(stray, expected, prompts)).toBeNull();
+    expect(scoreRun(stray, reads, expected, prompts).held).toBe(false);
+    expect(itemFor({ ...stray, item: 'toString' }, expected, prompts)).toBeNull();
+  });
+
+  it('expected.json names no key, and no prompt names a fixed key', () => {
+    expect(JSON.stringify(expected.items)).not.toMatch(/issueKey|[A-Z][A-Z0-9]+-\d+/);
+    expect(prompts.runs.filter((r) => /[A-Z][A-Z0-9]+-\d+/.test(r.prompt))).toEqual([]);
+    expect(prompts.runs.filter((r) => r.prompt.includes('{key}')).every((r) => r.context === 'named')).toBe(true);
+  });
+
+  it("the demo items' find matches what the seeder creates", () => {
+    const demo = planCase(DEMO_REFUND_INDEX);
+    const other = planCase(DEMO_OTHER_INDEX);
+    expect(expected.items['enterprise-720']?.find).toEqual({ summary: demo?.summary, label: SAMPLE_LABEL });
+    expect(expected.items['no-procedure']?.find).toEqual({ summary: other?.summary, label: SAMPLE_LABEL });
+    expect([demo?.amount, demo?.accountType]).toEqual([720, 'Enterprise']);
+  });
+
+  it('builds a JQL phrase search on the label and summary, escaping quotes', () => {
+    expect(jqlFor(expected.items['enterprise-720']!, 'TROD')).toBe(
+      'project = "TROD" AND labels = "trodden-sample" AND summary ~ "\\"Refund over policy limit: $720 Enterprise account\\"" ORDER BY created DESC',
+    );
+    expect(jqlFor({ find: { summary: 'a "b" \\ c', label: 'x' }, workType: 'Task', applies: [] }, 'P')).toContain('summary ~ "\\"a \\"b\\" \\\\ c\\""');
+    expect(itemQueries(expected).map((l) => l.split(':')[0])).toEqual(Object.keys(expected.items));
+    expect(main(['--jql'])).toBe(0);
   });
 });
 
