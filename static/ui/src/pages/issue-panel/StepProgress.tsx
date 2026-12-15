@@ -33,6 +33,11 @@ function Row({ step, state }: { step: PanelStep; state: StepState }) {
       <span className="ip-step-mark" aria-hidden="true" />
       <span className="ip-step-name">{stepName(step)}</span>
       {state === 'skipped' ? <span className="ip-step-note">{t(STATE_TEXT[state])}</span> : <span className="visually-hidden">{t(STATE_TEXT[state])}</span>}
+      {(step.alsoDone ?? []).length > 0 && (
+        <ul className="ip-also">
+          {(step.alsoDone ?? []).map((a) => <li key={a.label} className="ip-step-note" dir="auto">{t('accepted.line', { count: a.cases, label: a.label })}</li>)}
+        </ul>
+      )}
     </li>
   );
 }

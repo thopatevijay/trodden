@@ -15,6 +15,7 @@ import { VersionHistory } from './VersionHistory';
 import { DriftCard } from '../../screens/procedure/drift/DriftCard';
 import { SopPanel } from '../../screens/procedure/sop/SopPanel';
 import { McpSetup } from './McpSetup';
+import { AcceptedList } from './Accepted';
 import { SkillMdDownload } from './SkillMdDownload';
 import { SuggestionsSection, type SuggestionsSummary } from '../../screens/draft/suggestions/SuggestionsSection';
 
@@ -219,6 +220,7 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
         <>
           <p className="approved-meta">{t('draft.approved.meta', { approver: approved !== null ? t('common.you') : proc?.currentApproval === null || proc === null ? t('common.roleOwner') : actorText(proc.currentApproval.approver), count: approved !== null ? draft.N : (proc?.currentApproval?.fromCases ?? draft.N) })}</p>
           <p className="message message-information">{t('draft.approved.readOnly', { version: approvedHere })}</p>
+          {proc !== null && <AcceptedList items={proc.currentAccepted ?? []} stepName={(key) => stepLabels(draft).get(key) ?? key} />}
           {api.drift !== undefined && proc !== null && <DriftCard api={api.drift} procedureId={proc.procedureId} onRevised={onRestart} onFindAgain={restart} />}
           {proc !== null && proc.mcpUrl !== undefined && <McpSetup url={proc.mcpUrl} />}
         </>
