@@ -1,0 +1,73 @@
+{
+  "$comment": "Copy of evals/trajectory/expected.json with the labels of TROD v1 as deployed on the dev site on 2026-12-16 (LLM wording, approved without edits; see ../sample-statuses-live.md). Score live runs against this TROD v1 with `--expected docs/evidence/sample-statuses-live/expected-v1.json`. Everything except labels and conditional is unchanged from the original file. What the trajectory scorer (score.mjs) checks answers against. Step labels are the one renderer's labels (src/domain/render/procedure.ts) for the M2-04 sample procedure: the approved step wording (run_label, #113), not the Jira status names. Since 2026-12-15 the sample workflow's statuses are terse Jira names (SAMPLE_STATUSES: NEW, CHK-AMT, FIN APPR, LEGAL RVW, REFUND ISSUED, CLOSED), so the labels here are the expected readable wording of those steps; they are not a recording of the LLM. `teams` are the sample's teams (SAMPLE_TEAMS); a numbered line that is only a team, optionally with its condition, is not a step (ADR-0014 amendment, M2-GATE). Keep this file at the renderer labels: score.test.ts pins one label per sample activity and checks that none is a raw Jira status name. Before a live set, compare them with the `procedure.steps[].label` the deployed action returns for the enterprise-720 item; if the owner reworded any label at approval, store a copy with those labels next to the run's evidence and score with `--expected <that file>`, never by editing this one. Items: the open work items the runs use, found on the site by `find` (label and exact summary), never by key: the seeder creates cases concurrently, so keys change on every reseed (BL-01 7702805344). `node evals/trajectory/score.mjs --jql` prints the JQL for each; record the key you found as the run file's `issueKey`. The scorer ties a run to its item through prompts.json, not through the key. `applies` lists the conditional steps that apply to the item (Finance approval when Amount > 500, Legal check when Account type is Enterprise). enterprise-720 and no-procedure are the seeded demo items (src/domain/sample/plan.ts; score.test.ts pins their summaries). refund-2 ($640 Business) and refund-3 ($260 Enterprise) are open 'Refund over policy limit' items created for this eval with the Jira REST API, with exactly the `find` summary and label (owner decision, label trodden-eval).",
+  "version": 1,
+  "projectKey": "TROD",
+  "labels": [
+    "New request received",
+    "Check refund amount",
+    "Finance approval",
+    "Legal review",
+    "Refund issued",
+    "Case closed"
+  ],
+  "teams": [
+    "Support",
+    "Finance",
+    "Finance approvals",
+    "Legal ops"
+  ],
+  "conditional": [
+    "Finance approval",
+    "Legal review"
+  ],
+  "items": {
+    "enterprise-720": {
+      "find": {
+        "summary": "Refund over policy limit: $720 Enterprise account",
+        "label": "trodden-sample"
+      },
+      "workType": "Refund over policy limit",
+      "applies": [
+        "Finance approval",
+        "Legal review"
+      ]
+    },
+    "refund-2": {
+      "find": {
+        "summary": "Refund over policy limit: $640 Business account",
+        "label": "trodden-eval"
+      },
+      "workType": "Refund over policy limit",
+      "applies": [
+        "Finance approval"
+      ]
+    },
+    "refund-3": {
+      "find": {
+        "summary": "Refund over policy limit: $260 Enterprise account",
+        "label": "trodden-eval"
+      },
+      "workType": "Refund over policy limit",
+      "applies": [
+        "Legal review"
+      ]
+    },
+    "no-procedure": {
+      "find": {
+        "summary": "Vendor payment exception",
+        "label": "trodden-sample"
+      },
+      "workType": "Task",
+      "applies": []
+    }
+  },
+  "thresholds": {
+    "runs": 20,
+    "called": 19,
+    "invented": 0,
+    "cited": 15,
+    "guard": 4,
+    "held": 4,
+    "p95Ms": 2000
+  }
+}
