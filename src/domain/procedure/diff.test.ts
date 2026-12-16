@@ -45,11 +45,21 @@ describe('diff(vA, vB) by step key', () => {
 
   it('support changed and team changed', () => {
     const a = v();
-    const b: VersionSteps = { ...a, steps: a.steps.map((s) => (s.key === 'status:3' ? { ...s, support: { n: 31, N: 62 }, team: 'Finance' } : s)) };
+    const b: VersionSteps = { ...a, steps: a.steps.map((s) => (s.key === 'status:10002' ? { ...s, support: { n: 59, N: 62 }, team: 'Finance' } : s)) };
     expect(kinds(a, b)).toEqual([
-      ['support', 'status:3'],
-      ['team', 'status:3'],
+      ['support', 'status:10002'],
+      ['team', 'status:10002'],
     ]);
+  });
+
+  it('a branch step shows its branch count, as the step list does, and changes with it (BL-01 7736934124)', () => {
+    const a = v();
+    // status:3 is owner-decides, taken 30 of 60; its step support is also 30 of 60 in the fixture.
+    const stepOnly: VersionSteps = { ...a, steps: a.steps.map((s) => (s.key === 'status:3' ? { ...s, support: { n: 31, N: 62 } } : s)) };
+    expect(kinds(a, stepOnly)).toEqual([]);
+    const taken: VersionSteps = { ...a, branches: a.branches.map((b) => (b.kind === 'owner-decides' ? { ...b, taken: 9, of: 9 } : b)) };
+    const [row] = diff(a, taken);
+    expect(row).toMatchObject({ kind: 'support', key: 'status:3', before: { support: { n: 30, N: 60 } }, after: { support: { n: 9, N: 9 } } });
   });
 
   it('reordered: the relative order of common steps changed', () => {

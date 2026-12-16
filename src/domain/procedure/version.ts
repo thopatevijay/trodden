@@ -25,6 +25,16 @@ export interface VersionStep {
   readonly evidenceKeys: readonly IssueId[];
 }
 
+/**
+ * The support a reader is shown for a step: a branch step's own branch count (a rule's leaf support, or
+ * how many of the cases that reached an owner decision took it), else the step's support. The step
+ * list (`orderSteps`) and the version diff both use it, so the two never disagree (BL-01 7736934124).
+ */
+export function shownSupport(step: VersionStep, branch: BranchRule | null): { readonly n: number; readonly N: number } {
+  if (branch === null) return step.support;
+  return branch.kind === 'rule' ? branch.support : { n: branch.taken, N: branch.of };
+}
+
 /** `version.steps_json`, schema 1. */
 /**
  * What conformance replays against (M3-03, ADR-0029): the run's directly-follows edges between draft
