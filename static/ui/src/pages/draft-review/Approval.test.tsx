@@ -69,11 +69,33 @@ async function expectAccessible(container: HTMLElement): Promise<void> {
   expect(result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 }
 
+/*
+ * Waits that poll cheaply (BL-01 flake: a `findByRole` timed out at 1.9 s under a loaded runner).
+ * `findByRole` recomputes the whole page's accessibility tree on every poll, so on this large page one
+ * poll can outlast the 1 s budget. These wait on a cheap DOM condition, then resolve the role once.
+ */
+async function approveBar(): Promise<HTMLElement> {
+  const bar = await screen.findByLabelText(en['draft.approveBarAria']);
+  expect(bar.getAttribute('role')).toBe('region');
+  return bar;
+}
+
+/** A button by its exact text, inside `scope` (default: the page). */
+async function button(name: string, scope: HTMLElement = document.body): Promise<HTMLElement> {
+  return within(scope).findByText(name, { selector: 'button' });
+}
+
+/** The open dialog, once it is in the DOM; `name` checks its accessible name. */
+async function dialogEl(name?: string): Promise<HTMLElement> {
+  await waitFor(() => expect(document.querySelector('[role="dialog"]')).not.toBeNull());
+  return name === undefined ? screen.getByRole('dialog') : screen.getByRole('dialog', { name });
+}
+
 describe('review edits and approve', () => {
   it('the owner rewords a step and excludes one; approve sends both with baseN; success shows v1 approved', async () => {
     const { api, calls } = fakeApi();
     const { container } = renderReview(api);
-    const bar = await screen.findByRole('region', { name: en['draft.approveBarAria'] });
+    const bar = await approveBar();
     const triage = within(screen.getByRole('list', { name: en['path.listAria'] })).getAllByRole('listitem')[1] as HTMLElement;
     fireEvent.click(within(triage).getByRole('button', { name: 'Actions for step 2: Triage of case' }));
     fireEvent.click(within(triage).getByRole('button', { name: en['path.action.editWording'] }));
@@ -87,7 +109,7 @@ describe('review edits and approve', () => {
     expect(screen.getByText(en['path.excluded'])).toBeTruthy();
     expect(within(bar).getByText('2 changes since the draft')).toBeTruthy();
     fireEvent.click(within(bar).getByRole('button', { name: 'Approve v1' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Approve v1?' });
+    const dialog = await dialogEl('Approve v1?');
     await within(dialog).findByText('Found from 50 resolved cases. Steps and counts come from the event log.');
     expect(within(dialog).getByText(en['approve.approver.owner'])).toBeTruthy();
     expect(within(dialog).getByText('Rovo agents, MCP clients and skill.md get v1.')).toBeTruthy();
@@ -106,7 +128,7 @@ describe('review edits and approve', () => {
 
   it('a skip link goes to the approve bar, and only while the bar is shown (draft-review.md, 2.4.1)', async () => {
     renderReview(fakeApi().api);
-    const bar = await screen.findByRole('region', { name: en['draft.approveBarAria'] });
+    const bar = await approveBar();
     const skip = screen.getByRole('link', { name: en['draft.skip.approve'] });
     expect(skip.getAttribute('href')).toBe(`#${bar.id}`);
     expect(bar.tabIndex).toBe(-1);
@@ -125,7 +147,7 @@ describe('review edits and approve', () => {
     expect(cleanWording('a\nb')).toBeNull();
     expect(cleanWording('  ok  ')).toBe('ok');
     renderReview(fakeApi().api);
-    fireEvent.click(await screen.findByRole('button', { name: 'Actions for step 1: Case opened' }));
+    fireEvent.click(await screen.findByLabelText('Actions for step 1: Case opened', { selector: 'button' }));
     fireEvent.click(screen.getByRole('button', { name: en['path.action.editWording'] }));
     const input = screen.getByRole('textbox');
     expect(input.getAttribute('maxlength')).toBe('80');
@@ -139,9 +161,9 @@ describe('review edits and approve', () => {
   it('two approvals from the same base: the server says STALE_DRAFT and the dialog shows the reload message', async () => {
     const { api } = fakeApi({ approve: () => Promise.resolve({ ok: false, error: 'STALE_DRAFT', current: 1 }) });
     renderReview(api);
-    fireEvent.click(await screen.findByRole('button', { name: 'Approve v1' }));
-    const dialog = await screen.findByRole('dialog');
-    fireEvent.click(await within(dialog).findByRole('button', { name: 'Approve v1' }));
+    fireEvent.click(await button('Approve v1'));
+    const dialog = await dialogEl();
+    fireEvent.click(await button('Approve v1', dialog));
     const alert = await within(dialog).findByRole('alert');
     expect(within(alert).getByText(en['approve.conflict.title'])).toBeTruthy();
     expect(within(dialog).getByText('v1 was approved while you were reviewing. Nothing was approved from this draft. Reload to see the latest version.')).toBeTruthy();
@@ -152,8 +174,8 @@ describe('review edits and approve', () => {
     // The page loaded on base 0; meanwhile another tab approved v1, so the dialog's preview is on base 1.
     const { api, calls } = fakeApi({ preview: () => Promise.resolve({ ...PREVIEW, baseN: 1, next: 2 }) });
     renderReview(api);
-    fireEvent.click(await screen.findByRole('button', { name: 'Approve v1' }));
-    const dialog = await screen.findByRole('dialog');
+    fireEvent.click(await button('Approve v1'));
+    const dialog = await dialogEl();
     const alert = await within(dialog).findByRole('alert');
     expect(within(alert).getByText(en['approve.conflict.title'])).toBeTruthy();
     expect(within(dialog).queryByText('Approve v2?')).toBeNull();
@@ -171,9 +193,9 @@ describe('review edits and approve', () => {
       },
     });
     renderReview(api);
-    fireEvent.click(await screen.findByRole('button', { name: 'Approve v1' }));
-    const dialog = await screen.findByRole('dialog');
-    fireEvent.click(await within(dialog).findByRole('button', { name: 'Approve v1' }));
+    fireEvent.click(await button('Approve v1'));
+    const dialog = await dialogEl();
+    fireEvent.click(await button('Approve v1', dialog));
     expect(within(await within(dialog).findByRole('alert')).getByText(en['approve.conflict.title'])).toBeTruthy();
     expect(sent).toEqual([0]);
   });
@@ -181,18 +203,18 @@ describe('review edits and approve', () => {
   it('not authorised, error and nothing-to-approve states', async () => {
     const forbidden = fakeApi({ approve: () => Promise.resolve(NF) });
     renderReview(forbidden.api);
-    fireEvent.click(await screen.findByRole('button', { name: 'Approve v1' }));
-    fireEvent.click(await within(await screen.findByRole('dialog')).findByRole('button', { name: 'Approve v1' }));
+    fireEvent.click(await button('Approve v1'));
+    fireEvent.click(await button('Approve v1', await dialogEl()));
     expect(await screen.findByText(en['approve.forbidden.title'])).toBeTruthy();
     cleanup();
     renderReview(fakeApi({ approve: () => Promise.reject(new Error('down')) }).api);
-    fireEvent.click(await screen.findByRole('button', { name: 'Approve v1' }));
-    fireEvent.click(await within(await screen.findByRole('dialog')).findByRole('button', { name: 'Approve v1' }));
+    fireEvent.click(await button('Approve v1'));
+    fireEvent.click(await button('Approve v1', await dialogEl()));
     expect(await screen.findByText(en['approve.error.title'])).toBeTruthy();
     expect(screen.getAllByRole('button', { name: 'Approve v1' }).length).toBeGreaterThan(0);
     cleanup();
     renderReview(fakeApi({ preview: () => Promise.resolve({ ok: false, error: 'bad_request', reason: 'nothing_to_approve' }) }).api);
-    fireEvent.click(await screen.findByRole('button', { name: 'Approve v1' }));
+    fireEvent.click(await button('Approve v1'));
     expect(await screen.findByText(en['approve.empty.title'])).toBeTruthy();
   });
 
@@ -262,8 +284,8 @@ describe('owner picker', () => {
 describe('history from the draft page', () => {
   it('opens from the header and goes back', async () => {
     renderReview(fakeApi({ procedure: () => Promise.resolve(proc('owner', 2)) }).api);
-    fireEvent.click(await screen.findByRole('button', { name: en['history.open'] }));
-    expect(await screen.findByRole('heading', { name: en['history.title'] })).toBeTruthy();
+    fireEvent.click(await button(en['history.open']));
+    expect(await screen.findByText(en['history.title'], { selector: 'h1, h2, h3' })).toBeTruthy();
     fireEvent.click(screen.getAllByRole('button', { name: 'Refund over policy limit' })[0] as HTMLElement);
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Refund over policy limit' })).toBeTruthy());
     expect(screen.getByText('Approved v2')).toBeTruthy();
@@ -277,8 +299,8 @@ describe('accepted comment activities (ADR-0032)', () => {
   it('the approve dialog lists the activity right after its step, unnumbered and without an evidence badge; the summary counts are unchanged', async () => {
     const { api } = fakeApi({ preview: () => Promise.resolve({ ...PREVIEW, accepted: ACCEPTED, acceptedChanges: [] }) });
     const { container } = renderReview(api);
-    fireEvent.click(await screen.findByRole('button', { name: 'Approve v1' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Approve v1?' });
+    fireEvent.click(await button('Approve v1'));
+    const dialog = await dialogEl('Approve v1?');
     const items = within(await within(dialog).findByRole('region', { name: en['approve.section.what'] })).getAllByRole('listitem');
     expect(items.map((li) => li.textContent)).toEqual(['1Case opened50 of 50 cases', line]);
     expect(items[1]?.querySelector('.count')).toBeNull();
@@ -289,8 +311,8 @@ describe('accepted comment activities (ADR-0032)', () => {
   it('"Changes from v1" shows an accepted activity added, even when no step changed', async () => {
     const preview = { ...PREVIEW, next: 2, baseN: 1, accepted: ACCEPTED, acceptedChanges: [{ ...ACCEPTED[0]!, kind: 'added' as const, step: 'Case opened' }] };
     renderReview(fakeApi({ procedure: () => Promise.resolve(proc('owner', 1)), preview: () => Promise.resolve(preview) }).api);
-    fireEvent.click(await screen.findByRole('button', { name: 'Approve v2' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Approve v2?' });
+    fireEvent.click(await button('Approve v2'));
+    const dialog = await dialogEl('Approve v2?');
     expect(await within(dialog).findByText(en['approve.section.changes'].replace('{previous}', '1'))).toBeTruthy();
     expect(within(dialog).getByText(en['diff.acceptedAdded'])).toBeTruthy();
     expect(within(dialog).queryByRole('table')).toBeNull();
@@ -298,7 +320,7 @@ describe('accepted comment activities (ADR-0032)', () => {
 
   it('the approved page lists the current version\'s accepted activities with their anchor step; none → no section', async () => {
     const { container } = renderReview(fakeApi({ procedure: () => Promise.resolve({ ...proc('owner', 1), currentRunId: 'run-1', currentAccepted: ACCEPTED }) }).api);
-    const section = await screen.findByRole('region', { name: en['accepted.section.title'] });
+    const section = await screen.findByLabelText(en['accepted.section.title'], { selector: 'section, [role="region"]' });
     expect(within(section).getByText(line)).toBeTruthy();
     expect(within(section).getByText("After step: Case opened")).toBeTruthy();
     await expectAccessible(container);

@@ -10,6 +10,7 @@ import { forgeDeps, listWorkTypes, type PageDeps } from './projectPage';
 import { forgePanelDeps, getPanel, type PanelDeps } from './panel';
 import { clear as sopClear, decide as sopDecide, forgeSopDeps, get as sopGet, save as sopSave, status as sopStatus, type SopDeps } from './sop';
 import { badge, exception, forgeDriftDeps, listDrift, reconfirm, revise, type DriftResolverDeps } from './drift';
+import { teamFieldResolvers } from './teamField';
 import { decide as suggestionsDecide, forgeSuggestionsDeps, list as suggestionsList, setting as suggestionsSetting, type SuggestionsDeps } from './suggestions';
 
 /** Built on first use, so a module import does nothing with Forge. */
@@ -82,6 +83,9 @@ export const RESOLVERS: Readonly<Record<string, GuardedResolver<unknown>>> = ins
   'suggestions.list': guarded('browse', (req, ctx) => suggestionsList(req, ctx, liveSuggestions())),
   'suggestions.decide': guarded('browse', (req, ctx) => suggestionsDecide(req, ctx, liveSuggestions())),
   'suggestions.setting': guarded('browse', (req, ctx) => suggestionsSetting(req, ctx, liveSuggestions())),
+  // The project's team field (ADR-0033): get for anyone who can browse; options and set need a project
+  // admin or a procedure owner in the project, checked inside. The field list is read only on that path.
+  ...teamFieldResolvers(),
   // Discovery pipeline (M2-03): start a run (one active run per procedure) and poll its status.
   'discovery.start': guarded('discovery_starter', (req, ctx) => start(req, ctx, live())),
   'discovery.status': guarded('browse', (req, ctx) => status(req, ctx, live())),

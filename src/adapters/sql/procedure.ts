@@ -25,3 +25,11 @@ export async function findProcedureByType(projectId: ProjectId, issueTypeId: Iss
   const [row] = await query<{ id: string }>(SELECT_PROCEDURE_BY_TYPE, [projectId, issueTypeId], client);
   return row === undefined ? null : (row.id as ProcedureId);
 }
+
+export const SELECT_OWNED_IN_PROJECT = 'SELECT id FROM work_procedure WHERE project_id = ? AND owner_account_id = ? AND retired_at IS NULL LIMIT 1';
+
+/** True when the account owns a non-retired procedure in the project (who may change the team field, ADR-0033). */
+export async function ownsProcedureInProject(projectId: ProjectId, accountId: string, client: ClientOptions = {}): Promise<boolean> {
+  const rows = await query<{ id: string }>(SELECT_OWNED_IN_PROJECT, [projectId, accountId], client);
+  return rows.length > 0;
+}

@@ -4,6 +4,7 @@ import { projectWorkTypes } from '../../adapters/jira/issueTypes';
 import { isProjectAdmin, isSiteAdmin } from '../../adapters/permissions';
 import { ensureMigrated, PAGE_WAIT_MS, type MigrationState } from '../../adapters/sql/migrate';
 import { sqlRunStore, type RunStore } from '../../adapters/sql/runs';
+import { isSampleProject } from '../../adapters/sql/sample';
 import { listProcedures, type ListedProcedureRow } from '../../adapters/sql/versions';
 import type { ProjectId } from '../../domain/ids';
 import type { RunState } from '../../domain/run';
@@ -32,6 +33,8 @@ export interface PageDeps {
   readonly now: () => number;
   /** The project's procedures with their current version (one SQL statement); absent → none approved. */
   readonly procedures?: (projectId: ProjectId) => Promise<readonly ListedProcedureRow[]>;
+  /** Whether the project is the live sample (the "Sample data" badge, home.md); absent → not the sample. */
+  readonly isSample?: (projectId: ProjectId) => Promise<boolean>;
 }
 
 export function forgeDeps(): PageDeps {
@@ -47,6 +50,7 @@ export function forgeDeps(): PageDeps {
     migrated: () => ensureMigrated({ source: 'projectPage', waitMs: PAGE_WAIT_MS }),
     now: Date.now,
     procedures: (projectId) => listProcedures(projectId),
+    isSample: (projectId) => isSampleProject(projectId),
   };
 }
 
@@ -73,17 +77,23 @@ export interface WorkTypeRow {
   readonly current: { readonly n: number; readonly runId: string | null } | null;
 }
 
-export type ListWorkTypes = NotReady | { readonly state: 'ready'; readonly canStart: boolean; readonly workTypes: readonly WorkTypeRow[] };
+export type ListWorkTypes = NotReady | { readonly state: 'ready'; readonly canStart: boolean; readonly isSample: boolean; readonly workTypes: readonly WorkTypeRow[] };
 
 export async function listWorkTypes(ctx: ContextIds, deps: PageDeps): Promise<ListWorkTypes | NotFound> {
   if (ctx.projectId === undefined) return notFound();
   const notReady = await readiness(deps);
   if (notReady !== null) return notReady;
   try {
-    const [types, latest, canStart, procs] = await Promise.all([projectWorkTypes(deps.userJira, ctx.projectId), deps.store.latestRuns(ctx.projectId), deps.canStart(ctx.projectId), deps.procedures?.(ctx.projectId) ?? []]);
+    const [types, latest, canStart, procs, isSample] = await Promise.all([
+      projectWorkTypes(deps.userJira, ctx.projectId),
+      deps.store.latestRuns(ctx.projectId),
+      deps.canStart(ctx.projectId),
+      deps.procedures?.(ctx.projectId) ?? [],
+      deps.isSample?.(ctx.projectId) ?? false,
+    ]);
     const runs = new Map(latest.map((r) => [r.issueTypeId, { runId: r.runId, state: r.state }]));
     const currents = new Map(procs.flatMap((p) => (p.currentN !== null ? [[p.issueTypeId, { n: p.currentN, runId: p.currentRunId }] as const] : [])));
-    return { state: 'ready', canStart, workTypes: types.map((t) => ({ id: t.id, name: t.name, run: runs.get(t.id) ?? null, current: currents.get(t.id) ?? null })) };
+    return { state: 'ready', canStart, isSample, workTypes: types.map((t) => ({ id: t.id, name: t.name, run: runs.get(t.id) ?? null, current: currents.get(t.id) ?? null })) };
   } catch (err: unknown) {
     if (err instanceof JiraError && err.code === 'not_found') return notFound();
     return { state: 'error', reason: 'jira' };

@@ -1,6 +1,6 @@
 # 0031. A step's team comes from the sample's Team field; option IDs are named at read time from create metadata
 
-Status: accepted (2026-12-14, M2-GATE fix for BL-01 7688644657 and 7656612560)
+Status: accepted (2026-12-14, M2-GATE fix for BL-01 7688644657 and 7656612560). **Which field** superseded by [ADR-0033](0033-project-team-field-setting.md) (2026-12-15): a per-project setting, with the sample's Team field as the sample's default.
 
 ## Context
 

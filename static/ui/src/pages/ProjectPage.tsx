@@ -6,6 +6,7 @@ import { t } from '../i18n/t';
 import { DraftReview } from './draft-review';
 import { DriftBadge, DriftPartial, useDriftCounts, type DriftCounts } from '../screens/home/DriftBadge';
 import { HowItWorks } from '../screens/home/HowItWorks';
+import { TeamFieldSetting } from '../screens/home/TeamFieldSetting';
 
 /** Polling interval while setting up or while a run is active (docs/design/screens/home.md). */
 export const POLL_MS = 2_000;
@@ -14,11 +15,16 @@ const SETUP_GIVE_UP_MS = 60_000;
 
 type View = { kind: 'home' } | { kind: 'run'; runId: string; workType: string; issueTypeId: string; canStart: boolean };
 
-function Header() {
+/** Title and lead; on the sample project, the "Sample data" badge and its note (home.md). */
+function Header({ sample }: { sample: boolean }) {
   return (
     <>
-      <h1 className="page-title">{t('home.title')}</h1>
-      <p className="lead">{t('home.lead')}</p>
+      <div className="page-title-row">
+        <h1 className="page-title">{t('home.title')}</h1>
+        {sample && <span className="badge badge-neutral">{t('common.sampleData')}</span>}
+      </div>
+      <p className={sample ? 'lead lead-with-note' : 'lead'}>{t('home.lead')}</p>
+      {sample && <p className="muted sample-note">{t('common.sampleData.note')}</p>}
     </>
   );
 }
@@ -154,12 +160,13 @@ function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
         {startError && <Message tone="danger" title={t('draft.run.failedTitle')} body={t('draft.run.reason.unknown')} />}
         {drift.kind === 'failed' && <DriftPartial retry={retryDrift} />}
         <WorkTypeList rows={data.workTypes} canStart={data.canStart} open={open} find={find} drift={drift} />
+        {api.teamField !== undefined && <TeamFieldSetting api={api.teamField} />}
       </>
     );
   }
   return (
     <main className="page">
-      <Header />
+      <Header sample={data !== 'loading' && data !== 'failed' && !isNotFound(data) && data.state === 'ready' && data.isSample === true} />
       <p className="visually-hidden" aria-live="polite">{live}</p>
       <div className="layout">
         <div>{body}</div>
