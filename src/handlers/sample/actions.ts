@@ -1,4 +1,4 @@
-import { AdminError, createProject, ensureProjectAdmin, findFreeKey, findTaggedProjects } from '../../adapters/jira/admin';
+import { AdminError, StatusNameError, createProject, ensureProjectAdmin, findFreeKey, findTaggedProjects } from '../../adapters/jira/admin';
 import { searchSampleIssues } from '../../adapters/jira/sample-issues';
 import { getCurrent, procedureForWorkType } from '../../adapters/sql/versions';
 import {
@@ -138,7 +138,7 @@ export async function simulateSample(deps: SampleDeps, accountId: string): Promi
   return sampleStatus(deps);
 }
 
-const errorCode = (err: unknown): string => (err instanceof DeadlineError ? 'stalled' : err instanceof AdminError ? err.code : 'other');
+const errorCode = (err: unknown): string => (err instanceof DeadlineError ? 'stalled' : err instanceof AdminError || err instanceof StatusNameError ? err.code : 'other');
 
 /**
  * Makes the clicking site admin a project admin of the sample (ADR-0030), so they can assign an owner

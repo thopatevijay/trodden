@@ -1,14 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
-import { AdminError } from '../../adapters/jira/admin';
-import { getSample, listCases } from '../../adapters/sql/sample';
+import { AdminError, SAMPLE_TAG } from '../../adapters/jira/admin';
+import { getSample, listCases, listObjects, recordObject } from '../../adapters/sql/sample';
 import { COMMENTED_INDEXES, INJECTION_RENAME, INJECTION_REFUND_NOW, sampleComments } from '../../domain/sample/comments';
 import { SAMPLE_TOTAL, planCase } from '../../domain/sample/plan';
 import { commentText } from '../../domain/suggestions/text';
 import { parseSampleSchema, type SampleSchema } from '../../domain/sample/schema';
 import { adoptSample, loadSample, removeSample, resumeSample, sampleStatus } from '../sample/actions';
 import { harness, type Harness } from '../sample/deps.testkit';
-import { response } from '../sample/jira.testkit';
+import { BUILT_IN_STATUSES, response } from '../sample/jira.testkit';
 import { SEED_ROUND_MS } from '../sample/seed';
 import { runSampleJob } from './sample-seed';
 
@@ -288,5 +288,70 @@ describe('remove and adopt', () => {
     await drain(reinstalled);
     expect(await sampleStatus(reinstalled.deps)).toEqual({ ok: true, state: 'removed', key: 'TROD' });
     expect(h.site.projects.size).toBe(0);
+  });
+});
+
+describe('statuses: the sample never modifies or deletes one it did not create (fix of 2026-12-16)', () => {
+  const builtIns = (h: Harness) => BUILT_IN_STATUSES.map((s) => h.site.statuses.get(s.id));
+  const workflowWrite = (h: Harness) => h.site.transport.calls.find((c) => c.method === 'POST' && c.path === '/rest/api/3/workflows/create')?.body as { statuses: { id: string; name: string }[] };
+
+  it("a load creates six statuses of its own; Jira's New, Closed, Done … keep their stored name, category and description", async () => {
+    const { h, schema } = await loaded();
+    expect(builtIns(h)).toEqual(BUILT_IN_STATUSES);
+    const ids = Object.values(schema.statusIds);
+    expect(ids.filter((id) => BUILT_IN_STATUSES.some((b) => b.id === id))).toEqual([]);
+    expect(workflowWrite(h).statuses.map((s) => s.id)).toEqual(ids);
+    expect(workflowWrite(h).statuses.map((s) => s.name)).toEqual(['REQ IN', 'CHK-AMT', 'FIN APPR', 'LEGAL RVW', 'REFUND ISSUED', 'CASE CLOSED']);
+    expect(ids.map((id) => h.site.statuses.get(id)?.description)).toEqual(ids.map(() => SAMPLE_TAG));
+  });
+
+  it('a foreign status already named "REQ IN" is left alone and never recorded; the sample makes "REQ IN (TROD)"', async () => {
+    const h = harness();
+    const foreign = { id: '10290', name: 'REQ IN', statusCategory: 'TODO', description: "Someone else's" };
+    h.site.statuses.set(foreign.id, { ...foreign });
+    await loadSample(h.deps, ADMIN);
+    const schema = parseSampleSchema(JSON.parse((await getSample(PROJECT, h.deps.sql))?.schemaJson ?? 'null'));
+    expect(h.site.statuses.get('10290')).toEqual(foreign);
+    expect(h.site.statuses.get(schema?.statusIds.received ?? '')?.name).toBe('REQ IN (TROD)');
+    expect((await listObjects(PROJECT, h.deps.sql)).filter((o) => o.kind === 'status').map((o) => o.objectId)).not.toContain('10290');
+    expect(workflowWrite(h).statuses.map((s) => s.id)).not.toContain('10290');
+  });
+
+  it('resume after a failed workflow create reuses the statuses this sample recorded, with no second create', async () => {
+    const h = harness();
+    h.site.failWhen = (q) => (q.method === 'POST' && q.path === '/rest/api/3/workflows/create' ? response(403, null) : null);
+    await loadSample(h.deps, ADMIN);
+    h.site.failWhen = null;
+    expect(await resumeSample(h.deps, ADMIN)).toMatchObject({ state: 'seeding' });
+    expect(h.site.transport.calls.filter((c) => c.method === 'POST' && c.path === '/rest/api/3/statuses')).toHaveLength(1);
+    expect(builtIns(h)).toEqual(BUILT_IN_STATUSES);
+  });
+
+  it('Remove deletes only its own statuses: a recorded built-in (forged property, ADR-0012) is read and skipped', async () => {
+    const { h, schema } = await loaded();
+    await drain(h);
+    await recordObject(PROJECT, 'status', '6', h.deps.now(), h.deps.sql);
+    await removeSample(h.deps, ADMIN);
+    expect((await drain(h)).at(-1)).toBe('ready');
+    const statusDeletes = h.site.deleted.filter((p) => p.startsWith('/rest/api/3/statuses'));
+    expect(statusDeletes).toHaveLength(6);
+    expect(statusDeletes).not.toContain('/rest/api/3/statuses?id=6');
+    expect(h.site.statuses.get('6')).toEqual(BUILT_IN_STATUSES.find((s) => s.id === '6'));
+    expect(Object.values(schema.statusIds).filter((id) => h.site.statuses.has(id))).toEqual([]);
+    expect(h.logs.some((l) => l.includes('"sample_remove_foreign_status"') && l.includes('"objectId":"6"'))).toBe(true);
+  });
+
+  it('after a reinstall, "Delete it" from a property that lists a foreign status never deletes it', async () => {
+    const { h } = await loaded();
+    await drain(h);
+    const project = h.site.projects.get(PROJECT);
+    const prop = project?.properties['trodden.sample'] as { objects: { kind: string; id: string }[] };
+    prop.objects.push({ kind: 'status', id: '10002' }, { kind: 'status', id: '1' });
+    const reinstalled = harness();
+    Object.assign(reinstalled.site, { projects: h.site.projects, issues: h.site.issues, statuses: h.site.statuses });
+    await removeSample(reinstalled.deps, ADMIN);
+    expect((await drain(reinstalled)).at(-1)).toBe('ready');
+    expect(reinstalled.site.deleted.filter((p) => /statuses\?id=(10002|1)$/.test(p))).toEqual([]);
+    expect(builtIns(reinstalled)).toEqual(BUILT_IN_STATUSES);
   });
 });
