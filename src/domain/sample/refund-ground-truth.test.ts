@@ -4,17 +4,35 @@ import type { FieldId, IssueTypeId, ProcedureId, ProjectId, RunId, StatusId } fr
 import { toPlain } from '../rules/condition';
 import { groundTruthEventLog, type SampleIds } from './event-log';
 import { DEMO_OTHER_INDEX, DEMO_REFUND_INDEX, SAMPLE_TOTAL, isComplete, planCase, reconcileStepsDone, remainingSteps, sampleKeyCandidates, samplePlan } from './plan';
-import { FINANCE_APPROVAL_OVER, REFUND_EXPECTED, REFUND_SEED, SAMPLE_ACTIVITIES, SAMPLE_STATUSES, refundGroundTruth, type GroundTruthCase } from './refund-ground-truth';
+import { FINANCE_APPROVAL_OVER, REFUND_EXPECTED, REFUND_SEED, RESERVED_STATUS_NAMES, SAMPLE_ACTIVITIES, SAMPLE_STATUSES, isReservedStatusName, looksLikeSampleStatus, refundGroundTruth, type GroundTruthCase } from './refund-ground-truth';
 
 const has = (c: GroundTruthCase, activity: string): boolean => c.steps.some((s) => s.activity === activity);
 
-describe('sample workflow statuses (owner decision 2026-12-15)', () => {
+describe('sample workflow statuses (owner decision 2026-12-15; renamed off the built-ins 2026-12-16)', () => {
   it('uses terse Jira-style names, unique, with only the final status in the Done category', () => {
     const names = SAMPLE_ACTIVITIES.map((a) => SAMPLE_STATUSES[a].name);
-    expect(names).toEqual(['NEW', 'CHK-AMT', 'FIN APPR', 'LEGAL RVW', 'REFUND ISSUED', 'CLOSED']);
+    expect(names).toEqual(['REQ IN', 'CHK-AMT', 'FIN APPR', 'LEGAL RVW', 'REFUND ISSUED', 'CASE CLOSED']);
     expect(new Set(names.map((n) => n.toLowerCase())).size).toBe(names.length);
     expect(SAMPLE_ACTIVITIES.filter((a) => SAMPLE_STATUSES[a].category === 'DONE')).toEqual(['done']);
     expect(SAMPLE_STATUSES.received.category).toBe('TODO');
+  });
+
+  it('no sample status name collides with a built-in or default Jira status, ignoring case', () => {
+    expect(RESERVED_STATUS_NAMES).toEqual(['New', 'Open', 'To Do', 'In Progress', 'Done', 'Closed', 'Resolved', 'Reopened', 'Backlog', 'Selected for Development']);
+    expect(SAMPLE_ACTIVITIES.filter((a) => isReservedStatusName(SAMPLE_STATUSES[a].name))).toEqual([]);
+    for (const n of ['NEW', 'closed', ' Done ', 'to do', 'SELECTED FOR DEVELOPMENT']) expect(isReservedStatusName(n)).toBe(true);
+    for (const n of ['REQ IN', 'CASE CLOSED', 'Newer']) expect(isReservedStatusName(n)).toBe(false);
+  });
+
+  it("removal recognises the sample's own statuses, never a built-in one", () => {
+    expect(looksLikeSampleStatus({ name: 'Closed', description: 'trodden-sample' })).toBe(false);
+    expect(looksLikeSampleStatus({ name: 'CLOSED', description: '' })).toBe(false);
+    expect(looksLikeSampleStatus({ name: 'Waiting for support', description: '' })).toBe(false);
+    expect(looksLikeSampleStatus({ name: 'Anything', description: 'Created by Trodden for its sample workspace (trodden-sample). Fictional data.' })).toBe(true);
+    expect(looksLikeSampleStatus({ name: 'CASE CLOSED', description: '' })).toBe(true);
+    expect(looksLikeSampleStatus({ name: 'REQ IN (TROD2)', description: '' })).toBe(true);
+    expect(looksLikeSampleStatus({ name: 'CHK-AMT', description: '' })).toBe(true);
+    expect(looksLikeSampleStatus({ name: 'Check order and amount', description: '' })).toBe(true);
   });
 });
 

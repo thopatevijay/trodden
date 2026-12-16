@@ -1,4 +1,5 @@
 import api, { assumeTrustedRoute } from '@forge/api';
+import { isReservedStatusName } from '../../domain/sample/refund-ground-truth';
 
 /**
  * Jira administration for the sample workspace (ADR-0021, M2-04): project, fields, screens, work
@@ -329,34 +330,78 @@ export interface StatusSpec {
 
 export interface EnsuredStatus {
   readonly id: string;
+  /** The name Jira stores: the spec's name, or with a ` (<KEY>)` suffix when another status had it. */
+  readonly name: string;
   readonly category: string;
   readonly created: boolean;
 }
 
-/** Global statuses by name (project scope is 400 on business projects, M0-02 A1); existing ones reused. */
-export async function ensureStatuses(t: AdminTransport, specs: readonly StatusSpec[]): Promise<EnsuredStatus[]> {
-  const found = await Promise.all(
-    specs.map(async (s) => {
-      const res = await send(t, { method: 'GET', path: `/rest/api/3/statuses/search?searchString=${q(s.name)}&maxResults=50` });
-      const hit = valuesOf(res.body).find((v) => sameName(v.name, s.name));
-      return hit === undefined || idOf(hit.id) === null ? null : { id: idOf(hit.id) as string, category: typeof hit.statusCategory === 'string' ? hit.statusCategory : s.category, created: false };
-    }),
-  );
-  const missing = specs.filter((_, i) => found[i] === null);
+/** Which statuses the sample may reuse, and the suffix for a name another status already holds. */
+export interface StatusOwnership {
+  /** IDs of the statuses this sample recorded as created (its SQL objects): the only ones it reuses. */
+  readonly owned: ReadonlySet<string>;
+  /** The project key: "REQ IN" becomes "REQ IN (TROD)" when a status the sample doesn't own has the name. */
+  readonly suffix: string;
+}
+
+export type StatusNameErrorCode = 'reserved_status_name' | 'status_taken' | 'foreign_status';
+
+/** The sample refused a status name or ID: it never takes over, renames or deletes a status it didn't create. */
+export class StatusNameError extends Error {
+  constructor(
+    readonly code: StatusNameErrorCode,
+    readonly statusName: string,
+  ) {
+    super(`Sample status "${statusName}": ${code}`);
+    this.name = 'StatusNameError';
+  }
+}
+
+interface FoundStatus {
+  readonly id: string;
+  readonly name: string;
+  readonly category: string | null;
+}
+
+async function statusNamed(t: AdminTransport, name: string): Promise<FoundStatus | null> {
+  const res = await send(t, { method: 'GET', path: `/rest/api/3/statuses/search?searchString=${q(name)}&maxResults=50` });
+  const hit = valuesOf(res.body).find((v) => sameName(v.name, name));
+  const id = hit === undefined ? null : idOf(hit.id);
+  if (hit === undefined || id === null) return null;
+  return { id, name: typeof hit.name === 'string' ? hit.name : name, category: typeof hit.statusCategory === 'string' ? hit.statusCategory : null };
+}
+
+/** A status this sample owns (reused as Jira stores it), or the free name to create it under. */
+async function planStatus(t: AdminTransport, spec: StatusSpec, own: StatusOwnership): Promise<EnsuredStatus | string> {
+  for (const name of [spec.name, `${spec.name} (${own.suffix})`]) {
+    const hit = await statusNamed(t, name);
+    if (hit === null) return name;
+    if (own.owned.has(hit.id)) return { id: hit.id, name: hit.name, category: hit.category ?? spec.category, created: false };
+  }
+  throw new StatusNameError('status_taken', spec.name);
+}
+
+/**
+ * Global statuses (project scope is 400 on business projects, M0-02 A1). A reserved name (New, Closed …)
+ * is refused. A status of the same name is reused only when this sample created it (`own.owned`);
+ * otherwise the status is created under a `(<KEY>)` suffix, or the call fails with `status_taken`.
+ * A status Trodden didn't create is never returned, so it can never reach a write or the teardown list.
+ */
+export async function ensureStatuses(t: AdminTransport, specs: readonly StatusSpec[], own: StatusOwnership): Promise<EnsuredStatus[]> {
+  const reserved = specs.find((s) => isReservedStatusName(s.name));
+  if (reserved !== undefined) throw new StatusNameError('reserved_status_name', reserved.name);
+  const plans = await Promise.all(specs.map((s) => planStatus(t, s, own)));
+  const toCreate = specs.flatMap((s, i) => (typeof plans[i] === 'string' ? [{ name: plans[i], statusCategory: s.category, description: SAMPLE_TAG }] : []));
   const made = new Map<string, EnsuredStatus>();
-  if (missing.length > 0) {
-    const res = await send(t, {
-      method: 'POST',
-      path: '/rest/api/3/statuses',
-      body: { scope: { type: 'GLOBAL' }, statuses: missing.map((s) => ({ name: s.name, statusCategory: s.category, description: SAMPLE_TAG })) },
-    });
+  if (toCreate.length > 0) {
+    const res = await send(t, { method: 'POST', path: '/rest/api/3/statuses', body: { scope: { type: 'GLOBAL' }, statuses: toCreate } });
     for (const v of asArray(res.body).filter(isRecord)) {
-      if (typeof v.name === 'string' && idOf(v.id) !== null) made.set(v.name.toLowerCase(), { id: idOf(v.id) as string, category: typeof v.statusCategory === 'string' ? v.statusCategory : 'IN_PROGRESS', created: true });
+      if (typeof v.name === 'string' && idOf(v.id) !== null) made.set(v.name.toLowerCase(), { id: idOf(v.id) as string, name: v.name, category: typeof v.statusCategory === 'string' ? v.statusCategory : 'IN_PROGRESS', created: true });
     }
   }
-  return specs.map((s, i) => {
-    const hit = found[i] ?? made.get(s.name.toLowerCase());
-    if (hit === undefined || hit === null) throw new AdminError('bad_response', null, '/rest/api/3/statuses');
+  return plans.map((p) => {
+    const hit = typeof p === 'string' ? made.get(p.toLowerCase()) : p;
+    if (hit === undefined) throw new AdminError('bad_response', null, '/rest/api/3/statuses');
     return hit;
   });
 }
@@ -371,7 +416,10 @@ export async function doneResolutionId(t: AdminTransport): Promise<string | null
 
 export interface WorkflowStatus {
   readonly id: string;
+  /** The name Jira stores for this status (`EnsuredStatus.name`), never a wanted name. */
   readonly name: string;
+  /** Created by this sample or recorded as its own. A status that is not is never written. */
+  readonly owned: boolean;
   readonly category: string;
   /** The global transition into this status (fixed ID, so seeding needs no lookup). */
   readonly transitionId: string;
@@ -383,7 +431,17 @@ export interface EnsuredWorkflow {
   readonly created: boolean;
 }
 
+/**
+ * The workflow create payload. Its top-level `statuses[]` is an upsert in Jira: an entry with an `id`
+ * overwrites that global status's name, category and description (A2 recordings: the description set
+ * in A1 comes back `""`; asApp runs 1-3: a different name on an existing ID is a rename, refused only
+ * because the name was taken). `name` and `statusCategory` are required (OpenAPI WorkflowStatusUpdate),
+ * so an ID cannot go alone: only statuses the sample owns are sent, each exactly as Jira stores it,
+ * with the sample tag kept in its description. A status the sample doesn't own stops the call.
+ */
 function workflowBody(name: string, statuses: readonly WorkflowStatus[], resolutionId: string | null): unknown {
+  const foreign = statuses.find((s) => !s.owned);
+  if (foreign !== undefined) throw new StatusNameError('foreign_status', foreign.name);
   const ref = (i: number): string => `s${i}`;
   const transitions = [
     { id: '1', name: 'Create', type: 'INITIAL', toStatusReference: ref(0), links: [], actions: [], validators: [], triggers: [], properties: {} },
@@ -401,7 +459,7 @@ function workflowBody(name: string, statuses: readonly WorkflowStatus[], resolut
   ];
   return {
     scope: { type: 'GLOBAL' },
-    statuses: statuses.map((s, i) => ({ id: s.id, statusReference: ref(i), name: s.name, statusCategory: s.category })),
+    statuses: statuses.map((s, i) => ({ id: s.id, statusReference: ref(i), name: s.name, statusCategory: s.category, description: SAMPLE_TAG })),
     workflows: [{ name, description: SAMPLE_TAG, statuses: statuses.map((_, i) => ({ statusReference: ref(i), properties: {} })), transitions }],
   };
 }

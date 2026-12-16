@@ -51,7 +51,7 @@ export const RETIRED: PanelView = { ...NO_VERSION, retired: true };
 export const NO_READS: PanelView = { ...APPROVED, lastAgentRead: null };
 export const PARTIAL: PanelView = { ...APPROVED, lastAgentRead: null, readsError: true };
 /** At "Issue the refund": the last step is next. */
-export const AT_LAST: PanelView = { ...APPROVED, position: { completed: REFUND_STEPS.slice(0, 5).map((s) => s.key), current: 'status:10001', skipped: [], applicable: REFUND_STEPS.map((s) => s.key) }, status: { id: '10001', name: 'CLOSED' } };
+export const AT_LAST: PanelView = { ...APPROVED, position: { completed: REFUND_STEPS.slice(0, 5).map((s) => s.key), current: 'status:10001', skipped: [], applicable: REFUND_STEPS.map((s) => s.key) }, status: { id: '10001', name: 'CASE CLOSED' } };
 /**
  * A $50 item at Check, before a split with no rule: each option counted "taken of reached" from the
  * M2-04 event log (Check → Finance approval 9 of 50, Check → Issue refund 36 of 50; position.test.ts).

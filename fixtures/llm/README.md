@@ -23,8 +23,9 @@ fields. Findings and costs: `docs/evidence/llm-cost.md`.
 
 ## Sample status names (2026-12-15)
 
-Every recording here predates the sample's status rename (owner decision 2026-12-15: `NEW`,
-`CHK-AMT`, `FIN APPR`, `LEGAL RVW`, `REFUND ISSUED`, `CLOSED`; `SAMPLE_STATUSES`). The recorded
+Every recording here predates the sample's status rename (owner decision 2026-12-15, then off
+the built-in New and Closed on 2026-12-16: `REQ IN`, `CHK-AMT`, `FIN APPR`, `LEGAL RVW`,
+`REFUND ISSUED`, `CASE CLOSED`; `SAMPLE_STATUSES`). The recorded
 prompts still carry the old readable names ("Received", "Check order and amount", …). They are left
 as recorded, never edited: they replay by status ID (ADR-0024), so names change nothing structural.
 **Live re-record owed:** a labelling recording (`label_steps`) against a reseeded sample, to show the

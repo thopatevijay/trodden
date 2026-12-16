@@ -1,7 +1,8 @@
 import { AdminError } from '../../adapters/jira/admin';
-import { deleteObject, hasUntaggedIssues } from '../../adapters/jira/sample-issues';
+import { deleteObject, hasUntaggedIssues, readStatus } from '../../adapters/jira/sample-issues';
 import { heartbeat, listObjects, markObjectRemoved, transitionSample, type SampleObjectRow, type SampleRow } from '../../adapters/sql/sample';
 import { SAMPLE_LABEL } from '../../domain/sample/plan';
+import { looksLikeSampleStatus } from '../../domain/sample/refund-ground-truth';
 import { OBJECT_KINDS, type ObjectKind } from '../../domain/sample/schema';
 import { logEvent, type SampleDeps } from './deps';
 import type { RoundResult } from './seed';
@@ -18,6 +19,24 @@ export const REMOVE_ROUND_MS = 45_000;
 export const REMOVE_RETRY_S = 15;
 
 const order = (o: SampleObjectRow): number => OBJECT_KINDS.indexOf(o.kind as ObjectKind);
+
+/**
+ * Deletes one recorded object. A status is read first and left alone unless it looks like one the
+ * sample created (never a reserved name such as "Closed"): the recorded list can come from a project
+ * property, which is user-editable (ADR-0012), and a status is global, used by other workflows.
+ */
+async function removeOne(deps: SampleDeps, row: SampleRow, o: SampleObjectRow): Promise<void> {
+  if (o.kind === 'status') {
+    const status = await readStatus(deps.app, o.objectId);
+    if (status === null) return;
+    if (!looksLikeSampleStatus(status)) {
+      logEvent(deps, 'sample-seed', 'sample_remove_foreign_status', { projectId: row.projectId, objectId: o.objectId });
+      return;
+    }
+  }
+  const outcome = await deleteObject(deps.app, o.kind as ObjectKind, o.objectId);
+  if (outcome === 'kept') logEvent(deps, 'sample-seed', 'sample_remove_kept', { projectId: row.projectId, kind: o.kind, objectId: o.objectId });
+}
 
 async function failRemoval(deps: SampleDeps, row: SampleRow, code: string): Promise<RoundResult> {
   await transitionSample(row.projectId, { from: ['removing'], to: 'failed', errorCode: code === 'foreign_items' ? code : `remove:${code}`, now: deps.now() }, deps.sql);
@@ -37,8 +56,7 @@ export async function removeRound(deps: SampleDeps, row: SampleRow): Promise<Rou
         return 'requeued';
       }
       if (o.kind === 'project' && (await hasUntaggedIssues(deps.app, o.objectId, SAMPLE_LABEL))) return failRemoval(deps, row, 'foreign_items');
-      const outcome = await deleteObject(deps.app, o.kind as ObjectKind, o.objectId);
-      if (outcome === 'kept') logEvent(deps, 'sample-seed', 'sample_remove_kept', { projectId: row.projectId, kind: o.kind, objectId: o.objectId });
+      await removeOne(deps, row, o);
       await markObjectRemoved(row.projectId, o.kind, o.objectId, deps.now(), deps.sql);
       removed++;
       await heartbeat(row.projectId, removed, deps.now(), deps.sql);

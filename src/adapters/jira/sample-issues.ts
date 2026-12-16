@@ -146,3 +146,21 @@ export async function deleteObject(t: AdminTransport, kind: ObjectKind, id: stri
   if (res.status === 404) return 'gone';
   return res.status === 400 || res.status === 409 ? 'kept' : 'deleted';
 }
+
+export interface StoredStatus {
+  readonly id: string;
+  readonly name: string;
+  readonly description: string;
+}
+
+/**
+ * One global status as Jira stores it (`GET /statuses?id=`, OpenAPI JiraStatus[]), or `null` when it
+ * is gone. Removal reads it before deleting, so a status the sample didn't create is never deleted.
+ */
+export async function readStatus(t: AdminTransport, id: string): Promise<StoredStatus | null> {
+  const res = await send(t, { method: 'GET', path: `/rest/api/3/statuses?id=${q(id)}` }, [404]);
+  if (res.status === 404) return null;
+  const hit = asArray(res.body).filter(isRecord).find((s) => idOf(s.id) === id);
+  if (hit === undefined) return null;
+  return { id, name: typeof hit.name === 'string' ? hit.name : '', description: typeof hit.description === 'string' ? hit.description : '' };
+}

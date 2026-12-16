@@ -20,13 +20,47 @@ export type StatusCategory = 'TODO' | 'IN_PROGRESS' | 'DONE';
  * nothing in the ground truth, the counts or the seeder's structure depends on a name.
  */
 export const SAMPLE_STATUSES: Readonly<Record<SampleActivity, { readonly name: string; readonly category: StatusCategory }>> = {
-  received: { name: 'NEW', category: 'TODO' },
+  received: { name: 'REQ IN', category: 'TODO' },
   check: { name: 'CHK-AMT', category: 'IN_PROGRESS' },
   financeApproval: { name: 'FIN APPR', category: 'IN_PROGRESS' },
   legalCheck: { name: 'LEGAL RVW', category: 'IN_PROGRESS' },
   issueRefund: { name: 'REFUND ISSUED', category: 'IN_PROGRESS' },
-  done: { name: 'CLOSED', category: 'DONE' },
+  done: { name: 'CASE CLOSED', category: 'DONE' },
 };
+
+/**
+ * Built-in and default Jira status names (compared ignoring case and surrounding space). Statuses are
+ * global, so a sample status with one of these names would collide with a status the site already
+ * uses in other workflows. The sample never uses, reuses or deletes a status with such a name: it
+ * always creates and owns its own (fix of 2026-12-16; #114's "NEW" and "CLOSED" took Jira's own).
+ */
+export const RESERVED_STATUS_NAMES = ['New', 'Open', 'To Do', 'In Progress', 'Done', 'Closed', 'Resolved', 'Reopened', 'Backlog', 'Selected for Development'] as const;
+
+const norm = (name: string): string => name.trim().toLowerCase();
+
+export function isReservedStatusName(name: string): boolean {
+  return RESERVED_STATUS_NAMES.some((r) => norm(r) === norm(name));
+}
+
+/**
+ * Names earlier sample seeds gave the statuses they created (before #114, and #114's own), less the
+ * reserved ones. Removal recognises a recorded status by these, because the workflow create call
+ * cleared the tag from status descriptions before 2026-12-16 (A2 recordings answer `description: ""`).
+ */
+const EARLIER_SAMPLE_STATUS_NAMES = ['Received', 'Check order and amount', 'Finance approval', 'Legal check', 'Issue refund'] as const;
+
+/**
+ * True only for a status the sample can have created: never a reserved name; and either tagged in its
+ * description (`trodden-sample`) or named as a sample status, now or earlier (with a unique-name suffix
+ * such as "REQ IN (TROD2)"). Removal checks this as well as the recorded object list.
+ */
+export function looksLikeSampleStatus(status: { readonly name: string; readonly description: string }): boolean {
+  if (isReservedStatusName(status.name)) return false;
+  if (status.description.includes('trodden-sample')) return true;
+  const base = norm(status.name.replace(/\s*\([A-Z][A-Z0-9]{1,9}\)$/, ''));
+  const known = [...SAMPLE_ACTIVITIES.map((a) => SAMPLE_STATUSES[a].name), ...EARLIER_SAMPLE_STATUS_NAMES];
+  return known.some((n) => norm(n) === base);
+}
 
 /** Teams, never people (ADR-0026). Options of the Team select field. */
 export const SAMPLE_TEAMS = ['Support', 'Finance', 'Finance approvals', 'Legal ops'] as const;

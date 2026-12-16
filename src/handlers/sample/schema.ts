@@ -89,7 +89,9 @@ async function screensAndType(c: Ctx, fieldIds: readonly string[]): Promise<{ is
 /** Statuses (A1), the workflow (A2), its scheme (A3) and the assignment, read back (A4). */
 async function workflow(c: Ctx, issueTypeId: string): Promise<{ statusIds: Record<SampleActivity, string>; schemeId: string; workflowName: string }> {
   const specs = SAMPLE_ACTIVITIES.map((a) => SAMPLE_STATUSES[a]);
-  const statuses = await ensureStatuses(c.t, specs);
+  // Only statuses this sample recorded as created may be reused; never one Trodden didn't create.
+  const owned = new Set((await listObjects(c.projectId, c.deps.sql)).filter((o) => o.kind === 'status' && !o.removed).map((o) => o.objectId));
+  const statuses = await ensureStatuses(c.t, specs, { owned, suffix: c.key });
   const statusIds = {} as Record<SampleActivity, string>;
   for (const [i, a] of SAMPLE_ACTIVITIES.entries()) {
     const s = statuses[i];
@@ -103,7 +105,10 @@ async function workflow(c: Ctx, issueTypeId: string): Promise<{ statusIds: Recor
   const wf = await ensureWorkflow(
     c.t,
     workflowName,
-    SAMPLE_ACTIVITIES.map((a, i) => ({ id: statusIds[a], name: SAMPLE_STATUSES[a].name, category: statuses[i]?.category ?? SAMPLE_STATUSES[a].category, transitionId: TRANSITION_IDS[a], resolves: a === 'done' })),
+    statuses.map((s, i) => {
+      const a = SAMPLE_ACTIVITIES[i] as SampleActivity;
+      return { id: s.id, name: s.name, owned: s.created || owned.has(s.id), category: s.category, transitionId: TRANSITION_IDS[a], resolves: a === 'done' };
+    }),
     resolutionId,
   );
   await record(c, 'workflow', wf.id, wf.created);

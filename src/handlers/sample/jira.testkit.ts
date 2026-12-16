@@ -62,7 +62,26 @@ export interface FakeSite {
   initialStatusId: string;
   /** Account IDs per `<projectId>:<roleId>` added through the project role POST (ADR-0030). */
   roleActors: Map<string, string[]>;
+  /** Global statuses by ID: Jira's own (Closed is 6) plus every one created; see `statusRoutes`. */
+  statuses: Map<string, FakeStatus>;
 }
+
+export interface FakeStatus {
+  id: string;
+  name: string;
+  statusCategory: string;
+  description: string;
+}
+
+/** A few of Jira's built-in global statuses, as a site has them before any sample. */
+export const BUILT_IN_STATUSES: readonly FakeStatus[] = [
+  { id: '1', name: 'Open', statusCategory: 'TODO', description: 'The work item is open and ready for the assignee to start work on it.' },
+  { id: '3', name: 'In Progress', statusCategory: 'IN_PROGRESS', description: 'This work item is being actively worked on at the moment by the assignee.' },
+  { id: '6', name: 'Closed', statusCategory: 'DONE', description: 'The work item is considered finished, the resolution is correct.' },
+  { id: '10000', name: 'To Do', statusCategory: 'TODO', description: '' },
+  { id: '10001', name: 'Done', statusCategory: 'DONE', description: '' },
+  { id: '10002', name: 'New', statusCategory: 'TODO', description: '' },
+];
 
 const body = (req: AdminRequest): Record<string, unknown> => (typeof req.body === 'object' && req.body !== null ? (req.body as Record<string, unknown>) : {});
 
@@ -103,18 +122,62 @@ function workflowRoutes(req: AdminRequest): AdminResponse | null {
   // UNRECORDED: GET issue type scheme mapping (OpenAPI IssueTypeSchemeMapping page): only the default Task.
   if (m === 'GET' && p.startsWith('/rest/api/3/issuetypescheme/mapping')) return res(200, { isLast: true, startAt: 0, maxResults: 50, total: 1, values: [{ issueTypeSchemeId: '11042', issueTypeId: '10002' }] });
   if (m === 'PUT' && /issuetypescheme\/\d+\/issuetype$/.test(p)) return rec(recorded('S4.asUser.run1.json', 'PUT', /issuetypescheme/));
-  if (m === 'GET' && p.startsWith('/rest/api/3/statuses/search')) return rec(recorded('T1.verify.json', 'GET', /statuses\/search/));
-  if (m === 'POST' && p === '/rest/api/3/statuses') {
-    const want = (body(req).statuses as { name: string; statusCategory: string }[]).map((s, i) => ({ id: String(10303 + i), name: s.name, statusCategory: s.statusCategory, scope: { type: 'GLOBAL' }, description: '' }));
-    const r = recorded('A1.asUser.run1.json', 'POST', /statuses$/, 1);
-    return res(r.status, want);
-  }
   if (m === 'GET' && p === '/rest/api/3/resolution') return rec(recorded('A2.asUser.run1.json', 'GET', /resolution/));
   if (m === 'GET' && p.startsWith('/rest/api/3/workflows/search')) return rec(recorded('T1.verify.json', 'GET', /workflows\/search/));
-  if (m === 'POST' && p === '/rest/api/3/workflows/create') return rec(recorded('A2.asUser.run1.json', 'POST', /workflows\/create/));
   if (m === 'GET' && p.startsWith('/rest/api/3/workflowscheme?')) return rec(recorded('T1.verify.json', 'GET', /workflowscheme\?/));
   if (m === 'POST' && p === '/rest/api/3/workflowscheme') return rec(recorded('A3.asUser.run1.json', 'POST', /workflowscheme$/));
   if (m === 'PUT' && p === '/rest/api/3/workflowscheme/project') return rec(recorded('A4.asUser.run1.json', 'PUT', /workflowscheme\/project/));
+  return null;
+}
+
+const scoped = (st: FakeStatus): Record<string, unknown> => ({ ...st, scope: { type: 'GLOBAL' } });
+
+/**
+ * Global statuses, kept stateful so a resume finds what it created and Jira's own statuses are there
+ * to collide with. Search answers in the recorded T1 page shape (`T1.asUser.run1.json`); the create
+ * in A1's status and shape. The workflow create applies `statuses[]` as Jira does (A2 recordings: an
+ * entry with an ID overwrites that status's name, category and description, `""` when not sent).
+ * UNRECORDED: `GET /statuses?id=` (OpenAPI JiraStatus[]), and the status DELETE (T1's 204, no body).
+ */
+function statusRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
+  const { method: m, path: p } = req;
+  if (m === 'GET' && p.startsWith('/rest/api/3/statuses/search')) {
+    const r = recorded('T1.asUser.run1.json', 'GET', /statuses\/search/);
+    const want = decodeURIComponent(/searchString=([^&]*)/.exec(p)?.[1] ?? '').toLowerCase();
+    const values = [...site.statuses.values()].filter((st) => st.name.toLowerCase().includes(want)).map(scoped);
+    return res(r.status, { ...(r.body as object), total: values.length, values });
+  }
+  if (m === 'POST' && p === '/rest/api/3/statuses') {
+    const r = recorded('A1.asUser.run1.json', 'POST', /statuses$/, 1);
+    const want = body(req).statuses as { name: string; statusCategory: string; description?: string }[];
+    const taken = want.filter((st) => [...site.statuses.values()].some((x) => x.name.toLowerCase() === st.name.toLowerCase()));
+    // The recorded A1 rerun answer: 400 "Status name … already in use" (docs/evidence/sample-schema-plan.md).
+    if (taken.length > 0) return res(400, { errorMessages: taken.map((st) => `Status name "${st.name}" already in use. Try a different name.`), errors: {} });
+    const made = want.map((st) => {
+      let n = 10303;
+      while (site.statuses.has(String(n))) n++;
+      const created = { id: String(n), name: st.name, statusCategory: st.statusCategory, description: st.description ?? '' };
+      site.statuses.set(created.id, created);
+      return scoped(created);
+    });
+    return res(r.status, made);
+  }
+  if (m === 'GET' && p.startsWith('/rest/api/3/statuses?id=')) {
+    const ids = [...p.matchAll(/id=(\d+)/g)].map((x) => x[1] ?? '');
+    return res(200, ids.flatMap((id) => (site.statuses.has(id) ? [scoped(site.statuses.get(id) as FakeStatus)] : [])));
+  }
+  if (m === 'DELETE' && p.startsWith('/rest/api/3/statuses?id=')) {
+    site.deleted.push(p);
+    for (const x of p.matchAll(/id=(\d+)/g)) site.statuses.delete(x[1] ?? '');
+    return rec(recorded('T1.asUser.run1.json', 'DELETE', /statuses\?id=/));
+  }
+  if (m === 'POST' && p === '/rest/api/3/workflows/create') {
+    for (const st of (body(req).statuses as { id?: string; name: string; statusCategory: string; description?: string }[]) ?? []) {
+      const existing = st.id === undefined ? undefined : site.statuses.get(st.id);
+      if (existing !== undefined) Object.assign(existing, { name: st.name, statusCategory: st.statusCategory, description: st.description ?? '' });
+    }
+    return rec(recorded('A2.asUser.run1.json', 'POST', /workflows\/create/));
+  }
   return null;
 }
 
@@ -276,6 +339,7 @@ export function fakeSite(): FakeSite {
     doneStatusId: '10308',
     initialStatusId: '10303',
     roleActors: new Map<string, string[]>(),
+    statuses: new Map(BUILT_IN_STATUSES.map((st) => [st.id, { ...st }])),
   } as unknown as FakeSite;
   const calls: AdminRequest[] = [];
   const fn = (req: AdminRequest): Promise<AdminResponse> => {
@@ -284,7 +348,7 @@ export function fakeSite(): FakeSite {
     if (injected instanceof Error) return Promise.reject(injected);
     if (injected !== null) return Promise.resolve(injected);
     if (req.method === 'POST' && req.path === '/rest/api/3/search/jql') return Promise.resolve(search(site, req));
-    const hit = deleteRoutes(site, req) ?? projectRoutes(site, req) ?? roleRoutes(site, req) ?? issueRoutes(site, req) ?? schemaRoutes(req) ?? workflowRoutes(req);
+    const hit = statusRoutes(site, req) ?? deleteRoutes(site, req) ?? projectRoutes(site, req) ?? roleRoutes(site, req) ?? issueRoutes(site, req) ?? schemaRoutes(req) ?? workflowRoutes(req);
     return hit === null ? Promise.reject(new Error(`no route for ${req.method} ${req.path}`)) : Promise.resolve(hit);
   };
   Object.assign(site, { transport: Object.assign(fn, { calls }) });
