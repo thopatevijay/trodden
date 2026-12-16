@@ -9,7 +9,8 @@ import { buildCase } from '../../domain/history';
 import { compareIds, parseFieldId, type FieldId, type IssueId, type ProcedureId } from '../../domain/ids';
 import type { LabelSource, VersionSteps } from '../../domain/procedure/version';
 import { displayActor, type DisplaySettings } from '../../domain/privacy/display';
-import { position, splitOptions, type Position } from '../../domain/replay/position';
+import { orderSteps, type OrderedStep } from '../../domain/render/procedure';
+import { position, splitOptions, type Position, type Split } from '../../domain/replay/position';
 import { evaluate, isCompound, type Condition, type Rule } from '../../domain/rules/condition';
 import type { BranchRule } from '../../domain/rules/decision-rules';
 import type { ContextIds, ResolverRequest } from '../context';
@@ -40,7 +41,11 @@ export interface PanelStep {
   /** Owner wording, else LLM wording, else the status's live name from the panel's one Jira read; else null. */
   readonly label: string | null;
   readonly labelSource: LabelSource;
-  /** "n of N cases": the cases of the run that contain this step (copied from the version). */
+  /**
+   * "n of N cases", as every served surface counts it (`orderSteps`, render/procedure.ts): a spine
+   * step's run support; a rule step's cases that took it of the cases its condition holds for; an
+   * owner-decides step's cases that took it of the cases that reached its decision.
+   */
   readonly support: { readonly n: number; readonly N: number };
   /** Why a rule step applies to this item (the rule holds), one part per condition; null otherwise. */
   readonly because: readonly Because[] | null;
@@ -75,7 +80,11 @@ export interface PanelView {
   readonly versionN: number | null;
   readonly retired: boolean;
   readonly position: Position | null;
-  /** The applicable steps, in process order (`position.applicable`), with display labels. */
+  /**
+   * The item's steps in the served order (`orderSteps`), with display labels: the applicable steps
+   * (`position.applicable`), plus the owner-decides steps still ahead of the item (undecided), except
+   * those offered in `split`, which show there. "Step x of y" counts over these rows.
+   */
   readonly steps: readonly PanelStep[];
   /** The item's current status, named now as the viewer. */
   readonly status: { readonly id: string; readonly name: string | null };
@@ -100,7 +109,7 @@ export function attributeFieldsOf(version: VersionSteps | undefined): FieldId[] 
   return [...new Set(ids)].filter((f) => parseFieldId(f) !== null).sort(compareIds);
 }
 
-function becauseOf(branch: BranchRule | undefined, issue: PanelIssue): Because[] | null {
+function becauseOf(branch: BranchRule | null, issue: PanelIssue): Because[] | null {
   if (branch?.kind !== 'rule' || !evaluate(branch.rule, issue.attributes)) return null;
   const parts: readonly Condition[] = isCompound(branch.rule) ? branch.rule.all : [branch.rule];
   return parts.map((c) => {
@@ -111,19 +120,31 @@ function becauseOf(branch: BranchRule | undefined, issue: PanelIssue): Because[]
   });
 }
 
-function stepsOf(version: VersionSteps, applicable: readonly StepKey[], issue: PanelIssue): PanelStep[] {
-  const byKey = new Map(version.steps.map((s) => [s.key, s]));
-  const branchOf = new Map<string, BranchRule>(version.branches.map((b) => [b.step, b]));
+function stepsOf(version: VersionSteps, keys: readonly StepKey[], issue: PanelIssue): PanelStep[] {
+  const byKey = new Map<string, OrderedStep>(orderSteps(version).map((o) => [o.step.key, o]));
   const also = alsoDoneOf(version);
-  return applicable.flatMap((key) => {
-    const s = byKey.get(key);
-    if (s === undefined) return [];
+  return keys.flatMap((key) => {
+    const o = byKey.get(key);
+    if (o === undefined) return [];
+    const s = o.step;
     const statusId = s.activityId.startsWith('status:') ? s.activityId.slice('status:'.length) : null;
     const live = statusId === null ? null : (issue.statusNames[statusId] ?? null);
-    const branch = branchOf.get(key);
     const alsoDone = also.get(key);
-    return [{ key, statusId, label: s.label.owner ?? s.label.llm ?? live, labelSource: s.label.source, support: { n: s.support.n, N: s.support.N }, because: becauseOf(branch, issue), ownerDecides: branch?.kind === 'owner-decides', ...(alsoDone === undefined ? {} : { alsoDone }) }];
+    return [{ key, statusId, label: s.label.owner ?? s.label.llm ?? live, labelSource: s.label.source, support: { n: o.n, N: o.N }, because: becauseOf(o.branch, issue), ownerDecides: o.branch?.kind === 'owner-decides', ...(alsoDone === undefined ? {} : { alsoDone }) }];
   });
+}
+
+/**
+ * The panel's rows, in the served order: the applicable steps, and every owner-decides step after the
+ * current one that the item hasn't taken (the owner hasn't decided yet), unless the split offers it.
+ * An untaken owner-decides step before the current one was decided against, so it is not a row.
+ */
+export function rowKeys(version: VersionSteps, pos: Position, split: Split | null): StepKey[] {
+  const order = orderSteps(version);
+  const applicable = new Set<string>(pos.applicable);
+  const offered = new Set<string>((split?.options ?? []).map((o) => o.key));
+  const at = pos.current === undefined ? -1 : order.findIndex((o) => o.step.key === pos.current);
+  return order.filter((o, i) => applicable.has(o.step.key) || (o.branch?.kind === 'owner-decides' && i > at && !offered.has(o.step.key))).map((o) => o.step.key);
 }
 
 /** The version's accepted activities by anchor step (ADR-0032), label and distinct cases only. */
@@ -145,18 +166,19 @@ async function readerOf(row: AgentReadRow | null, settingsP: Promise<DisplaySett
   return shown.kind === 'name' ? { ...read, onBehalf: shown.name } : read;
 }
 
-function viewOf(procedure: PanelProcedure | null, issue: PanelIssue, issueId: IssueId): Omit<PanelView, 'lastAgentRead' | 'readsError'> {
+/** The panel's view of one issue against the work type's current version (pure; no I/O). */
+export function viewOf(procedure: PanelProcedure | null, issue: PanelIssue, issueId: IssueId): Omit<PanelView, 'lastAgentRead' | 'readsError'> {
   const status = { id: issue.status.id, name: issue.status.name };
   const base = { ok: true as const, procedureId: procedure?.id ?? null, versionN: null, retired: procedure?.retired ?? false, position: null, steps: [], split: null, status, driftOpen: procedure?.driftOpen ?? 0 };
   const current = procedure?.current;
   if (current === undefined || current === null) return base;
   const kase = buildCase({ issueId, projectId: issue.projectId, issueTypeId: issue.issueTypeId, resolvedAt: 0, attributes: issue.attributes, changes: issue.changes, teamFieldId: null });
   const pos = position(current.steps, kase.events, issue.attributes);
-  return { ...base, versionN: current.n, position: pos, steps: stepsOf(current.steps, pos.applicable, issue), split: splitOf(current.steps, pos, issue) };
+  const split = splitOptions(current.steps, pos);
+  return { ...base, versionN: current.n, position: pos, steps: stepsOf(current.steps, rowKeys(current.steps, pos, split), issue), split: splitOf(current.steps, split, issue) };
 }
 
-function splitOf(version: VersionSteps, pos: Position, issue: PanelIssue): PanelView['split'] {
-  const split = splitOptions(version, pos);
+function splitOf(version: VersionSteps, split: Split | null, issue: PanelIssue): PanelView['split'] {
   if (split === null) return null;
   const steps = stepsOf(version, split.options.map((o) => o.key), issue);
   const options = split.options.flatMap((o) => {

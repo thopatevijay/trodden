@@ -130,6 +130,7 @@ export const SCREENS: readonly ScreenCase[] = [
   { screen: 'issue panel', state: 'populated', search: '?state=panel-approved' },
   { screen: 'issue panel', state: 'accepted activity', search: '?state=panel-accepted' },
   { screen: 'issue panel', state: 'skipped step', search: '?state=panel-skipped' },
+  { screen: 'issue panel', state: 'owner decides later (v2)', search: '?state=panel-v2-ownerdecides-ahead' },
   { screen: 'issue panel', state: 'workflow changed', search: '?state=panel-changed' },
   { screen: 'issue panel', state: 'drift', search: '?state=panel-drift' },
   { screen: 'issue panel', state: 'owner decides', search: '?state=panel-ownerdecides' },

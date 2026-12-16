@@ -98,6 +98,7 @@ evidence badge and popover, error block, `@atlaskit/skeleton`, `@atlaskit/headin
 | **Unknown status** | the item is in a status the version doesn't include | `status.workflowChanged` and `issuePanel.unknown.body` with the status name (resolved now). Next step is not guessed. Link `issuePanel.unknown.action` for owner/admin. Never shown as drift. |
 | **Not started / finished** | status before the first step, or resolved | `issuePanel.notStarted` with the first step as "Next"; or, when resolved, `issuePanel.resolved.followed` / `issuePanel.resolved.deviated` / `issuePanel.resolved.notChecked` (checked only if resolved after approval). |
 | **Owner decides** | the next split has no rule | Next shows each arm with `path.branch.ownerDecides`; no "because" line. |
+| **Owner decides, later** | an owner-decides step sits further ahead (after the next step, e.g. after a rule step) | It is its own row in the step list, marked `path.branch.ownerDecides`, so the list has the served procedure's rows and counts (MCP, `skill.md`). It becomes the split above once it is next. A rule step's count is its condition's cases ("11 of 11"), as served. |
 | **Agent reads: none** | no audited read for this item | `issuePanel.reads.none`. |
 | **Partial** | procedure loads, agent reads fail | Procedure shows; Agents section shows `issuePanel.reads.error` with `common.retry`. |
 | **Error** | procedure fetch fails or times out | Compact error block `issuePanel.error.title`, `issuePanel.error.body`, `common.retry`. |

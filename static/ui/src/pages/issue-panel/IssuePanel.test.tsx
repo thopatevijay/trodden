@@ -4,7 +4,7 @@ import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import en from '../../i18n/en.json';
 import { t } from '../../i18n/t';
-import { APPROVED, AT_LAST, NO_READS, NO_VERSION, NOT_STARTED, OWNER_DECIDES, PARTIAL, READ_AT, RETIRED, SKIPPED, WORKFLOW_CHANGED } from './fixtures';
+import { APPROVED, AT_LAST, NO_READS, NO_VERSION, NOT_STARTED, OWNER_DECIDES, PARTIAL, READ_AT, RETIRED, SKIPPED, V2_OWNER_DECIDES_AHEAD, WORKFLOW_CHANGED } from './fixtures';
 import { AgentReadLine } from './AgentReadLine';
 import { IssuePanel, SLOW_MS, TIMEOUT_MS } from './index';
 import type { PanelApi, PanelView } from './types';
@@ -71,6 +71,19 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
     expect(rows).toHaveLength(4);
     expect(screen.getByRole('heading', { level: 3, name: t('issuePanel.now', { current: 2, total: 4 }) })).toBeTruthy();
     expect([...(rows[2]?.querySelectorAll('.ip-split-options li') ?? [])].map((li) => li.textContent)).toEqual(['Get finance approval', 'Issue the refund']);
+    await expectAccessible(container);
+  });
+
+  it('v2 with an owner-decides step ahead (#30): 6 rows as served, Finance approval its own row and Next, the owner-decides step marked', async () => {
+    const { container } = render(<IssuePanel api={api(() => Promise.resolve(V2_OWNER_DECIDES_AHEAD))} timeZone="UTC" />);
+    expect(await screen.findByRole('heading', { level: 3, name: t('issuePanel.now', { current: 2, total: 6 }) })).toBeTruthy();
+    expect(container.querySelector('.ip-next')?.textContent).toBe(`Get finance approval ${t('evidence.badgeLong', { n: 11, total: 11 })}`);
+    expect(screen.getByText('Because Amount is 720 (> 500 USD)')).toBeTruthy();
+    expect(container.querySelector('.ip-split')).toBeNull();
+    const rows = [...container.querySelectorAll('.ip-step-list > li')];
+    expect(rows.map((li) => li.querySelector('.ip-step-name')?.textContent)).toEqual(['Receive the refund request', 'CHK-AMT', 'Get finance approval', 'Run the legal check', 'Issue the refund', 'Close the request']);
+    expect(rows[2]?.textContent).not.toContain(en['path.branch.ownerDecides']);
+    expect(rows[3]?.querySelector('.ip-step-note')?.textContent).toBe(en['path.branch.ownerDecides']);
     await expectAccessible(container);
   });
 

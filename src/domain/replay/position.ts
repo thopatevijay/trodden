@@ -98,15 +98,22 @@ export interface Split {
 
 /**
  * The owner-decides split the item faces next, if any: untaken owner-decides steps whose decision
- * point is the current step, plus the next applicable step. Each option is counted "taken of
- * reached" from the event log (the version graph's edge counts); nothing is derived by subtraction.
+ * point is the current step and which sit, in process order (`orderedSteps`), between the current
+ * step and the next applicable step, plus that next applicable step. An owner-decides step placed
+ * after the next applicable step is not an alternative to it (M3-GATE: a v2 with "Finance approval"
+ * by rule then "Legal review" by the owner, both decided at Check, must not offer Finance approval
+ * as an owner's option). Each option is counted "taken of reached" from the event log (the version
+ * graph's edge counts); nothing is derived by subtraction.
  */
 export function splitOptions(version: VersionSteps, pos: Position): Split | null {
   const at = pos.current;
   if (at === undefined) return null;
-  const open = version.branches.filter((b) => b.kind === 'owner-decides' && b.decisionPoints.map(String).includes(at) && !pos.applicable.includes(b.step)).map((b) => b.step);
-  if (open.length === 0) return null;
   const after = pos.applicable[pos.applicable.indexOf(at) + 1];
+  const order = orderedSteps(version);
+  const [from, to] = [order.indexOf(at), after === undefined ? order.length : order.indexOf(after)];
+  const between = (k: StepKey): boolean => order.indexOf(k) > from && order.indexOf(k) < to;
+  const open = version.branches.filter((b) => b.kind === 'owner-decides' && b.decisionPoints.map(String).includes(at) && !pos.applicable.includes(b.step) && between(b.step)).map((b) => b.step);
+  if (open.length === 0) return null;
   const keys = after === undefined ? open : [...open, after];
   const edges = version.graph?.edges ?? [];
   const counted = edges.some((e) => e.cases !== undefined);

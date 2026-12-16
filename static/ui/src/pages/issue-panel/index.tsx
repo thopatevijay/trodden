@@ -57,6 +57,7 @@ function becauseText(b: Because): string {
 function Next({ step }: { step: PanelStep }) {
   return (
     <div className="ip-next-block">
+      {step.ownerDecides && <p className="ip-decides"><span className="ip-decides-icon" aria-hidden="true">?</span>{t('path.branch.ownerDecides')}</p>}
       <p className="ip-next">
         {stepName(step)} <span className="badge badge-neutral ip-evidence">{t('evidence.badgeLong', { n: step.support.n, total: step.support.N })}</span>
       </p>

@@ -67,3 +67,23 @@ export const OWNER_DECIDES: PanelView = {
 /** Before the first step (no status event read yet). */
 export const NOT_STARTED: PanelView = { ...APPROVED, position: { completed: [], skipped: [], applicable: REFUND_STEPS.map((s) => s.key) } };
 
+/**
+ * v2 after Watch → Revise (M3-GATE run 1, #30), the $720 item at Check: Finance approval stays a rule
+ * (11 of 11 from the 60 cases), Legal check became an owner-decides step (7 of 60), decided after
+ * Finance approval. Six steps, as MCP serves them; no split yet (Finance approval is next).
+ */
+const V2_STEPS: PanelStep[] = [
+  step('10401', 'Receive the refund request', 60, { support: { n: 60, N: 60 } }),
+  step('10402', 'CHK-AMT', 60, { support: { n: 60, N: 60 }, labelSource: 'deterministic' }),
+  step('10403', 'Get finance approval', 11, { support: { n: 11, N: 11 }, because: [{ field: 'Amount', value: '720', op: 'gt', threshold: '500 USD' }] }),
+  step('10404', 'Run the legal check', 7, { support: { n: 7, N: 60 }, ownerDecides: true }),
+  step('10405', 'Issue the refund', 60, { support: { n: 60, N: 60 } }),
+  step('10001', 'Close the request', 60, { support: { n: 60, N: 60 } }),
+];
+export const V2_OWNER_DECIDES_AHEAD: PanelView = {
+  ...APPROVED,
+  versionN: 2,
+  steps: V2_STEPS,
+  position: { completed: ['status:10401'], current: 'status:10402', skipped: [], applicable: V2_STEPS.filter((s) => !s.ownerDecides).map((s) => s.key) },
+  lastAgentRead: { at: READ_AT, surface: 'mcp', versionN: 2 },
+};

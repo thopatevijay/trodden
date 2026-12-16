@@ -23,16 +23,16 @@ const STATE_TEXT = {
 } as const;
 
 /**
- * The compact step list (done, current, upcoming). A skipped step reads "Not done yet", with no
- * blame. The state is text (visible for skipped, for screen readers otherwise), not only an icon.
+ * One step row. A skipped step reads "Not done yet", with no blame; an owner-decides step still ahead
+ * reads "Owner decides", as the served procedure says. The state is text, not only an icon.
  */
-/** One step row. */
 function Row({ step, state }: { step: PanelStep; state: StepState }) {
   return (
     <li className={`ip-step ip-step-${state}`} {...(state === 'current' ? { 'aria-current': 'step' as const } : {})}>
       <span className="ip-step-mark" aria-hidden="true" />
       <span className="ip-step-name">{stepName(step)}</span>
       {state === 'skipped' ? <span className="ip-step-note">{t(STATE_TEXT[state])}</span> : <span className="visually-hidden">{t(STATE_TEXT[state])}</span>}
+      {step.ownerDecides && state === 'upcoming' && <span className="ip-step-note">{t('path.branch.ownerDecides')}</span>}
       {(step.alsoDone ?? []).length > 0 && (
         <ul className="ip-also">
           {(step.alsoDone ?? []).map((a) => <li key={a.label} className="ip-step-note" dir="auto">{t('accepted.line', { count: a.cases, label: a.label })}</li>)}
