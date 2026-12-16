@@ -196,6 +196,19 @@ describe('procedure.preview and procedure.versions', () => {
     expect(v.diff).toMatchObject({ from: 1, to: 2, rows: [{ kind: 'reworded', step: 'Backlog', before: { label: 'Backlog' }, after: { label: 'Logged' } }] });
   });
 
+  it('versions shows no "reworded" row when only the stored wording source changed, not the text (BL-01 7736934124)', async () => {
+    const { deps, as, procedureId, sql } = await setup();
+    await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
+    const [row] = sql.all<{ steps_json: string }>('SELECT steps_json FROM version WHERE n = 1');
+    const steps = JSON.parse(row?.steps_json ?? '{}') as VersionSteps;
+    // v1 stored no wording (the Jira name shows); v2 stores LLM wording identical to that name for
+    // step 1, and a real rewording for step 2.
+    const v2 = { ...steps, steps: steps.steps.map((x, i) => (i === 0 ? { ...x, label: { owner: null, llm: 'Backlog', source: 'llm' as const } } : i === 1 ? { ...x, label: { owner: null, llm: 'Ready to start', source: 'llm' as const } } : x)) };
+    sql.db.prepare('INSERT INTO version (id, procedure_id, n, steps_json, approved_by, approved_at, from_cases, run_id, base_n) VALUES (?, ?, 2, ?, ?, ?, 60, ?, 1)').run('v2', procedureId, JSON.stringify(v2), OWNER, 99_999_999, 'run-trodjr');
+    const v = (await versions({ payload: { procedureId } }, as(OTHER), deps)) as VersionsView;
+    expect(v.diff?.rows.map((r) => [r.kind, r.step, r.before?.label, r.after?.label])).toEqual([['reworded', 'Selected for Development', 'Selected for Development', 'Ready to start']]);
+  });
+
   it('versions names a team change from the work type\'s create metadata (ADR-0031); unknown options stay IDs', async () => {
     const { deps, as, procedureId, sql } = await setup();
     await approve({ payload: { runId: 'run-trodjr', baseN: 0 } }, as(OWNER), deps);
