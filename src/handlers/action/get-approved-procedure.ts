@@ -1,4 +1,4 @@
-import { EMPTY_FIELD_META, fieldMeta, fieldNames, optionName } from '../../adapters/jira/fields';
+import { EMPTY_FIELD_META, fieldMeta, fieldNamesByIds, optionName } from '../../adapters/jira/fields';
 import { asArray, asString, forgeTransport, isRecord, JiraError, jiraJson, type JiraTransport } from '../../adapters/jira/http';
 import { statusNames } from '../../adapters/jira/issueTypes';
 import { correlationId, metered, meteredPermissions } from '../../adapters/jira/points';
@@ -148,8 +148,9 @@ export const NAME_CALLS = 3;
  * step has no owner or LLM wording, field names when a branch has a rule, the work type's create
  * metadata when a step has a team or a rule has a categorical value (ADR-0031: option IDs named now,
  * never stored), and the approver's name when "Show names" is on. Create metadata also names fields,
- * so `GET /field` runs beside it only while the names budget has room. Each fails soft (the renderer
- * falls back to IDs or "the procedure owner"). Also used as the app by the Teamwork Graph consumer (M3-06).
+ * so the rule fields' lookup (`field/search?id=…`, 1 + k points; ADR-0020 design response to M3-11)
+ * runs beside it only while the names budget has room. Each fails soft (the renderer falls back to
+ * IDs or "the procedure owner"). Also used as the app by the Teamwork Graph consumer (M3-06).
  */
 export async function namesFor(v: Pick<VersionRow, 'steps' | 'approvedBy'>, s: Pick<Subject, 'projectId' | 'issueTypeId' | 'projectKey' | 'title'>, showNames: boolean, deps: Pick<ActionDeps, 'jira' | 'names'>): Promise<RenderNames> {
   const needsStatus = v.steps.steps.some((x) => x.label.owner === null && x.label.llm === null);
@@ -162,7 +163,7 @@ export async function namesFor(v: Pick<VersionRow, 'steps' | 'approvedBy'>, s: P
   const none = new Map<string, string>();
   const [statuses, fields, meta, people] = await Promise.all([
     needsStatus ? statusNames(deps.jira, s.projectId).catch(() => none) : none,
-    fieldIds.length > 0 && spare > 0 ? fieldNames(deps.jira, fieldIds).catch(() => none) : none,
+    fieldIds.length > 0 && spare > 0 ? fieldNamesByIds(deps.jira, fieldIds).catch(() => none) : none,
     needsMeta ? fieldMeta(deps.jira, s.projectId, s.issueTypeId).catch(() => EMPTY_FIELD_META) : EMPTY_FIELD_META,
     showNames ? deps.names([v.approvedBy]).catch(() => none) : none,
   ]);

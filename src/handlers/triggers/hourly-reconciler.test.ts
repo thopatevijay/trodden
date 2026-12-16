@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fixture, replay as replayJira, TRODJR, TRODJR_PROJECT, TRODJR_TASK, type Recorded } from '../../adapters/jira/replay';
+import { fixture, replay as replayJira, TRODJR, TRODJR_PROJECT, TRODJR_TASK, type Recorded, type Route } from '../../adapters/jira/replay';
+import { watermarkKey } from '../../adapters/kvs/watermark';
+import { INDEX_LAG_MS, PIN_MAX_MS } from '../../domain/conformance/watermark';
 import { insertCheck } from '../../adapters/sql/checks';
 import { sqliteDb } from '../../adapters/sql/sqlite.testkit';
 import { approveVersion } from '../../adapters/sql/versions';
@@ -29,21 +31,44 @@ vi.mock('@forge/kvs', () => ({ kvs: {} }));
 /** The recorded TRODJR search (`P1-search-max100.json`): 60 Tasks resolved on 2026-12-12. */
 const RECORDED = (fixture('P1-search-max100.json').body as { issues: { id: string; fields: { resolutiondate: string } }[] }).issues;
 const STEPS = { schema: 1, runId: 'run-trodjr', N: 60, steps: [], branches: [], rejected: [] } as unknown as VersionSteps;
+const at = (i: { fields: { resolutiondate: string } }) => Date.parse(i.fields.resolutiondate);
+/** The recorded 60, oldest first. */
+const ASC = [...RECORDED].sort((a, b) => at(a) - at(b));
+const LAST = at(ASC[ASC.length - 1] as (typeof ASC)[number]);
+/** A pass time: three days after the recorded resolutions. */
+const NOW = Date.UTC(2026, 11, 15, 12, 0);
 
-async function setup(approvedAt = Date.UTC(2026, 11, 1)) {
+/**
+ * The recorded search answering the reconciler's window JQL as Jira would: `resolved >= "-<m>m"` relative to
+ * `now`, oldest first. The issue objects are the recorded ones; only the selection follows the query.
+ */
+const windowed = (now: number): Route => (req) => {
+  if (req.path !== '/rest/api/3/search/jql') return null;
+  const raw = (req.body as { jql?: unknown } | undefined)?.jql;
+  const jql = typeof raw === 'string' ? raw : '';
+  const minutes = Number(/resolved >= "-(\d+)m" ORDER BY resolved ASC$/.exec(jql)?.[1] ?? NaN);
+  if (!Number.isFinite(minutes)) return null;
+  const rec = fixture('P1-search-max100.json');
+  return { ...rec, body: { ...(rec.body as object), issues: ASC.filter((i) => at(i) >= now - minutes * 60_000), isLast: true } };
+};
+
+async function setup(approvedAt = Date.UTC(2026, 11, 1), now = NOW) {
   const sql = sqliteDb();
   const client = { driver: sql.driver };
   const procedureId = 'proc-trodjr' as ProcedureId;
   sql.db.exec(`INSERT INTO work_procedure (id, project_id, issue_type_id, owner_account_id, created_by, created_at) VALUES ('${procedureId}', '${TRODJR_PROJECT}', '${TRODJR_TASK}', 'acc-02', 'acc-01', 1)`);
   await approveVersion({ procedureId, baseN: 0, steps: STEPS, approvedBy: 'acc-02', approvedAt }, client);
-  const jira = replayJira(...TRODJR);
+  const jira = replayJira(windowed(now), ...TRODJR);
   const pushed: string[][] = [];
   const logs: Record<string, unknown>[] = [];
   const published: string[][] = [];
-  const deps: ReconcilerDeps = { jira, client, push: (ids) => Promise.resolve(void pushed.push([...ids])), pushPublications: (ids) => Promise.resolve(void published.push([...ids])), now: () => 0, log: (l) => void logs.push(l) };
+  const kv = new Map<string, unknown>();
+  const store = { get: <T>(k: string) => Promise.resolve(kv.get(k) as T | undefined), set: (k: string, v: unknown) => Promise.resolve(void kv.set(k, v)) };
+  const deps: ReconcilerDeps = { jira, client, store, push: (ids) => Promise.resolve(void pushed.push([...ids])), pushPublications: (ids) => Promise.resolve(void published.push([...ids])), now: () => now, log: (l) => void logs.push(l) };
   const check = (issueId: string, resolvedAt: number, versionN = 1) =>
     insertCheck({ issueId, resolvedAt, versionN, procedureId, verdict: 'conforming', detail: { deviations: [], unknownActivities: [] }, createdAt: 1 }, client);
-  return { sql, client, procedureId, deps, pushed, published, logs, jira, check };
+  const watermark = () => (kv.get(watermarkKey(procedureId, 1)) as { at: number } | undefined)?.at;
+  return { sql, client, procedureId, deps, pushed, published, logs, jira, check, kv, watermark };
 }
 
 describe('hourly reconciler: conformance sweep on the recorded TRODJR search', () => {
@@ -62,7 +87,8 @@ describe('hourly reconciler: conformance sweep on the recorded TRODJR search', (
     expect(all).toContain(c.id);
     expect(new Set(all).size).toBe(59);
     const search = jira.calls.find((r) => r.path === '/rest/api/3/search/jql');
-    expect(search?.body).toMatchObject({ jql: 'project = 10214 AND issuetype = 10002 AND resolved >= "2026/11/30 00:00" ORDER BY resolved DESC', fields: ['resolutiondate'] });
+    // No watermark yet: from approval (2026-12-01 00:00 UTC), as relative minutes to the pass at NOW, oldest first.
+    expect(search?.body).toMatchObject({ jql: 'project = 10214 AND issuetype = 10002 AND resolved >= "-20881m" ORDER BY resolved ASC', fields: ['resolutiondate'] });
   });
 
   it('a second hour after every check is written enqueues nothing', async () => {
@@ -78,7 +104,7 @@ describe('hourly reconciler: conformance sweep on the recorded TRODJR search', (
   });
 
   it('issues resolved before approved_at are never enqueued, even inside the JQL margin', async () => {
-    const latest = Math.max(...RECORDED.map((i) => Date.parse(i.fields.resolutiondate)));
+    const latest = LAST;
     const { deps, pushed } = await setup(latest);
     await runReconciler(deps);
     expect(pushed.flat()).toHaveLength(RECORDED.filter((i) => Date.parse(i.fields.resolutiondate) >= latest).length);
@@ -94,8 +120,90 @@ describe('hourly reconciler: conformance sweep on the recorded TRODJR search', (
     const rateLimited: Recorded = { status: 429, body: {}, headers: { 'retry-after': '30' } };
     await runReconciler({ ...limited.deps, jira: replayJira(() => rateLimited) });
     expect(limited.pushed).toEqual([]);
+    expect(limited.watermark()).toBeUndefined(); // a failed pass never advances the watermark
     expect(limited.logs).toContainEqual(expect.objectContaining({ event: 'reconcile', sweep: 'conformance', outcome: 'rate_limited' }));
     expect(limited.logs).toContainEqual(expect.objectContaining({ event: 'reconcile', sweep: 'conformance', outcome: 'done', enqueued: 0, done: false }));
+  });
+});
+
+describe('hourly reconciler: watermark (ADR-0020 design response to M3-11, BL-01 7723258325)', () => {
+  type Call = { endpoint: string; objects: number; points: number; pointsAuthors: number };
+  const jiraCalls = (logs: Record<string, unknown>[]) => logs.filter((l) => l.event === 'jira_call') as unknown as Call[];
+  const points = (calls: Call[]) => calls.reduce((n, c) => n + c.points, 0);
+  const checkAll = async (check: (id: string, at: number) => Promise<unknown>, issues = ASC) => {
+    for (const i of issues) await check(i.id, at(i));
+  };
+
+  it('first pass after the change reads from approval (1 call, 61 points), then stores the pass start minus the index lag', async () => {
+    const { deps, logs, check, watermark } = await setup();
+    await checkAll(check);
+    await runReconciler(deps);
+    expect(jiraCalls(logs).map((c) => [c.endpoint, c.objects, c.points])).toEqual([['search', 60, 61]]);
+    expect(watermark()).toBe(NOW - INDEX_LAG_MS);
+  });
+
+  it('a pass with 0 new resolutions since the watermark: 1 call, 0 objects, 1 point (measured before: 557 for 3 procedures)', async () => {
+    const { deps, logs, kv, procedureId, pushed, watermark } = await setup();
+    kv.set(watermarkKey(procedureId, 1), { at: NOW - 60 * 60_000 - INDEX_LAG_MS });
+    await runReconciler(deps);
+    const calls = jiraCalls(logs);
+    expect(calls.map((c) => [c.endpoint, c.objects, c.points, c.pointsAuthors])).toEqual([['search', 0, 1, 1]]);
+    expect(points(calls)).toBe(1);
+    expect(pushed).toEqual([]);
+    expect(watermark()).toBe(NOW - INDEX_LAG_MS);
+    expect(logs.find((l) => l.event === 'reconcile')).toMatchObject({ sweep: 'conformance', enqueued: 0, abandoned: 0, jiraCalls: 1 });
+  });
+
+  it('20 resolved since the watermark, their checks missing: 1 call, only the window is read, all 20 enqueued', async () => {
+    const now = LAST + 60_000;
+    const { deps, logs, kv, procedureId, pushed, check, watermark } = await setup(undefined, now);
+    const since = at(ASC[ASC.length - 20] as (typeof ASC)[number]);
+    await checkAll(check, ASC.slice(0, ASC.length - 20));
+    kv.set(watermarkKey(procedureId, 1), { at: since });
+    await runReconciler(deps);
+    const [search] = jiraCalls(logs);
+    // The window is relative minutes plus one, so Jira returns a little before `since`; the cut is client-side.
+    const returned = ASC.filter((i) => at(i) >= now - (Math.ceil((now - since) / 60_000) + 1) * 60_000).length;
+    expect(search).toMatchObject({ endpoint: 'search', objects: returned, points: returned + 1 });
+    expect(returned).toBeLessThan(RECORDED.length);
+    expect(pushed.flat()).toEqual(ASC.slice(-20).map((i) => i.id));
+    // Never past the oldest unchecked resolution (here the index lag reaches further back still).
+    expect(watermark()).toBe(Math.min(since, now - INDEX_LAG_MS));
+  });
+
+  it('downtime: a failed pass keeps the watermark, so the next pass reads the whole gap and loses no missing check', async () => {
+    const now = LAST + 60_000;
+    const { deps, kv, procedureId, pushed, watermark } = await setup(undefined, now);
+    const before = at(ASC[0] as (typeof ASC)[number]) - 1;
+    kv.set(watermarkKey(procedureId, 1), { at: before });
+    await runReconciler({ ...deps, push: () => Promise.reject(new Error('queue down')) });
+    expect(watermark()).toBe(before);
+    await runReconciler(deps);
+    expect(new Set(pushed.flat()).size).toBe(60);
+  });
+
+  it('an unchecked resolution pins the watermark for 24 h; after that it is abandoned (still enqueued) and the window moves on', async () => {
+    const stuck = ASC[10] as (typeof ASC)[number];
+    const rest = ASC.filter((i) => i !== stuck);
+    const young = await setup(undefined, at(stuck) + PIN_MAX_MS - 60_000);
+    await checkAll(young.check, rest);
+    await runReconciler(young.deps);
+    expect(young.pushed.flat()).toEqual([stuck.id]);
+    expect(young.watermark()).toBe(at(stuck));
+    const old = await setup(undefined, at(stuck) + PIN_MAX_MS + 60_000);
+    await checkAll(old.check, rest);
+    old.kv.set(watermarkKey(old.procedureId, 1), { at: at(stuck) });
+    await runReconciler(old.deps);
+    expect(old.pushed.flat()).toEqual([stuck.id]);
+    expect(old.watermark()).toBe(at(stuck) + PIN_MAX_MS + 60_000 - INDEX_LAG_MS);
+    expect(old.logs.find((l) => l.event === 'reconcile')).toMatchObject({ abandoned: 1 });
+  });
+
+  it('a new version has no watermark: its first pass reads from its own approval', async () => {
+    const { deps, kv, procedureId, jira } = await setup();
+    kv.set(watermarkKey(procedureId, 0), { at: NOW });
+    await runReconciler(deps);
+    expect((jira.calls[0]?.body as { jql: string }).jql).toContain('"-20881m"');
   });
 });
 

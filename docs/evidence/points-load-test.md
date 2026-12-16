@@ -1,6 +1,6 @@
 # Points and load test (M3-11)
 
-**Status: measured on the dev site, 2026-12-14/15, app 11.61.0.** The numbers are in "Numbers" below and in
+**Status: measured on the dev site, 2026-12-14/15, app 11.61.0; re-measured after the design response on 2026-12-15, app 12.6.0 (see "Re-measure" at the end).** The numbers are in "Numbers" below and in
 `docs/evidence/points-load-test.json`. ADR-0020's "Measured (M3-11)" section and architecture §11 quote them.
 Points are derived, not observed (see Method).
 
@@ -141,3 +141,63 @@ The tables are `points-report.mjs` output on the combined logs. The JSON is `doc
 - Suggestions on vs off differ only once M3-08's comment sampling has landed; until then the report notes that no discovery fetched comments.
 - Every step of the TRODLOAD draft shows "Team not recorded". This is expected, not a fault: [ADR-0031](../adr/0031-step-team-and-option-names.md) reads a team field only for the sample project, and any other project has none until a team-field setting exists (an open owner decision; BL-01 7707555188). The load cases do set the sample's Team field before each transition. So TRODLOAD discovery asked `changelog/bulkfetch` for status changes only. With a team field, the same call asks for both fields, so the call count would not change. The effect on points (more history items per response) was not measured.
 - Unused schemes the project template creates for `TRODLOAD` stay after `--remove` (Jira keeps unused schemes). They hold no data.
+
+## Re-measure after the design response (2026-12-15, app 12.6.0)
+
+The JSON is `docs/evidence/points-load-test-v2.json`. ADR-0020's "Measured after the design response" section has the same tables and the comparison with M3-11 (`--check` verifies them). The M3-11 JSON above stays as the baseline.
+
+| Flow | Jira calls | Objects | Points, lean | Points, with authors |
+|---|---|---|---|---|
+| Discovery, 50 sample cases | 55 | 661 | 716 | 1,266 |
+| Discovery, 500 load cases, suggestions off | 9 | 2,625 | 2,634 | 6,190 |
+| Discovery, 500 load cases, suggestions on | 59 | 2,625 | 2,684 | 6,240 |
+| One conformance check | 3 | 5 | 8 | 14 |
+| Reconciler pass, 0 missing checks | 4 | 0 | 4 | 4 |
+| Reconciler pass, after 20 more items resolved | 4 | 21 | 25 | 25 |
+| Teamwork Graph sweep, same hourly run (M3-06) | 8 | 4 | 168 | 172 |
+| One agent read (with the permission call) | 4 | 5 | 9 | 11 |
+
+| Per site per day | lean | with authors |
+|---|---|---|
+| Discovery (re-discovery of each procedure monthly) | 1,789 | 4,160 |
+| Conformance checks | 1,920 | 3,360 |
+| Reconciler passes | 480 | 480 |
+| Teamwork Graph sweep (hourly audience re-list) | 20,160 | 20,640 |
+| Agent reads | 9,000 | 11,000 |
+| **Total points per site per day** | 33,349 | 39,640 |
+| Sites inside 65,000 points per hour, even spread | 46 | 39 |
+| Sites inside 65,000 points per hour, 5× peak hour | 9 | 7 |
+| Active sites at which the per-tenant tier is needed | 9 | 7 |
+
+| Timing | Measured | SLO |
+|---|---|---|
+| Discovery wall time, 50 cases | 4 s | n/a |
+| Discovery wall time, 500 cases | 6.4 s | ≤ 300 s |
+| Resolve to verdict | 3.5 s | ≤ 120 s |
+
+**Runs used** (passed with `--label`):
+
+| Flow | runId | What ran |
+|---|---|---|
+| discovery50 | `722b8905-c046-4b3e-8f13-def8afdd4ff0` | "Find the procedure again" on TROD (suggestions on: 50 comment fetches, 14 comments). Draft v5 was not approved |
+| discovery500Off | `83030ceb-2670-45cb-bf65-abc53272b3c0` | first discovery on the reseeded TRODLOAD (500 cases), suggestions off. Approved as v1 at 13:51 UTC |
+| discovery500On | `b6715435-93c1-411b-b436-ab945ea14034` | TRODLOAD "Find the procedure again", then "Suggest from comments" turned on for that draft (50 comment fetches, no comments). Draft v2 was not approved |
+| conformance | `chk-9f9ed057-bcd2-44a6-9043-45295048aa33` | TRODLOAD-501 created and resolved (Received → Check order and amount → Issue refund → Done); verdict conforming |
+| reconciler0 | `rec-a227a5a4-586f-4ac8-a25f-4dee5456a12d` | the 15:18 UTC pass, nothing resolved since the 14:18 pass (4 procedures) |
+| reconciler20 | `rec-e90f00a5-e8f4-4b1e-b0d5-0103c770dbc2` | the 16:18 UTC pass, after TRODLOAD-501…521 were resolved between 15:21 and 15:23 UTC |
+| twgSweep | `rec-a227a5a4-…#teamwork-graph` | the Teamwork Graph part of the reconciler0 run (versions 4, re-listed 2) |
+| agentRead | `agt-d8492f3d-42bc-4e95-b454-867c64126cb9` | `get-approved-procedure` through the MCP tool on TROD / 10255 (v4), with the permission call |
+
+**Deviations, stated plainly:**
+- **Pass times:** the hourly trigger fired at :18 past the hour on this deploy, not :56. The first pass after the deploy (14:18, `rec-049b9b61-af48-480f-a21c-1d4e8c2ac116`) was skipped. Each procedure's watermark was set there.
+- **Split run:** the hourly run carries the conformance sweep and then the Teamwork Graph sweep (M3-06) under one runId. `points-report` splits it at the conformance sweep's `reconcile` line (unit-tested). The Teamwork Graph sweep is its own row.
+- **Pass after 20 resolved:** all 21 issues were checked by the resolve trigger within 1.8 to 3.6 s, so the pass enqueued 0, as in M3-11. It read the 21 new resolutions only (TRODLOAD's search: 21 objects, 22 points).
+- **Agent read:** on 12.6.0 the read makes 4 calls. #113 stores the LLM wording in the version, so no status-names call is needed. The 12.3.0 read before that merge (`agt-26d29aed-44a9-44c5-8ddf-a347e9b51dbf`) made 5 calls, 13 lean / 15 with authors. ADR-0020 quotes both.
+- **Discovery 500 timing** is the suggestions-on run's wall time (6.4 s); the off run took 9.1 s. Discovery figures equal M3-11's exactly: same seed, same code path.
+- **Combined input:** the per-pass `forge logs -n` captures were combined into one de-duplicated, time-ordered file, as in M3-11.
+
+**Live checks:**
+- `GET /rest/api/3/field/search?id=…` as the user (the site owner) returned 200, with 3 values for 3 IDs. It is re-recorded as `fixtures/jira/field-search-ids.json`. Nothing needed scrubbing: no account IDs, emails, names or hosts.
+- As a non-admin: **not verified**. The dev site has no non-admin account yet (P-18).
+
+**LLM spend for the re-measure:** 3 label calls (1,163 + 149, 1,163 + 149 and 1,169 + 148 tokens) and 1 comments call (2,288 + 322). On Haiku 5.5 at $0.50 / $2.50 per million that is **about $0.0048**. The agent reads and reconciler passes make no LLM calls.

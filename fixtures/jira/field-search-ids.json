@@ -1,0 +1,65 @@
+{
+ "recorded": "2026-12-15",
+ "note": "Live GET /rest/api/3/field/search response as the user (the site owner's session, same origin; the app's asUser call carries that user's permissions), app 12.3.0 deployed. Values in server order. Scrubbed per this README: it carries no account IDs, emails, names or hosts, so nothing was replaced. The browser session exposes no rate-limit headers, so only content-type is kept. Replaces the derived file from the points perf fix (ADR-0020, design response to M3-11).",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/field/search?id=customfield_10071&id=customfield_10072&id=customfield_10888&maxResults=3"
+ },
+ "status": 200,
+ "headers": {
+  "content-type": "application/json;charset=UTF-8"
+ },
+ "body": {
+  "maxResults": 3,
+  "startAt": 0,
+  "total": 3,
+  "isLast": true,
+  "values": [
+   {
+    "id": "customfield_10071",
+    "name": "Amount",
+    "schema": {
+     "type": "string",
+     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+     "customId": 10071
+    },
+    "typeDisplayName": "Short text (plain text only)",
+    "description": "Cost of the request",
+    "areOptionsSupported": false,
+    "isOptionsCountOverLimit": false,
+    "translatedName": "Amount",
+    "translatedDescription": "Cost of the request"
+   },
+   {
+    "id": "customfield_10888",
+    "name": "TRODJR Team",
+    "schema": {
+     "type": "option",
+     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+     "customId": 10888
+    },
+    "typeDisplayName": "Select List (single choice)",
+    "description": "Trodden M0-03 spike",
+    "areOptionsSupported": true,
+    "isOptionsCountOverLimit": false,
+    "translatedName": "TRODJR Team",
+    "translatedDescription": "Trodden M0-03 spike"
+   },
+   {
+    "id": "customfield_10072",
+    "name": "Vendor",
+    "schema": {
+     "type": "string",
+     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:textfield",
+     "customId": 10072
+    },
+    "typeDisplayName": "Short text (plain text only)",
+    "description": "Supplier of items or service",
+    "areOptionsSupported": false,
+    "isOptionsCountOverLimit": false,
+    "translatedName": "Vendor",
+    "translatedDescription": "Supplier of items or service"
+   }
+  ]
+ }
+}

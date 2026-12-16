@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SAMPLE_ACTIVITIES } from '../../../src/domain/sample/refund-ground-truth';
 import { TRANSITION_IDS, type SampleProperty, type SampleSchema } from '../../../src/domain/sample/schema';
-import { dryRun, LOAD_PROPERTY, LOAD_TAG, loadCase, loadPlan, loadProjectName, parseArgs, readEnv, redactor, removeLoad, seed, type Fetch, type SeedDeps, type SeedEnv } from './seed';
+import { dryRun, LOAD_PROPERTY, LOAD_TAG, loadCase, loadPlan, loadProjectName, parseArgs, readEnv, redactor, REMOVE_DEADLINE_MS, REMOVE_POLL_MS, removeLoad, seed, type Fetch, type SeedDeps, type SeedEnv } from './seed';
 
 const ENV: SeedEnv = { site: 'trodden-dev.atlassian.net', email: 'canary@example.com', token: 'canary-value-123' };
 const BASIC = Buffer.from(`${ENV.email}:${ENV.token}`).toString('base64');
@@ -23,7 +23,7 @@ interface FakeIssue {
 }
 
 /** An in-memory Jira answering exactly the calls the seeder makes. `failOn` throws a network error. */
-function fakeJira(opts: { failOnTransition?: number } = {}) {
+function fakeJira(opts: { failOnTransition?: number; taskStuck?: boolean; taskFails?: boolean } = {}) {
   const projects = new Map<string, { key: string; name: string; properties: Record<string, unknown> }>([
     [SAMPLE_ID, { key: SAMPLE_KEY, name: `Trodden sample: refunds (${SAMPLE_KEY})`, properties: { 'trodden.sample': RECORDED_PROPERTY } }],
   ]);
@@ -33,6 +33,8 @@ function fakeJira(opts: { failOnTransition?: number } = {}) {
   const toStatus = Object.fromEntries(SAMPLE_ACTIVITIES.map((a) => [TRANSITION_IDS[a], SAMPLE.statusIds[a]]));
   let nextId = 70000;
   let transitions = 0;
+  /** Async delete tasks: task ID → project ID and polls so far. It runs 0% → 50% → done. */
+  const tasks = new Map<string, { projectId: string; polls: number }>();
   const json = (status: number, body: unknown = null) => Promise.resolve({ status, headers: { get: () => null }, text: () => Promise.resolve(body === null ? '' : JSON.stringify(body)) });
 
   const fetch: Fetch = (url, init) => {
@@ -108,21 +110,34 @@ function fakeJira(opts: { failOnTransition?: number } = {}) {
       const values = Array.from({ length: i?.statusChanges ?? 0 }, () => ({ items: [{ fieldId: 'status' }, { fieldId: 'customfield_10502' }] }));
       return json(200, { values, isLast: true });
     }
-    if (m === 'DELETE' && (r = /^\/rest\/api\/3\/project\/(\d+)$/.exec(path))) {
-      projects.delete(r[1] ?? '');
-      for (const [id, i] of issues) if (i.projectId === r[1]) issues.delete(id);
-      return json(204);
+    if (m === 'POST' && (r = /^\/rest\/api\/3\/project\/(\d+)\/delete$/.exec(path))) {
+      if (!projects.has(r[1] ?? '')) return json(404, { errorMessages: ['No project could be found'] });
+      const id = String(10000 + tasks.size);
+      tasks.set(id, { projectId: r[1] ?? '', polls: 0 });
+      return json(303, { self: `https://trodden-dev.atlassian.net/rest/api/3/task/${id}`, id, status: 'ENQUEUED', progress: 0 });
+    }
+    if (m === 'GET' && (r = /^\/rest\/api\/3\/task\/(\d+)$/.exec(path))) {
+      const t = tasks.get(r[1] ?? '');
+      if (t === undefined) return json(404, {});
+      t.polls++;
+      if (opts.taskFails === true) return json(200, { id: r[1], status: 'FAILED', progress: 10 });
+      if (opts.taskStuck === true || t.polls < 3) return json(200, { id: r[1], status: 'RUNNING', progress: opts.taskStuck === true ? 50 : (t.polls - 1) * 50 });
+      projects.delete(t.projectId);
+      for (const [id, i] of issues) if (i.projectId === t.projectId) issues.delete(id);
+      return json(200, { id: r[1], status: 'COMPLETE', progress: 100 });
     }
     // An unknown call answers 401 and echoes the auth header, as a hostile body would.
     return json(401, { message: `unexpected ${m} ${path} ${init.headers.Authorization}` });
   };
-  return { fetch, projects, issues, calls, roleActors };
+  return { fetch, projects, issues, calls, roleActors, tasks };
 }
 
-function deps(fetch: Fetch): SeedDeps & { lines: string[] } {
+function deps(fetch: Fetch): SeedDeps & { lines: string[]; slept: number[] } {
   const lines: string[] = [];
+  const slept: number[] = [];
   const redact = redactor([ENV.email, ENV.token]);
-  return { fetch, out: (l) => lines.push(redact(l)), sleep: () => Promise.resolve(), concurrency: 4, lines };
+  // The clock advances only by the sleeps, so the removal deadline is reached deterministically.
+  return { fetch, out: (l) => lines.push(redact(l)), sleep: (ms) => Promise.resolve(void slept.push(ms)), now: () => slept.reduce((n, ms) => n + ms, 0), concurrency: 4, lines, slept };
 }
 
 const loadIssues = (jira: ReturnType<typeof fakeJira>) => [...jira.issues.values()].filter((i) => i.projectId !== SAMPLE_ID);
@@ -199,8 +214,32 @@ describe('seed-load-project against a fake Jira', () => {
     expect([...jira.projects.values()].map((p) => p.key).sort()).toEqual(['TRODLOAD8', 'TRODLOAD9', SAMPLE_KEY].sort());
     expect(JSON.stringify(jira.projects.get(SAMPLE_ID))).toBe(sampleBefore);
     expect(loadIssues(jira).filter((i) => i.projectId !== '10999' && i.projectId !== '10998')).toHaveLength(0);
-    expect(jira.calls.filter((c) => c.method === 'DELETE').map((c) => c.path)).toHaveLength(1);
+    expect(jira.calls.filter((c) => c.method === 'DELETE')).toEqual([]);
+    expect(jira.calls.filter((c) => c.path.endsWith('/delete')).map((c) => [c.method, c.path])).toEqual([['POST', `/rest/api/3/project/${[...jira.tasks.values()][0]?.projectId}/delete`]]);
     expect(await removeLoad(ENV, deps(jira.fetch))).toEqual([]);
+  });
+
+  it('--remove uses the async delete and polls its task, printing progress, until it completes (BL-01: the sync DELETE timed out on 521 issues)', async () => {
+    const jira = fakeJira();
+    await seed(20, ENV, deps(jira.fetch));
+    const d = deps(jira.fetch);
+    expect(await removeLoad(ENV, d)).toEqual(['TRODLOAD']);
+    expect(d.lines.filter((l) => l.startsWith('remov'))).toEqual(['removing load project TRODLOAD (70000): task 10000', 'removing TRODLOAD: 0%', 'removing TRODLOAD: 50%', 'removed load project TRODLOAD (70000)']);
+    expect(jira.calls.filter((c) => c.path === '/rest/api/3/task/10000')).toHaveLength(3);
+    expect(d.slept).toEqual([REMOVE_POLL_MS, REMOVE_POLL_MS]);
+    expect(loadIssues(jira)).toHaveLength(0);
+  });
+
+  it('--remove stops at the deadline with a clear error, and a failed task is an error', async () => {
+    const stuck = fakeJira({ taskStuck: true });
+    await seed(5, ENV, deps(stuck.fetch));
+    const d = deps(stuck.fetch);
+    await expect(removeLoad(ENV, d)).rejects.toThrow(`removing TRODLOAD: delete task 10000 still RUNNING after ${REMOVE_DEADLINE_MS / 1000} s; rerun --remove to check`);
+    expect(d.slept).toHaveLength(REMOVE_DEADLINE_MS / REMOVE_POLL_MS);
+    expect(d.lines.filter((l) => l === 'removing TRODLOAD: 50%')).toHaveLength(1);
+    const failing = fakeJira({ taskFails: true });
+    await seed(5, ENV, deps(failing.fetch));
+    await expect(removeLoad(ENV, deps(failing.fetch))).rejects.toThrow('removing TRODLOAD: delete task 10000 ended FAILED');
   });
 
   it('reads the sample schema from the recorded property wrapper, and refuses a property of another project', async () => {

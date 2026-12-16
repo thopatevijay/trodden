@@ -5,10 +5,11 @@ vi.mock('@forge/sql', () => ({ sql: {}, migrationRunner: {} }));
 vi.mock('@forge/kvs', () => ({ kvs: {} }));
 vi.mock('@forge/api', () => ({ default: {}, route: () => '', assumeTrustedRoute: (p: string) => p }));
 
-const { fixture, replay } = await import('../../adapters/jira/replay');
+const { fixture, replay, FIELD_SEARCH } = await import('../../adapters/jira/replay');
 const { sqliteDb } = await import('../../adapters/sql/sqlite.testkit');
 const { runAction, parseInput, TEXT, isPaused } = await import('./get-approved-procedure');
 const { KILL_SWITCH_KEY } = await import('../../adapters/kvs/settings');
+const { metered, meteredPermissions } = await import('../../adapters/jira/points');
 type Deps = Parameters<typeof runAction>[2];
 type Recorded = ReturnType<typeof fixture>;
 type JiraReq = { method: string; path: string };
@@ -50,7 +51,8 @@ const JIRA = {
   issue: (r: JiraReq) => (r.path === '/rest/api/3/issue/TRODJR-5?fields=project,issuetype' ? 'issue-TRODJR-5.json' : null),
   missingIssue: (r: JiraReq) => (r.path.startsWith('/rest/api/3/issue/') ? 'P7-issue-nonexistent.json' : null),
   statuses: (r: JiraReq) => (r.path === '/rest/api/3/project/10214/statuses' ? 'M1-03-project-statuses.json' : null),
-  fields: (r: JiraReq) => (r.path === '/rest/api/3/field' ? 'P8-fields.json' : null),
+  /** Only the rule fields, by ID (ADR-0020 design response to M3-11), never the whole field list. */
+  fields: FIELD_SEARCH,
   createmeta: (r: JiraReq): Recorded | null => (r.path === CREATEMETA ? createmeta : null),
   /** Recorded P7: `GET /project/{key}` answers 200 (TRODJRX, 10215) even without Browse. */
   projectNoBrowse: (r: JiraReq) => (r.path === '/rest/api/3/project/TRODJRX' ? 'P7-project-without-browse-as-site-admin.json' : null),
@@ -105,7 +107,8 @@ const createmeta: Recorded = {
     ],
   },
 };
-const NAME_PATHS = ['/rest/api/3/project/10214/statuses', '/rest/api/3/field', CREATEMETA];
+const FIELD_SEARCH_PATH = '/rest/api/3/field/search?id=customfield_10071&maxResults=1';
+const NAME_PATHS = ['/rest/api/3/project/10214/statuses', FIELD_SEARCH_PATH, CREATEMETA];
 
 /** M1-05's replay of the recorded `POST /permissions/check` (granted: [10016, 10214]; denied: []). */
 function permissionReplay(file: 'permissions-check-granted.json' | 'permissions-check-denied.json') {
@@ -367,7 +370,7 @@ describe('get-approved-procedure: call budget (AC 7: at most 5 Jira calls, 3 SQL
     await runAction(mcpCall.payload, mcpCall.context, h.deps);
     expect(resolveCalls(h)).toBe(1);
     expect(h.jira.calls.length + h.perms.calls.length).toBeLessThanOrEqual(5);
-    expect(h.jira.calls.map((c) => c.path).sort()).toEqual(['/rest/api/3/field', '/rest/api/3/issue/TRODJR-5?fields=project,issuetype', CREATEMETA, '/rest/api/3/project/10214/statuses']);
+    expect(h.jira.calls.map((c) => c.path).sort()).toEqual([FIELD_SEARCH_PATH, '/rest/api/3/issue/TRODJR-5?fields=project,issuetype', CREATEMETA, '/rest/api/3/project/10214/statuses']);
     expect(h.db.statements).toHaveLength(3);
   });
 
@@ -416,13 +419,13 @@ describe('get-approved-procedure: teams and option names at read time (ADR-0031,
     expect(r.text).toContain('1. Check order and amount (10628) · 50 of 50');
   });
 
-  it('with no room left for GET /field (project form, unworded step, Show names on), field names come from create metadata: 5 calls', async () => {
+  it('with no room left for the field lookup (project form, unworded step, Show names on), field names come from create metadata: 5 calls', async () => {
     const h = harness({ steps: legal, routes: [JIRA.projectTrodjr, JIRA.statuses, JIRA.createmeta] });
     h.kv.set(`settings:procedure:${PROC}`, { showNames: true });
     const call = withInput({ projectKey: 'TRODJR', issueTypeId: '10002' });
     const r = await runAction(call.payload, call.context, h.deps);
     expect(r.text).toContain('If Vendor = Enterprise: In Progress (Legal)');
-    expect(h.jira.calls.map((c) => c.path)).not.toContain('/rest/api/3/field');
+    expect(h.jira.calls.map((c) => c.path)).not.toContain(FIELD_SEARCH_PATH);
     expect(h.jira.calls.length + h.perms.calls.length + h.names.mock.calls.length).toBe(5);
   });
 
@@ -456,5 +459,61 @@ describe('get-approved-procedure: names setting (AC 8)', () => {
     h.kv.set(`settings:procedure:${PROC}`, { showNames: true });
     const r = await runAction(mcpCall.payload, mcpCall.context, { ...h.deps, names: () => Promise.reject(new Error('down')) });
     expect(r.text).toContain('by the procedure owner,');
+  });
+});
+
+describe('get-approved-procedure: points per read (ADR-0020 design response to M3-11, BL-01 7707285373)', () => {
+  type Line = { endpoint: string; objects: number; points: number; pointsAuthors: number };
+
+  /** The harness with M3-11's metering on both transports, as `forgeActionDeps` wires it. */
+  function meteredRead(h: Harness): { deps: Deps; lines: Line[] } {
+    const lines: Line[] = [];
+    const meter = { flow: 'agent', runId: 'agt-test', emit: (f: Record<string, unknown>) => void lines.push(f as unknown as Line) } as const;
+    return { deps: { ...h.deps, jira: metered(h.deps.jira, meter), permissions: { transport: meteredPermissions(h.perms.transport, meter) } }, lines };
+  }
+  const sum = (lines: readonly Line[], k: 'points' | 'pointsAuthors') => lines.reduce((n, l) => n + l[k], 0);
+
+  /** STEPS with its rule widened to two fields (Amount > 500 and Vendor = Enterprise): the measured read named 2 fields. */
+  const twoFields = { ...STEPS, branches: STEPS.branches.map((b) => (b.kind === 'rule' ? { ...b, rule: { all: [{ fieldId: 'customfield_10071', op: 'gt', value: 500 }, { fieldId: 'customfield_10072', op: 'eq', value: '10701' }] } } : b)) };
+  const typeCall = withInput({ projectKey: 'TRODJR', issueTypeId: '10002' });
+
+  it('the measured shape (project form, permission call, 2 rule fields): 5 calls, 16 points lean, 18 with authors; the field lookup is 3 points (was 345)', async () => {
+    const h = harness({ steps: twoFields, routes: [JIRA.projectTrodjr, JIRA.statuses, JIRA.fields, JIRA.createmeta] });
+    const m = meteredRead(h);
+    const r = await runAction(typeCall.payload, typeCall.context, m.deps);
+    expect(r.text).toContain('2. If Amount > 500 and Vendor = Enterprise: Finance approval');
+    expect(m.lines.map((l) => [l.endpoint, l.objects, l.points])).toEqual([
+      ['project', 1, 2],
+      ['permissions_check', 2, 3],
+      ['project_statuses', 5, 6],
+      ['fields', 2, 3],
+      ['other', 1, 2],
+    ]);
+    expect(sum(m.lines, 'points')).toBe(16);
+    expect(sum(m.lines, 'pointsAuthors')).toBe(18);
+    expect(h.jira.calls.map((c) => c.path)).not.toContain('/rest/api/3/field');
+  });
+
+  it('one rule field: the field lookup is 1 + 1 = 2 points, the read 15; never the whole field list', async () => {
+    const h = harness({ routes: [JIRA.projectTrodjr, JIRA.statuses, JIRA.fields, JIRA.createmeta] });
+    const m = meteredRead(h);
+    await runAction(typeCall.payload, typeCall.context, m.deps);
+    expect(m.lines.find((l) => l.endpoint === 'fields')).toMatchObject({ objects: 1, points: 2 });
+    expect(m.lines).toHaveLength(5);
+    expect(sum(m.lines, 'points')).toBe(15);
+  });
+
+  it('a renamed field shows its new name on the next read: nothing is cached (staleness bound: none)', async () => {
+    let name = 'Amount';
+    const renamed = (r: JiraReq): Recorded | null => {
+      const hit = FIELD_SEARCH(r);
+      if (hit === null || typeof hit === 'string') return hit;
+      const body = hit.body as { values: { id: string; name: string }[] };
+      return { ...hit, body: { ...body, values: body.values.map((f) => ({ ...f, name })) } };
+    };
+    const h = harness({ routes: [JIRA.issue, JIRA.statuses, renamed, JIRA.createmeta] });
+    expect((await runAction(mcpCall.payload, mcpCall.context, h.deps)).text).toContain('If Amount > 500');
+    name = 'Refund amount (EUR)';
+    expect((await runAction(mcpCall.payload, mcpCall.context, h.deps)).text).toContain('If Refund amount (EUR) > 500');
   });
 });

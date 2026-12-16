@@ -1,0 +1,306 @@
+{
+  "v": 1,
+  "date": "2026-12-15",
+  "appVersion": "12.6.0",
+  "pointsSource": "derived",
+  "flows": {
+    "discovery50": {
+      "runId": "722b8905-c046-4b3e-8f13-def8afdd4ff0",
+      "calls": 55,
+      "objects": 661,
+      "lean": 716,
+      "authors": 1266,
+      "cases": 50,
+      "commentCalls": 50,
+      "permissionCalls": 0,
+      "byEndpoint": {
+        "fields": {
+          "calls": 1,
+          "objects": 344,
+          "lean": 345,
+          "authors": 345
+        },
+        "search": {
+          "calls": 1,
+          "objects": 50,
+          "lean": 51,
+          "authors": 51
+        },
+        "changelog_bulk": {
+          "calls": 1,
+          "objects": 247,
+          "lean": 248,
+          "authors": 742
+        },
+        "project_statuses": {
+          "calls": 2,
+          "objects": 6,
+          "lean": 8,
+          "authors": 8
+        },
+        "comments": {
+          "calls": 50,
+          "objects": 14,
+          "lean": 64,
+          "authors": 120
+        }
+      }
+    },
+    "discovery500Off": {
+      "runId": "83030ceb-2670-45cb-bf65-abc53272b3c0",
+      "calls": 9,
+      "objects": 2625,
+      "lean": 2634,
+      "authors": 6190,
+      "cases": 500,
+      "commentCalls": 0,
+      "permissionCalls": 0,
+      "byEndpoint": {
+        "fields": {
+          "calls": 1,
+          "objects": 344,
+          "lean": 345,
+          "authors": 345
+        },
+        "search": {
+          "calls": 5,
+          "objects": 500,
+          "lean": 505,
+          "authors": 505
+        },
+        "changelog_bulk": {
+          "calls": 2,
+          "objects": 1778,
+          "lean": 1780,
+          "authors": 5336
+        },
+        "project_statuses": {
+          "calls": 1,
+          "objects": 3,
+          "lean": 4,
+          "authors": 4
+        }
+      }
+    },
+    "discovery500On": {
+      "runId": "b6715435-93c1-411b-b436-ab945ea14034",
+      "calls": 59,
+      "objects": 2625,
+      "lean": 2684,
+      "authors": 6240,
+      "cases": 500,
+      "commentCalls": 50,
+      "permissionCalls": 0,
+      "byEndpoint": {
+        "fields": {
+          "calls": 1,
+          "objects": 344,
+          "lean": 345,
+          "authors": 345
+        },
+        "search": {
+          "calls": 5,
+          "objects": 500,
+          "lean": 505,
+          "authors": 505
+        },
+        "changelog_bulk": {
+          "calls": 2,
+          "objects": 1778,
+          "lean": 1780,
+          "authors": 5336
+        },
+        "project_statuses": {
+          "calls": 1,
+          "objects": 3,
+          "lean": 4,
+          "authors": 4
+        },
+        "comments": {
+          "calls": 50,
+          "objects": 0,
+          "lean": 50,
+          "authors": 50
+        }
+      }
+    },
+    "conformance": {
+      "runId": "chk-9f9ed057-bcd2-44a6-9043-45295048aa33",
+      "calls": 3,
+      "objects": 5,
+      "lean": 8,
+      "authors": 14,
+      "commentCalls": 0,
+      "permissionCalls": 0,
+      "byEndpoint": {
+        "issue": {
+          "calls": 2,
+          "objects": 2,
+          "lean": 4,
+          "authors": 4
+        },
+        "changelog_bulk": {
+          "calls": 1,
+          "objects": 3,
+          "lean": 4,
+          "authors": 10
+        }
+      }
+    },
+    "reconciler0": {
+      "runId": "rec-a227a5a4-586f-4ac8-a25f-4dee5456a12d",
+      "calls": 4,
+      "objects": 0,
+      "lean": 4,
+      "authors": 4,
+      "enqueued": 0,
+      "procedures": 4,
+      "commentCalls": 0,
+      "permissionCalls": 0,
+      "byEndpoint": {
+        "search": {
+          "calls": 4,
+          "objects": 0,
+          "lean": 4,
+          "authors": 4
+        }
+      }
+    },
+    "reconciler20": {
+      "runId": "rec-e90f00a5-e8f4-4b1e-b0d5-0103c770dbc2",
+      "calls": 4,
+      "objects": 21,
+      "lean": 25,
+      "authors": 25,
+      "enqueued": 0,
+      "procedures": 4,
+      "commentCalls": 0,
+      "permissionCalls": 0,
+      "byEndpoint": {
+        "search": {
+          "calls": 4,
+          "objects": 21,
+          "lean": 25,
+          "authors": 25
+        }
+      }
+    },
+    "twgSweep": {
+      "runId": "rec-a227a5a4-586f-4ac8-a25f-4dee5456a12d#teamwork-graph",
+      "calls": 8,
+      "objects": 4,
+      "lean": 168,
+      "authors": 172,
+      "enqueued": 2,
+      "procedures": 4,
+      "versions": 4,
+      "relisted": 2,
+      "commentCalls": 0,
+      "permissionCalls": 0,
+      "byEndpoint": {
+        "other": {
+          "calls": 4,
+          "objects": 2,
+          "lean": 6,
+          "authors": 6
+        },
+        "project": {
+          "calls": 2,
+          "objects": 2,
+          "lean": 4,
+          "authors": 8
+        },
+        "user_search": {
+          "calls": 2,
+          "objects": 0,
+          "lean": 158,
+          "authors": 158
+        }
+      }
+    },
+    "agentRead": {
+      "runId": "agt-d8492f3d-42bc-4e95-b454-867c64126cb9",
+      "calls": 4,
+      "objects": 5,
+      "lean": 9,
+      "authors": 11,
+      "commentCalls": 0,
+      "permissionCalls": 1,
+      "byEndpoint": {
+        "project": {
+          "calls": 1,
+          "objects": 1,
+          "lean": 2,
+          "authors": 4
+        },
+        "permissions_check": {
+          "calls": 1,
+          "objects": 1,
+          "lean": 2,
+          "authors": 2
+        },
+        "fields": {
+          "calls": 1,
+          "objects": 2,
+          "lean": 3,
+          "authors": 3
+        },
+        "other": {
+          "calls": 1,
+          "objects": 1,
+          "lean": 2,
+          "authors": 2
+        }
+      }
+    }
+  },
+  "timings": {
+    "discovery50Ms": 4024,
+    "discovery500Ms": 6409,
+    "resolveToVerdictMs": 3534
+  },
+  "slo": {
+    "discovery500": true,
+    "resolveToVerdict": true
+  },
+  "assumptions": {
+    "budgetPerHour": 65000,
+    "proceduresPerSite": 20,
+    "rediscoveriesPerProcedurePerMonth": 1,
+    "daysPerMonth": 30,
+    "checksPerSitePerDay": 240,
+    "agentReadsPerSitePerDay": 1000,
+    "reconcilerPassesPerDay": 24,
+    "peakFactor": 5
+  },
+  "arithmetic": {
+    "lean": {
+      "discoveryPerDay": 1789,
+      "checksPerDay": 1920,
+      "reconcilerPerDay": 480,
+      "twgSweepPerDay": 20160,
+      "agentReadsPerDay": 9000,
+      "perSitePerDay": 33349,
+      "perSitePerHour": 1389.5,
+      "sitesEvenSpread": 46,
+      "sitesPeakHour": 9,
+      "tierNeededAt": 9
+    },
+    "authors": {
+      "discoveryPerDay": 4160,
+      "checksPerDay": 3360,
+      "reconcilerPerDay": 480,
+      "twgSweepPerDay": 20640,
+      "agentReadsPerDay": 11000,
+      "perSitePerDay": 39640,
+      "perSitePerHour": 1651.7,
+      "sitesEvenSpread": 39,
+      "sitesPeakHour": 7,
+      "tierNeededAt": 7
+    }
+  },
+  "notes": [
+    "Points are derived (1 per call + 1 per object + 2 per user object), not observed: no header reporting the points charged per call is read (M0-03 found none).",
+    "Cross-tenant figures are arithmetic from one dev site, not a multi-site measurement."
+  ]
+}

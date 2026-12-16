@@ -56,6 +56,8 @@ const ALLOWED = {
   procedures: count,
   swept: count,
   enqueued: count,
+  // Reconciler watermark (ADR-0020 design response to M3-11): unchecked resolutions no longer pinned.
+  abandoned: count,
   // Agent reads (M2-09): `evt` is the key M2-10's trajectory scorer reads; the surface is an enum (versionN above).
   evt: token,
   surface: token,
