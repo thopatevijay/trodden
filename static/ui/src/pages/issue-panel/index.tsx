@@ -4,8 +4,9 @@ import { Message } from '../../components/Message';
 import { t } from '../../i18n/t';
 import { AgentReadLine } from './AgentReadLine';
 import { DriftLine } from './DriftLine';
+import { OwnerDecidesMark, SplitOptions, SplitOthers } from './OwnerDecides';
 import { StepProgress, stepName } from './StepProgress';
-import type { Because, PanelApi, PanelStep, PanelView } from './types';
+import type { Because, PanelApi, PanelSplit, PanelStep, PanelView } from './types';
 
 /** Loading budget (docs/design/screens/issue-panel.md): a caption at 2 s, the error state at 8 s. */
 export const SLOW_MS = 2_000;
@@ -57,6 +58,7 @@ function becauseText(b: Because): string {
 function Next({ step }: { step: PanelStep }) {
   return (
     <div className="ip-next-block">
+      {step.ownerDecides && <p className="ip-decides"><OwnerDecidesMark /></p>}
       <p className="ip-next">
         {stepName(step)} <span className="badge badge-neutral ip-evidence">{t('evidence.badgeLong', { n: step.support.n, total: step.support.N })}</span>
       </p>
@@ -65,26 +67,14 @@ function Next({ step }: { step: PanelStep }) {
   );
 }
 
-/** The option rows of an owner-decides split: each step with its own "taken of reached" count. */
-export function SplitOptions({ split }: { split: NonNullable<PanelView['split']> }) {
-  return (
-    <ul className="ip-arms">
-      {split.options.map((o) => (
-        <li key={o.step.key} className="ip-next">
-          {stepName(o.step)}
-          {o.taken !== null && <> <span className="badge badge-neutral ip-evidence">{t('evidence.badgeLong', { n: o.taken, total: split.reached })}</span></>}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /** An untaken owner-decides split: one "Owner decides" header over every option. No because line. */
-function Split({ split }: { split: NonNullable<PanelView['split']> }) {
+function Split({ split }: { split: PanelSplit }) {
   return (
     <div className="ip-next-block">
-      <p className="ip-decides"><span className="ip-decides-icon" aria-hidden="true">?</span>{t('path.branch.ownerDecides')}</p>
+      <p className="ip-decides"><OwnerDecidesMark /></p>
+      <p className="ip-decides-body">{t('path.branch.ownerDecidesBody')}</p>
       <SplitOptions split={split} />
+      <SplitOthers split={split} />
     </div>
   );
 }
@@ -97,12 +87,13 @@ function Where({ view, version }: { view: PanelView; version: number }) {
     const status = view.status.name ?? t('issuePanel.step.unnamed', { id: view.status.id });
     return <p className="ip-body">{t('issuePanel.unknown.body', { status, version })}</p>;
   }
-  const at = pos.current === undefined ? -1 : view.steps.findIndex((s) => s.key === pos.current);
-  const current = view.steps[at];
-  const next = view.steps[at + 1];
+  // Next is the next applicable step, as check-case says; muted and owner-decides rows are not "next".
+  const current = view.steps.find((s) => s.key === pos.current);
+  const nextKey = current === undefined ? pos.applicable[0] : pos.applicable[pos.applicable.indexOf(current.key) + 1];
+  const next = view.steps.find((s) => s.key === nextKey);
   return (
     <>
-      <h3 className="ip-h3">{current === undefined ? t('issuePanel.notStarted') : t('issuePanel.now', { current: at + 1, total: view.steps.length })}</h3>
+      <h3 className="ip-h3">{current === undefined ? t('issuePanel.notStarted') : t('issuePanel.now', { current: current.number, total: view.stepCount })}</h3>
       {current !== undefined && <p className="ip-current">{stepName(current)}</p>}
       <h3 className="ip-h3">{t('issuePanel.next')}</h3>
       {view.split !== null && current !== undefined ? <Split split={view.split} /> : next === undefined ? <p className="ip-body">{t('issuePanel.next.last')}</p> : <Next step={next} />}

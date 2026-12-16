@@ -631,7 +631,17 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .accepted-list, .accepted-changes { margin: var(--ds-space-100, 8px) 0 0; padding-left: var(--ds-space-250, 20px); }
 .accepted-list li, .accepted-changes li { padding: 2px 0; }
 .accepted-after { display: block; }
-.ip-also { flex-basis: 100%; list-style: none; margin: 0; padding: 0 0 0 calc(10px + var(--ds-space-100, 8px)); }
+.ip-also { flex-basis: 100%; list-style: none; margin: 0; padding: 0 0 0 calc(12px + var(--ds-space-100, 8px)); }
+/* #118 review: one owner-decides marker (lozenge), the arms of a split still ahead, muted "doesn't apply" rows. */
+.lozenge.ip-decides-mark { gap: var(--ds-space-050, 4px); background: var(--ds-background-neutral, #091E420F); color: var(--ds-text-subtle, #44546F); font-weight: var(--ds-font-weight-medium, 500); }
+.ip-split .ip-decides-mark { justify-self: start; }
+.ip-decides-mark .ip-decides-icon { width: 12px; height: 12px; border-width: 1px; font-size: 9px; }
+.ip-decides-body { margin: 0 0 var(--ds-space-050, 4px); font: var(--ds-font-body-small, 400 12px/16px ui-sans-serif, sans-serif); color: var(--ds-text-subtle, #44546F); }
+.ip-ahead { flex-basis: 100%; padding: 0 0 0 calc(12px + var(--ds-space-100, 8px)); font: var(--ds-font-body-small, 400 12px/16px ui-sans-serif, sans-serif); color: var(--ds-text-subtle, #44546F); }
+.ip-ahead-arm { white-space: nowrap; }
+.ip-split-others { list-style: none; margin: var(--ds-space-050, 4px) 0 0; padding: 0; font: var(--ds-font-body-small, 400 12px/16px ui-sans-serif, sans-serif); color: var(--ds-text-subtle, #44546F); }
+.ip-step-na { color: var(--ds-text-subtlest, #626F86); }
+.ip-step-na .ip-step-mark { border: none; background: linear-gradient(var(--ds-icon-subtle, #626F86) 0 0) center / 8px 2px no-repeat; }
 
 /* Team field setting (ADR-0033, home.md "Team field setting"): under the work-type list, max one prose column. */
 .team-field { margin-top: var(--ds-space-400, 32px); max-width: 760px; }

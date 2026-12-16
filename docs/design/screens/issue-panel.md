@@ -69,7 +69,7 @@ One column: status badge row, then "Now", "Next", then "Agents" as a compact lis
 ```
 Trodden procedure
 [Approved v1]
-Now: step 2 of 5
+Now: step 2 of 6
 Check refund policy
 Support team
 Next
@@ -97,12 +97,18 @@ evidence badge and popover, error block, `@atlaskit/skeleton`, `@atlaskit/headin
 | **Empty: no approved procedure** | a procedure exists, but no version is approved | `status.noApproved` and `issuePanel.empty.body`. Owner/admin also see `issuePanel.empty.action` (opens the draft). |
 | **Unknown status** | the item is in a status the version doesn't include | `status.workflowChanged` and `issuePanel.unknown.body` with the status name (resolved now). Next step is not guessed. Link `issuePanel.unknown.action` for owner/admin. Never shown as drift. |
 | **Not started / finished** | status before the first step, or resolved | `issuePanel.notStarted` with the first step as "Next"; or, when resolved, `issuePanel.resolved.followed` / `issuePanel.resolved.deviated` / `issuePanel.resolved.notChecked` (checked only if resolved after approval). |
-| **Owner decides** | the next split has no rule | Next shows each arm with `path.branch.ownerDecides`; no "because" line. |
+| **Owner decides** | the next split has no rule | Next shows the owner-decides marker (the "?" icon and `path.branch.ownerDecides` as a subtle lozenge, the same marker as on the grouped row and on a row ahead), one subtle `path.branch.ownerDecidesBody` line, then each arm with its "taken of reached" count; no "because" line. When the arms don't add up to the cases that reached the split, `issuePanel.split.others` says where the rest went, from the version graph ("11 others went to Finance approval"). |
+| **Owner decides, later** | an owner-decides step sits further ahead (after the next step, e.g. after a rule step) | Its own flat row (no regrouping between neighbouring steps), with the owner-decides marker and both arms on one line led by its decision point (`issuePanel.decides.after`), each counted there from the version graph, in the evidence-badge style: "After Finance approval: Legal review 2 of 11 cases `issuePanel.decides.or` Refund issued 9 of 11 cases". Accepted activities sit straight under the step label, before the arms line. It becomes the split above once it is next. A rule step's count is its condition's cases ("11 of 11"), as served. |
+| **Doesn't apply** | a rule step whose condition doesn't hold for this item (and it never went through it) | A muted row: the step name and `issuePanel.step.notApplies` with the item's own value ("Doesn't apply (Amount is 50)"; `issuePanel.step.notAppliesEmpty` when the field is empty), so every one of the served "y" steps is accounted for. Never "Next". |
 | **Agent reads: none** | no audited read for this item | `issuePanel.reads.none`. |
 | **Partial** | procedure loads, agent reads fail | Procedure shows; Agents section shows `issuePanel.reads.error` with `common.retry`. |
 | **Error** | procedure fetch fails or times out | Compact error block `issuePanel.error.title`, `issuePanel.error.body`, `common.retry`. |
 | **Success** | loaded | As in the layouts. |
 | **Kill switch on** | admin paused agents | Small information message `issuePanel.paused` above "Agents". |
+
+**Step count (owner decision, #118).** "Now: step x of y" always uses the served procedure: x is the current step's number and y the version's step count, exactly as MCP, `skill.md`, check-case and the agent number them (6 for the sample v2). A pending owner choice (grouped into one row) or a rule step that doesn't apply to this item never lowers y, so the step list can have fewer rows than y.
+
+**Accepted activities.** Under a done or current step: `accepted.line` ("Also done …"); under a step still ahead: `issuePanel.accepted.usually` ("Usually also done …"). The version surfaces keep "Also done". The line starts at the step label's text start.
 
 Agent reads show surface, version and time (viewer time zone), never who asked, unless "Show names"
 is on (`issuePanel.reads.onBehalf`). No durations.

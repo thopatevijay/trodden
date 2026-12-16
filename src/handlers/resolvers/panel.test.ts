@@ -206,7 +206,7 @@ describe('panel.get states', () => {
     expect(view.position).toMatchObject({ current: 'status:10033', completed: ['status:10032'], applicable: ['status:10032', 'status:10033', 'status:3', 'status:10002'] });
     // The "because" line, named as the viewer from the same read: field name from `names`, value from the option.
     const branch = view.steps.find((st) => st.key === 'status:3');
-    expect(branch).toMatchObject({ because: [{ field: 'TRODJR Team', value: 'QA', op: 'eq', threshold: null }], ownerDecides: false, support: { n: 30, N: 60 } });
+    expect(branch).toMatchObject({ because: [{ field: 'TRODJR Team', value: 'QA', op: 'eq', threshold: null }], ownerDecides: false, support: { n: 30, N: 30 } }); // the rule's own cases, as served (orderSteps), not the run's 60
     expect(view.steps.find((st) => st.key === 'status:10033')?.because).toBeNull();
     expect(s.jira.calls).toHaveLength(1);
   });

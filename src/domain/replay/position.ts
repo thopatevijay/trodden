@@ -94,24 +94,41 @@ export interface Split {
   readonly reached: number;
   /** The untaken owner-decides step(s), then the step the item would otherwise go to next. */
   readonly options: readonly SplitOption[];
+  /**
+   * The other steps cases went to straight from the decision point (edges with cases > 0), in process
+   * order, so options that don't add up to `reached` are explained from the event log ("11 others went
+   * to Finance approval"), never by subtraction. Empty without counts.
+   */
+  readonly others: readonly { readonly key: StepKey; readonly taken: number }[];
 }
 
 /**
  * The owner-decides split the item faces next, if any: untaken owner-decides steps whose decision
- * point is the current step, plus the next applicable step. Each option is counted "taken of
- * reached" from the event log (the version graph's edge counts); nothing is derived by subtraction.
+ * point is the current step and which sit, in process order (`orderedSteps`), between the current
+ * step and the next applicable step, plus that next applicable step. An owner-decides step placed
+ * after the next applicable step is not an alternative to it (M3-GATE: a v2 with "Finance approval"
+ * by rule then "Legal review" by the owner, both decided at Check, must not offer Finance approval
+ * as an owner's option). Each option is counted "taken of reached" from the event log (the version
+ * graph's edge counts); nothing is derived by subtraction.
  */
 export function splitOptions(version: VersionSteps, pos: Position): Split | null {
   const at = pos.current;
   if (at === undefined) return null;
-  const open = version.branches.filter((b) => b.kind === 'owner-decides' && b.decisionPoints.map(String).includes(at) && !pos.applicable.includes(b.step)).map((b) => b.step);
-  if (open.length === 0) return null;
   const after = pos.applicable[pos.applicable.indexOf(at) + 1];
+  const order = orderedSteps(version);
+  const [from, to] = [order.indexOf(at), after === undefined ? order.length : order.indexOf(after)];
+  const between = (k: StepKey): boolean => order.indexOf(k) > from && order.indexOf(k) < to;
+  const open = version.branches.filter((b) => b.kind === 'owner-decides' && b.decisionPoints.map(String).includes(at) && !pos.applicable.includes(b.step) && between(b.step)).map((b) => b.step);
+  if (open.length === 0) return null;
   const keys = after === undefined ? open : [...open, after];
   const edges = version.graph?.edges ?? [];
   const counted = edges.some((e) => e.cases !== undefined);
   const edgeCases = (to: StepKey): number | null => (counted ? (edges.find((e) => e.from === at && e.to === to)?.cases ?? 0) : null);
   const reached = version.steps.find((s) => s.key === at)?.support.n ?? 0;
-  return { at, reached, options: keys.map((key) => ({ key, taken: edgeCases(key) })) };
+  const others = order.filter((k) => k !== at && !keys.includes(k)).flatMap((key) => {
+    const taken = edges.find((e) => e.from === at && e.to === key)?.cases ?? 0;
+    return taken > 0 ? [{ key, taken }] : [];
+  });
+  return { at, reached, options: keys.map((key) => ({ key, taken: edgeCases(key) })), others };
 }
 

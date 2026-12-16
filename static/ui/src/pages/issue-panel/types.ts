@@ -14,6 +14,8 @@ export interface PanelPosition {
 export interface PanelStep {
   key: string;
   statusId: string | null;
+  /** The step's 1-based number in the served procedure (MCP, skill.md, check-case). */
+  number: number;
   label: string | null;
   labelSource: 'owner' | 'llm' | 'deterministic';
   support: { n: number; N: number };
@@ -21,6 +23,19 @@ export interface PanelStep {
   ownerDecides: boolean;
   /** Owner-accepted comment activities after this step (ADR-0032); absent when none. */
   alsoDone?: { label: string; cases: number }[];
+  /** A rule step that doesn't apply to this item: the item's value for each failing condition. */
+  notApplicable?: Because[];
+  /** An undecided owner-decides step ahead: the split it will be, counted at its decision point. */
+  ahead?: PanelSplit;
+}
+
+/** An owner-decides split: each option "taken of reached", and where the other cases went. */
+export interface PanelSplit {
+  /** The decision point: the step the options are counted from. */
+  at: PanelStep | null;
+  reached: number;
+  options: { step: PanelStep; taken: number | null }[];
+  others: { step: PanelStep; taken: number }[];
 }
 
 export interface Because {
@@ -46,10 +61,12 @@ export interface PanelView {
   steps: PanelStep[];
   status: { id: string; name: string | null };
   lastAgentRead: AgentRead | null;
-  split: { reached: number; options: { step: PanelStep; taken: number | null }[] } | null;
+  split: PanelSplit | null;
   readsError: boolean;
   /** Open drift alerts on the current version (M3-04). */
   driftOpen: number;
+  /** The served procedure's step count: "of y" in "Now: step x of y", whatever applies to this item. */
+  stepCount: number;
 }
 
 export interface PanelApi {

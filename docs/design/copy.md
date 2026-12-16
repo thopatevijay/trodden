@@ -550,6 +550,12 @@ Defined in: `screens/issue-panel.md`
 | `issuePanel.step.upcoming` | Upcoming |
 | `issuePanel.step.skipped` | Not done yet |
 | `issuePanel.step.unnamed` | Status {id} |
+| `issuePanel.step.notApplies` | Doesn't apply ({field} is {value}) |
+| `issuePanel.step.notAppliesEmpty` | Doesn't apply ({field} is empty) |
+| `issuePanel.decides.or` | or |
+| `issuePanel.decides.after` | After {step}: |
+| `issuePanel.split.others` | {count, plural, one {# other went} other {# others went}} to {step} |
+| `issuePanel.accepted.usually` | Usually also done (accepted from comments, {count, plural, one {# case} other {# cases}}): {label} |
 | `issuePanel.agents` | Agents |
 | `issuePanel.reads.item` | {surface} read v{version} at {time} |
 | `issuePanel.reads.itemDate` | {surface} read v{version} on {date} at {time} |
