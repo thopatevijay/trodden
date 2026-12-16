@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Api } from '../../../api';
@@ -232,8 +232,8 @@ describe('untrusted text and files', () => {
     expect(screen.getByRole('alert').textContent).toBe(t('sop.file.badType'));
     expect(read).not.toHaveBeenCalled();
     fireEvent.change(input, { target: { files: [new File(['Log the request.\nPay it.'], 'sop.md', { type: 'text/markdown' })] } });
-    await act(() => new Promise((r) => setTimeout(r, 20)));
-    expect(screen.getByLabelText<HTMLTextAreaElement>(t('sop.paste.label')).value).toBe('Log the request.\nPay it.');
+    // FileReader finishes on its own schedule (slower under load): wait for the box to fill, not a fixed 20 ms.
+    await waitFor(() => expect(screen.getByLabelText<HTMLTextAreaElement>(t('sop.paste.label')).value).toBe('Log the request.\nPay it.'));
     expect(calls.filter((c) => c.startsWith('save'))).toEqual([]);
     read.mockRestore();
   });

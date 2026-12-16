@@ -5,6 +5,7 @@ import type { PanelApi, PanelView } from './pages/issue-panel/types';
 import type { BadgeView, Decision, DriftListView } from './screens/procedure/drift/driftApi';
 import type { DecideBad, SettingView, SuggestionsView } from './screens/draft/suggestions/suggestionsApi';
 import type { SopBadRequest, SopStatus, SopView } from './screens/procedure/sop/sopApi';
+import type { TeamFieldBad, TeamFieldOptions, TeamFieldView } from './screens/home/teamFieldApi';
 import type { ApproveOutcome, ApprovePreview, BadRequest, ProcedureView, SkillMdView, TwgRetry, UserOption, VersionsView } from './pages/draft-review/procedureTypes';
 
 /** The live API through the Forge bridge. IDs come from the Forge context on the server, never from here. */
@@ -46,6 +47,11 @@ export const bridgeApi: Api = {
     save: (procedureId, text) => invoke('sop.save', { procedureId, text }).then((r) => r as SopStatus | SopBadRequest | NotFound),
     decide: (procedureId, rev, sentence, decision) => invoke('sop.decide', { procedureId, rev, sentence, ...decision }).then((r) => r as SopView | SopBadRequest | NotFound),
     clear: (procedureId) => invoke('sop.clear', { procedureId }).then((r) => r as { ok: true } | NotFound),
+  },
+  teamField: {
+    get: () => invoke('teamField.get', {}).then((r) => r as TeamFieldView | NotFound),
+    options: () => invoke('teamField.options', {}).then((r) => r as TeamFieldOptions | NotFound),
+    set: (fieldId) => invoke('teamField.set', { fieldId }).then((r) => r as TeamFieldView | TeamFieldBad | NotFound),
   },
 };
 

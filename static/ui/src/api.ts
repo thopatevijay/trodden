@@ -3,6 +3,7 @@ import type { DraftGet, Evidence, EvidenceTarget } from './pages/draft-review/ty
 import type { BadgeView, DriftApi } from './screens/procedure/drift/driftApi';
 import type { SuggestionsApi } from './screens/draft/suggestions/suggestionsApi';
 import type { SopApi } from './screens/procedure/sop/sopApi';
+import type { TeamFieldApi } from './screens/home/teamFieldApi';
 import type { ApproveOutcome, ApprovePreview, BadRequest, ProcedureView, ReviewEdits, SkillMdView, TwgRetry, UserOption, VersionsView } from './pages/draft-review/procedureTypes';
 
 export type RunState = 'queued' | 'collecting' | 'mining' | 'labelling' | 'drafted' | 'failed';
@@ -16,7 +17,7 @@ export interface WorkTypeRow {
   /** The current approved version and the run it was approved from (its page is the approved view). */
   current: { n: number; runId: string | null } | null;
 }
-export type ListWorkTypes = NotReady | NotFound | { state: 'ready'; canStart: boolean; workTypes: WorkTypeRow[] };
+export type ListWorkTypes = NotReady | NotFound | { state: 'ready'; canStart: boolean; /** The live sample project ("Sample data" badge); absent on older servers. */ isSample?: boolean; workTypes: WorkTypeRow[] };
 export type StartDiscovery = NotReady | NotFound | { state: 'started'; runId: string; existing: boolean };
 
 export type RunStatus = NotFound | { state: RunState; step: string | null; casesN: number | null; errorCode: string | null };
@@ -57,6 +58,8 @@ export interface Api {
   suggestions?: SuggestionsApi;
   /** `sop.*` (M3-01/M3-02): the SOP comparison on the procedure page. Absent → the panel is not shown. */
   sop?: SopApi;
+  /** `teamField.*` (ADR-0033): the project's team field on the project page. Absent → the section is not shown. */
+  teamField?: TeamFieldApi;
 }
 
 /** Exactly the guard's "not found" (no access or missing); other `{ ok: false }` answers (STALE_DRAFT, bad_request) are not it. */

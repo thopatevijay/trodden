@@ -2,11 +2,13 @@ import { Queue } from '@forge/events';
 import { forgeTransport, JiraError, type JiraTransport } from '../../adapters/jira/http';
 import { log as writeLog, type LogLevel } from '../../adapters/log';
 import type { LeaseOptions } from '../../adapters/kvs/lease';
+import { forgeKvs, getProjectTeamField, type KeyValueStore } from '../../adapters/kvs/store';
 import { sampleTeamField } from '../../adapters/sql/sample';
 import { sqlRunStore, type RunRow, type RunStore, type TransitionExtra } from '../../adapters/sql/runs';
 import type { Draft } from '../../domain/draft';
 import type { BranchRule } from '../../domain/rules/decision-rules';
 import type { DfgEdge, FieldId, IssueId, NoDominantPath, NotEnoughSignal, ReworkLoop, Variant } from '../../domain';
+import { parseProjectId, type ProjectId } from '../../domain/ids';
 import { nextRunState, type RunEvent, type RunState } from '../../domain/run';
 import type { CaseFacts } from '../../domain/sop/count';
 
@@ -70,7 +72,7 @@ export interface PipelineDeps {
   readonly now?: () => number;
   readonly random?: () => number;
   readonly log?: (line: Record<string, unknown>) => void;
-  /** The project's team field (ADR-0031): the sample's Team field, else null. Absent → no team. */
+  /** The project's team field (ADR-0033): the project's setting, else the sample's Team field, else null. Absent → no team. */
   readonly teamField?: (projectId: string) => Promise<FieldId | null>;
 }
 
@@ -92,11 +94,32 @@ export function errorDetail(err: unknown, code: string): string {
   return detail.slice(0, 500);
 }
 
+export interface TeamFieldSources {
+  readonly setting: (projectId: ProjectId) => Promise<FieldId | null>;
+  readonly sample: (projectId: string) => Promise<FieldId | null>;
+}
+
+/** The two sources: the KVS setting and the sample's stored schema. */
+export function teamFieldSources(store: KeyValueStore, sample: TeamFieldSources['sample'] = (p) => sampleTeamField(p)): TeamFieldSources {
+  return { setting: (projectId) => getProjectTeamField(projectId, store), sample };
+}
+
+/**
+ * The field discovery reads each case's team from (ADR-0033): the project's setting when set; else, on
+ * the live sample project, the sample's Team field (ADR-0031, zero configuration); else none. One KVS
+ * read per run, plus the existing sample SQL read only when no setting exists.
+ */
+export async function projectTeamField(projectId: string, sources: TeamFieldSources = teamFieldSources(forgeKvs)): Promise<FieldId | null> {
+  const id = parseProjectId(projectId);
+  if (id === null) return null;
+  return (await sources.setting(id)) ?? sources.sample(id);
+}
+
 export function forgePipelineDeps(): PipelineDeps {
   return {
     store: sqlRunStore(),
     jira: forgeTransport('app'),
-    teamField: (projectId) => sampleTeamField(projectId),
+    teamField: (projectId) => projectTeamField(projectId),
     enqueue: async (queue, event, delayInSeconds) => {
       await new Queue({ key: queue }).push({ body: { runId: event.runId }, ...(delayInSeconds === undefined ? {} : { delayInSeconds }) });
     },

@@ -79,6 +79,13 @@ describe('listWorkTypes', () => {
     expect(await listWorkTypes(ctx, deps({ migrated: () => Promise.resolve({ state: 'pending' }) }).d)).toEqual({ state: 'setting_up' });
   });
 
+  it('says whether the project is the live sample (the "Sample data" badge); absent → not the sample', async () => {
+    expect(await listWorkTypes(ctx, deps().d)).toMatchObject({ state: 'ready', isSample: false });
+    const asked: string[] = [];
+    expect(await listWorkTypes(ctx, deps({ isSample: (p) => (asked.push(p), Promise.resolve(true)) }).d)).toMatchObject({ state: 'ready', isSample: true });
+    expect(asked).toEqual([TRODJR_PROJECT]);
+  });
+
   it('an approved work type carries its current version and the run it was approved from; retired → null (BL-01, M2-GATE: home showed "Draft")', async () => {
     const approved = async (retiredAt: number | null) => {
       const sql = sqliteDb();

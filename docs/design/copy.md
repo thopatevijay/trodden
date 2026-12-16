@@ -797,3 +797,36 @@ skill.md download on the procedure header and the "Use with MCP clients" panel (
 | `mcp.adminNote` | A site admin must turn on 'Expose tools' (Atlassian Administration → Apps → Sites → [site] → Connected apps → Trodden). |
 | `mcp.clientNote` | Then add the URL in your MCP client and sign in with your Atlassian account. |
 | `mcp.unavailable` | The server URL isn't available right now. Reload the page to try again. |
+
+## Team field setting additions (ADR-0033)
+
+Spec: `screens/home.md`, "Team field setting". `{name}` is a Jira field name (untrusted text, ADR-0012).
+
+| Key | English |
+|---|---|
+| `teamField.title` | Team field |
+| `teamField.loading` | Loading the team field… |
+| `teamField.error` | Couldn't load the team field setting. |
+| `teamField.current.none` | No team field is chosen, so steps show “Team not recorded”. |
+| `teamField.current.sample` | Steps take their team from the sample's default Team field. |
+| `teamField.current.setting` | Steps take their team from a field chosen for this project. |
+| `teamField.help` | Each step shows the most common value of the team field in the cases that took it. Only single-select and radio-button fields can hold a team. |
+| `teamField.nextRun` | A change applies to the next “Find the procedure” run. Drafts and approved versions keep the teams they have. |
+| `teamField.readOnly` | Only a project admin or a procedure owner can change this. |
+| `teamField.label` | Field that holds the team |
+| `teamField.option.none` | No team field |
+| `teamField.option.sampleDefault` | Sample default ({name}) |
+| `teamField.option.unavailable` | Unavailable field ({id}) |
+| `teamField.option.withId` | {name} ({id}) |
+| `teamField.optionsLoading` | Loading fields… |
+| `teamField.optionsError` | Couldn't load the fields. |
+| `teamField.empty.title` | No field can hold a team yet |
+| `teamField.empty.body` | Trodden reads the team from a single-select or radio-button field. A Jira admin can create one, then you can choose it here. |
+| `teamField.save` | Save |
+| `teamField.saving` | Saving… |
+| `teamField.saved` | Saved. The next “Find the procedure” run uses this field. |
+| `teamField.saveError` | Couldn't save. The setting is unchanged. |
+| `teamField.refused` | That field can't hold a team. Choose a single-select or radio-button field. |
+| `teamField.unavailableNote` | This field was deleted or can no longer hold a team. Choose another field, or steps show “Team not recorded”. |
+| `teamField.savedNone` | Saved. The next “Find the procedure” run shows “Team not recorded”. |
+| `teamField.current.unavailable` | The chosen field is unavailable, so steps show “Team not recorded”. |
