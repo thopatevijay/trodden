@@ -33,6 +33,10 @@ Every ticket labelled `frontend` passes the `ui-reviewer` agent against `docs/de
 
 `waves.py` never batches two tickets that claim the same exclusive resource.
 
+## Hot files
+The hot files listed in `CLAUDE.md` conflict between parallel tickets; coordinate before editing them.
+- **Migrations** (`src/adapters/sql/migrations.ts`): IDs are contiguous `vNNN_<name>`, and each is pinned in `src/adapters/sql/__snapshots__/migrations.snap` as `<id> <sha256 of its SQL>` (`migrations.test.ts`). Parallel branches that each add a table pick the same next number, so whichever merges second fails the migration test. Fix it at merge time, before any deploy has applied it: rebase, renumber your new steps after main's last ID (a rename only, the SQL unchanged), and rename their snapshot lines to match (the hash stays, since it covers the SQL only). Never renumber or edit a migration that is on `main` (BL-01).
+
 ## Hard rules
 - Landing chain: `./scripts/landing-checks.sh` (workers use `--fast`; the manager runs the full level)
 - Never print or read secret values; never commit private paths
