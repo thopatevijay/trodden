@@ -186,15 +186,14 @@ Search ran on Rovo's own allowance.
 | 5 | Person names hidden by default; no email in the UI or agent responses | **PASS** | Privacy table |
 | 6 | Manifest: no Confluence scopes, no `licensing`; validate-manifest passes | **PASS** | Clean state step 3; `grep -nE 'confluence\|licensing' manifest.yml` → no match; `node scripts/validate-manifest.mjs` → `ok (@forge/manifest 13.10.0)` |
 | 7 | All five evidence files exist; ADR-0020 has measured numbers | **PASS** | `test -s` on all six files; ADR-0020 "Measured" grep (Validation greps below) |
-| 8 | check-prereqs, CI on main, landing-checks (full), check-plan | **FAIL (one item)** | `check-prereqs`: **31/32, 1 required missing: P-23 "Production installation link created ('Start sharing your app')"** (an owner step; run 1 recorded 32/32). `check-plan`: no problems. CI on `main`: success (run 49848133947, head `a2a1067`). `./scripts/landing-checks.sh` (full, on `main` at `a2a1067`): exit 0, 1565 + 62 tests passed |
+| 8 | check-prereqs, CI on main, landing-checks (full), check-plan | **PASS** | `check-prereqs`: **32/32** from the main checkout (an earlier 31/32 came from running it inside the evidence worktree, which lacks the gitignored `.env`/`.dev-refs.md` P-23 is read from; the manager re-ran it from the main checkout on 2026-12-16 and P-23 is `ok`). `check-plan`: no problems. CI on `main`: success (run 49848133947, head `a2a1067`). `./scripts/landing-checks.sh` (full, on `main` at `a2a1067`): exit 0, 1565 + 62 tests passed |
 
 Validation greps (run in this worktree after the walk): `test -s` passes for `pm4py-crosscheck`, `points-load-test`,
 `privacy`, `teamwork-graph`, `simulate-new-work` and `m3-gate`; `grep -n 'Measured' docs/adr/0020-scaling-in-points.md`
 hits lines 21, 33 and 107 (the M0-03, M3-11 and design-response sections); the `2 practised|practised, not written`,
 `v2` and `Published|Not connected` greps all match this file.
 
-**Storyboard: every scene PASS, including the run-1 blocker (the v2 issue panel now matches MCP).** The only open
-item is AC 8's P-23 prerequisite, an owner step outside the walk.
+**Storyboard: every scene PASS, including the run-1 blocker (the v2 issue panel now matches MCP).** All eight ACs pass.
 
 ## Site state after phase 2
 
