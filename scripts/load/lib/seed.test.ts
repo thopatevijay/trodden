@@ -295,7 +295,9 @@ describe('environment and arguments', () => {
     for (const secret of [ENV.token, ENV.email, 'trodden-dev']) expect(lines).not.toContain(secret);
   });
 
-  it('the CLI canary: a fake token never reaches stdout or stderr (dry run, missing env, refused argument)', () => {
+  // Four Node child processes: their start-up crossed vitest's 5 s default under the full suite's
+  // parallel load (BL-01 7763554163). The timeout covers process start-up, not slower logic.
+  it('the CLI canary: a fake token never reaches stdout or stderr (dry run, missing env, refused argument)', { timeout: 30_000 }, () => {
     const run = (args: string[]) => {
       try {
         return execFileSync(process.execPath, ['scripts/load/seed-load-project.mjs', ...args], {

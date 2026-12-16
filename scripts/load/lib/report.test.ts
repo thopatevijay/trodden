@@ -166,8 +166,13 @@ describe('buildReport and --check', () => {
   });
 });
 
+// The CLI tests spawn a Node child process per call (four here). Each start costs about a second
+// alone and several under the full suite's parallel load, which crossed vitest's 5 s default
+// (BL-01 7763554163). The timeout covers process start-up, not slower logic.
+const CLI_SPAWN_TIMEOUT_MS = 30_000;
+
 describe('the CLI', () => {
-  it('writes the JSON, prints the tables, and --check reproduces the ADR; a partial log writes nothing', () => {
+  it('writes the JSON, prints the tables, and --check reproduces the ADR; a partial log writes nothing', { timeout: CLI_SPAWN_TIMEOUT_MS }, () => {
     const dir = mkdtempSync(join(tmpdir(), 'm3-11-'));
     const logs = join(dir, 'logs.txt');
     const out = join(dir, 'points.json');
