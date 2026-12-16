@@ -142,7 +142,7 @@ describe('splitOptions(): per-option counts of an owner-decides split, from the 
     const v = withOwnerDecides();
     const c = item(720, 'Enterprise', 2);
     const split = splitOptions(v, position(v, c.events, c.attributes));
-    expect(split).toEqual({ at: key('check'), reached: 50, options: [{ key: key('financeApproval'), taken: 9 }, { key: key('legalCheck'), taken: 5 }] });
+    expect(split).toEqual({ at: key('check'), reached: 50, options: [{ key: key('financeApproval'), taken: 9 }, { key: key('legalCheck'), taken: 5 }], others: [{ key: key('issueRefund'), taken: 36 }] }); // the rest, from the edge Check → Issue refund
   });
 
   it('a $50 case at Check: Finance approval 9 of 50 and Issue refund 36 of 50', () => {

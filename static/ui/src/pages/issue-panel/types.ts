@@ -23,6 +23,17 @@ export interface PanelStep {
   ownerDecides: boolean;
   /** Owner-accepted comment activities after this step (ADR-0032); absent when none. */
   alsoDone?: { label: string; cases: number }[];
+  /** A rule step that doesn't apply to this item: the item's value for each failing condition. */
+  notApplicable?: Because[];
+  /** An undecided owner-decides step ahead: the split it will be, counted at its decision point. */
+  ahead?: PanelSplit;
+}
+
+/** An owner-decides split: each option "taken of reached", and where the other cases went. */
+export interface PanelSplit {
+  reached: number;
+  options: { step: PanelStep; taken: number | null }[];
+  others: { step: PanelStep; taken: number }[];
 }
 
 export interface Because {
@@ -48,7 +59,7 @@ export interface PanelView {
   steps: PanelStep[];
   status: { id: string; name: string | null };
   lastAgentRead: AgentRead | null;
-  split: { reached: number; options: { step: PanelStep; taken: number | null }[] } | null;
+  split: PanelSplit | null;
   readsError: boolean;
   /** Open drift alerts on the current version (M3-04). */
   driftOpen: number;

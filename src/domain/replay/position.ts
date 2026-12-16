@@ -94,6 +94,12 @@ export interface Split {
   readonly reached: number;
   /** The untaken owner-decides step(s), then the step the item would otherwise go to next. */
   readonly options: readonly SplitOption[];
+  /**
+   * The other steps cases went to straight from the decision point (edges with cases > 0), in process
+   * order, so options that don't add up to `reached` are explained from the event log ("11 others went
+   * to Finance approval"), never by subtraction. Empty without counts.
+   */
+  readonly others: readonly { readonly key: StepKey; readonly taken: number }[];
 }
 
 /**
@@ -119,6 +125,10 @@ export function splitOptions(version: VersionSteps, pos: Position): Split | null
   const counted = edges.some((e) => e.cases !== undefined);
   const edgeCases = (to: StepKey): number | null => (counted ? (edges.find((e) => e.from === at && e.to === to)?.cases ?? 0) : null);
   const reached = version.steps.find((s) => s.key === at)?.support.n ?? 0;
-  return { at, reached, options: keys.map((key) => ({ key, taken: edgeCases(key) })) };
+  const others = order.filter((k) => k !== at && !keys.includes(k)).flatMap((key) => {
+    const taken = edges.find((e) => e.from === at && e.to === key)?.cases ?? 0;
+    return taken > 0 ? [{ key, taken }] : [];
+  });
+  return { at, reached, options: keys.map((key) => ({ key, taken: edgeCases(key) })), others };
 }
 

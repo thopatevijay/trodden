@@ -84,6 +84,14 @@ describe('panel on v2: the $720 Enterprise demo item at Check', () => {
     expect(view.steps.find((s) => s.key === k('legalCheck'))).toMatchObject({ label: 'Legal review', ownerDecides: true, because: null, support: { n: 7, N: 60 } });
   });
 
+  it('the owner-decides row ahead names both arms with their counts at its decision point (review #118: 2 of 11 or 9 of 11)', () => {
+    const legal = view.steps.find((s) => s.key === k('legalCheck'));
+    expect(legal?.ahead?.reached).toBe(11);
+    expect(legal?.ahead?.options.map((o) => [o.step.label, o.taken])).toEqual([['Legal review', 2], ['Refund issued', 9]]);
+    expect(legal?.ahead?.others).toEqual([]);
+    expect(view.steps.filter((s) => s.ahead !== undefined)).toHaveLength(1);
+  });
+
   it('"Now: step 2 of 6" and Next = Finance approval, as check-case says', () => {
     const c = caseCheck(v2, m, view.position ?? { completed: [], skipped: [], applicable: [] }, 'TROD-51');
     const at = view.steps.findIndex((s) => s.key === view.position?.current);
@@ -106,6 +114,7 @@ describe('panel on v2: the owner-decides split where it really is next', () => {
     // Owner decision (#118): y is always the served count; a pending owner choice never lowers it.
     expect(nowOf(view)).toEqual([3, 6]);
     expect(view.split?.options.map((o) => o.step.number)).toEqual([4, 5]);
+    expect(view.split?.others).toEqual([]);
     expect(view.steps.map((s) => s.key)).toEqual([k('received'), k('check'), k('financeApproval'), k('issueRefund'), k('done')]);
   });
 
@@ -113,8 +122,13 @@ describe('panel on v2: the owner-decides split where it really is next', () => {
     const view = viewOf(procedure(v2, 2), issue(50, 'Business', DEMO_AT_CHECK), ISSUE);
     expect(view.split?.options.map((o) => [o.step.key, o.taken])).toEqual([[k('legalCheck'), 5], [k('issueRefund'), 44]]);
     expect(view.split?.reached).toBe(60);
-    expect(view.steps.map((s) => s.key)).toEqual([k('received'), k('check'), k('issueRefund'), k('done')]);
-    expect(nowOf(view)).toEqual([2, 6]); // Finance approval doesn't apply, but the served procedure still has 6 steps
+    // Finance approval doesn't apply: a muted row naming why, so "of 6" is visibly accounted for.
+    expect(view.steps.map((s) => s.key)).toEqual([k('received'), k('check'), k('financeApproval'), k('issueRefund'), k('done')]);
+    expect(view.steps.find((s) => s.key === k('financeApproval'))).toMatchObject({ notApplicable: [{ field: 'Amount', value: '50' }], because: null });
+    expect(view.steps.filter((s) => s.notApplicable !== undefined)).toHaveLength(1);
+    expect(nowOf(view)).toEqual([2, 6]);
+    // 5 + 44 of 60: the other 11 went to Finance approval, counted from the version graph, not subtracted.
+    expect(view.split?.others.map((o) => [o.step.key, o.taken])).toEqual([[k('financeApproval'), 11]]);
   });
 
   it('past the split without Legal review: the owner decided against it, so it is no longer a row', () => {

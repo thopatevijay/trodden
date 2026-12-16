@@ -1,6 +1,7 @@
 /**
  * Panel payloads for tests and the design-review preview: the storyboard's $720 Enterprise refund
- * (sample workspace, M2-04) at Jira status "CHK-AMT", shaped exactly as `panel.get` returns it.
+ * (sample workspace, M2-04) at Jira status "CHK-AMT", shaped exactly as `panel.get` returns it. Steps
+ * carry the LLM wording the live sample shows (#113/#114); the terse Jira name appears only as the status.
  */
 import type { PanelStep, PanelView } from './types';
 
@@ -11,7 +12,7 @@ const step = (statusId: string, label: string | null, n: number, extra: Partial<
 /** v1 of the sample procedure as the $720 Enterprise item sees it: both rule steps apply (counts from M2-04). */
 export const REFUND_STEPS: PanelStep[] = [
   step('10401', 'Receive the refund request', 50),
-  step('10402', 'CHK-AMT', 50, { labelSource: 'deterministic' }),
+  step('10402', 'Check the order and amount', 50),
   step('10403', 'Get finance approval', 9, { support: { n: 9, N: 9 }, because: [{ field: 'Amount', value: '720', op: 'gt', threshold: '500 USD' }] }),
   step('10404', 'Run the legal check', 7, { support: { n: 7, N: 7 }, because: [{ field: 'Account type', value: 'Enterprise', op: 'eq', threshold: null }] }),
   step('10405', 'Issue the refund', 50),
@@ -65,7 +66,7 @@ export const OWNER_DECIDES: PanelView = {
   ...APPROVED,
   steps: PLAIN_STEPS,
   position: { completed: ['status:10401'], current: 'status:10402', skipped: [], applicable: PLAIN_STEPS.map((s) => s.key) },
-  split: { reached: 50, options: [{ step: SPLIT_STEP, taken: 9 }, { step: PLAIN_STEPS[2] as PanelStep, taken: 36 }] },
+  split: { reached: 50, options: [{ step: SPLIT_STEP, taken: 9 }, { step: PLAIN_STEPS[2] as PanelStep, taken: 36 }], others: [] },
 };
 /** Before the first step (no status event read yet). */
 export const NOT_STARTED: PanelView = { ...APPROVED, position: { completed: [], skipped: [], applicable: REFUND_STEPS.map((s) => s.key) } };
@@ -77,16 +78,18 @@ export const NOT_STARTED: PanelView = { ...APPROVED, position: { completed: [], 
  */
 const V2_STEPS: PanelStep[] = [
   step('10401', 'Receive the refund request', 60, { support: { n: 60, N: 60 } }),
-  step('10402', 'CHK-AMT', 60, { support: { n: 60, N: 60 }, labelSource: 'deterministic' }),
+  step('10402', 'Check the order and amount', 60, { support: { n: 60, N: 60 } }),
   step('10403', 'Get finance approval', 11, { support: { n: 11, N: 11 }, because: [{ field: 'Amount', value: '720', op: 'gt', threshold: '500 USD' }] }),
   step('10404', 'Run the legal check', 7, { support: { n: 7, N: 60 }, ownerDecides: true }),
   step('10405', 'Issue the refund', 60, { support: { n: 60, N: 60 } }),
   step('10001', 'Close the request', 60, { support: { n: 60, N: 60 } }),
 ];
+/** The owner-decides row ahead names both arms, counted at its decision point (Finance approval, 11 cases). */
+const withAhead = (st: PanelStep): PanelStep => (st.ownerDecides ? { ...st, ahead: { reached: 11, options: [{ step: st, taken: 2 }, { step: V2_STEPS[4] as PanelStep, taken: 9 }], others: [] } } : st);
 export const V2_OWNER_DECIDES_AHEAD: PanelView = {
   ...APPROVED,
   versionN: 2,
-  steps: V2_STEPS,
+  steps: V2_STEPS.map(withAhead),
   position: { completed: ['status:10401'], current: 'status:10402', skipped: [], applicable: V2_STEPS.filter((s) => !s.ownerDecides).map((s) => s.key) },
   lastAgentRead: { at: READ_AT, surface: 'mcp', versionN: 2 },
 };
@@ -99,20 +102,20 @@ export const V2_AT_FINANCE: PanelView = {
   steps: V2_STEPS.filter((st) => !st.ownerDecides),
   position: { completed: ['status:10401', 'status:10402'], current: 'status:10403', skipped: [], applicable: V2_STEPS.filter((st) => !st.ownerDecides).map((st) => st.key) },
   status: { id: '10403', name: 'FIN-APPR' },
-  split: { reached: 11, options: [{ step: v2Step('10404'), taken: 2 }, { step: v2Step('10405'), taken: 9 }] },
+  split: { reached: 11, options: [{ step: v2Step('10404'), taken: 2 }, { step: v2Step('10405'), taken: 9 }], others: [] },
 };
 
 /** v2, a $50 Business item at Check: Finance approval doesn't apply; Legal check 5 of 60 or Issue the refund 44 of 60. */
-const SMALL_STEPS = V2_STEPS.filter((st) => st.statusId !== '10403' && !st.ownerDecides);
+const SMALL_STEPS = V2_STEPS.filter((st) => !st.ownerDecides).map((st) => (st.statusId === '10403' ? { ...st, because: null, notApplicable: [{ field: 'Amount', value: '50', op: 'gt' as const, threshold: null }] } : st));
 export const V2_SMALL_AT_CHECK: PanelView = {
   ...V2_OWNER_DECIDES_AHEAD,
   steps: SMALL_STEPS,
-  position: { completed: ['status:10401'], current: 'status:10402', skipped: [], applicable: SMALL_STEPS.map((st) => st.key) },
-  split: { reached: 60, options: [{ step: v2Step('10404'), taken: 5 }, { step: v2Step('10405'), taken: 44 }] },
+  position: { completed: ['status:10401'], current: 'status:10402', skipped: [], applicable: SMALL_STEPS.filter((st) => st.notApplicable === undefined).map((st) => st.key) },
+  split: { reached: 60, options: [{ step: v2Step('10404'), taken: 5 }, { step: v2Step('10405'), taken: 44 }], others: [{ step: v2Step('10403'), taken: 11 }] },
 };
 
 /** v2 at Check with an accepted activity anchored to the owner-decides step (ADR-0032, #112). */
 export const V2_ACCEPTED_UNDER_OWNER_DECIDES: PanelView = {
   ...V2_OWNER_DECIDES_AHEAD,
-  steps: V2_STEPS.map((st) => (st.ownerDecides ? { ...st, alsoDone: [{ label: 'Log the contract clause', cases: 3 }] } : st)),
+  steps: V2_STEPS.map(withAhead).map((st) => (st.ownerDecides ? { ...st, alsoDone: [{ label: 'Log the contract clause', cases: 3 }] } : st)),
 };
