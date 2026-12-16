@@ -5,7 +5,7 @@
  */
 import type { StepKey } from '../draft';
 import type { BranchRule } from '../rules/decision-rules';
-import type { LabelSource, VersionStep, VersionSteps } from './version';
+import { shownSupport, type LabelSource, type VersionStep, type VersionSteps } from './version';
 
 export type DiffKind = 'added' | 'removed' | 'reworded' | 'rule' | 'support' | 'team' | 'reordered';
 
@@ -31,8 +31,10 @@ export const DIFF_ORDER: readonly DiffKind[] = ['added', 'removed', 'reworded', 
 
 const labelOf = (s: VersionStep): string | null => s.label.owner ?? s.label.llm;
 
+/** One side of a row. A branch step's support is its branch count, as the step list shows it (`shownSupport`). */
 function side(v: VersionSteps, s: VersionStep, position: number): StepSide {
-  return { position, label: labelOf(s), labelSource: s.label.source, team: s.team, support: s.support, rule: v.branches.find((b) => b.step === s.key) ?? null };
+  const rule = v.branches.find((b) => b.step === s.key) ?? null;
+  return { position, label: labelOf(s), labelSource: s.label.source, team: s.team, support: shownSupport(s, rule), rule };
 }
 
 /** A branch rule's identity for comparison: kind, condition and its own support, not evidence keys. */
@@ -64,8 +66,10 @@ export function diff(vA: VersionSteps, vB: VersionSteps): DiffRow[] {
     if (sa === undefined) return push({ kind: 'added', key: sb.key, before: null, after });
     const before = side(vA, sa, ia + 1);
     if (before.label !== after.label) push({ kind: 'reworded', key: sb.key, before, after });
-    if (ruleKey(before.rule) !== ruleKey(after.rule)) push({ kind: 'rule', key: sb.key, before, after });
-    if (before.support.n !== after.support.n || before.support.N !== after.support.N) push({ kind: 'support', key: sb.key, before, after });
+    const ruleChanged = ruleKey(before.rule) !== ruleKey(after.rule);
+    if (ruleChanged) push({ kind: 'rule', key: sb.key, before, after });
+    // A changed rule's row already shows both counts, so its new branch count is not a second row.
+    if (!ruleChanged && (before.support.n !== after.support.n || before.support.N !== after.support.N)) push({ kind: 'support', key: sb.key, before, after });
     if (before.team !== after.team) push({ kind: 'team', key: sb.key, before, after });
     if (moved.has(sb.key)) push({ kind: 'reordered', key: sb.key, before, after });
     return undefined;

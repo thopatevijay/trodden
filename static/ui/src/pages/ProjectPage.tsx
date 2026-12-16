@@ -81,22 +81,30 @@ function WorkTypeList({ rows, canStart, open, find, drift }: { rows: WorkTypeRow
   );
 }
 
+/** Automatic retries of the page's first load only; polling and Try again make one attempt. */
+export const FIRST_LOAD_RETRIES = 1;
+
 function useWorkTypes(api: Api) {
   const [data, setData] = useState<ListWorkTypes | 'loading' | 'failed'>('loading');
   const [slow, setSlow] = useState(false);
   const started = useRef(Date.now());
-  const load = useCallback(() => {
-    api.listWorkTypes().then(setData, () => setData('failed'));
-  }, [api]);
+  // The first load after a deploy can hit a Forge cold start and fail (10.5 s, then 0.46 s on Try
+  // again, BL-01 7762689164), so the page's first load retries once before showing the error.
+  const load = useCallback(
+    function attempt(retries = 0): void {
+      api.listWorkTypes().then(setData, () => (retries > 0 ? attempt(retries - 1) : setData('failed')));
+    },
+    [api],
+  );
   useEffect(() => {
-    load();
+    load(FIRST_LOAD_RETRIES);
     const slowTimer = setTimeout(() => setSlow(true), SLOW_MS);
     return () => clearTimeout(slowTimer);
   }, [load]);
   const polling = data !== 'loading' && data !== 'failed' && !isNotFound(data) && (data.state === 'setting_up' || (data.state === 'ready' && data.workTypes.some((w) => w.run !== null && w.run.state !== 'drafted' && w.run.state !== 'failed')));
   useEffect(() => {
     if (!polling) return undefined;
-    const timer = setTimeout(load, POLL_MS);
+    const timer = setTimeout(() => load(), POLL_MS);
     return () => clearTimeout(timer);
   }, [polling, data, load]);
   const retry = () => {

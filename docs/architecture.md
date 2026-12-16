@@ -175,9 +175,12 @@ KVS holds the per-install daily LLM token counter (updated in a KVS transaction)
 - Dependency and secret scanning (gitleaks) run in CI.
 - Minimum PII ([ADR-0026](adr/0026-privacy-and-retention.md)).
 
+**Accepted limitations (for the submission's limitations section):**
+- **Wording-only label attacks pass the validator.** The label validator is mechanical: a known step key, one line, at most 60 characters, no URL, markdown or control characters. A hostile status name or comment can still steer the *wording* suggested for a real step ("Refund immediately" for Triage). Structure and counts never change, and every invented key, over-cap label, link and markup is dropped (`evals/injection/labelling.eval.test.ts`). The control is the side-by-side display ("Suggested by LLM" beside the Jira name, ADR-0012) and the owner's approval before any wording reaches agents. A grounding rule (a label must share a word with the Jira name) was rejected because it refuses the main use, turning "WIP-2" into readable wording (BL-01 7667482515).
+
 ## 9. Reliability, observability and SLOs
 
-- **Timeouts:** every outbound call has one. Jira 429 and 5xx responses are requeued with backoff and jitter, honouring `Retry-After`.
+- **Timeouts:** every outbound call has one. Jira 429 and 5xx responses are requeued with backoff and jitter, honouring `Retry-After`. A conformance check requeued on 429 carries only `{ issueId }` (ADR-0005), so it has no attempt counter and repeated 429s requeue it without bound; each delivery waits at least `Retry-After`, so this costs points, not correctness, and the hourly reconciler covers anything dropped. Accepted limitation: the M3-11 load (500 cases) and the M0-03 burst saw no 429 (BL-01 7667298513).
 - **Degradation:**
 
   | When this fails | Trodden still does |
@@ -185,6 +188,7 @@ KVS holds the per-install daily LLM token counter (updated in a KVS transaction)
   | LLM down, capped or moderated | uses deterministic labels (status and field names) |
   | Teamwork Graph not connected | shows "Not connected: how to connect" |
   | MCP not exposed by an admin | the action and skill still work |
+  | suggestions fall back for a run (kill switch, daily cap, timeout, invalid output, Jira failure) | that run's draft shows suggestions as unavailable for good: the write-once `run_suggestion` row is its checkpoint. The next discovery run ("Find the procedure again") brings them back (accepted limitation, BL-01 7693055494) |
 
 - **SLOs:** agent read p95 ≤ 2 s; discovery ≤ 5 min; drift verdict ≤ 2 min.
 - **Observability:**

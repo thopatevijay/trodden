@@ -94,6 +94,11 @@ const ALLOWED = {
   pointsHeader: flag,
   burstRemaining: count,
   burstQuota: count,
+  // Every policy in `ratelimit-policy` / `ratelimit` (BL-01 7723258913): the non-burst one's counts and name.
+  pointsPolicy: token,
+  pointsQuota: count,
+  pointsRemaining: count,
+  pointsWindowSec: count,
   // Latency SLOs (M3-11): discovery wall time (run created → drafted) and resolve → verdict.
   wallMs: count,
   lagMs: count,

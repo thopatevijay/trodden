@@ -269,7 +269,7 @@ export async function previewApproval(req: ResolverRequest, ctx: ContextIds, dep
     N: s.N,
     counts: { steps: s.steps.length, splits: s.branches.length, exceptions: v.found.exceptions, rejected: s.rejected.length },
     wording: { llm: s.steps.filter((x) => x.label.source === 'llm').length, owner: s.steps.filter((x) => x.label.source === 'owner').length, jira: s.steps.filter((x) => x.label.source === 'deterministic').length },
-    changes: current === null ? [] : diff(current.steps, s).map((r) => diffView(r, names)),
+    changes: current === null ? [] : diffViews(current.steps, s, names),
     steps: pathSteps(s, names.status),
     accepted: acceptedViews(s),
     acceptedChanges: current === null ? [] : acceptedChangeViews(current.steps, s, names.status),
@@ -448,6 +448,17 @@ function diffView(r: DiffRow, names: Names): DiffView {
   return { kind: r.kind, key: r.key, step: name, before: sideView(r.before, name, names), after: sideView(r.after, name, names) };
 }
 
+/**
+ * The diff as the reader sees it. A "reworded" row whose rendered labels match is dropped: only the
+ * stored wording source changed (e.g. a Jira name before #113, the same text as LLM wording after),
+ * so nothing on screen or in the served text differs (BL-01 7736934124).
+ */
+function diffViews(a: VersionSteps, b: VersionSteps, names: Names): DiffView[] {
+  return diff(a, b)
+    .map((r) => diffView(r, names))
+    .filter((v) => v.kind !== 'reworded' || v.before?.label !== v.after?.label);
+}
+
 export interface VersionsView {
   /** `twg` is the Teamwork Graph status, on the current version only: the one that is published. */
   readonly versions: readonly { readonly n: number; readonly approvedAt: number; readonly fromCases: number; readonly approver: ActorDisplay; readonly current: boolean; readonly twg: TwgView | null }[];
@@ -472,7 +483,7 @@ export async function versions(req: ResolverRequest, ctx: ContextIds, deps: Proc
   const from = pick(list, field(req.payload, 'from')) ?? list.find((v) => to !== undefined && v.n < to.n);
   if (to === undefined || from === undefined) return { versions: rows, canRetry, diff: null };
   const names = await nameMaps([from.steps, to.steps], p, deps);
-  return { versions: rows, canRetry, diff: { from: from.n, to: to.n, rows: diff(from.steps, to.steps).map((r) => diffView(r, names)), accepted: acceptedChangeViews(from.steps, to.steps, names.status) } };
+  return { versions: rows, canRetry, diff: { from: from.n, to: to.n, rows: diffViews(from.steps, to.steps, names), accepted: acceptedChangeViews(from.steps, to.steps, names.status) } };
 }
 
 // ---------------------------------------------------------------------------------------------------

@@ -8,7 +8,7 @@
 import type { BranchRule } from '../rules/decision-rules';
 import { isCompound, toPlain, type OptionNames, type Rule } from '../rules/condition';
 import type { StepKey } from '../draft';
-import type { VersionStep, VersionSteps } from '../procedure/version';
+import { shownSupport, type VersionStep, type VersionSteps } from '../procedure/version';
 import type { AcceptedActivity } from '../procedure/accepted';
 import { QUOTE_MAX } from '../suggestions/validate';
 import { orderedSteps, type Position } from '../replay/position';
@@ -61,7 +61,7 @@ export function orderSteps(s: VersionSteps): OrderedStep[] {
     const step = stepOf.get(key);
     if (step === undefined) return [];
     const b = branchOf.get(step.key) ?? null;
-    const [n, N] = b === null ? [step.support.n, step.support.N] : b.kind === 'rule' ? [b.support.n, b.support.N] : [b.taken, b.of];
+    const { n, N } = shownSupport(step, b);
     return [{ step, branch: b, spine: b === null ? ++spine : null, n, N }];
   });
 }

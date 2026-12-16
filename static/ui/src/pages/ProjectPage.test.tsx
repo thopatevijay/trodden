@@ -118,3 +118,27 @@ describe('project home: headings (owner decision 2026-12-15)', () => {
     expect(screen.getByText(/agents are served the approved version\./)).toBeTruthy();
   });
 });
+
+describe('project home: first load after a cold start (BL-01 7762689164)', () => {
+  const row: WorkTypeRow = { id: '10206', name: 'Refund over policy limit', run: { runId: 'run-1', state: 'drafted' }, current: null };
+  const list: ListWorkTypes = { state: 'ready', canStart: true, workTypes: [row] };
+
+  it('a failed first load is retried once automatically and shows the list, not the error', async () => {
+    const listWorkTypes = vi.fn<Api['listWorkTypes']>().mockRejectedValueOnce(new Error('cold start')).mockResolvedValue(list);
+    render(<ProjectPage api={{ ...api([]), listWorkTypes }} />);
+    await settle();
+    await settle();
+    expect(listWorkTypes).toHaveBeenCalledTimes(2);
+    expect(screen.getByText('Refund over policy limit')).toBeTruthy();
+    expect(screen.queryByText(t('home.error.title'))).toBeNull();
+  });
+
+  it('a second failure shows the error with Try again, after exactly one automatic retry', async () => {
+    const listWorkTypes = vi.fn<Api['listWorkTypes']>().mockRejectedValue(new Error('down'));
+    render(<ProjectPage api={{ ...api([]), listWorkTypes }} />);
+    await settle();
+    await settle();
+    expect(listWorkTypes).toHaveBeenCalledTimes(2);
+    expect(screen.getByText(t('home.error.title'))).toBeTruthy();
+  });
+});
