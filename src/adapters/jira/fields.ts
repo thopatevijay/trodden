@@ -51,10 +51,38 @@ export async function fieldNames(transport: JiraTransport, ids: readonly FieldId
   return out;
 }
 
-/** Custom field types whose values are options (`allowedValues[]` of `{ id, value }`). */
-const OPTION_FIELD_TYPES: readonly string[] = ['com.atlassian.jira.plugin.system.customfieldtypes:select', 'com.atlassian.jira.plugin.system.customfieldtypes:radiobuttons'];
+/** Names are capped at 120 characters (ADR-0012: untrusted text). */
 const META_NAME_MAX = 120;
 const capName = (s: string): string => (s.length > META_NAME_MAX ? `${s.slice(0, META_NAME_MAX - 1)}…` : s);
+
+/** At most this many IDs per `field/search` call: one page (ADR-0020, design response to M3-11). */
+export const FIELD_SEARCH_MAX_IDS = 50;
+
+/**
+ * Field ID → name for only the given IDs: `GET /rest/api/3/field/search?id=…`, as the transport's
+ * principal ("Permission to access Jira"). 1 + k points instead of `GET /field`'s whole site (M3-11
+ * measured 345, BL-01 7707285373). Read live on every call, so a renamed field shows its new name
+ * on the next read. The answer is filtered to the requested IDs; IDs past the cap are not named.
+ */
+export async function fieldNamesByIds(transport: JiraTransport, ids: readonly FieldId[]): Promise<Map<FieldId, string>> {
+  const out = new Map<FieldId, string>();
+  const wanted = [...new Set(ids)].slice(0, FIELD_SEARCH_MAX_IDS);
+  if (wanted.length === 0) return out;
+  const query = [...wanted.map((id) => `id=${encodeURIComponent(id)}`), `maxResults=${wanted.length}`].join('&');
+  const path = `/rest/api/3/field/search?${query}`;
+  const body = await jiraJson(transport, { method: 'GET', path });
+  if (!isRecord(body) || !Array.isArray(body.values)) throw new JiraError('bad_response', 200, '/rest/api/3/field/search');
+  for (const f of body.values) {
+    if (!isRecord(f)) continue;
+    const id = parseFieldId(asString(f.id));
+    const name = asString(f.name);
+    if (id !== null && name !== null && wanted.includes(id)) out.set(id, capName(name));
+  }
+  return out;
+}
+
+/** Custom field types whose values are options (`allowedValues[]` of `{ id, value }`). */
+const OPTION_FIELD_TYPES: readonly string[] = ['com.atlassian.jira.plugin.system.customfieldtypes:select', 'com.atlassian.jira.plugin.system.customfieldtypes:radiobuttons'];
 
 /** The work type's field names, and option ID → name for its custom select and radio fields. */
 export interface FieldMeta {

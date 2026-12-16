@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
-import { fieldMeta, optionName } from './fields';
+import { FIELD_SEARCH_MAX_IDS, fieldMeta, fieldNamesByIds, optionName } from './fields';
+import type { FieldId } from '../../domain/ids';
 import { JiraError } from './http';
-import { replay } from './replay';
+import { FIELD_SEARCH, replay } from './replay';
 
 vi.mock('@forge/api', () => ({ default: {}, assumeTrustedRoute: (p: string) => p }));
 
@@ -44,5 +45,35 @@ describe('fieldMeta: create metadata as the reader (ADR-0031)', () => {
   it('a 403 (no Create permission) or a non-object body throws, so callers fall back to IDs', async () => {
     await expect(fieldMeta(replay(() => ({ status: 403, body: { errorMessages: ['No permission'] } })), '10300', '10206')).rejects.toBeInstanceOf(JiraError);
     await expect(fieldMeta(replay(() => ({ status: 200, body: [] })), '10300', '10206')).rejects.toBeInstanceOf(JiraError);
+  });
+});
+
+describe('fieldNamesByIds: only the named fields (ADR-0020 design response to M3-11, BL-01 7707285373)', () => {
+  const f = (...ids: string[]) => ids as FieldId[];
+  it('asks field/search for exactly the IDs, once, and names them', async () => {
+    const jira = replay(FIELD_SEARCH);
+    const names = await fieldNamesByIds(jira, f('customfield_10071', 'customfield_10888', 'customfield_10071'));
+    expect(jira.calls.map((c) => c.path)).toEqual(['/rest/api/3/field/search?id=customfield_10071&id=customfield_10888&maxResults=2']);
+    expect([...names]).toEqual([
+      ['customfield_10071', 'Amount'],
+      ['customfield_10888', 'TRODJR Team'],
+    ]);
+  });
+
+  it('keeps only requested IDs, caps names at 120 characters, and makes no call for none', async () => {
+    const extra = { status: 200, body: { isLast: true, values: [{ id: 'customfield_10071', name: 'x'.repeat(300) }, { id: 'customfield_99999', name: 'Not asked for' }] } };
+    const names = await fieldNamesByIds(replay(() => extra), f('customfield_10071'));
+    expect([...names.keys()]).toEqual(['customfield_10071']);
+    expect(names.get('customfield_10071' as FieldId)).toHaveLength(120);
+    const none = replay(FIELD_SEARCH);
+    expect((await fieldNamesByIds(none, [])).size).toBe(0);
+    expect(none.calls).toEqual([]);
+  });
+
+  it(`sends at most ${FIELD_SEARCH_MAX_IDS} IDs (one page); a non-page body is a bad_response`, async () => {
+    const jira = replay(FIELD_SEARCH);
+    await fieldNamesByIds(jira, f(...Array.from({ length: 60 }, (_, i) => `customfield_${10000 + i}`)));
+    expect(new URLSearchParams(jira.calls[0]?.path.split('?')[1]).getAll('id')).toHaveLength(FIELD_SEARCH_MAX_IDS);
+    await expect(fieldNamesByIds(replay(() => ({ status: 200, body: [] })), f('customfield_10071'))).rejects.toBeInstanceOf(JiraError);
   });
 });

@@ -6,14 +6,16 @@
  * Input lines are the app's allow-listed JSON log lines (`src/adapters/log`), wherever they sit in a
  * `forge logs` line: `jira_call` (one per Jira call, `src/adapters/jira/points.ts`), `collect` (cases),
  * `label` (`wallMs`: run created → drafted), `conformance` (`lagMs`: resolved → verdict) and
- * `reconcile` (`enqueued`, `procedures`). Points are derived (no points header exists, M0-03) in two
+ * `reconcile` (`enqueued`, `procedures`; per sweep). Since M3-06 the hourly run also carries the Teamwork Graph sweep
+ * under the same runId: its calls (those after the conformance sweep's `reconcile` line) are split into a run of their
+ * own, `<runId>#teamwork-graph`, and reported as their own row. Points are derived (no points header exists, M0-03) in two
  * readings: `lean` and `authors` (embedded user objects at 2 points). The headline is `authors`.
  */
 
 export type Reading = 'lean' | 'authors';
 export const READINGS: readonly Reading[] = ['lean', 'authors'];
 
-export const FLOW_NAMES = ['discovery50', 'discovery500Off', 'discovery500On', 'conformance', 'reconciler0', 'reconciler20', 'agentRead'] as const;
+export const FLOW_NAMES = ['discovery50', 'discovery500Off', 'discovery500On', 'conformance', 'reconciler0', 'reconciler20', 'twgSweep', 'agentRead'] as const;
 export type FlowName = (typeof FLOW_NAMES)[number];
 /** Flows the JSON must have for a complete run; `discovery500On` may equal Off when no comments are fetched. */
 export const REQUIRED_FLOWS: readonly FlowName[] = ['discovery50', 'discovery500Off', 'conformance', 'reconciler0', 'reconciler20', 'agentRead'];
@@ -79,14 +81,38 @@ export interface RunTotals {
   readonly lagMs: number | null;
   readonly enqueued: number | null;
   readonly procedures: number | null;
+  /** Teamwork Graph sweep only: versions seen and audiences re-listed. */
+  readonly versions?: number;
+  readonly relisted?: number;
   readonly outcome: string | null;
 }
 
+/** The suffix of the Teamwork Graph part of an hourly reconciler run. */
+export const TWG_SUFFIX = '#teamwork-graph';
+
+/**
+ * Splits an hourly run that logged both sweeps: calls after the conformance sweep's `reconcile` line belong to the
+ * Teamwork Graph sweep (the sweeps run in order, M3-06). A run without a Teamwork Graph line is left whole (M3-11).
+ */
+function splitSweeps(calls: readonly Call[], events: readonly Event[]): Call[] {
+  const cut = new Map<string, string>();
+  for (const e of events) {
+    if (e.event !== 'reconcile' || e.sweep !== 'conformance' || str(e.runId) === null || str(e.ts) === null) continue;
+    const twg = events.some((t) => t.event === 'reconcile' && t.sweep === 'teamwork-graph' && t.runId === e.runId);
+    if (twg) cut.set(e.runId as string, e.ts as string);
+  }
+  return calls.map((c) => {
+    const at = cut.get(c.runId);
+    return at !== undefined && c.ts > at ? { ...c, runId: `${c.runId}${TWG_SUFFIX}`, flow: 'twg' } : c;
+  });
+}
+
 /** Totals per runId, joined with that run's own events (cases, wall time, lag, reconciler counts). */
-export function runTotals(calls: readonly Call[], events: readonly Event[]): RunTotals[] {
+export function runTotals(rawCalls: readonly Call[], events: readonly Event[]): RunTotals[] {
   const byRun = new Map<string, Call[]>();
-  for (const c of calls) byRun.set(c.runId, [...(byRun.get(c.runId) ?? []), c]);
-  const eventsOf = (runId: string, name: string): Event[] => events.filter((e) => e.runId === runId && e.event === name);
+  for (const c of splitSweeps(rawCalls, events)) byRun.set(c.runId, [...(byRun.get(c.runId) ?? []), c]);
+  const base = (runId: string): string => (runId.endsWith(TWG_SUFFIX) ? runId.slice(0, -TWG_SUFFIX.length) : runId);
+  const eventsOf = (runId: string, name: string): Event[] => events.filter((e) => e.runId === base(runId) && e.event === name);
   return [...byRun].map(([runId, cs]) => {
     const byEndpoint: Record<string, { calls: number; objects: number; lean: number; authors: number }> = {};
     for (const c of cs) {
@@ -100,6 +126,7 @@ export function runTotals(calls: readonly Call[], events: readonly Event[]): Run
     const drafted = eventsOf(runId, 'label').find((e) => e.outcome === 'drafted');
     const check = eventsOf(runId, 'conformance').at(-1);
     const reconcile = eventsOf(runId, 'reconcile').find((e) => e.sweep === 'conformance');
+    const twg = runId.endsWith(TWG_SUFFIX) ? eventsOf(runId, 'reconcile').find((e) => e.sweep === 'teamwork-graph') : undefined;
     return {
       runId,
       flow: cs[0]?.flow ?? 'other',
@@ -112,8 +139,9 @@ export function runTotals(calls: readonly Call[], events: readonly Event[]): Run
       cases: num(collect?.cases),
       wallMs: num(drafted?.wallMs),
       lagMs: num(check?.lagMs),
-      enqueued: num(reconcile?.enqueued),
+      enqueued: twg === undefined ? num(reconcile?.enqueued) : num(twg.enqueued),
       procedures: num(reconcile?.procedures),
+      ...(twg === undefined ? {} : { versions: num(twg.versions) ?? 0, relisted: num(twg.relisted) ?? 0 }),
       outcome: str(check?.outcome) ?? str(drafted?.outcome) ?? null,
     };
   });
@@ -136,6 +164,8 @@ export function classify(runs: readonly RunTotals[], labels: Readonly<Partial<Re
         .sort((a, b) => Math.abs((a.enqueued ?? 0) - 20) - Math.abs((b.enqueued ?? 0) - 20))
         .at(0),
     agentRead: () => last((r) => r.flow === 'agent' && r.permissionCalls > 0) ?? last((r) => r.flow === 'agent'),
+    // The Teamwork Graph part of the 0-missing pass, measured in the same hourly run.
+    twgSweep: () => (out.reconciler0 === undefined ? undefined : runs.find((r) => r.runId === `${out.reconciler0?.runId ?? ''}${TWG_SUFFIX}`)),
   };
   for (const name of FLOW_NAMES) {
     const id = labels[name];
@@ -154,6 +184,8 @@ export interface FlowPoints {
   readonly cases?: number;
   readonly enqueued?: number;
   readonly procedures?: number;
+  readonly versions?: number;
+  readonly relisted?: number;
   readonly commentCalls: number;
   readonly permissionCalls: number;
   readonly byEndpoint: RunTotals['byEndpoint'];
@@ -186,6 +218,8 @@ export interface ReadingArithmetic {
   readonly discoveryPerDay: number;
   readonly checksPerDay: number;
   readonly reconcilerPerDay: number;
+  /** The Teamwork Graph sweep in the hourly run (M3-06); absent when not measured (M3-11). */
+  readonly twgSweepPerDay?: number;
   readonly agentReadsPerDay: number;
   readonly perSitePerDay: number;
   readonly perSitePerHour: number;
@@ -212,16 +246,19 @@ export function arithmetic(flows: Flows, a: Assumptions): Arithmetic {
   const c = need(flows.conformance, 'conformance');
   const r = need(flows.reconciler0, 'reconciler0');
   const g = need(flows.agentRead, 'agentRead');
+  const t = flows.twgSweep;
+  const hourly = (f: FlowPoints, reading: Reading): number => Math.round(a.reconcilerPassesPerDay * a.proceduresPerSite * (f[reading] / Math.max(1, f.procedures ?? 1)));
   const per = (reading: Reading): ReadingArithmetic => {
     const discoveryPerDay = Math.round(((a.proceduresPerSite * a.rediscoveriesPerProcedurePerMonth) / a.daysPerMonth) * d[reading]);
     const checksPerDay = Math.round(a.checksPerSitePerDay * c[reading]);
-    const reconcilerPerDay = Math.round(a.reconcilerPassesPerDay * a.proceduresPerSite * (r[reading] / Math.max(1, r.procedures ?? 1)));
+    const reconcilerPerDay = hourly(r, reading);
+    const twgSweepPerDay = t === undefined ? undefined : hourly(t, reading);
     const agentReadsPerDay = Math.round(a.agentReadsPerSitePerDay * g[reading]);
-    const perSitePerDay = discoveryPerDay + checksPerDay + reconcilerPerDay + agentReadsPerDay;
+    const perSitePerDay = discoveryPerDay + checksPerDay + reconcilerPerDay + (twgSweepPerDay ?? 0) + agentReadsPerDay;
     const perSitePerHour = round1(perSitePerDay / 24);
     const sitesEvenSpread = Math.floor(a.budgetPerHour / (perSitePerDay / 24));
     const sitesPeakHour = Math.floor(a.budgetPerHour / ((perSitePerDay / 24) * a.peakFactor));
-    return { discoveryPerDay, checksPerDay, reconcilerPerDay, agentReadsPerDay, perSitePerDay, perSitePerHour, sitesEvenSpread, sitesPeakHour, tierNeededAt: sitesPeakHour };
+    return { discoveryPerDay, checksPerDay, reconcilerPerDay, ...(twgSweepPerDay === undefined ? {} : { twgSweepPerDay }), agentReadsPerDay, perSitePerDay, perSitePerHour, sitesEvenSpread, sitesPeakHour, tierNeededAt: sitesPeakHour };
   };
   return { lean: per('lean'), authors: per('authors') };
 }
@@ -257,6 +294,7 @@ function flowPoints(r: RunTotals): FlowPoints {
     ...(r.cases === null ? {} : { cases: r.cases }),
     ...(r.enqueued === null ? {} : { enqueued: r.enqueued }),
     ...(r.procedures === null ? {} : { procedures: r.procedures }),
+    ...(r.versions === undefined ? {} : { versions: r.versions, relisted: r.relisted ?? 0 }),
     commentCalls: r.commentCalls,
     permissionCalls: r.permissionCalls,
     byEndpoint: r.byEndpoint,
@@ -310,6 +348,7 @@ export function measuredMarkdown(r: Report): string[] {
     conformance: 'One conformance check',
     reconciler0: 'Reconciler pass, 0 missing checks',
     reconciler20: 'Reconciler pass, after 20 more items resolved',
+    twgSweep: 'Teamwork Graph sweep, same hourly run (M3-06)',
     agentRead: 'One agent read (with the permission call)',
   };
   const flows = FLOW_NAMES.flatMap((f) => {
@@ -317,7 +356,7 @@ export function measuredMarkdown(r: Report): string[] {
     return p === undefined ? [] : [`| ${label[f]} | ${fmt(p.calls)} | ${fmt(p.objects)} | ${fmt(p.lean)} | ${fmt(p.authors)} |`];
   });
   const a = r.arithmetic;
-  const row = (name: string, k: keyof ReadingArithmetic) => `| ${name} | ${fmt(a.lean[k])} | ${fmt(a.authors[k])} |`;
+  const row = (name: string, k: keyof ReadingArithmetic) => `| ${name} | ${fmt(a.lean[k] ?? 0)} | ${fmt(a.authors[k] ?? 0)} |`;
   return [
     '| Flow | Jira calls | Objects | Points, lean | Points, with authors |',
     '|---|---|---|---|---|',
@@ -328,6 +367,7 @@ export function measuredMarkdown(r: Report): string[] {
     row('Discovery (re-discovery of each procedure monthly)', 'discoveryPerDay'),
     row('Conformance checks', 'checksPerDay'),
     row('Reconciler passes', 'reconcilerPerDay'),
+    ...(a.lean.twgSweepPerDay === undefined ? [] : [row('Teamwork Graph sweep (hourly audience re-list)', 'twgSweepPerDay')]),
     row('Agent reads', 'agentReadsPerDay'),
     row('**Total points per site per day**', 'perSitePerDay'),
     row('Sites inside 65,000 points per hour, even spread', 'sitesEvenSpread'),
@@ -359,7 +399,9 @@ export function check(json: unknown, adr: string): string[] {
       if (stored !== v) problems.push(`arithmetic.${reading}.${k}: JSON says ${String(stored)}, recomputed ${v}`);
     }
   }
-  const section = adr.split(/^## /m).find((s) => s.startsWith('Measured') && s.includes(r.date));
+  // The date must be in the section's heading: an earlier Measured section may mention a later date in its body
+  // (M3-11's run ended on 2026-12-15, the date of the re-measure).
+  const section = adr.split(/^## /m).find((s) => s.startsWith('Measured') && (s.split('\n')[0] ?? '').includes(r.date));
   if (section === undefined) return [...problems, `ADR has no "## Measured" section dated ${r.date}`];
   for (const line of measuredMarkdown(r)) if (line !== '' && !section.includes(line)) problems.push(`ADR Measured section lacks: ${line}`);
   return problems;

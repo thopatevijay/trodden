@@ -48,3 +48,17 @@ export const TRODJR: Route[] = [
 ];
 export const TRODJR_PROJECT = '10214';
 export const TRODJR_TASK = '10002';
+
+/**
+ * `GET /field/search?id=…` answered from the live-recorded `field-search-ids.json` (2026-12-15, as the
+ * user), keeping only the requested IDs, as Jira filters by `id`.
+ */
+export const FIELD_SEARCH = (req: { readonly path: string }): Recorded | null => {
+  const [base, query = ''] = req.path.split('?');
+  if (base !== '/rest/api/3/field/search') return null;
+  const ids = new URLSearchParams(query).getAll('id');
+  const rec = fixture('field-search-ids.json');
+  const all = (rec.body as { values: { id: string }[] }).values;
+  const values = all.filter((f) => ids.includes(f.id));
+  return { ...rec, body: { ...(rec.body as object), maxResults: ids.length, total: values.length, values } };
+};

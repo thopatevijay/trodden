@@ -88,6 +88,46 @@ describe('arithmetic', () => {
   });
 });
 
+describe('the Teamwork Graph sweep in the hourly run (M3-06)', () => {
+  /** One hourly run: the conformance sweep, its line, then the Teamwork Graph sweep under the same runId. */
+  const hourly = () => [
+    call('rec-t', 'reconciler', 'search', 0, 1, 1),
+    call('rec-t', 'reconciler', 'search', 0, 1, 1),
+    line('reconcile', { runId: 'rec-t', sweep: 'conformance', outcome: 'done', procedures: 2, swept: 2, enqueued: 0, jiraCalls: 2, ms: 300 }),
+    call('rec-t', 'reconciler', 'project', 1, 2, 4),
+    call('rec-t', 'reconciler', 'user_search', 0, 79, 79),
+    line('reconcile', { runId: 'rec-t', sweep: 'teamwork-graph', outcome: 'done', versions: 2, relisted: 1, enqueued: 1, jiraCalls: 2, ms: 400 }),
+  ];
+
+  it('splits it from the conformance sweep, reports it as its own row, and adds its hourly cost', () => {
+    const logs = [...syntheticLogs().split('\n').filter((l) => !l.includes('rec-0')), ...hourly()].join('\n');
+    const { calls, events } = parseLog(logs);
+    const runs = runTotals(calls, events);
+    expect(runs.find((r) => r.runId === 'rec-t')).toMatchObject({ flow: 'reconciler', calls: 2, points: { lean: 2, authors: 2 }, enqueued: 0, procedures: 2 });
+    expect(runs.find((r) => r.runId === 'rec-t#teamwork-graph')).toMatchObject({ flow: 'twg', calls: 2, points: { lean: 81, authors: 83 }, procedures: 2, versions: 2, relisted: 1 });
+    const built = buildReport(logs, { appVersion: '7.3.0', labels: { reconciler0: 'rec-t' } });
+    if (!('report' in built)) throw new Error(built.missing.join(', '));
+    const r = built.report;
+    expect(r.flows.twgSweep).toMatchObject({ runId: 'rec-t#teamwork-graph', lean: 81, authors: 83, versions: 2, relisted: 1 });
+    // 24 passes x 20 procedures x points per procedure in the measured pass.
+    expect(r.arithmetic.lean.reconcilerPerDay).toBe(24 * 20 * 1);
+    expect(r.arithmetic.lean.twgSweepPerDay).toBe(Math.round((24 * 20 * 81) / 2));
+    const { twgSweepPerDay = 0, ...rest } = r.arithmetic.authors;
+    expect(rest.perSitePerDay).toBe(rest.discoveryPerDay + rest.checksPerDay + rest.reconcilerPerDay + twgSweepPerDay + rest.agentReadsPerDay);
+    const md = measuredMarkdown(r).join('\n');
+    expect(md).toMatch(/\| Teamwork Graph sweep, same hourly run \(M3-06\) \| 2 \| 1 \| 81 \| 83 \|/);
+    expect(md).toMatch(/\| Teamwork Graph sweep \(hourly audience re-list\) \| 19,440 \| 19,920 \|/);
+  });
+
+  it('leaves a run without a Teamwork Graph line whole, with no row (M3-11 reports still reproduce)', () => {
+    const built = buildReport(syntheticLogs(), { appVersion: '7.3.0' });
+    if (!('report' in built)) throw new Error(built.missing.join(', '));
+    expect(built.report.flows.twgSweep).toBeUndefined();
+    expect(built.report.arithmetic.lean).not.toHaveProperty('twgSweepPerDay');
+    expect(measuredMarkdown(built.report).join('\n')).not.toMatch(/Teamwork Graph/);
+  });
+});
+
 describe('buildReport and --check', () => {
   const built = buildReport(syntheticLogs(), { appVersion: '7.3.0' });
   const report = (): Report => {
@@ -115,6 +155,14 @@ describe('buildReport and --check', () => {
     const tampered = { ...r, arithmetic: { ...r.arithmetic, lean: { ...r.arithmetic.lean, sitesEvenSpread: 500 } } };
     expect(check(tampered, adrWith(r)).join('\n')).toMatch(/arithmetic\.lean\.sitesEvenSpread: JSON says 500/);
     expect(check(r, '# 0020\n\n## Measured\n\npending live measurement\n')).toEqual([`ADR has no "## Measured" section dated ${r.date}`]);
+  });
+
+  it('checks the section whose heading carries the date, not an earlier one that mentions it in its body', () => {
+    const r = report();
+    const earlier = `## Measured (M3-11), 2026-12-01\n\nRun ended ${r.date} 04:56 UTC.\n\n| Old | table |\n`;
+    const adr = `# 0020. Scaling\n\n${earlier}\n## Measured after the design response, ${r.date}\n\n${measuredMarkdown(r).join('\n')}\n`;
+    expect(check(r, adr)).toEqual([]);
+    expect(check(r, `# 0020. Scaling\n\n${earlier}`)).toEqual([`ADR has no "## Measured" section dated ${r.date}`]);
   });
 });
 
