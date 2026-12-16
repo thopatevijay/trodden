@@ -78,6 +78,30 @@ describe('rateHeaders', () => {
     expect(rateHeaders({ get: (n) => h[n] ?? null })).toEqual({ burstRemaining: 199, burstQuota: 100, pointsHeader: false });
   });
 
+  it('reads every policy: the burst one gives burstQuota, the other one the points counts (BL-01 7723258913)', () => {
+    // Shape per RFC 9331-style structured fields, as M0-03 recorded for the burst policy; the second
+    // policy's name is illustrative (M3-11 saw q=65000 but did not capture the raw header).
+    const h: Record<string, string> = {
+      'ratelimit-policy': '"jira-quota-based";q=65000;w=3600, "jira-burst-based";q=100;w=1',
+      ratelimit: '"jira-quota-based";r=64120;t=1800, "jira-burst-based";r=99;t=1',
+      'x-ratelimit-remaining': '199',
+    };
+    expect(rateHeaders({ get: (n) => h[n] ?? null })).toEqual({
+      burstRemaining: 199,
+      burstQuota: 100,
+      pointsPolicy: 'jira-quota-based',
+      pointsQuota: 65000,
+      pointsWindowSec: 3600,
+      pointsRemaining: 64120,
+      pointsHeader: false,
+    });
+  });
+
+  it('a malformed policy header yields no counts and never throws', () => {
+    const h: Record<string, string> = { 'ratelimit-policy': 'garbage;;q=, "has space";q=1', ratelimit: '' };
+    expect(rateHeaders({ get: (n) => h[n] ?? null })).toEqual({ pointsHeader: false });
+  });
+
   it('flags a points-limit header if Jira ever sends one', () => {
     expect(rateHeaders({ get: (n) => (n === 'beta-ratelimit-policy' ? 'x' : null) }).pointsHeader).toBe(true);
     expect(rateHeaders(undefined)).toEqual({ pointsHeader: false });

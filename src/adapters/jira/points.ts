@@ -15,8 +15,9 @@ import { asArray, isRecord } from './http';
  * - `points` (lean): top-level entities only (issues, histories, comments, …; a top-level user counts 2)
  * - `pointsAuthors` (conservative): also every embedded user object (history and comment authors) at 2
  *
- * The line also carries the burst headers M0-03 recorded (`x-ratelimit-remaining`, the `q=` of
- * `ratelimit-policy`) and `pointsHeader: true` if Jira ever sends one of the points-limit headers
+ * The line also carries the burst headers M0-03 recorded (`x-ratelimit-remaining`, the burst policy's
+ * `q=`), any other policy's counts from `ratelimit-policy` / `ratelimit` (`pointsQuota`,
+ * `pointsRemaining`, `pointsWindowSec`) and `pointsHeader: true` if Jira ever sends one of the points-limit headers
  * M0-03 looked for, so a live run shows when the derivation can be replaced by an observation.
  * Only counts, IDs and enum values reach the line: never a path query, a body or any issue text.
  */
@@ -145,14 +146,63 @@ type Headers = HeaderBag | undefined;
 /** Points-limit headers M0-03 looked for and did not find (`docs/evidence/jira-points.md`). */
 export const POINTS_HEADERS = ['beta-ratelimit-policy', 'beta-ratelimit', 'ratelimit-reason'] as const;
 
-/** The rate-limit headers as counts (burst limiter) and a flag for any points header. */
-export function rateHeaders(headers: Headers): { burstRemaining?: number; burstQuota?: number; pointsHeader: boolean } {
+interface Policy {
+  readonly name: string;
+  readonly params: Readonly<Record<string, number>>;
+}
+
+/**
+ * The policies of a structured rate-limit header (`"name";q=100;w=1, "other";q=65000;w=3600`): each
+ * item's quoted name and its numeric parameters. Anything else is skipped, never thrown on.
+ */
+export function parsePolicies(value: string | null): Policy[] {
+  if (value === null) return [];
+  return value.split(',').flatMap((item) => {
+    const [head, ...rest] = item.split(';').map((p) => p.trim());
+    const name = /^"?([A-Za-z0-9_.:-]{1,64})"?$/.exec(head ?? '')?.[1];
+    if (name === undefined) return [];
+    const params: Record<string, number> = {};
+    for (const p of rest) {
+      const m = /^([a-z]+)=(\d+)$/.exec(p);
+      if (m !== null) params[m[1] as string] = Number(m[2]);
+    }
+    return [{ name, params }];
+  });
+}
+
+const isBurst = (p: Policy): boolean => p.name.includes('burst');
+
+/**
+ * The rate-limit headers as counts and a flag for any points header. Every policy is read (BL-01
+ * 7723258913): M3-11 saw `q=65000` first in `ratelimit-policy`, which the old first-`q=` read logged
+ * as the burst quota. The burst policy (named `…burst…`) gives `burstQuota`; the first other policy
+ * gives `pointsPolicy`, `pointsQuota`, `pointsWindowSec` and, from `ratelimit`, `pointsRemaining`.
+ * With unnamed or single policies the old reading holds: a lone policy is the burst one.
+ */
+export function rateHeaders(headers: Headers): {
+  burstRemaining?: number;
+  burstQuota?: number;
+  pointsPolicy?: string;
+  pointsQuota?: number;
+  pointsRemaining?: number;
+  pointsWindowSec?: number;
+  pointsHeader: boolean;
+} {
   if (headers === undefined) return { pointsHeader: false };
   const remaining = Number(headers.get('x-ratelimit-remaining') ?? NaN);
-  const quota = Number(/;\s*q=(\d+)/.exec(headers.get('ratelimit-policy') ?? '')?.[1] ?? NaN);
+  const policies = parsePolicies(headers.get('ratelimit-policy'));
+  const limits = parsePolicies(headers.get('ratelimit'));
+  const burst = policies.find(isBurst) ?? (policies.length === 1 ? policies[0] : undefined);
+  const points = policies.find((p) => p !== burst && !isBurst(p));
+  const pointsLeft = points === undefined ? undefined : limits.find((l) => l.name === points.name)?.params['r'];
+  const num = <K extends string>(key: K, v: number | undefined): Partial<Record<K, number>> => (v !== undefined && Number.isFinite(v) ? ({ [key]: v } as Record<K, number>) : {});
   return {
-    ...(Number.isFinite(remaining) ? { burstRemaining: remaining } : {}),
-    ...(Number.isFinite(quota) ? { burstQuota: quota } : {}),
+    ...num('burstRemaining', remaining),
+    ...num('burstQuota', burst?.params['q']),
+    ...(points === undefined ? {} : { pointsPolicy: points.name }),
+    ...num('pointsQuota', points?.params['q']),
+    ...num('pointsWindowSec', points?.params['w']),
+    ...num('pointsRemaining', pointsLeft),
     pointsHeader: POINTS_HEADERS.some((h) => headers.get(h) !== null),
   };
 }
