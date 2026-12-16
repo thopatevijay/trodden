@@ -40,6 +40,8 @@ function issue(amount: number, accountType: string, path: readonly SampleActivit
 const procedure = (steps: VersionSteps, n: number): PanelProcedure => ({ id: 'proc-s' as ProcedureId, current: { n, steps }, retired: false, driftOpen: 0 });
 const served = (steps: VersionSteps) => renderProcedure({ n: 2, steps, approvedAt: 0, fromCases: 60 }, { title: 'Refund over policy limit', projectKey: 'TROD', statuses: {}, fields: {}, approver: null }, { showNames: false });
 const k = sampleKey;
+/** "Now: step x of y" as the panel shows it: the current row's served number of the served step count. */
+const nowOf = (view: ReturnType<typeof viewOf>): [number | undefined, number] => [view.steps.find((s) => s.key === view.position?.current)?.number, view.stepCount];
 const DEMO_AT_CHECK: SampleActivity[] = ['received', 'check'];
 
 describe('the v2 shape (precondition): one rule branch plus one owner-decides branch', () => {
@@ -71,6 +73,8 @@ describe('panel on v2: the $720 Enterprise demo item at Check', () => {
     expect(view.steps.map((s) => s.key)).toEqual([...byKey.keys()]);
     expect(view.steps.map((s) => [s.support.n, s.support.N])).toEqual(m.steps.map((s) => [s.n, s.N]));
     expect(view.steps.map((s) => s.ownerDecides)).toEqual(m.steps.map((s) => s.ownerDecides));
+    expect(view.steps.map((s) => s.number)).toEqual(m.steps.map((s) => s.number));
+    expect(view.stepCount).toBe(m.steps.length);
   });
 
   it('Finance approval is its own step under its condition (11 of 11, because Amount is 720), never an owner option', () => {
@@ -83,10 +87,10 @@ describe('panel on v2: the $720 Enterprise demo item at Check', () => {
   it('"Now: step 2 of 6" and Next = Finance approval, as check-case says', () => {
     const c = caseCheck(v2, m, view.position ?? { completed: [], skipped: [], applicable: [] }, 'TROD-51');
     const at = view.steps.findIndex((s) => s.key === view.position?.current);
-    expect([at + 1, view.steps.length]).toEqual([2, 6]);
-    expect(c.currentStep?.number).toBe(at + 1);
+    expect(nowOf(view)).toEqual([2, 6]);
+    expect(c.currentStep?.number).toBe(2);
     expect(view.steps[at + 1]?.key).toBe(k('financeApproval'));
-    expect(c.nextStep?.number).toBe(at + 2);
+    expect(c.nextStep?.number).toBe(view.steps[at + 1]?.number);
   });
 });
 
@@ -99,6 +103,9 @@ describe('panel on v2: the owner-decides split where it really is next', () => {
     expect(view.split?.reached).toBe(11);
     expect(view.split?.options.map((o) => [o.step.key, o.taken])).toEqual([[k('legalCheck'), edges('financeApproval')[k('legalCheck')]], [k('issueRefund'), edges('financeApproval')[k('issueRefund')]]]);
     expect(view.split?.options.map((o) => o.taken)).toEqual([2, 9]);
+    // Owner decision (#118): y is always the served count; a pending owner choice never lowers it.
+    expect(nowOf(view)).toEqual([3, 6]);
+    expect(view.split?.options.map((o) => o.step.number)).toEqual([4, 5]);
     expect(view.steps.map((s) => s.key)).toEqual([k('received'), k('check'), k('financeApproval'), k('issueRefund'), k('done')]);
   });
 
@@ -107,6 +114,7 @@ describe('panel on v2: the owner-decides split where it really is next', () => {
     expect(view.split?.options.map((o) => [o.step.key, o.taken])).toEqual([[k('legalCheck'), 5], [k('issueRefund'), 44]]);
     expect(view.split?.reached).toBe(60);
     expect(view.steps.map((s) => s.key)).toEqual([k('received'), k('check'), k('issueRefund'), k('done')]);
+    expect(nowOf(view)).toEqual([2, 6]); // Finance approval doesn't apply, but the served procedure still has 6 steps
   });
 
   it('past the split without Legal review: the owner decided against it, so it is no longer a row', () => {
@@ -114,6 +122,7 @@ describe('panel on v2: the owner-decides split where it really is next', () => {
     expect(view.split).toBeNull();
     expect(view.steps.map((s) => s.key)).toEqual([k('received'), k('check'), k('financeApproval'), k('issueRefund'), k('done')]);
     expect(view.position?.skipped).toEqual([]);
+    expect(nowOf(view)).toEqual([5, 6]);
   });
 });
 
@@ -127,7 +136,7 @@ describe('panel on v1 (two rule branches) is unchanged', () => {
     expect(view.steps.map((s) => [s.support.n, s.support.N])).toEqual(m.steps.map((s) => [s.n, s.N]));
     expect(view.steps.find((s) => s.key === k('financeApproval'))).toMatchObject({ support: { n: 9, N: 9 }, because: [{ field: 'Amount', value: '720' }] });
     expect(view.steps.find((s) => s.key === k('legalCheck'))).toMatchObject({ support: { n: 7, N: 7 }, because: [{ field: 'Account type', value: 'Enterprise' }] });
-    expect(view.steps.findIndex((s) => s.key === view.position?.current) + 1).toBe(2);
+    expect(nowOf(view)).toEqual([2, 6]);
   });
 });
 

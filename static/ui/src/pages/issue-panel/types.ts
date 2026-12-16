@@ -14,6 +14,8 @@ export interface PanelPosition {
 export interface PanelStep {
   key: string;
   statusId: string | null;
+  /** The step's 1-based number in the served procedure (MCP, skill.md, check-case). */
+  number: number;
   label: string | null;
   labelSource: 'owner' | 'llm' | 'deterministic';
   support: { n: number; N: number };
@@ -50,6 +52,8 @@ export interface PanelView {
   readsError: boolean;
   /** Open drift alerts on the current version (M3-04). */
   driftOpen: number;
+  /** The served procedure's step count: "of y" in "Now: step x of y", whatever applies to this item. */
+  stepCount: number;
 }
 
 export interface PanelApi {

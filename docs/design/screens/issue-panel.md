@@ -69,7 +69,7 @@ One column: status badge row, then "Now", "Next", then "Agents" as a compact lis
 ```
 Trodden procedure
 [Approved v1]
-Now: step 2 of 5
+Now: step 2 of 6
 Check refund policy
 Support team
 Next
@@ -98,12 +98,14 @@ evidence badge and popover, error block, `@atlaskit/skeleton`, `@atlaskit/headin
 | **Unknown status** | the item is in a status the version doesn't include | `status.workflowChanged` and `issuePanel.unknown.body` with the status name (resolved now). Next step is not guessed. Link `issuePanel.unknown.action` for owner/admin. Never shown as drift. |
 | **Not started / finished** | status before the first step, or resolved | `issuePanel.notStarted` with the first step as "Next"; or, when resolved, `issuePanel.resolved.followed` / `issuePanel.resolved.deviated` / `issuePanel.resolved.notChecked` (checked only if resolved after approval). |
 | **Owner decides** | the next split has no rule | Next shows each arm with `path.branch.ownerDecides`; no "because" line. |
-| **Owner decides, later** | an owner-decides step sits further ahead (after the next step, e.g. after a rule step) | It is its own row in the step list, marked `path.branch.ownerDecides`, so the list has the served procedure's rows and counts (MCP, `skill.md`). It becomes the split above once it is next. A rule step's count is its condition's cases ("11 of 11"), as served. |
+| **Owner decides, later** | an owner-decides step sits further ahead (after the next step, e.g. after a rule step) | It is its own row in the step list, marked `path.branch.ownerDecides`, with the served procedure's counts (MCP, `skill.md`); it becomes the split above once it is next. A rule step's count is its condition's cases ("11 of 11"), as served. |
 | **Agent reads: none** | no audited read for this item | `issuePanel.reads.none`. |
 | **Partial** | procedure loads, agent reads fail | Procedure shows; Agents section shows `issuePanel.reads.error` with `common.retry`. |
 | **Error** | procedure fetch fails or times out | Compact error block `issuePanel.error.title`, `issuePanel.error.body`, `common.retry`. |
 | **Success** | loaded | As in the layouts. |
 | **Kill switch on** | admin paused agents | Small information message `issuePanel.paused` above "Agents". |
+
+**Step count (owner decision, #118).** "Now: step x of y" always uses the served procedure: x is the current step's number and y the version's step count, exactly as MCP, `skill.md`, check-case and the agent number them (6 for the sample v2). A pending owner choice (grouped into one row) or a rule step that doesn't apply to this item never lowers y, so the step list can have fewer rows than y.
 
 Agent reads show surface, version and time (viewer time zone), never who asked, unless "Show names"
 is on (`issuePanel.reads.onBehalf`). No durations.

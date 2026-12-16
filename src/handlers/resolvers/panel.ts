@@ -38,6 +38,8 @@ export interface PanelStep {
   readonly key: StepKey;
   /** The status this step is keyed by, for the "Status <id>" fallback when no name is known. */
   readonly statusId: string | null;
+  /** The step's 1-based number in the served procedure (`orderSteps`: MCP, `skill.md`, check-case). */
+  readonly number: number;
   /** Owner wording, else LLM wording, else the status's live name from the panel's one Jira read; else null. */
   readonly label: string | null;
   readonly labelSource: LabelSource;
@@ -83,7 +85,7 @@ export interface PanelView {
   /**
    * The item's steps in the served order (`orderSteps`), with display labels: the applicable steps
    * (`position.applicable`), plus the owner-decides steps still ahead of the item (undecided), except
-   * those offered in `split`, which show there. "Step x of y" counts over these rows.
+   * those offered in `split`, which show there. "Step x of y" uses `number` and `stepCount`, not these rows.
    */
   readonly steps: readonly PanelStep[];
   /** The item's current status, named now as the viewer. */
@@ -99,6 +101,12 @@ export interface PanelView {
   readonly readsError: boolean;
   /** Open drift alerts on the current version (M3-04): the panel's "Drift open on vN" line. */
   readonly driftOpen: number;
+  /**
+   * The served procedure's step count (`orderSteps`), the "y" of "Now: step x of y" (x is the current
+   * step's `number`). Owner decision on #118: always the count MCP, `skill.md` and the agent serve, so a
+   * pending owner choice or a rule that doesn't hold for this item never lowers it. 0 with no version.
+   */
+  readonly stepCount: number;
 }
 
 const ruleFields = (rule: Rule): FieldId[] => (isCompound(rule) ? rule.all.map((c) => c.fieldId) : [rule.fieldId]);
@@ -121,7 +129,7 @@ function becauseOf(branch: BranchRule | null, issue: PanelIssue): Because[] | nu
 }
 
 function stepsOf(version: VersionSteps, keys: readonly StepKey[], issue: PanelIssue): PanelStep[] {
-  const byKey = new Map<string, OrderedStep>(orderSteps(version).map((o) => [o.step.key, o]));
+  const byKey = new Map<string, OrderedStep & { number: number }>(orderSteps(version).map((o, i) => [o.step.key, { ...o, number: i + 1 }]));
   const also = alsoDoneOf(version);
   return keys.flatMap((key) => {
     const o = byKey.get(key);
@@ -130,7 +138,7 @@ function stepsOf(version: VersionSteps, keys: readonly StepKey[], issue: PanelIs
     const statusId = s.activityId.startsWith('status:') ? s.activityId.slice('status:'.length) : null;
     const live = statusId === null ? null : (issue.statusNames[statusId] ?? null);
     const alsoDone = also.get(key);
-    return [{ key, statusId, label: s.label.owner ?? s.label.llm ?? live, labelSource: s.label.source, support: { n: o.n, N: o.N }, because: becauseOf(o.branch, issue), ownerDecides: o.branch?.kind === 'owner-decides', ...(alsoDone === undefined ? {} : { alsoDone }) }];
+    return [{ key, statusId, number: o.number, label: s.label.owner ?? s.label.llm ?? live, labelSource: s.label.source, support: { n: o.n, N: o.N }, because: becauseOf(o.branch, issue), ownerDecides: o.branch?.kind === 'owner-decides', ...(alsoDone === undefined ? {} : { alsoDone }) }];
   });
 }
 
@@ -169,13 +177,13 @@ async function readerOf(row: AgentReadRow | null, settingsP: Promise<DisplaySett
 /** The panel's view of one issue against the work type's current version (pure; no I/O). */
 export function viewOf(procedure: PanelProcedure | null, issue: PanelIssue, issueId: IssueId): Omit<PanelView, 'lastAgentRead' | 'readsError'> {
   const status = { id: issue.status.id, name: issue.status.name };
-  const base = { ok: true as const, procedureId: procedure?.id ?? null, versionN: null, retired: procedure?.retired ?? false, position: null, steps: [], split: null, status, driftOpen: procedure?.driftOpen ?? 0 };
+  const base = { ok: true as const, procedureId: procedure?.id ?? null, versionN: null, retired: procedure?.retired ?? false, position: null, steps: [], split: null, status, driftOpen: procedure?.driftOpen ?? 0, stepCount: 0 };
   const current = procedure?.current;
   if (current === undefined || current === null) return base;
   const kase = buildCase({ issueId, projectId: issue.projectId, issueTypeId: issue.issueTypeId, resolvedAt: 0, attributes: issue.attributes, changes: issue.changes, teamFieldId: null });
   const pos = position(current.steps, kase.events, issue.attributes);
   const split = splitOptions(current.steps, pos);
-  return { ...base, versionN: current.n, position: pos, steps: stepsOf(current.steps, rowKeys(current.steps, pos, split), issue), split: splitOf(current.steps, split, issue) };
+  return { ...base, versionN: current.n, stepCount: orderSteps(current.steps).length, position: pos, steps: stepsOf(current.steps, rowKeys(current.steps, pos, split), issue), split: splitOf(current.steps, split, issue) };
 }
 
 function splitOf(version: VersionSteps, split: Split | null, issue: PanelIssue): PanelView['split'] {

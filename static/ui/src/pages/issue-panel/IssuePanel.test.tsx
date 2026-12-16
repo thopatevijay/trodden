@@ -4,7 +4,7 @@ import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import en from '../../i18n/en.json';
 import { t } from '../../i18n/t';
-import { APPROVED, AT_LAST, NO_READS, NO_VERSION, NOT_STARTED, OWNER_DECIDES, PARTIAL, READ_AT, RETIRED, SKIPPED, V2_OWNER_DECIDES_AHEAD, WORKFLOW_CHANGED } from './fixtures';
+import { APPROVED, AT_LAST, NO_READS, NO_VERSION, NOT_STARTED, OWNER_DECIDES, PARTIAL, READ_AT, RETIRED, SKIPPED, V2_ACCEPTED_UNDER_OWNER_DECIDES, V2_AT_FINANCE, V2_OWNER_DECIDES_AHEAD, V2_SMALL_AT_CHECK, WORKFLOW_CHANGED } from './fixtures';
 import { AgentReadLine } from './AgentReadLine';
 import { IssuePanel, SLOW_MS, TIMEOUT_MS } from './index';
 import type { PanelApi, PanelView } from './types';
@@ -66,10 +66,10 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
     ]);
     expect(screen.queryByText(/^If not/)).toBeNull();
     expect(screen.queryByText(/^Because /)).toBeNull();
-    // The step list groups the options into one row, so it has exactly "of 4" rows.
+    // The step list groups the options into one row; "of y" stays the served count (owner decision, #118).
     const rows = container.querySelectorAll('.ip-step-list > li');
     expect(rows).toHaveLength(4);
-    expect(screen.getByRole('heading', { level: 3, name: t('issuePanel.now', { current: 2, total: 4 }) })).toBeTruthy();
+    expect(screen.getByRole('heading', { level: 3, name: t('issuePanel.now', { current: 2, total: 6 }) })).toBeTruthy();
     expect([...(rows[2]?.querySelectorAll('.ip-split-options li') ?? [])].map((li) => li.textContent)).toEqual(['Get finance approval', 'Issue the refund']);
     await expectAccessible(container);
   });
@@ -84,6 +84,38 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
     expect(rows.map((li) => li.querySelector('.ip-step-name')?.textContent)).toEqual(['Receive the refund request', 'CHK-AMT', 'Get finance approval', 'Run the legal check', 'Issue the refund', 'Close the request']);
     expect(rows[2]?.textContent).not.toContain(en['path.branch.ownerDecides']);
     expect(rows[3]?.querySelector('.ip-step-note')?.textContent).toBe(en['path.branch.ownerDecides']);
+    await expectAccessible(container);
+  });
+
+  it('v2 at Finance approval (#118): the owner choice is next, and "of 6" stays the served count', async () => {
+    const { container } = render(<IssuePanel api={api(() => Promise.resolve(V2_AT_FINANCE))} timeZone="UTC" />);
+    expect(await screen.findByRole('heading', { level: 3, name: t('issuePanel.now', { current: 3, total: 6 }) })).toBeTruthy();
+    expect([...container.querySelectorAll('.ip-arms li')].map((li) => li.textContent)).toEqual([
+      `Run the legal check ${t('evidence.badgeLong', { n: 2, total: 11 })}`,
+      `Issue the refund ${t('evidence.badgeLong', { n: 9, total: 11 })}`,
+    ]);
+    expect(container.querySelectorAll('.ip-step-list > li')).toHaveLength(5);
+    await expectAccessible(container);
+  });
+
+  it('v2, the $50 item at Check: Finance approval does not apply, the owner choice is next, still "step 2 of 6"', async () => {
+    const { container } = render(<IssuePanel api={api(() => Promise.resolve(V2_SMALL_AT_CHECK))} timeZone="UTC" />);
+    expect(await screen.findByRole('heading', { level: 3, name: t('issuePanel.now', { current: 2, total: 6 }) })).toBeTruthy();
+    expect([...container.querySelectorAll('.ip-arms li')].map((li) => li.textContent)).toEqual([
+      `Run the legal check ${t('evidence.badgeLong', { n: 5, total: 60 })}`,
+      `Issue the refund ${t('evidence.badgeLong', { n: 44, total: 60 })}`,
+    ]);
+    expect(screen.queryByText('Get finance approval')).toBeNull();
+    await expectAccessible(container);
+  });
+
+  it('v2: an accepted activity shows under the owner-decides row it is anchored to', async () => {
+    const { container } = render(<IssuePanel api={api(() => Promise.resolve(V2_ACCEPTED_UNDER_OWNER_DECIDES))} timeZone="UTC" />);
+    expect(await screen.findByText('Also done (accepted from comments, 3 cases): Log the contract clause')).toBeTruthy();
+    const legal = [...container.querySelectorAll('.ip-step-list > li')][3];
+    expect(legal?.textContent).toContain('Run the legal check');
+    expect(legal?.textContent).toContain(en['path.branch.ownerDecides']);
+    expect(legal?.querySelector('.ip-also')?.textContent).toContain('Log the contract clause');
     await expectAccessible(container);
   });
 

@@ -103,7 +103,7 @@ function Where({ view, version }: { view: PanelView; version: number }) {
   const next = view.steps[at + 1];
   return (
     <>
-      <h3 className="ip-h3">{current === undefined ? t('issuePanel.notStarted') : t('issuePanel.now', { current: at + 1, total: view.steps.length })}</h3>
+      <h3 className="ip-h3">{current === undefined ? t('issuePanel.notStarted') : t('issuePanel.now', { current: current.number, total: view.stepCount })}</h3>
       {current !== undefined && <p className="ip-current">{stepName(current)}</p>}
       <h3 className="ip-h3">{t('issuePanel.next')}</h3>
       {view.split !== null && current !== undefined ? <Split split={view.split} /> : next === undefined ? <p className="ip-body">{t('issuePanel.next.last')}</p> : <Next step={next} />}

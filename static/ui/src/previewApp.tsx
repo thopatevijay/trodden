@@ -47,7 +47,7 @@ import type { SuggestionsApi, SuggestionsView } from './screens/draft/suggestion
 import { EMPTY as SOP_EMPTY, fallbackView, mappedStatus, recordedView } from './screens/procedure/sop/fixtures';
 import type { SopApi, SopStatus, SopView } from './screens/procedure/sop/sopApi';
 import type { TeamFieldApi, TeamFieldView } from './screens/home/teamFieldApi';
-import { APPROVED, AT_LAST, NO_READS, NO_VERSION, NOT_STARTED, OWNER_DECIDES, PARTIAL, READ_AT, RETIRED, SKIPPED, V2_OWNER_DECIDES_AHEAD, WORKFLOW_CHANGED } from './pages/issue-panel/fixtures';
+import { APPROVED, AT_LAST, NO_READS, NO_VERSION, NOT_STARTED, OWNER_DECIDES, PARTIAL, READ_AT, RETIRED, SKIPPED, V2_ACCEPTED_UNDER_OWNER_DECIDES, V2_AT_FINANCE, V2_OWNER_DECIDES_AHEAD, V2_SMALL_AT_CHECK, WORKFLOW_CHANGED } from './pages/issue-panel/fixtures';
 import type { PanelApi, PanelView } from './pages/issue-panel/types';
 import { AdminPage } from './pages/admin/AdminPage';
 import type { SampleApi, SampleResponse } from './pages/admin/sampleApi';
@@ -518,6 +518,9 @@ const panels: Record<string, () => Promise<PanelView | { ok: false; error: 'not_
   'panel-last': () => Promise.resolve(AT_LAST),
   'panel-ownerdecides': () => Promise.resolve(OWNER_DECIDES),
   'panel-v2-ownerdecides-ahead': () => Promise.resolve(V2_OWNER_DECIDES_AHEAD),
+  'panel-v2-at-finance': () => Promise.resolve(V2_AT_FINANCE),
+  'panel-v2-small-at-check': () => Promise.resolve(V2_SMALL_AT_CHECK),
+  'panel-v2-accepted-ownerdecides': () => Promise.resolve(V2_ACCEPTED_UNDER_OWNER_DECIDES),
   'panel-notstarted': () => Promise.resolve(NOT_STARTED),
   'panel-unnamed': () => Promise.resolve({ ...APPROVED, steps: APPROVED.steps.map((st) => (st.statusId === '10001' ? { ...st, label: null } : st)) }),
 };

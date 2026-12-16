@@ -4,7 +4,9 @@
  */
 import type { PanelStep, PanelView } from './types';
 
-const step = (statusId: string, label: string | null, n: number, extra: Partial<PanelStep> = {}): PanelStep => ({ key: `status:${statusId}`, statusId, label, labelSource: 'llm', support: { n, N: 50 }, because: null, ownerDecides: false, ...extra });
+/** The served number (1-based) of each sample status in the 6-step procedure (render/procedure.ts order). */
+const NUMBER: Readonly<Record<string, number>> = { '10401': 1, '10402': 2, '10403': 3, '10404': 4, '10405': 5, '10001': 6 };
+const step = (statusId: string, label: string | null, n: number, extra: Partial<PanelStep> = {}): PanelStep => ({ key: `status:${statusId}`, statusId, number: NUMBER[statusId] ?? 0, label, labelSource: 'llm', support: { n, N: 50 }, because: null, ownerDecides: false, ...extra });
 
 /** v1 of the sample procedure as the $720 Enterprise item sees it: both rule steps apply (counts from M2-04). */
 export const REFUND_STEPS: PanelStep[] = [
@@ -31,6 +33,7 @@ export const APPROVED: PanelView = {
   split: null,
   readsError: false,
   driftOpen: 0,
+  stepCount: 6,
 };
 
 /** Jumped from Check straight to Issue refund: Finance approval and Legal check are "not done yet". */
@@ -86,4 +89,30 @@ export const V2_OWNER_DECIDES_AHEAD: PanelView = {
   steps: V2_STEPS,
   position: { completed: ['status:10401'], current: 'status:10402', skipped: [], applicable: V2_STEPS.filter((s) => !s.ownerDecides).map((s) => s.key) },
   lastAgentRead: { at: READ_AT, surface: 'mcp', versionN: 2 },
+};
+
+const v2Step = (statusId: string): PanelStep => V2_STEPS.find((st) => st.statusId === statusId) as PanelStep;
+
+/** v2, the $720 item at Finance approval: the owner choice is next (Legal check 2 of 11, Issue the refund 9 of 11). */
+export const V2_AT_FINANCE: PanelView = {
+  ...V2_OWNER_DECIDES_AHEAD,
+  steps: V2_STEPS.filter((st) => !st.ownerDecides),
+  position: { completed: ['status:10401', 'status:10402'], current: 'status:10403', skipped: [], applicable: V2_STEPS.filter((st) => !st.ownerDecides).map((st) => st.key) },
+  status: { id: '10403', name: 'FIN-APPR' },
+  split: { reached: 11, options: [{ step: v2Step('10404'), taken: 2 }, { step: v2Step('10405'), taken: 9 }] },
+};
+
+/** v2, a $50 Business item at Check: Finance approval doesn't apply; Legal check 5 of 60 or Issue the refund 44 of 60. */
+const SMALL_STEPS = V2_STEPS.filter((st) => st.statusId !== '10403' && !st.ownerDecides);
+export const V2_SMALL_AT_CHECK: PanelView = {
+  ...V2_OWNER_DECIDES_AHEAD,
+  steps: SMALL_STEPS,
+  position: { completed: ['status:10401'], current: 'status:10402', skipped: [], applicable: SMALL_STEPS.map((st) => st.key) },
+  split: { reached: 60, options: [{ step: v2Step('10404'), taken: 5 }, { step: v2Step('10405'), taken: 44 }] },
+};
+
+/** v2 at Check with an accepted activity anchored to the owner-decides step (ADR-0032, #112). */
+export const V2_ACCEPTED_UNDER_OWNER_DECIDES: PanelView = {
+  ...V2_OWNER_DECIDES_AHEAD,
+  steps: V2_STEPS.map((st) => (st.ownerDecides ? { ...st, alsoDone: [{ label: 'Log the contract clause', cases: 3 }] } : st)),
 };
