@@ -87,6 +87,7 @@ describe('panel on v2: the $720 Enterprise demo item at Check', () => {
   it('the owner-decides row ahead names both arms with their counts at its decision point (review #118: 2 of 11 or 9 of 11)', () => {
     const legal = view.steps.find((s) => s.key === k('legalCheck'));
     expect(legal?.ahead?.reached).toBe(11);
+    expect(legal?.ahead?.at?.key).toBe(k('financeApproval')); // the decision point leads the arms line
     expect(legal?.ahead?.options.map((o) => [o.step.label, o.taken])).toEqual([['Legal review', 2], ['Refund issued', 9]]);
     expect(legal?.ahead?.others).toEqual([]);
     expect(view.steps.filter((s) => s.ahead !== undefined)).toHaveLength(1);

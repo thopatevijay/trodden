@@ -86,7 +86,7 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
     expect(rows[3]?.querySelector('.ip-decides-mark')?.textContent).toBe(`?${en['path.branch.ownerDecides']}`);
     // Review #118 (1, 3): flat rows; the owner-decides row ahead names both arms with their counts at its decision point.
     expect(rows[3]?.querySelector('.ip-ahead')?.textContent).toBe(
-      `Run the legal check ${t('evidence.badgeLong', { n: 2, total: 11 })} ${en['issuePanel.decides.or']} Issue the refund ${t('evidence.badgeLong', { n: 9, total: 11 })}`,
+      `${t('issuePanel.decides.after', { step: 'Get finance approval' })} Run the legal check ${t('evidence.badgeLong', { n: 2, total: 11 })} ${en['issuePanel.decides.or']} Issue the refund ${t('evidence.badgeLong', { n: 9, total: 11 })}`,
     );
     expect(container.querySelectorAll('.ip-decides-mark')).toHaveLength(1);
     await expectAccessible(container);
@@ -133,6 +133,8 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
     expect(legal?.textContent).toContain('Run the legal check');
     expect(legal?.textContent).toContain(en['path.branch.ownerDecides']);
     expect(legal?.querySelector('.ip-also')?.textContent).toContain('Log the contract clause');
+    // Polish (3): the accepted activity sits straight under the label, before the arms line.
+    expect(legal?.querySelector('.ip-also + .ip-ahead')).not.toBeNull();
     await expectAccessible(container);
   });
 

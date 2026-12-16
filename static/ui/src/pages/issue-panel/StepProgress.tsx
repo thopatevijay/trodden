@@ -49,8 +49,8 @@ function Row({ step, state }: { step: PanelStep; state: StepState }) {
       <span className="ip-step-name">{stepName(step)}</span>
       {na ? (step.notApplicable ?? []).map((b) => <span key={b.field} className="ip-step-note">{notAppliesText(b)}</span>) : state === 'skipped' ? <span className="ip-step-note">{t(STATE_TEXT[state])}</span> : <span className="visually-hidden">{t(STATE_TEXT[state])}</span>}
       {decides && <OwnerDecidesMark />}
-      {decides && step.ahead !== undefined && <AheadArms split={step.ahead} />}
       <AlsoDone step={step} ahead={state === 'upcoming' && !na} />
+      {decides && step.ahead !== undefined && <AheadArms split={step.ahead} />}
     </li>
   );
 }

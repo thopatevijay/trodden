@@ -40,10 +40,11 @@ export function SplitOthers({ split }: { split: PanelSplit }) {
   );
 }
 
-/** An owner-decides step further ahead, one line: "Legal review 2 of 11 cases or Refund issued 9 of 11 cases". */
+/** An owner-decides step further ahead, one line led by its decision point: "After Finance approval: Legal review 2 of 11 cases or …". */
 export function AheadArms({ split }: { split: PanelSplit }) {
   return (
     <span className="ip-ahead">
+      {split.at !== null && <>{t('issuePanel.decides.after', { step: stepName(split.at) })} </>}
       {split.options.map((o, i) => (
         <Fragment key={o.step.key}>
           {i > 0 && <> {t('issuePanel.decides.or')} </>}

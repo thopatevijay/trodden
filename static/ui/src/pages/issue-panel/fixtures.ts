@@ -66,7 +66,7 @@ export const OWNER_DECIDES: PanelView = {
   ...APPROVED,
   steps: PLAIN_STEPS,
   position: { completed: ['status:10401'], current: 'status:10402', skipped: [], applicable: PLAIN_STEPS.map((s) => s.key) },
-  split: { reached: 50, options: [{ step: SPLIT_STEP, taken: 9 }, { step: PLAIN_STEPS[2] as PanelStep, taken: 36 }], others: [] },
+  split: { at: REFUND_STEPS[1] as PanelStep, reached: 50, options: [{ step: SPLIT_STEP, taken: 9 }, { step: PLAIN_STEPS[2] as PanelStep, taken: 36 }], others: [] },
 };
 /** Before the first step (no status event read yet). */
 export const NOT_STARTED: PanelView = { ...APPROVED, position: { completed: [], skipped: [], applicable: REFUND_STEPS.map((s) => s.key) } };
@@ -85,7 +85,7 @@ const V2_STEPS: PanelStep[] = [
   step('10001', 'Close the request', 60, { support: { n: 60, N: 60 } }),
 ];
 /** The owner-decides row ahead names both arms, counted at its decision point (Finance approval, 11 cases). */
-const withAhead = (st: PanelStep): PanelStep => (st.ownerDecides ? { ...st, ahead: { reached: 11, options: [{ step: st, taken: 2 }, { step: V2_STEPS[4] as PanelStep, taken: 9 }], others: [] } } : st);
+const withAhead = (st: PanelStep): PanelStep => (st.ownerDecides ? { ...st, ahead: { at: V2_STEPS[2] as PanelStep, reached: 11, options: [{ step: st, taken: 2 }, { step: V2_STEPS[4] as PanelStep, taken: 9 }], others: [] } } : st);
 export const V2_OWNER_DECIDES_AHEAD: PanelView = {
   ...APPROVED,
   versionN: 2,
@@ -102,7 +102,7 @@ export const V2_AT_FINANCE: PanelView = {
   steps: V2_STEPS.filter((st) => !st.ownerDecides),
   position: { completed: ['status:10401', 'status:10402'], current: 'status:10403', skipped: [], applicable: V2_STEPS.filter((st) => !st.ownerDecides).map((st) => st.key) },
   status: { id: '10403', name: 'FIN-APPR' },
-  split: { reached: 11, options: [{ step: v2Step('10404'), taken: 2 }, { step: v2Step('10405'), taken: 9 }], others: [] },
+  split: { at: v2Step('10403'), reached: 11, options: [{ step: v2Step('10404'), taken: 2 }, { step: v2Step('10405'), taken: 9 }], others: [] },
 };
 
 /** v2, a $50 Business item at Check: Finance approval doesn't apply; Legal check 5 of 60 or Issue the refund 44 of 60. */
@@ -111,7 +111,7 @@ export const V2_SMALL_AT_CHECK: PanelView = {
   ...V2_OWNER_DECIDES_AHEAD,
   steps: SMALL_STEPS,
   position: { completed: ['status:10401'], current: 'status:10402', skipped: [], applicable: SMALL_STEPS.filter((st) => st.notApplicable === undefined).map((st) => st.key) },
-  split: { reached: 60, options: [{ step: v2Step('10404'), taken: 5 }, { step: v2Step('10405'), taken: 44 }], others: [{ step: v2Step('10403'), taken: 11 }] },
+  split: { at: v2Step('10402'), reached: 60, options: [{ step: v2Step('10404'), taken: 5 }, { step: v2Step('10405'), taken: 44 }], others: [{ step: v2Step('10403'), taken: 11 }] },
 };
 
 /** v2 at Check with an accepted activity anchored to the owner-decides step (ADR-0032, #112). */

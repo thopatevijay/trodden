@@ -641,7 +641,7 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .ip-ahead-arm { white-space: nowrap; }
 .ip-split-others { list-style: none; margin: var(--ds-space-050, 4px) 0 0; padding: 0; font: var(--ds-font-body-small, 400 12px/16px ui-sans-serif, sans-serif); color: var(--ds-text-subtle, #44546F); }
 .ip-step-na { color: var(--ds-text-subtlest, #626F86); }
-.ip-step-na .ip-step-mark { border-color: var(--ds-border, #091E4224); }
+.ip-step-na .ip-step-mark { border: none; background: linear-gradient(var(--ds-icon-subtle, #626F86) 0 0) center / 8px 2px no-repeat; }
 
 /* Team field setting (ADR-0033, home.md "Team field setting"): under the work-type list, max one prose column. */
 .team-field { margin-top: var(--ds-space-400, 32px); max-width: 760px; }

@@ -31,6 +31,8 @@ export interface PanelStep {
 
 /** An owner-decides split: each option "taken of reached", and where the other cases went. */
 export interface PanelSplit {
+  /** The decision point: the step the options are counted from. */
+  at: PanelStep | null;
   reached: number;
   options: { step: PanelStep; taken: number | null }[];
   others: { step: PanelStep; taken: number }[];

@@ -553,6 +553,7 @@ Defined in: `screens/issue-panel.md`
 | `issuePanel.step.notApplies` | Doesn't apply ({field} is {value}) |
 | `issuePanel.step.notAppliesEmpty` | Doesn't apply ({field} is empty) |
 | `issuePanel.decides.or` | or |
+| `issuePanel.decides.after` | After {step}: |
 | `issuePanel.split.others` | {count, plural, one {# other went} other {# others went}} to {step} |
 | `issuePanel.accepted.usually` | Usually also done (accepted from comments, {count, plural, one {# case} other {# cases}}): {label} |
 | `issuePanel.agents` | Agents |

@@ -70,6 +70,8 @@ export interface PanelStep {
 
 /** An owner-decides split: each option "taken of reached", and where the remaining cases went (edges). */
 export interface PanelSplit {
+  /** The decision point: the step the options are counted from. */
+  readonly at: PanelStep | null;
   readonly reached: number;
   readonly options: readonly { readonly step: PanelStep; readonly taken: number | null }[];
   readonly others: readonly { readonly step: PanelStep; readonly taken: number }[];
@@ -240,12 +242,12 @@ export function viewOf(procedure: PanelProcedure | null, issue: PanelIssue, issu
 
 function splitOf(version: VersionSteps, split: Split | null, issue: PanelIssue, applicable: ReadonlySet<string>): PanelSplit | null {
   if (split === null) return null;
-  const steps = stepsOf(version, [...split.options.map((o) => o.key), ...split.others.map((o) => o.key)], issue, applicable);
+  const steps = stepsOf(version, [split.at, ...split.options.map((o) => o.key), ...split.others.map((o) => o.key)], issue, applicable);
   const named = <T extends { key: StepKey }>(xs: readonly T[]) => xs.flatMap((o) => {
     const step = steps.find((st) => st.key === o.key);
     return step === undefined ? [] : [{ ...o, step }];
   });
-  return { reached: split.reached, options: named(split.options).map(({ step, taken }) => ({ step, taken })), others: named(split.others).map(({ step, taken }) => ({ step, taken })) };
+  return { at: steps.find((st) => st.key === split.at) ?? null, reached: split.reached, options: named(split.options).map(({ step, taken }) => ({ step, taken })), others: named(split.others).map(({ step, taken }) => ({ step, taken })) };
 }
 
 export async function getPanel(_req: ResolverRequest, ctx: ContextIds, deps: PanelDeps): Promise<PanelView | NotFound> {
