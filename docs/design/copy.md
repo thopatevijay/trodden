@@ -678,9 +678,20 @@ Defined in: `screens/admin.md`
 | `admin.twg.notConnected.body` | Approved procedures aren't published to Teamwork Graph yet. Rovo agents, MCP clients and skill.md work without it. |
 | `admin.twg.connected.body` | Approved procedures are published, visible only to people who can browse the project. |
 | `admin.twg.howTo` | How to connect |
-| `admin.twg.step1` | In Atlassian Administration, open Connected apps and find Trodden. |
-| `admin.twg.step2` | Create the Teamwork Graph connection for this site. |
-| `admin.twg.step3` | Come back here and press Retry under Pending publications. |
+| `admin.twg.step1` | In Atlassian Administration, open Apps, Sites, this site, Connected apps, and Trodden. |
+| `admin.twg.step2` | On the Connections tab, under Teamwork Graph connectors, select Connect for Trodden procedures. |
+| `admin.twg.step3` | Come back here. Trodden publishes the current versions within the hour; to publish now, press Retry all beside the counts. |
+| `admin.twg.counts` | Current versions |
+| `admin.twg.published` | Published |
+| `admin.twg.pending` | Pending |
+| `admin.twg.failed` | Failed |
+| `admin.twg.retryAll` | Retry all |
+| `admin.twg.queued` | Queued |
+| `admin.twg.queuedBody` | {count, plural, one {# version is} other {# versions are}} queued for publishing. The counts update as each one finishes. |
+| `admin.twg.retryError` | Couldn't start publishing. Try again. |
+| `admin.twg.retryNotConnected` | Teamwork Graph isn't connected, so nothing was queued. Connect it first. |
+| `admin.twg.error` | Couldn't load the Teamwork Graph status. |
+| `admin.twg.errorBody` | The rest of this page still works. Try again. |
 | `admin.error.title` | Couldn't load settings |
 | `admin.error.body` | Jira didn't respond in time. Try again. |
 

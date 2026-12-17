@@ -24,6 +24,12 @@ export const TWG_SQL = {
    */
   latest:
     'SELECT v.id, v.procedure_id, v.n, v.approved_at, v.twg_status, v.twg_reason, p.project_id, p.retired_at FROM work_procedure p JOIN version v ON v.procedure_id = p.id ORDER BY p.id, v.n DESC LIMIT 2500',
+  /**
+   * The admin block's counts (M4-08): current versions grouped by their column pair, with the same
+   * "latest version, not retired after it" filter as the health panel's pending count (`HEALTH_SQL`).
+   */
+  counts:
+    'SELECT v.twg_status, v.twg_reason, COUNT(*) AS n FROM version v JOIN work_procedure p ON p.id = v.procedure_id WHERE NOT EXISTS (SELECT 1 FROM version w WHERE w.procedure_id = v.procedure_id AND w.n > v.n) AND (p.retired_at IS NULL OR p.retired_at < v.approved_at) GROUP BY v.twg_status, v.twg_reason',
 } as const;
 
 const num = (v: unknown): number => Number(v);
@@ -100,4 +106,40 @@ export async function latestForSweep(client: ClientOptions = {}): Promise<SweepV
     .slice(0, SWEEP_MAX)
     .filter((r) => r.retired_at === null || r.retired_at === undefined || num(r.retired_at) < num(r.approved_at))
     .map((r) => ({ versionId: r.id, procedureId: r.procedure_id as ProcedureId, projectId: String(r.project_id), n: num(r.n), status: decodeStatus(String(r.twg_status), strOrNull(r.twg_reason)) }));
+}
+
+export interface PublicationCounts {
+  readonly published: number;
+  readonly pending: number;
+  readonly failed: number;
+}
+
+/**
+ * The admin block's bucket for a status (M4-08): `not_connected` waits for the connection, so it is
+ * pending; `unpublishable` needs the admin's attention, so it is failed. `retired` is never current.
+ */
+export function bucketOf(s: TwgStatus): keyof PublicationCounts | null {
+  switch (s.kind) {
+    case 'done':
+      return 'published';
+    case 'pending':
+    case 'not_connected':
+      return 'pending';
+    case 'failed':
+    case 'unpublishable':
+      return 'failed';
+    case 'retired':
+      return null;
+  }
+}
+
+/** Published, pending and failed counts over each procedure's current version: one statement. */
+export async function publicationCounts(client: ClientOptions = {}): Promise<PublicationCounts> {
+  const rows = await query<{ twg_status: unknown; twg_reason: unknown; n: unknown }>(TWG_SQL.counts, [], client);
+  const counts = { published: 0, pending: 0, failed: 0 };
+  for (const r of rows) {
+    const b = bucketOf(decodeStatus(String(r.twg_status), strOrNull(r.twg_reason)));
+    if (b !== null) counts[b] += num(r.n);
+  }
+  return counts;
 }

@@ -6,8 +6,8 @@ drift alert. Built in M3-05.
 ## Purpose and the one job
 
 Show every approved version as an audit record: what changed, who approved it (as a role), from how
-many cases, and which agents read it. **The one job:** answer "which version were agents following,
-and why did it change?"
+many cases, and its Teamwork Graph status. **The one job:** answer "which version is current, and
+why did it change?" Which version an agent read is on the issue panel (owner, 2026-12-17).
 
 ## Users
 
@@ -18,8 +18,8 @@ and why did it change?"
 
 ## Storyboard
 
-- **2:15**: "v1, approved by the procedure owner"; the agent-read record ("Rovo agent read v1 at
-  10:42") that the issue panel also shows.
+- **2:15**: not shown here. The agent-read proof is the issue panel's line only (`issue-panel.md`);
+  the "Agent reads" section below is not built (owner, 2026-12-17).
 - **3:10**: after revising, the history shows v2 current, v1 superseded, and the diff between them.
 
 ## Layout
@@ -41,7 +41,7 @@ History
 │                         │ Renamed  Refund issued  Paid out    Refund issued│
 │                         │ in Jira                                          │
 │                         │                                                 │
-│                         │ Agent reads (last 90 days)                      │
+│                         │ Agent reads (last 90 days)  [not built]         │
 │                         │ Rovo agent   v1   12 Dec 2026 10:42   TROD-48   │
 │                         │ MCP client   v1   12 Dec 2026 10:45   -         │
 └─────────────────────────┴─────────────────────────────────────────────────┘
@@ -55,19 +55,20 @@ History
   `status.connected` as `history.twg.published`, `history.twg.pending`, `status.notConnected`, or
   `history.twg.notPublished` with its reason, ADR-0025).
 - Diff section: `@atlaskit/select` "Compare" picking the base version; a table of diff rows.
-- Agent reads: `@atlaskit/dynamic-table` with columns surface, version, time, work item. Reader
-  column appears only when "Show names" is on (`history.reads.col.reader`).
+- Agent reads: **not built; accepted by the owner on 2026-12-17** (BL-01 7693044622, M4-08). The
+  issue panel's agent-read line (`issue-panel.md`, `AgentReadLine`) is the one place agent reads
+  show, and it uses the `history.reads.*` keys, which stay. The table sketched above (surface,
+  version, time, work item; reader only with "Show names" on) is kept for the record only.
 
 ### 768 (`sm`)
 
 Versions list becomes a horizontal `@atlaskit/select` (`history.version.select`) above the detail.
-Diff and reads tables keep their columns; the work-item column hides first.
+The diff table keeps its columns; the work-item column hides first.
 
 ### 375 (`xxs`)
 
 Single column. Version select at top (44 px). Diff rows stack: change kind and step on line one,
-before and after on lines two and three, each labelled. Agent reads become a list: surface and
-version on line one, time on line two.
+before and after on lines two and three, each labelled.
 
 ## Components
 
@@ -80,10 +81,10 @@ Version pill, diff row, status pattern (Teamwork Graph status), empty-state bloc
 |---|---|---|
 | **Loading** | first fetch | Breadcrumb and title render; list and detail show skeletons. Past 2 s: `common.loading.slow`. |
 | **Empty** | no approved version yet | Empty-state block `history.empty.title`, `history.empty.body`, action `history.empty.action` (opens the draft) for owner/admin. |
-| **Only v1** | exactly one version | v1 detail, no compare select; the diff section shows `history.onlyV1`. Agent reads still shown. |
+| **Only v1** | exactly one version | v1 detail, no compare select; the diff section shows `history.onlyV1`. |
 | **Diff with renamed status** | a status used by both versions was renamed in Jira | Diff row kind `diff.renamed` with `diff.renamedBody`; before and after show the old and new names (names resolved at read; the step is the same status ID, so it is not counted as a change). |
-| **Agent reads: none** | no reads in 90 days | `history.reads.empty` under the heading. |
-| **Partial** | versions load but agent reads or Teamwork Graph status fail | Versions and diff show; the failed section shows an inline error block `history.reads.error` (or `history.twg.error`) with `common.retry`. |
+| **Agent reads** | not built (owner, 2026-12-17) | Nothing on this screen; the issue panel shows the agent-read line, or `history.reads.empty`. |
+| **Partial** | versions load but the Teamwork Graph status fails | Versions and diff show; the failed section shows an inline error block `history.twg.error` with `common.retry`. |
 | **Error** | versions fail to load | Error block `history.error.title`, `history.error.body`, `common.retry`. |
 | **Success** | loaded | As in the layouts. |
 | **No access** | viewer lacks BROWSE | `common.notFound.title`, `common.notFound.body`. |
@@ -96,11 +97,10 @@ with "Show names" on (ADR-0026). Agent-read rows older than 90 days are gone, an
 ## Interactions and keyboard
 
 - Tab order: breadcrumb → versions list (arrow keys within, Enter selects) → detail → compare select
-  → diff table → reads table.
+  → diff table.
 - Selecting a version updates the detail in place and the URL (deep-linkable, so the issue panel can
   link to "v1").
 - The compare select lists every other version; default is the previous version.
-- Work-item links in agent reads open the issue in a new tab.
 
 ## Copy
 
