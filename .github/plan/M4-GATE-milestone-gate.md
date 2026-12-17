@@ -96,11 +96,11 @@ git clone -q "$(git remote get-url origin)" "$tmp/c" && cd "$tmp/c"
 npm ci
 ./scripts/landing-checks.sh
 INTERNAL='^(\.github/plan/|PROJECT\.md$|WORKFLOW\.md$|CLAUDE\.md$|\.claude/(commands|agents)/|scripts/(waves|bootstrap_github|check-prereqs|check-plan)\.py$|docs/(engineering-standards|PREREQS|budget)\.md$)'
-! git ls-files | grep -E "$INTERNAL"
+! git ls-files | grep -E "$INTERNAL" || exit 1
 missing=$(git grep -hoE '(docs|scripts|infra|fixtures|\.github)/[A-Za-z0-9_./-]+\.(md|ts|tsx|js|mjs|json|ya?ml|sh|py)' \
   | sort -u | while read -r p; do git ls-files --error-unmatch -- "$p" >/dev/null 2>&1 || echo "$p"; done)
 [ -z "$missing" ] || { printf 'MISSING:\n%s\n' "$missing"; exit 1; }
-! git grep -nE 'VIDEO_URL_PENDING|<filled by M4-06>'
+! git grep -nE 'VIDEO_URL_PENDING|<filled by M4-06>' || exit 1
 grep -qE '^Version under test: v1\.0\.0 \(Forge production version [0-9]+\.[0-9]+\.[0-9]+' JUDGES.md
 ! grep -nE '^\s*licensing\s*:|confluence' manifest.yml || exit 1
 npx vitest run test/docs
@@ -113,7 +113,7 @@ curl -fsS "https://www.youtube.com/oembed?format=json&url=$URL" >/dev/null
 # the dev site; results and screenshots go on the issue.
 # Step 8: after the recordings PR merges, the replays pass and no recording carries an email
 npx vitest run src/adapters/jira src/handlers/triggers/issue-resolved src/handlers/consumers/conformance-check
-! git grep -nE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' -- fixtures/jira/
+! git grep -nE '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}' -- fixtures/jira/ || exit 1
 ```
 
 ## Handoff → M4-SUBMIT (submit)

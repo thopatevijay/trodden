@@ -68,7 +68,7 @@ cut-down build. The same Jira-only scopes apply (ADR-0002), and the production d
 ```bash
 set -euo pipefail
 BASE="${BASE:-v1.0.0}"   # or the M3-GATE merge SHA if M4-06 has not run
-! git show main:manifest.yml | grep -nE '^\s*licensing\s*:'
+! git show main:manifest.yml | grep -nE '^\s*licensing\s*:' || exit 1
 appid() { git show "$1":manifest.yml | grep -oE 'ari:cloud:ecosystem::app/[A-Za-z0-9-]+' | head -1; }
 [ "$(appid main)" = "$(appid "$BASE")" ]
 git diff --name-only "$BASE" marketplace/listing | tee "$TMPDIR/mp-diff.txt"
