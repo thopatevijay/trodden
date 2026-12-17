@@ -71,14 +71,18 @@ describe('ShowNamesToggle (ADR-0026)', () => {
     fireEvent.click(screen.getByLabelText(en['procedure.settings.names.label']));
     const toggle = toggleEl();
     expect(toggle.checked).toBe(true);
-    expect(toggle.disabled).toBe(true); // saving
+    // Saving keeps the toggle focusable (M4-07): a repeat press is ignored, not disabled away.
+    expect(toggle.disabled).toBe(false);
     await expectAccessible(container);
     expect(calls.at(-1)).toEqual({ method: 'set', args: ['proc-1', true] });
+    const sets = calls.filter((c) => c.method === 'set').length;
+    fireEvent.click(toggle);
+    expect(calls.filter((c) => c.method === 'set')).toHaveLength(sets);
     await act(() => {
       pending[0]!.resolve({ ok: true, showNames: true });
       return Promise.resolve();
     });
-    expect(screen.getByText(en['procedure.settings.names.saved'])).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toContain(en['procedure.settings.names.saved']); // the flag
     expect(screen.getByText(en['procedure.settings.names.currentOn'])).toBeTruthy();
     expect(toggleEl().disabled).toBe(false);
     await expectAccessible(container);

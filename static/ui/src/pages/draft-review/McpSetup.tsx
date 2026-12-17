@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Notice } from '../../components/Message';
 import { t } from '../../i18n/t';
 import { copyText } from './copyText';
 
@@ -14,7 +15,7 @@ export function McpSetup({ url }: { url: string | null }) {
       <h2 id={`${id}-title`}>{t('mcp.title')}</h2>
       <p>{t('mcp.body')}</p>
       {url === null ? (
-        <p className="message message-information">{t('mcp.unavailable')}</p>
+        <Notice tone="information"><p>{t('mcp.unavailable')}</p></Notice>
       ) : (
         <>
           <label className="field-label" htmlFor={`${id}-url`}>{t('mcp.urlLabel')}</label>

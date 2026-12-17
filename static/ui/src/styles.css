@@ -767,3 +767,5 @@ p.message, .message-content > p { margin-top: 0; }
 .simulate-outcome:focus { outline: none; }
 .simulate-outcome:focus-visible { outline-offset: 2px; }
 .simulate-outcome .message { margin-bottom: 0; }
+/* skill.md and MCP notices span the column like the error block (7689308775 item 1). */
+.skill-md-status .message, .mcp-setup .message { width: 100%; box-sizing: border-box; max-width: 760px; }

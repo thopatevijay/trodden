@@ -173,7 +173,7 @@ function Header({ workType, view, approved, proc, api, onHistory, reloadProc, h1
         <div className="procedure-bar">
           <OwnerPicker api={api} procedureId={proc.procedureId} owner={proc.owner} canAssign={proc.viewer.canAssign} onSaved={reloadProc} />
           <button type="button" className="button" onClick={onHistory}>{t('history.open')}</button>
-          {current !== null && api.skillMd !== undefined && <SkillMdDownload api={{ skillMd: (id) => api.skillMd?.(id) ?? Promise.resolve({ ok: false, error: 'not_found' }) }} procedureId={proc.procedureId} version={current} />}
+          {current !== null && api.skillMd !== undefined && <SkillMdDownload api={{ skillMd: (id) => api.skillMd?.(id) ?? Promise.resolve({ ok: false, error: 'not_found' }) }} procedureId={proc.procedureId} version={current} onNone={reloadProc} />}
         </div>
       )}
     </>

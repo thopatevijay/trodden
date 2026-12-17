@@ -588,7 +588,7 @@
   "skill.download": "Download skill.md",
   "skill.downloadAria": "Download skill.md for v{version}",
   "skill.preparing": "Preparing skill.md…",
-  "skill.downloaded": "Downloaded {fileName}. Any agent can load it: the approved steps of v{version}, as data.",
+  "skill.downloaded": "Downloaded {fileName}: the approved steps of v{version}, as data, for agents that load skill.md files.",
   "skill.showCopy": "No file? Copy skill.md instead",
   "skill.hideCopy": "Hide skill.md",
   "skill.copyLabel": "skill.md for v{version}",
