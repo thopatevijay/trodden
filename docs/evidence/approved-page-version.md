@@ -1,6 +1,6 @@
 # M4-09: the approved page reads the stored version (live, 2026-12-17)
 
-- **App version:** 12.20.0 (development environment, major 12) for the live approval and reload below, deployed from branch `feat/m4-09-approved-page-version-17-12-2026` (commit `2d58049`) with `forge deploy -e development` + `forge install --upgrade`. Final deployed version **12.22.0** (the design-review copy fixes; the same steps render, and the banner now reads "v1 is approved": `live-trodjr-v1-header-12.22.0.jpg`)
+- **App version:** 12.20.0 (development environment, major 12) for the live approval and reload below, deployed from branch `feat/m4-09-approved-page-version-17-12-2026` (commit `2d58049`) with `forge deploy -e development` + `forge install --upgrade`. Final deployed version **12.23.0** (rebased on M4-07 #134 with the design-review copy fixes; 12.22.0 before the rebase; the same steps render, and the banner now reads "v1 is approved": `live-trodjr-v1-header-12.22.0.jpg`)
 - **Site:** dev site `example.atlassian.net`, Jira, as the site admin (project admin on both projects)
 - **Result:** after a reload, the page shows the same steps, order, labels, branches and counts as `skill.md` and MCP `get-approved-procedure`, step by step, on both procedures below.
 - **Screenshots and the `skill.md` text:** `.review/M4-09/` (gitignored): `live-trodjr-v1-reload-steps.jpg`, `live-trodjr-skillmd-top-12.20.0.jpg`, `live-trodjr-v1-header-12.22.0.jpg`, `live-trodjr-skillmd-steps.png`, `live-trodjr-skill.md`, `live-trod-v2-reload-steps.jpg`
