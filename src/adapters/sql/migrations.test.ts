@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // @forge/sql only exists inside the Forge runtime: replace its runner with a fake that behaves like
 // the real one (dedupes enqueued names, skips names already recorded, returns the applied names).
 const fake = vi.hoisted(() => {
-  const state = { enqueued: [] as { name: string; sql: string }[], recorded: new Set<string>(), runs: 0, failNext: false };
+  const state = { enqueued: [] as { name: string; sql: string }[], recorded: new Set<string>(), runs: 0, failRuns: 0 };
   const runner = {
     enqueue(name: string, sql: string) {
       if (!state.enqueued.some((m) => m.name === name)) state.enqueued.push({ name, sql });
@@ -14,8 +14,8 @@ const fake = vi.hoisted(() => {
     },
     run(): Promise<string[]> {
       state.runs += 1;
-      if (state.failNext) {
-        state.failNext = false;
+      if (state.failRuns > 0) {
+        state.failRuns -= 1;
         return Promise.reject(new Error('MigrationExecutionError'));
       }
       const todo = state.enqueued.filter((m) => !state.recorded.has(m.name)).map((m) => m.name);
@@ -28,7 +28,7 @@ const fake = vi.hoisted(() => {
 vi.mock('@forge/sql', () => ({ migrationRunner: fake.runner, sql: {} }));
 
 const { MIGRATIONS, runMigrations } = await import('./migrations');
-const { ensureMigrated, resetMigrateForTests } = await import('./migrate');
+const { DEFAULT_WAIT_MS, RETRY_WAIT_MAX_MS, RETRY_WAIT_MIN_MS, ensureMigrated, resetMigrateForTests, retryWaitMs } = await import('./migrate');
 const { handler } = await import('../../handlers/lifecycle');
 
 const sha256 = (s: string): string => createHash('sha256').update(s).digest('hex');
@@ -38,7 +38,7 @@ beforeEach(() => {
   fake.state.enqueued = [];
   fake.state.recorded = new Set();
   fake.state.runs = 0;
-  fake.state.failNext = false;
+  fake.state.failRuns = 0;
   resetMigrateForTests();
   vi.restoreAllMocks();
 });
@@ -329,17 +329,73 @@ describe('ensureMigrated', () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 
-  it('returns error without throwing, keeps it within the invocation, and retries after 30 s', async () => {
+  it('retries a rejected run once inline and settles ready, without waiting for the 30 s window (M4-10)', async () => {
+    fake.state.failRuns = 1;
+    expect(await ensureMigrated({ retryWaitMs: 0 })).toEqual({ state: 'ready', applied: ALL });
+    expect(fake.state.runs).toBe(2);
+    expect(await ensureMigrated({ retryWaitMs: 0 })).toEqual({ state: 'ready', applied: ALL });
+    expect(fake.state.runs).toBe(2);
+  });
+
+  it('returns error without throwing when the inline retry fails too, keeps it for retryAfterMs, then retries', async () => {
     let clock = 1_000;
     const now = () => clock;
-    fake.state.failNext = true;
-    expect(await ensureMigrated({ now })).toEqual({ state: 'error', error: 'Error: MigrationExecutionError' });
-    clock += 29_000;
-    expect((await ensureMigrated({ now })).state).toBe('error');
-    expect(fake.state.runs).toBe(1);
-    clock += 1_000;
-    expect(await ensureMigrated({ now })).toEqual({ state: 'ready', applied: ALL });
+    fake.state.failRuns = 2;
+    expect(await ensureMigrated({ now, retryWaitMs: 0 })).toEqual({ state: 'error', error: 'Error: MigrationExecutionError' });
     expect(fake.state.runs).toBe(2);
+    clock += 29_000;
+    expect((await ensureMigrated({ now, retryWaitMs: 0 })).state).toBe('error');
+    expect(fake.state.runs).toBe(2);
+    clock += 1_000;
+    expect(await ensureMigrated({ now, retryWaitMs: 0 })).toEqual({ state: 'ready', applied: ALL });
+    expect(fake.state.runs).toBe(3);
+  });
+});
+
+describe('the inline retry wait is bounded (M4-10, ADR-0023 amendment)', () => {
+  /** A resolver's limit (CLAUDE.md), and the slowest full migration run measured live (3 to 7 s, M3-GATE). */
+  const RESOLVER_BUDGET_MS = 25_000;
+  const SLOWEST_RUN_MS = 7_000;
+
+  it('jitters within [500 ms, 1.5 s] whatever the random source returns', () => {
+    expect(RETRY_WAIT_MIN_MS).toBe(500);
+    expect(RETRY_WAIT_MAX_MS).toBe(1_500);
+    expect(retryWaitMs(() => 0)).toBe(RETRY_WAIT_MIN_MS);
+    expect(retryWaitMs(() => 1)).toBe(RETRY_WAIT_MAX_MS);
+    expect(retryWaitMs(() => 7)).toBe(RETRY_WAIT_MAX_MS);
+    expect(retryWaitMs(() => -1)).toBe(RETRY_WAIT_MIN_MS);
+    expect(retryWaitMs(() => Number.NaN)).toBe(RETRY_WAIT_MAX_MS);
+    for (let i = 0; i < 200; i++) {
+      const w = retryWaitMs();
+      expect(w).toBeGreaterThanOrEqual(RETRY_WAIT_MIN_MS);
+      expect(w).toBeLessThanOrEqual(RETRY_WAIT_MAX_MS);
+    }
+  });
+
+  it('the worst case (one failure + the longest wait + one retry) fits a resolver budget', () => {
+    expect(SLOWEST_RUN_MS + RETRY_WAIT_MAX_MS + SLOWEST_RUN_MS).toBeLessThan(RESOLVER_BUDGET_MS);
+    expect(DEFAULT_WAIT_MS).toBeLessThan(RESOLVER_BUDGET_MS);
+  });
+
+  it('retries after at most RETRY_WAIT_MAX_MS, and a caller never waits past its waitMs', async () => {
+    vi.useFakeTimers();
+    try {
+      vi.spyOn(Math, 'random').mockReturnValue(0.999_999);
+      fake.state.failRuns = 1;
+      const result = ensureMigrated({ installation: 'ari:install/bound' });
+      await vi.advanceTimersByTimeAsync(RETRY_WAIT_MAX_MS);
+      expect(await result).toEqual({ state: 'ready', applied: ALL });
+      expect(fake.state.runs).toBe(2);
+
+      // A retry that never settles: the caller still answers `pending` at its waitMs.
+      const hang = { enqueue: vi.fn(), run: vi.fn().mockRejectedValueOnce(new Error('race')).mockReturnValueOnce(new Promise<string[]>(() => undefined)) };
+      const pending = ensureMigrated({ installation: 'ari:install/hang', runner: hang, waitMs: DEFAULT_WAIT_MS });
+      await vi.advanceTimersByTimeAsync(DEFAULT_WAIT_MS);
+      expect(await pending).toEqual({ state: 'pending' });
+      expect(hang.run).toHaveBeenCalledTimes(2);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
@@ -398,13 +454,23 @@ describe('ensureMigrated logging (BL-01, M1-GATE: the lazy path logged nothing)'
     expect(typeof out[0]?.['ms']).toBe('number');
   });
 
-  it('logs a failed run at error level with its source, and the retry logs again', async () => {
+  it('a run that succeeds on the inline retry logs one warn line, state=retried, with the first code, and no error', async () => {
+    const { out, sink } = lines();
+    fake.state.failRuns = 1;
+    expect(await ensureMigrated({ source: 'sample', sink, retryWaitMs: 0 })).toEqual({ state: 'ready', applied: ALL });
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatchObject({ level: 'warn', event: 'migrations_run', state: 'retried', code: 'Error', applied: ALL, trigger: 'sample', component: 'migrationRunner' });
+    expect(out.some((l) => l['level'] === 'error')).toBe(false);
+  });
+
+  it('logs a failed retry once at error level with its source, and the next run after retryAfterMs logs again', async () => {
     const { out, sink } = lines();
     let clock = 0;
-    fake.state.failNext = true;
-    await ensureMigrated({ source: 'discovery-collect', sink, now: () => clock });
+    fake.state.failRuns = 2;
+    await ensureMigrated({ source: 'discovery-collect', sink, now: () => clock, retryWaitMs: 0 });
+    await ensureMigrated({ source: 'discovery-collect', sink, now: () => clock, retryWaitMs: 0 });
     clock += 30_000;
-    await ensureMigrated({ source: 'discovery-label', sink, now: () => clock });
+    await ensureMigrated({ source: 'discovery-label', sink, now: () => clock, retryWaitMs: 0 });
     expect(out).toMatchObject([
       { level: 'error', event: 'migrations_run', state: 'error', code: 'Error', trigger: 'discovery-collect', component: 'migrationRunner' },
       { level: 'info', event: 'migrations_run', state: 'ready', applied: ALL, trigger: 'discovery-label', component: 'migrationRunner' },
@@ -433,8 +499,9 @@ describe('lifecycle handler', () => {
     expect(JSON.parse(String(log.mock.calls[1]?.[0]))).toMatchObject({ event: 'migrations', state: 'ready', applied: [] });
   });
 
-  it('logs migrations_failed and rethrows on error', async () => {
-    fake.state.failNext = true;
+  it('logs migrations_failed and rethrows when the inline retry fails too', async () => {
+    fake.state.failRuns = 2;
+    vi.spyOn(Math, 'random').mockReturnValue(0);
     const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     await expect(handler({})).rejects.toThrow('migrations failed');
     expect(JSON.parse(String(err.mock.calls[0]?.[0]))).toMatchObject({ event: 'migrations_run', state: 'error', trigger: 'unknown' });
