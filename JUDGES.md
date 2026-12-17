@@ -115,7 +115,7 @@ can be worded a little differently. Every count is counted from Jira's history, 
 
 Each value below is derived from the sample's ground truth by running Trodden's own domain code. They
 are stored in [`docs/evidence/sample-expected.json`](docs/evidence/sample-expected.json), and a test
-fails if this table and that file disagree (`test/docs/judges-numbers.test.ts`). If you see a
+fails if this table and that file disagree (`npx vitest run test/docs`). If you see a
 different number, please tell us which one.
 
 | What you see | Key | Value |
