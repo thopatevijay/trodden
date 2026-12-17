@@ -22,9 +22,35 @@ function tokensCss(): Plugin {
   };
 }
 
+/**
+ * `@atlaskit/icon`'s glyph entry points (`core/*`, `utility/*`, `glyph/*`) are CommonJS with `exports.default`.
+ * Vite 8's production bundler hands an ESM importer inside `node_modules` (e.g. `@atlaskit/toggle`) the whole
+ * `module.exports` object as the default import, so `<CheckMarkIcon />` throws React error #130 and blanks the
+ * page (found live in M4-11 on the procedure page's "Show people's names" toggle). Each glyph import gets a
+ * one-line ESM shim that unwraps `default` once.
+ */
+function atlaskitIconInterop(): Plugin {
+  const GLYPH = /^@atlaskit\/icon\/(core|utility|glyph)\//;
+  const SHIM = '\0atlaskit-icon-shim:';
+  const REAL = '?atlaskit-real';
+  return {
+    name: 'trodden-atlaskit-icon-interop',
+    enforce: 'pre',
+    async resolveId(source) {
+      if (source.endsWith(REAL)) return this.resolve(source.slice(0, -REAL.length), undefined, { skipSelf: true });
+      return GLYPH.test(source) ? SHIM + source : null;
+    },
+    load(id) {
+      if (!id.startsWith(SHIM)) return null;
+      const real = JSON.stringify(id.slice(SHIM.length) + REAL);
+      return `import * as m from ${real};\nconst d = m.default;\nexport default d && typeof d === 'object' && 'default' in d ? d.default : d;\n`;
+    },
+  };
+}
+
 // Custom UI static build (ADR-0010): relative asset paths, output served by manifest resource `main`.
 export default defineConfig({
   base: './',
-  plugins: [react(), tokensCss()],
+  plugins: [atlaskitIconInterop(), react(), tokensCss()],
   build: { outDir: 'build', emptyOutDir: true },
 });
