@@ -380,8 +380,9 @@ describe('Teamwork Graph sweep: re-list only on an access change (ADR-0034)', ()
   it('a role actor change re-lists and republishes with the new account', async () => {
     const t = await published();
     await pass1(t);
-    // Derived from the live change (ADR-0034 evidence): one account added to role 10186, and the user search lists it.
-    const role: Route = (r) => (r.path.endsWith('/role/10186') ? { status: 200, body: { name: 'atlassian-member-role', id: 10186, actors: [{ id: 1, type: 'atlassian-user-role-actor', actorUser: { accountId: 'acc-40' } }] } } : null);
+    // The live change, recorded (M4-11-role-member-added.json): one account added to role 10186. The user search
+    // then listed 40 accounts; the 40th is appended to the 39 recorded ones (derived).
+    const role: Route = (r) => (r.path.endsWith('/role/10186') ? 'M4-11-role-member-added.json' : null);
     const users: Route = (r) => (r.path.startsWith('/rest/api/3/user/permission/search?') ? { status: 200, body: [...(USERS.body as unknown[]), { accountId: 'acc-40', accountType: 'atlassian', active: true }] } : null);
     const after = await t.pass(jiraWith(role, users));
     expect(userSearches(after.jira)).toBe(2);
