@@ -660,3 +660,19 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 /* Sample note (home.md): directly under the lead, then the lead's usual gap before the first group. */
 .lead.lead-with-note { margin-bottom: var(--ds-space-100, 8px); }
 .sample-note { max-width: 680px; margin: 0 0 var(--ds-space-300, 24px); }
+
+/* Admin Teamwork Graph block (M4-08): under the health panel in the rail; below settings under 1024 px. */
+.twg-admin { margin-top: var(--ds-space-300, 24px); }
+.twg-admin .twg-body { margin: var(--ds-space-100, 8px) 0; max-width: 60ch; }
+.twg-skeleton { min-height: 168px; }
+.twg-counts-title { font: var(--ds-font-heading-xsmall, 653 14px/16px ui-sans-serif, sans-serif); margin: var(--ds-space-200, 16px) 0 var(--ds-space-100, 8px); padding-top: var(--ds-space-200, 16px); border-top: var(--ds-border-width, 1px) solid var(--ds-border, #091E4224); }
+.twg-counts-row { display: flex; flex-direction: column; gap: var(--ds-space-150, 12px); }
+@media (min-width: 768px) { .twg-counts-row { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; } }
+.twg-counts { display: flex; gap: var(--ds-space-300, 24px); margin: 0; }
+.twg-count { display: flex; flex-direction: column-reverse; }
+.twg-count dt { color: var(--ds-text-subtle, #44546F); font: var(--ds-font-body-small, 400 12px/16px ui-sans-serif, sans-serif); }
+.twg-count dd { margin: 0; font-weight: var(--ds-font-weight-semibold, 600); font-size: 20px; line-height: 24px; font-variant-numeric: tabular-nums; }
+.twg-live { margin: var(--ds-space-100, 8px) 0 0; }
+.twg-live:empty { display: none; }
+.twg-retry-error { display: flex; align-items: flex-start; gap: var(--ds-space-075, 6px); margin: var(--ds-space-100, 8px) 0 0; }
+.error-icon { flex: none; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; background: var(--ds-icon-danger, #C9372C); }

@@ -41,11 +41,12 @@ Trodden settings
 │ Project     Work type       Owner        [Assign] │ 12,400 of 200,000 tokens│
 │ TROD        Refund over...  Finance ops  [Change] │ about $0.06             │
 │ [Create a procedure]                              │ Pending publications    │
-│                                                   │ 1 version   [Retry]     │
+│                                                   │ 2 versions waiting      │
 │ Settings                                          │                         │
 │ Pause LLM and agents           [ off ]            │ Teamwork Graph          │
-│ Show people's names            [ off ]            │ [Not connected]         │
-│ Raise drift after [3] of the last [10] cases [Save]│ How to connect          │
+│ Show people's names            [ off ]            │ [Connected]             │
+│ Raise drift after [3] of the last [10] cases [Save]│ Published 2 Pending 1   │
+│                                                   │ Failed 1   [Retry all]  │
 └──────────────────────────────────────────────────┴─────────────────────────┘
 ```
 
@@ -92,8 +93,9 @@ block, error block with a next action, `@atlaskit/dynamic-table`, `@atlaskit/use
 | **Simulate new work** | sample ready | Before v1 is approved, the button is disabled with the visible reason `admin.sample.simulateNeedsApproval`. Under it, `admin.sample.simulateHelp`. When pressed: focus moves to the progress block, `admin.sample.simulating` with progress, and `admin.sample.live.simulateStarted` is announced; on finish an inline success message `admin.sample.simulated` (stays visible; `admin.sample.live.simulateFinished` is announced), with link `admin.sample.simulatedLink` once the drift screen exists (M3-04). A failed or stalled batch shows `admin.sample.simulateFailed.*` and `admin.sample.simulateResume`. |
 | **Removing** | remove in progress | Run-progress bar `admin.sample.removing` with counts; actions disabled. |
 | **Empty: no procedures** | no procedures on the site | Owners section: `admin.owners.empty` with the action `home.empty.create`. |
-| **Not connected** (Teamwork Graph) | no connection created by an admin | Status `status.notConnected`; `admin.twg.notConnected.body`; `admin.twg.howTo` expands numbered steps `admin.twg.step1`..`step3` (a real sequence). States that Rovo, MCP and `skill.md` work without it. The exact connection steps are an assumption until the Teamwork Graph spike confirms them; the builder updates `admin.twg.step1`..`step3` from it. |
+| **Not connected** (Teamwork Graph) | no connection created by an admin | Status `status.notConnected`; `admin.twg.notConnected.body`; `admin.twg.howTo` expands numbered steps `admin.twg.step1`..`step3` (a real sequence). States that Rovo, MCP and `skill.md` work without it. Steps 1 and 2 follow the M0-06 spike and M3-06's history help; step 3 names the block's Retry all (M4-08). |
 | **Connected** | connection present | `status.connected`, `admin.twg.connected.body`. |
+| **Teamwork Graph counts and Retry all** (M4-08) | the block has loaded | Under `admin.twg.counts`: published (`admin.twg.published`), pending (`admin.twg.pending`: waiting to publish, or waiting for the connection) and failed (`admin.twg.failed`: an error, or a project whose permissions can't be mirrored) over each procedure's current version. `admin.twg.retryAll` sits beside them only when connected and pending + failed > 0. Pressed: the button reads `admin.twg.queued` (disabled) and `admin.twg.queuedBody` is announced until the counts change; a failure shows `admin.twg.retryError` (or `admin.twg.retryNotConnected`) as an alert and offers the button again. Loading is a skeleton at the loaded height; a failed load is `admin.twg.error` with `common.retry` (the Partial state). |
 | **Kill switch on** | toggle on | Toggle on; status `status.killSwitchOn` next to it; `admin.kill.onBody`. Turning it on asks first (`admin.kill.confirm.*`). The global banner (`common.killSwitch.banner`) shows on every Trodden screen. |
 | **Partial** | health panel or Teamwork Graph status fails while settings load | The failed panel shows an error block `admin.health.error` with `common.retry`; the rest works. |
 | **Error** | the page fails to load | Error block `admin.error.title`, `admin.error.body`, `common.retry`. |
@@ -209,9 +211,20 @@ cover the last 24 hours (`admin.health.failures.title`, ticket M1-04); the full 
 | `admin.twg.notConnected.body` | Approved procedures aren't published to Teamwork Graph yet. Rovo agents, MCP clients and skill.md work without it. |
 | `admin.twg.connected.body` | Approved procedures are published, visible only to people who can browse the project. |
 | `admin.twg.howTo` | How to connect |
-| `admin.twg.step1` | In Atlassian Administration, open Connected apps and find Trodden. |
-| `admin.twg.step2` | Create the Teamwork Graph connection for this site. |
-| `admin.twg.step3` | Come back here and press Retry under Pending publications. |
+| `admin.twg.step1` | In Atlassian Administration, open Apps, Sites, this site, Connected apps, and Trodden. |
+| `admin.twg.step2` | On the Connections tab, under Teamwork Graph connectors, select Connect for Trodden procedures. |
+| `admin.twg.step3` | Come back here. Trodden publishes the current versions within the hour; to publish now, press Retry all beside the counts. |
+| `admin.twg.counts` | Current versions |
+| `admin.twg.published` | Published |
+| `admin.twg.pending` | Pending |
+| `admin.twg.failed` | Failed |
+| `admin.twg.retryAll` | Retry all |
+| `admin.twg.queued` | Queued |
+| `admin.twg.queuedBody` | {count, plural, one {# version is} other {# versions are}} queued for publishing. The counts update as each one finishes. |
+| `admin.twg.retryError` | Couldn't start publishing. Try again. |
+| `admin.twg.retryNotConnected` | Teamwork Graph isn't connected, so nothing was queued. Connect it first. |
+| `admin.twg.error` | Couldn't load the Teamwork Graph status. |
+| `admin.twg.errorBody` | The rest of this page still works. Try again. |
 | `admin.error.title` | Couldn't load settings |
 | `admin.error.body` | Jira didn't respond in time. Try again. |
 

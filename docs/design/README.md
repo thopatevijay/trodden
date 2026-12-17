@@ -137,7 +137,7 @@ container width, not the window.
 |---|---|---|
 | 1:00 | Find the procedure; open "9 of 9"; paste the SOP and see the gaps | `screens/home.md`, `screens/draft-review.md` |
 | 1:50 | Approve v1 | `screens/draft-review.md`, `screens/approve.md` |
-| 2:15 | Agent follows v1; issue panel "Agent read v1 at …"; MCP and `skill.md` | `screens/issue-panel.md`, `screens/history.md` |
+| 2:15 | Agent follows v1; issue panel "Agent read v1 at …" (the only agent-read proof); MCP and `skill.md` | `screens/issue-panel.md` |
 | 2:55 | Guard: a work type with no procedure gets "No approved procedure" | `screens/home.md` |
 | 3:10 | Simulate new work; drift alert; revise to v2; version history | `screens/admin.md`, `screens/drift.md`, `screens/approve.md`, `screens/history.md` |
 | 3:40 | Generality (any work type with enough history), bonus modules | `screens/home.md`, `screens/admin.md` |

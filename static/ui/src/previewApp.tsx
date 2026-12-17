@@ -4,6 +4,7 @@
  * the production build (vite.config.ts builds index.html only) and never deployed.
  *
  * Admin page: page=admin&state=…&kill=off|on|loading|error|saveError (kill switch, M2-06).
+ * Teamwork Graph block (M4-08): &twg=notConnected|connected|published|loading|error|retryFailed|refused (press Retry all for queued).
  * Home states: loading, settingUp, error, notFound, empty, emptyReadOnly, list, running, failed, approved, approvedReadOnly,
  * sample, sampleReadOnly (the last two show the "Sample data" badge).
  * Draft review (`state=draft-…`): draft-refund, draft-partial, draft-trodjr, draft-sample, draft-fallback,
@@ -52,6 +53,7 @@ import type { PanelApi, PanelView } from './pages/issue-panel/types';
 import { AdminPage } from './pages/admin/AdminPage';
 import type { SampleApi, SampleResponse } from './pages/admin/sampleApi';
 import type { KillSwitchApi, KillSwitchResponse } from './pages/admin/KillSwitch';
+import type { TwgApi, TwgStatusResponse } from './pages/admin/TwgBlock';
 
 const never = <T,>() => new Promise<T>(() => undefined);
 /** A skill.md as `toSkillMd()` renders the refund preview procedure (M2-11). */
@@ -499,6 +501,12 @@ const killSwitchApi = (kill: string): KillSwitchApi => ({
   set: kill === 'saveError' ? () => Promise.reject(new Error('preview')) : (on) => killAnswer(on),
 });
 
+const twgReady = (connection: 'connected' | 'not_connected', pending = 1, failed = 1): Promise<TwgStatusResponse> => Promise.resolve({ state: 'ready', connection, counts: { published: 2, pending, failed } });
+const twgApi = (twg: string): TwgApi => ({
+  status: twg === 'loading' ? never : twg === 'error' ? () => Promise.reject(new Error('preview')) : () => twgReady(twg === 'notConnected' ? 'not_connected' : 'connected', twg === 'published' ? 0 : 1, twg === 'published' ? 0 : 1),
+  retryAll: twg === 'retryFailed' ? () => Promise.reject(new Error('preview')) : twg === 'refused' ? () => Promise.resolve({ ok: false, error: 'not_connected' }) : () => Promise.resolve({ ok: true, queued: 2 }),
+});
+
 const panels: Record<string, () => Promise<PanelView | { ok: false; error: 'not_found' }>> = {
   'panel-drift': () => Promise.resolve({ ...APPROVED, driftOpen: 1, lastAgentRead: { at: Date.now() - 5 * 60_000, surface: 'action', versionN: 1 } }),
   'panel-accepted': () => Promise.resolve({ ...APPROVED, steps: APPROVED.steps.map((st) => (st.statusId === '10402' ? { ...st, alsoDone: [{ label: "Review the account's prior refunds", cases: 5 }] } : st)) }),
@@ -573,7 +581,7 @@ export function previewApp(search: string): ReactElement {
     ) : state.startsWith('panel-') ? (
       <IssuePanel api={panelApi(state)} timeZone="UTC" />
     ) : admin ? (
-      <AdminPage adminApi={adminApi(state)} sampleApi={sampleApi(state)} killSwitchApi={killSwitchApi(params.get('kill') ?? 'off')} timeZone="UTC" />
+      <AdminPage adminApi={adminApi(state)} sampleApi={sampleApi(state)} killSwitchApi={killSwitchApi(params.get('kill') ?? 'off')} twgApi={twgApi(params.get('twg') ?? 'notConnected')} timeZone="UTC" />
     ) : state.startsWith('draft-') ? (
       <DraftReview api={draftApi(state, params)} runId="run-1" workType={state === 'draft-trodjr' || state === 'draft-fallback' ? 'Task' : 'Refund over policy limit'} issueTypeId="10002" canStart={state !== 'draft-readonly'} onBack={() => undefined} onRestart={() => undefined} />
     ) : (

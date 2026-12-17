@@ -76,7 +76,7 @@ The site admin installs Trodden; the process owner champions it.
 | 0:30 | **Before:** a stock Rovo agent improvises steps for a $720 enterprise refund (the narration says it is a stock agent). |
 | 1:00 | "Find the procedure" on 50 sample cases. Click "9 of 9" to open the evidence. Paste the SOP to show two practised-but-unwritten steps and one written-but-never-practised step. |
 | 1:50 | Approve v1. |
-| 2:15 | **After:** Trodden's agent follows v1, names the finance-approval team and the legal check, and cites "v1, approved by…". The issue panel shows "agent read v1 at …". An MCP client gets the same procedure; show `skill.md`. |
+| 2:15 | **After:** Trodden's agent follows v1, names the finance-approval team and the legal check, and cites "v1, approved by…". The agent-read proof is the issue panel's line "agent read v1 at …", and only that line (no separate reads section on the versions screen; owner, 2026-12-17). An MCP client gets the same procedure; show `skill.md`. |
 | 2:55 | **Guard:** a work type with no procedure gets "No approved procedure". |
 | 3:10 | "Simulate new work" → six refunds skip the legal check → drift alert → revise to v2 → version history. |
 | 3:40 | Generality, future vision, bonus modules on screen. |
