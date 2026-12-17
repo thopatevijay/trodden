@@ -1,6 +1,6 @@
 # 0020. Scaling is modelled in Jira points
 
-Status: accepted (2026-12-12, /kickoff Approval 2); amended 2026-12-15 with M3-11's measured points: apply for the per-tenant tier before launch (see Measured (M3-11)); amended 2026-12-15 with the design response to M3-11 (named field lookup, reconciler watermark), then re-measured live the same day (see Measured after the design response): the two levers hold; the Teamwork Graph sweep (M3-06) is now the largest term; the per-tenant tier application stays "before launch"
+Status: accepted (2026-12-12, /kickoff Approval 2); amended 2026-12-15 with M3-11's measured points: apply for the per-tenant tier before launch (see Measured (M3-11)); amended 2026-12-15 with the design response to M3-11 (named field lookup, reconciler watermark), then re-measured live the same day (see Measured after the design response): the two levers hold; the Teamwork Graph sweep (M3-06) is now the largest term; the per-tenant tier application stays "before launch"; amended 2026-12-17 (M4-11, ADR-0034): the Teamwork Graph sweep re-lists only on an access change or a 24 h backstop, re-measured (see Measured after the Teamwork Graph re-list change)
 
 ## Context
 
@@ -162,3 +162,68 @@ Evidence: [`docs/evidence/points-load-test-v2.json`](../evidence/points-load-tes
 - **SLOs:** both pass. Discovery of 500 cases took 6.4 s (≤ 5 min). Resolve to verdict took 3.5 s (≤ 2 min; the slowest of the 21 checks took 3.6 s).
 
 **Decision:** the per-tenant points tier application stays **"before launch"**. Measured with authors, the §1 load fits 39 active sites at an even spread and 7 at a 5× peak hour; at Teamwork Graph steady state, 25 and 5. Both are far below the "about 500" of the original decision. The next lever is the Teamwork Graph re-list: re-list only on a signal, or less often than hourly. It needs its own ADR before code.
+
+## Measured after the Teamwork Graph re-list change, 2026-12-17
+
+Evidence: [`docs/evidence/points-load-test-v3.json`](../evidence/points-load-test-v3.json), [`teamwork-graph-relist.md`](../evidence/teamwork-graph-relist.md) (the live access-change check) and [ADR-0034](0034-twg-audience-relist-on-change.md). The M3-11 and v2 JSON files and tables above are unchanged.
+- **Run:** one dev site, app 12.31.0 (development, branch of PR #137), 2026-12-17 07:48 to 10:51 UTC. Same formula and §1 assumptions as the sections above, plus one new assumption: `twgRelistEveryHours: 24`, ADR-0034's backstop. Points are derived; no points header was seen (`pointsSource: derived`). The hourly trigger fired at :48 past the hour.
+- **Flows:**
+  - TRODLOAD (project 10266) was reseeded by the owner with the same seed (500 cases), discovered with suggestions off (`b5996529…`), approved as v1 at 09:23 UTC (published to Teamwork Graph at 09:23:35), then found again with "Suggest from comments" on (`0ff978a4…`: 50 comment fetches; the load cases have no comments). That draft was not approved.
+  - **The small discovery is TRODJR Task (60 cases, `60cdb4c6…`), not the sample's 50.** TROD was not discovered again, so the demo's v2 and its home row stay as they are. The row says so. The arithmetic doesn't use this flow.
+  - Conformance: TRODLOAD-501…521 created and resolved (Received → Check amount → Refund issued → Closed) at 09:26–09:28 UTC; each was checked by the resolve trigger (the last check, `chk-1f13e2e3…`, is the row).
+  - Reconciler and Teamwork Graph: the 09:48 pass read the 21 new resolutions and re-listed TRODLOAD v1 (new version, no stored signal). The 10:48 pass read nothing new and skipped all 3 versions on their signal.
+  - Agent read: `get-approved-procedure` through the MCP tool on TROD / 10260 (v2), with the permission call (`agt-2a3ab437…`).
+- **How the Teamwork Graph term is computed now** (`scripts/load/lib/report.ts`): per version per day, 24 passes at the measured signal-only cost per signalled version, plus one full re-list a day (the backstop) at the measured re-list pass's extra cost per re-listed version, times 20 procedures. It never assumes zero re-lists. A real access change adds one more re-list for that project's versions.
+- `node scripts/load/points-report.mjs --check docs/evidence/points-load-test-v3.json docs/adr/0020-scaling-in-points.md` recomputes the tables below from the JSON.
+
+| Flow | Jira calls | Objects | Points, lean | Points, with authors |
+|---|---|---|---|---|
+| Discovery, 60 cases (small project) | 4 | 755 | 759 | 1,443 |
+| Discovery, 500 load cases, suggestions off | 9 | 2,629 | 2,638 | 6,194 |
+| Discovery, 500 load cases, suggestions on | 59 | 2,629 | 2,688 | 6,244 |
+| One conformance check | 3 | 5 | 8 | 14 |
+| Reconciler pass, 0 missing checks | 3 | 0 | 3 | 3 |
+| Reconciler pass, after 20 more items resolved | 3 | 21 | 24 | 24 |
+| Teamwork Graph sweep, pass with no access change (signal only, ADR-0034) | 15 | 15 | 30 | 106 |
+| Teamwork Graph sweep, pass that re-listed (access change) | 17 | 16 | 111 | 189 |
+| One agent read (with the permission call) | 4 | 4 | 8 | 10 |
+
+| Per site per day | lean | with authors |
+|---|---|---|
+| Discovery (re-discovery of each procedure monthly) | 1,792 | 4,163 |
+| Conformance checks | 1,920 | 3,360 |
+| Reconciler passes | 480 | 480 |
+| Teamwork Graph sweep (signal hourly, re-list every 24 h or on a change) | 6,420 | 18,620 |
+| Agent reads | 8,000 | 10,000 |
+| **Total points per site per day** | 18,612 | 36,623 |
+| Sites inside 65,000 points per hour, even spread | 83 | 42 |
+| Sites inside 65,000 points per hour, 5× peak hour | 16 | 8 |
+| Active sites at which the per-tenant tier is needed | 16 | 8 |
+
+| Timing | Measured | SLO |
+|---|---|---|
+| Discovery wall time, 60 cases | 7.5 s | n/a |
+| Discovery wall time, 500 cases | 8.2 s | ≤ 300 s |
+| Resolve to verdict | 1.8 s | ≤ 120 s |
+
+**Old (v2, app 12.6.0, hourly re-list) against new (app 12.31.0, ADR-0034), with authors:**
+
+| | v2 (2026-12-15) | Now |
+|---|---|---|
+| Teamwork Graph pass, per version | 86 points, every hour (a user search of 39 accounts) | 35.3 points on an hour with no change (106 for 3 versions); a re-list adds 83 |
+| Teamwork Graph sweep per site per day (20 published procedures) | 41,280 at steady state (20,640 as measured, 2 of 4 versions published) | 18,620 (lean 6,420), including the daily backstop re-list |
+| Total per site per day | 60,280 at Teamwork Graph steady state (39,640 as measured) | 36,623 (lean 18,612) |
+| Sites inside 65,000 points per hour, even spread | 25 at steady state (39 as measured) | 42 (lean 83) |
+| Sites inside 65,000 points per hour, 5× peak hour | 5 at steady state (7 as measured) | 8 (lean 16) |
+
+**What the numbers say:**
+- **The Teamwork Graph sweep is still the largest term with authors (18,620), at 45% of its steady-state cost; lean it is second (6,420) after agent reads (8,000).** An hour with no access change makes no `user/permission/search`: per version, the permission scheme (2), issue security (1, a 404) and each granting role (2 lean; 2 more per user actor with authors). `/applicationrole` is read once per pass (5). The with-authors reading is dominated by role actors: each project's add-on access role lists 12 app accounts (24 points). The user search now runs once a day per version (the backstop) or on a real change.
+- **It no longer grows with the site's users on a quiet hour.** It still grows with role actors, and the daily backstop re-list still grows with users (2 points per account).
+- **Against the v2 table as measured** (39,640, where only 2 of 4 versions were published and the sweep was divided over 4), the total fell by 3,017 points per site per day. **Against v2 at Teamwork Graph steady state** (60,280, every version re-listed every hour), it fell by 23,657. The steady-state comparison is the like-for-like one: the new figure assumes all 20 procedures published.
+- **Agent read:** 4 calls, 8 lean / 10 with authors (v2: 9 / 11). The read is the same code path; the TROD field lookup returned 1 field.
+- **Discovery 500** reproduces v2 within 4 objects (2,629 against 2,625; the reseeded project's histories). Conformance and the reconciler reproduce v2 (the reconciler pass read 3 procedures, 1 point each, and the 21 new resolutions).
+- **SLOs:** both pass. Discovery of 500 cases took 8.2 s (≤ 5 min); resolve to verdict took 1.8 s (≤ 2 min).
+- **Not metered:** UI resolvers and the `sop-map` consumer (BL-01 7692797060), as before; the per-site figure leaves UI reads out. A team field adds its changelog history to discovery (BL-01 7763259928; TRODJR: +300 points per discovery of 60 cases), not in this arithmetic. Both are routed to the README's scaling section (M4-02).
+
+**Decision:** the per-tenant points tier application stays **"before launch"**. Measured with authors, the §1 load with every procedure published fits **42 active sites at an even spread and 8 at a 5× peak hour** (25 and 5 before ADR-0034). The largest remaining terms are the Teamwork Graph sweep (18,620 with authors, mostly role actors' account IDs) and agent reads (10,000 at 1,000 reads a day).
+
