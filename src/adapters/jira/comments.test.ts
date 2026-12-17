@@ -42,6 +42,13 @@ describe('fetchCaseComments (as the app, in the consumer)', () => {
     expect(t.paths).toEqual([commentsPath('1'), commentsPath('2'), commentsPath('3')]);
   });
 
+  it('skips a role- or group-restricted comment (visibility set): never a suggestion source (BL-01 7731415840)', async () => {
+    const [c1, c2, c3] = P4.body.comments;
+    const body = { comments: [c1, { ...c2, visibility: { type: 'role', value: 'Administrators', identifier: '10002' } }, { ...c3, visibility: { type: 'group', value: 'finance', identifier: 'a1b2' } }] };
+    const t = transport({ [commentsPath('66429')]: () => reply(200, body) });
+    expect(await fetchCaseComments(t, ['66429'])).toEqual([{ issueId: '66429', commentId: '84901', text: 'Spike comment 1 on case 6' }]);
+  });
+
   it('stops at the character budget', async () => {
     const big = { comments: [{ id: '1', body: 'y'.repeat(1_000) }] };
     const ids = Array.from({ length: 60 }, (_, i) => String(100 + i));
@@ -70,5 +77,13 @@ describe('fetchCommentText (as the user, at display time)', () => {
     expect(await fetchCommentText(t, '66429', '84903')).toBeNull();
     expect(await fetchCommentText(t, '66429', '84909')).toBeNull();
     expect(await fetchCommentText(t, '66429', '../1')).toBeNull();
+  });
+
+  it('returns null for a restricted comment, so its quote is never shown or accepted (BL-01 7731415840)', async () => {
+    const one = { ...P4.body.comments[1], visibility: { type: 'role', value: 'Administrators', identifier: '10002' } };
+    const open = { ...P4.body.comments[1], visibility: null };
+    const t = transport({ [commentPath('66429', '84902')]: () => reply(200, one), [commentPath('66430', '84902')]: () => reply(200, open) });
+    expect(await fetchCommentText(t, '66429', '84902')).toBeNull();
+    expect(await fetchCommentText(t, '66430', '84902')).toBe('Spike comment 2 on case 6');
   });
 });
