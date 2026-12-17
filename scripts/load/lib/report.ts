@@ -380,7 +380,8 @@ function twgDayLabel(r: Report): string {
 /** The ADR-0020 "Measured" tables; `--check` requires every line of it in the ADR, verbatim. */
 export function measuredMarkdown(r: Report): string[] {
   const label: Record<FlowName, string> = {
-    discovery50: 'Discovery, 50 sample cases',
+    // The small discovery is the sample's 50 cases; a run on another small project says its own case count.
+    discovery50: r.flows.discovery50?.cases === undefined || r.flows.discovery50.cases === 50 ? 'Discovery, 50 sample cases' : `Discovery, ${r.flows.discovery50.cases} cases (small project)`,
     discovery500Off: 'Discovery, 500 load cases, suggestions off',
     discovery500On: 'Discovery, 500 load cases, suggestions on',
     conformance: 'One conformance check',
@@ -415,7 +416,7 @@ export function measuredMarkdown(r: Report): string[] {
     '',
     `| Timing | Measured | SLO |`,
     '|---|---|---|',
-    `| Discovery wall time, 50 cases | ${secs(r.timings.discovery50Ms)} | n/a |`,
+    `| Discovery wall time, ${r.flows.discovery50?.cases === undefined || r.flows.discovery50.cases === 50 ? '50' : r.flows.discovery50.cases} cases | ${secs(r.timings.discovery50Ms)} | n/a |`,
     `| Discovery wall time, 500 cases | ${secs(r.timings.discovery500Ms)} | ≤ 300 s |`,
     `| Resolve to verdict | ${secs(r.timings.resolveToVerdictMs)} | ≤ 120 s |`,
   ];
