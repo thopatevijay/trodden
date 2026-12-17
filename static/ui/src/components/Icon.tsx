@@ -65,9 +65,19 @@ const GLYPHS = {
 
 export type GlyphName = keyof typeof GLYPHS;
 
+type IconComponent = ComponentType<NewCoreIconProps>;
+
+/**
+ * The `core/*` entry points are CommonJS (`exports.default`). Vite's dev pre-bundler can hand the
+ * whole `module.exports` object to a default import, so take its `default` when that is what arrived.
+ */
+export function iconComponent(m: IconComponent | { readonly default: IconComponent }): IconComponent {
+  return typeof m === 'object' && 'default' in m ? m.default : m;
+}
+
 /** One core icon; decorative unless `label` is given (an icon-only button). */
 export function Glyph({ name, label = '', size = 'small' }: { name: GlyphName; label?: string; size?: 'small' | 'medium' }) {
-  const G = GLYPHS[name];
+  const G = iconComponent(GLYPHS[name] as IconComponent | { readonly default: IconComponent });
   return (
     <span className={`glyph glyph-${size}`} data-glyph={name}>
       <G label={label} size={size} />
