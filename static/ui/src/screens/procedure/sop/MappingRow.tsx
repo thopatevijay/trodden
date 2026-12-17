@@ -1,4 +1,5 @@
 import { forwardRef, useState } from 'react';
+import { Badge } from '../../../components/Icon';
 import { t, type MessageKey } from '../../../i18n/t';
 import { jiraNameOf, mappingText } from './format';
 import { MappingPicker } from './MappingPicker';
@@ -44,8 +45,8 @@ export const MappingRow = forwardRef<HTMLLIElement, MappingRowProps>(function Ma
         )
       )}
       <p className="sop-row-meta">
-        {countText !== null && <span className="badge badge-neutral">{countText}</span>}
-        {state !== null && <span className={sentence.decision === 'reject' ? 'badge badge-neutral' : sentence.decision === null ? 'badge badge-information' : 'badge badge-success'}>{state}</span>}
+        {countText !== null && <Badge family="neutral" icon="chart-bar">{countText}</Badge>}
+        {state !== null && (sentence.decision === 'reject' ? <Badge family="neutral" icon="cross-circle">{state}</Badge> : sentence.decision === null ? <Badge family="information" icon="ai-generative-text-summary">{state}</Badge> : <Badge family="success" icon="check-circle">{state}</Badge>)}
       </p>
       {view.canDecide && !picking && (
         <p className="actions sop-row-actions">
