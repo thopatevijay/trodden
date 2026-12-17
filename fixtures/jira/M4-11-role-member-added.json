@@ -1,0 +1,23 @@
+{
+  "recorded": "2026-12-17",
+  "source": "Live recording, 2026-12-17 05:51 UTC, dev site, sample project TROD (10265), right after the M4-11 live access change: one active account with no product access (not in the BROWSE list) added to role 10186 by the site admin (POST 200). user/permission/search for TROD then listed 40 accounts (was 39). Reverted after the 06:48 pass. Read-only GET from the site admin's browser session. Scrubbed: account ID -> acc-40, host -> example.atlassian.net.",
+  "request": {
+    "method": "GET",
+    "path": "/rest/api/3/project/10265/role/10186"
+  },
+  "status": 200,
+  "headers": {},
+  "body": {
+    "name": "atlassian-member-role",
+    "id": 10186,
+    "actors": [
+      {
+        "id": 12053,
+        "type": "atlassian-user-role-actor",
+        "actorUser": {
+          "accountId": "acc-40"
+        }
+      }
+    ]
+  }
+}

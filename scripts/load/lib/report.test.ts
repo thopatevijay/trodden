@@ -197,3 +197,40 @@ describe('the CLI', () => {
     expect(parseCli(['logs.txt', '--label', 'nope=1'])).toHaveProperty('error');
   });
 });
+
+describe('the Teamwork Graph sweep with the access signal (ADR-0034)', () => {
+  /** An hourly run whose Teamwork Graph part read 2 signals: 9 + 9 per version + 5 for the application roles. */
+  const pass = (runId: string, relisted: number) => [
+    call(runId, 'reconciler', 'search', 0, 1, 1),
+    line('reconcile', { runId, sweep: 'conformance', outcome: 'done', procedures: 2, swept: 2, enqueued: 0, jiraCalls: 1, ms: 300 }),
+    call(runId, 'reconciler', 'other', 1, 9, 35),
+    call(runId, 'reconciler', 'other', 4, 5, 5),
+    call(runId, 'reconciler', 'other', 1, 9, 35),
+    ...(relisted > 0 ? [call(runId, 'reconciler', 'project', 1, 2, 4), call(runId, 'reconciler', 'user_search', 0, 79, 79)] : []),
+    line('reconcile', { runId, sweep: 'teamwork-graph', outcome: 'done', versions: 2, signalled: 2, skipped: 2 - relisted, relisted, enqueued: relisted, jiraCalls: 3, ms: 400 }),
+  ];
+
+  it('picks the no-change pass and the re-list pass by shape, and adds the backstop re-list to the daily cost', () => {
+    const logs = [...syntheticLogs().split('\n').filter((l) => !l.includes('rec-0')), ...pass('rec-a', 0), ...pass('rec-b', 1)].join('\n');
+    const built = buildReport(logs, { appVersion: '12.26.0' });
+    if (!('report' in built)) throw new Error(built.missing.join(', '));
+    const r = built.report;
+    expect(r.flows.twgSweep).toMatchObject({ runId: 'rec-a#teamwork-graph', lean: 23, authors: 75, signalled: 2, skipped: 2, relisted: 0 });
+    expect(r.flows.twgRelist).toMatchObject({ runId: 'rec-b#teamwork-graph', lean: 104, authors: 158, signalled: 2, relisted: 1 });
+    // Per version: 23 / 2 = 11.5 per pass; the re-list adds 104 - 23 = 81 once a day (24 h backstop). 20 procedures.
+    expect(r.arithmetic.lean.twgSweepPerDay).toBe(Math.round(20 * (24 * 11.5 + 81)));
+    expect(r.arithmetic.authors.twgSweepPerDay).toBe(Math.round(20 * (24 * 37.5 + 83)));
+    const md = measuredMarkdown(r).join('\n');
+    expect(md).toMatch(/\| Teamwork Graph sweep, pass with no access change \(signal only, ADR-0034\) \| 3 \| 6 \| 23 \| 75 \|/);
+    expect(md).toMatch(/\| Teamwork Graph sweep, pass that re-listed \(access change\) \| 5 \| 7 \| 104 \| 158 \|/);
+    expect(md).toMatch(/\| Teamwork Graph sweep \(signal hourly, re-list every 24 h or on a change\) \| 7,140 \| 19,660 \|/);
+    expect(check(r, `## Measured after the Teamwork Graph re-list change, ${r.date}\n\n${md}\n`)).toEqual([]);
+  });
+
+  it('a shorter backstop costs more: the assumption is in the JSON, and --check recomputes it', () => {
+    const logs = [...syntheticLogs().split('\n').filter((l) => !l.includes('rec-0')), ...pass('rec-a', 0), ...pass('rec-b', 1)].join('\n');
+    const built = buildReport(logs, { appVersion: '12.26.0', assumptions: { ...DEFAULT_ASSUMPTIONS, twgRelistEveryHours: 6 } });
+    if (!('report' in built)) throw new Error(built.missing.join(', '));
+    expect(built.report.arithmetic.lean.twgSweepPerDay).toBe(Math.round(20 * (24 * 11.5 + 4 * 81)));
+  });
+});

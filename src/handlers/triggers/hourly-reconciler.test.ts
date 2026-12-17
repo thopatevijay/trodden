@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fixture, replay as replayJira, TRODJR, TRODJR_PROJECT, TRODJR_TASK, type Recorded, type Route } from '../../adapters/jira/replay';
 import { watermarkKey } from '../../adapters/kvs/watermark';
+import type { KeyValueStore } from '../../adapters/kvs/store';
 import { INDEX_LAG_MS, PIN_MAX_MS } from '../../domain/conformance/watermark';
 import { insertCheck } from '../../adapters/sql/checks';
 import { sqliteDb } from '../../adapters/sql/sqlite.testkit';
@@ -11,6 +12,7 @@ import { CONFORMANCE_QUEUE, pushChecks } from '../consumers/conformance-check';
 import { conformanceSweep, runReconciler, SWEEPS, twgSweep, type ReconcilerDeps, type Sweep } from './hourly-reconciler';
 import { pushPublications, resolveAudience, TWG_QUEUE } from '../consumers/twg-publish';
 import { encodeStatus, type TwgStatus } from '../../domain/delivery/status';
+import { RELIST_BACKSTOP_MS } from '../../domain/delivery/access-signal';
 import { parseProjectId } from '../../domain/ids';
 import schemeRecording from '../../../fixtures/sample-schema/BL01-admin-role-before.json';
 
@@ -239,8 +241,15 @@ describe('sweeps extension point', () => {
 describe('Teamwork Graph sweep (M3-06): latest versions not done, plus published ones whose audience changed', () => {
   /** The recorded sample scheme and project, the derived BROWSE-user list (fixtures/jira/M3-06-*). */
   const SCHEME = schemeRecording.calls.find((c) => c.path.includes('/permissionscheme'))?.body;
-  const audienceJira = () =>
+  /** Role actors and application roles as recorded on TROD, 2026-12-17 (fixtures/jira/M4-11-*). */
+  const ROLES: Record<string, string> = { '10002': 'M4-11-role-administrators.json', '10003': 'M4-11-role-addons.json', '10186': 'M4-11-role-member.json' };
+  const roleRoute: Route = (r) => ROLES[new RegExp(`^/rest/api/3/project/${TRODJR_PROJECT}/role/(\\d+)$`).exec(r.path)?.[1] ?? ''] ?? null;
+  const appRoute: Route = (r) => (r.path === '/rest/api/3/applicationrole' ? 'M4-11-applicationrole.json' : null);
+  const audienceJira = (...overrides: Route[]) =>
     replayJira(
+      ...overrides,
+      roleRoute,
+      appRoute,
       (r) => (r.path === `/rest/api/3/project/${TRODJR_PROJECT}/permissionscheme?expand=permissions` ? ({ status: 200, body: SCHEME } satisfies Recorded) : null),
       (r) => (r.path === `/rest/api/3/project/${TRODJR_PROJECT}/issuesecuritylevelscheme` ? 'M3-06-issuesecuritylevelscheme-none.json' : null),
       (r) => (r.path === `/rest/api/3/project/${TRODJR_PROJECT}` ? 'P7-project-without-browse-as-site-admin.json' : null),
@@ -308,4 +317,133 @@ describe('Teamwork Graph sweep (M3-06): latest versions not done, plus published
     expect(t.published.flat()).toEqual(expect.arrayContaining(['p-failed-v1', 'p-notconn-v1']));
     expect(t.logs).toContainEqual(expect.objectContaining({ sweep: 'teamwork-graph', outcome: 'rate_limited' }));
   });
+});
+
+describe('Teamwork Graph sweep: re-list only on an access change (ADR-0034)', () => {
+  const SCHEME = schemeRecording.calls.find((c) => c.path.includes('/permissionscheme'))?.body as { permissions: unknown[] };
+  const ROLES: Record<string, string> = { '10002': 'M4-11-role-administrators.json', '10003': 'M4-11-role-addons.json', '10186': 'M4-11-role-member.json' };
+  const USERS = fixture('M3-06-user-permission-search.json');
+  const base: Route[] = [
+    (r) => ROLES[new RegExp(`^/rest/api/3/project/${TRODJR_PROJECT}/role/(\\d+)$`).exec(r.path)?.[1] ?? ''] ?? null,
+    (r) => (r.path === '/rest/api/3/applicationrole' ? 'M4-11-applicationrole.json' : null),
+    (r) => (r.path === `/rest/api/3/project/${TRODJR_PROJECT}/permissionscheme?expand=permissions` ? { status: 200, body: SCHEME } : null),
+    (r) => (r.path === `/rest/api/3/project/${TRODJR_PROJECT}/issuesecuritylevelscheme` ? 'M3-06-issuesecuritylevelscheme-none.json' : null),
+    (r) => (r.path === `/rest/api/3/project/${TRODJR_PROJECT}` ? 'P7-project-without-browse-as-site-admin.json' : null),
+    (r) => (r.path.startsWith('/rest/api/3/user/permission/search?') ? USERS : null),
+  ];
+  const jiraWith = (...overrides: Route[]) => replayJira(...overrides, ...base);
+  const userSearches = (j: { calls: { path: string }[] }) => j.calls.filter((c) => c.path.includes('/user/permission/search')).length;
+  const schemeWith = (...extra: unknown[]): Route => (r) => (r.path.endsWith('/permissionscheme?expand=permissions') ? { status: 200, body: { ...SCHEME, permissions: [...SCHEME.permissions, ...extra] } } : null);
+
+  /** Two published procedures on TRODJR whose stored audience is the recorded one, plus one pending. */
+  async function published(routes: Route[] = []) {
+    const t = await setup(); // proc-trodjr v1 pending: always enqueued, never signalled
+    const projectId = parseProjectId(TRODJR_PROJECT);
+    if (projectId === null) throw new Error('id');
+    const { key } = await resolveAudience(jiraWith(...routes), projectId);
+    for (const [id, typeId] of [['p-a', '20001'], ['p-b', '20002']] as const) {
+      t.sql.db.exec(`INSERT INTO work_procedure (id, project_id, issue_type_id, owner_account_id, created_by, created_at) VALUES ('${id}', '${TRODJR_PROJECT}', '${typeId}', 'acc-02', 'acc-01', 1)`);
+      await approveVersion({ procedureId: id as ProcedureId, baseN: 0, steps: STEPS, approvedBy: 'acc-02', approvedAt: Date.UTC(2026, 11, 1) }, t.client, () => `${id}-v1`);
+      const c = encodeStatus({ kind: 'done', key });
+      t.sql.db.prepare('UPDATE version SET twg_status = ?, twg_reason = ? WHERE id = ?').run(c.status, c.reason, `${id}-v1`);
+    }
+    const pass = async (jira = jiraWith(...routes), over: Partial<ReconcilerDeps> = {}) => {
+      t.published.length = 0;
+      const counts = await twgSweep.run({ ...t.deps, jira, ...over }, Number.MAX_SAFE_INTEGER);
+      return { counts, jira, enqueued: t.published.flat().filter((v) => v.startsWith('p-')).sort() };
+    };
+    return { ...t, pass };
+  }
+
+  it('no change: the first pass re-lists once to store the signal; the next two make no user/permission/search call', async () => {
+    const t = await published();
+    const first = await pass1(t);
+    expect(userSearches(first.jira)).toBe(2);
+    expect(first.enqueued).toEqual([]); // the audience equals the published one
+    for (let i = 0; i < 2; i++) {
+      const again = await t.pass();
+      expect(userSearches(again.jira)).toBe(0);
+      expect(again.jira.calls.some((c) => c.path === `/rest/api/3/project/${TRODJR_PROJECT}`)).toBe(false);
+      expect(again.counts).toMatchObject({ signalled: 2, skipped: 2, relisted: 0, enqueued: 1 }); // the pending v1 only
+      expect(again.enqueued).toEqual([]);
+    }
+  });
+
+  it('a BROWSE grant change re-lists and republishes', async () => {
+    const t = await published();
+    await pass1(t);
+    const after = await t.pass(jiraWith(schemeWith({ id: 99, permission: 'BROWSE_PROJECTS', holder: { type: 'anyone' } })));
+    expect(after.counts).toMatchObject({ relisted: 2, skipped: 0 });
+    expect(after.enqueued).toEqual(['p-a-v1', 'p-b-v1']); // the audience is now "unpublishable: anyone"
+  });
+
+  it('a role actor change re-lists and republishes with the new account', async () => {
+    const t = await published();
+    await pass1(t);
+    // The live change, recorded (M4-11-role-member-added.json): one account added to role 10186. The user search
+    // then listed 40 accounts; the 40th is appended to the 39 recorded ones (derived).
+    const role: Route = (r) => (r.path.endsWith('/role/10186') ? 'M4-11-role-member-added.json' : null);
+    const users: Route = (r) => (r.path.startsWith('/rest/api/3/user/permission/search?') ? { status: 200, body: [...(USERS.body as unknown[]), { accountId: 'acc-40', accountType: 'atlassian', active: true }] } : null);
+    const after = await t.pass(jiraWith(role, users));
+    expect(userSearches(after.jira)).toBe(2);
+    expect(after.enqueued).toEqual(['p-a-v1', 'p-b-v1']);
+  });
+
+  it('a group member total change re-lists; the same total skips', async () => {
+    const group = schemeWith({ id: 98, permission: 'BROWSE_PROJECTS', holder: { type: 'group', parameter: 'site-admins', value: 'grp-04' } });
+    const total = (n: number): Route => (r) => (r.path.startsWith('/rest/api/3/group/member?groupId=grp-04') ? { ...fixture('M4-11-group-member-total.json'), body: { ...(fixture('M4-11-group-member-total.json').body as object), total: n } } : null);
+    const t = await published([group, total(11)]);
+    await pass1(t, jiraWith(group, total(11)));
+    expect((await t.pass(jiraWith(group, total(11)))).counts).toMatchObject({ skipped: 2 });
+    expect((await t.pass(jiraWith(group, total(12)))).counts).toMatchObject({ relisted: 2 });
+  });
+
+  it('the 24 h backstop re-lists an unchanged signal; nothing is republished', async () => {
+    const t = await published();
+    await pass1(t);
+    expect((await t.pass(jiraWith(), { now: () => NOW + RELIST_BACKSTOP_MS - 1 })).counts).toMatchObject({ relisted: 0 });
+    const due = await t.pass(jiraWith(), { now: () => NOW + RELIST_BACKSTOP_MS });
+    expect(userSearches(due.jira)).toBe(2);
+    expect(due.enqueued).toEqual([]);
+  });
+
+  it('a signal that fails to write is re-listed on the next pass (safe default)', async () => {
+    const t = await published();
+    const failing: KeyValueStore = { get: <T>(k: string) => Promise.resolve(t.kv.get(k) as T | undefined), set: () => Promise.reject(new Error('kvs down')) };
+    const first = await t.pass(jiraWith(), { store: failing });
+    expect(first.counts).toMatchObject({ signalWriteFailed: 2 });
+    expect(t.logs).toContainEqual(expect.objectContaining({ sweep: 'teamwork-graph', outcome: 'signal_write_failed' }));
+    expect(userSearches((await t.pass()).jira)).toBe(2);
+  });
+
+  it('a failed enqueue stores no signal, so the change is re-listed and enqueued again next pass (idempotent)', async () => {
+    const t = await published();
+    await pass1(t);
+    const anyone = schemeWith({ id: 99, permission: 'BROWSE_PROJECTS', holder: { type: 'anyone' } });
+    await expect(t.pass(jiraWith(anyone), { pushPublications: () => Promise.reject(new Error('queue down')) })).rejects.toThrow('queue down');
+    const retry = await t.pass(jiraWith(anyone));
+    expect(retry.enqueued).toEqual(['p-a-v1', 'p-b-v1']);
+    expect((await t.pass(jiraWith(anyone))).counts).toMatchObject({ skipped: 2 }); // stored now: no second re-list
+  });
+
+  it('a signal read the site refuses (403) re-lists as before and stores nothing; a 429 still stops the pass', async () => {
+    const t = await published();
+    const refused: Route = (r) => (r.path === '/rest/api/3/applicationrole' ? { status: 403, body: {} } : null);
+    const first = await t.pass(jiraWith(refused));
+    expect(userSearches(first.jira)).toBe(2);
+    expect(first.counts).toMatchObject({ signalled: 2, relisted: 2 });
+    expect(t.logs).toContainEqual(expect.objectContaining({ outcome: 'signal_failed', code: 'jira_forbidden' }));
+    expect([...t.kv.keys()].filter((k) => k.startsWith('twg:signal:'))).toEqual([]);
+    const limited: Route = (r) => (r.path === '/rest/api/3/applicationrole' ? { status: 429, body: {}, headers: { 'retry-after': '30' } } : null);
+    const stopped = await t.pass(jiraWith(limited));
+    expect(userSearches(stopped.jira)).toBe(0);
+    expect(t.logs).toContainEqual(expect.objectContaining({ sweep: 'teamwork-graph', outcome: 'rate_limited' }));
+  });
+
+  /** The first pass after the change: no stored signal, so every published version is re-listed once. */
+  async function pass1(t: Awaited<ReturnType<typeof published>>, jira = jiraWith()) {
+    const r = await t.pass(jira);
+    expect(r.counts).toMatchObject({ signalled: 2, relisted: 2, skipped: 0, signalWriteFailed: 0 });
+    return r;
+  }
 });

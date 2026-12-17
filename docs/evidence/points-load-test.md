@@ -201,3 +201,26 @@ The JSON is `docs/evidence/points-load-test-v2.json`. ADR-0020's "Measured after
 - As a non-admin: **not verified**. The dev site has no non-admin account yet (P-18).
 
 **LLM spend for the re-measure:** 3 label calls (1,163 + 149, 1,163 + 149 and 1,169 + 148 tokens) and 1 comments call (2,288 + 322). On Haiku 5.5 at $0.50 / $2.50 per million that is **about $0.0048**. The agent reads and reconciler passes make no LLM calls.
+
+## Re-measure after the Teamwork Graph re-list change (2026-12-17, app 12.31.0)
+
+The JSON is `docs/evidence/points-load-test-v3.json`; ADR-0020's "Measured after the Teamwork Graph re-list change" section has the tables, the old/new comparison and the decision (`--check` verifies them). The live access-change check is in `teamwork-graph-relist.md`.
+
+**Runs used** (picked by shape, no `--label`):
+
+| Flow | runId | What ran |
+|---|---|---|
+| discovery50 | `60cdb4c6-5dff-448d-9f82-ddff7c8fa2f4` | TRODJR Task "Find the procedure again" (60 cases, suggestions off); TROD left untouched |
+| discovery500Off | `b5996529-576d-4f21-b2e2-acb556ba3413` | first discovery on the reseeded TRODLOAD (10266, 500 cases), suggestions off; approved as v1 at 09:23 UTC |
+| discovery500On | `0ff978a4-63b1-44a2-9699-97ca694f7c33` | TRODLOAD "Find the procedure again", then "Suggest from comments" on for that draft (50 comment fetches, no comments); not approved |
+| conformance | `chk-1f13e2e3-e46b-48e3-8407-db02bf706dd0` | the last of TRODLOAD-501…521, created and resolved 09:26–09:28 UTC; verdict conforming |
+| reconciler0 | `rec-a7339092-10c8-4df2-a8d4-b788d9b3baeb` | the 10:48 UTC pass, nothing resolved since the 09:48 pass (3 procedures) |
+| reconciler20 | `rec-d0faa35e-5355-4d3c-bc15-1d2995b76f7e` | the 09:48 UTC pass, after TRODLOAD-501…521 were resolved (read the 21 new resolutions; the resolve trigger had checked all 21, so it enqueued 0) |
+| twgSweep | `rec-a7339092-10c8-4df2-a8d4-b788d9b3baeb#teamwork-graph` | the Teamwork Graph part of the 10:48 pass: 3 signals read, 3 skipped, no user search |
+| twgRelist | `rec-d0faa35e-5355-4d3c-bc15-1d2995b76f7e#teamwork-graph` | the Teamwork Graph part of the 09:48 pass: 3 signals read, TRODLOAD v1 re-listed (no stored signal yet), 2 skipped |
+| agentRead | `agt-2a3ab437-8824-4164-b90f-fce85af2d6dc` | `get-approved-procedure` through the MCP tool on TROD / 10260 (v2), with the permission call |
+
+**Report changes (M4-11):** the Teamwork Graph sweep is scaled per signalled version, plus one re-list a day per version (the ADR-0034 backstop, `twgRelistEveryHours: 24`) at the re-list pass's measured extra cost; the reconciler passes are picked by the resolutions they read when the resolve trigger checked everything first; a small discovery on a project other than the sample shows its own case count.
+
+**LLM spend for the re-measure:** 3 label calls (1,182 + 153, 1,182 + 153 and 1,080 + 109 tokens), no comments call (the load cases have no comments). On Haiku 5.5 at $0.50 / $2.50 per million that is **about $0.0028**.
+

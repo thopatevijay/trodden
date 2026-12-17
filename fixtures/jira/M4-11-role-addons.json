@@ -1,0 +1,100 @@
+{
+  "recorded": "2026-12-17",
+  "source": "Live recording, 2026-12-17, dev site, sample project TROD (10265). Read-only GET from the site admin's browser session (same shapes the app reads as the app). Scrubbed: account IDs -> acc-NN, group IDs -> grp-NN, display names, emails, avatars, self links and descriptions dropped, host -> example.atlassian.net. The 12 actors are app accounts.",
+  "request": {
+    "method": "GET",
+    "path": "/rest/api/3/project/10265/role/10003"
+  },
+  "status": 200,
+  "headers": {},
+  "body": {
+    "name": "atlassian-addons-project-access",
+    "id": 10003,
+    "actors": [
+      {
+        "id": 12048,
+        "type": "atlassian-user-role-actor",
+        "actorUser": {
+          "accountId": "acc-02"
+        }
+      },
+      {
+        "id": 12050,
+        "type": "atlassian-user-role-actor",
+        "actorUser": {
+          "accountId": "acc-03"
+        }
+      },
+      {
+        "id": 12044,
+        "type": "atlassian-user-role-actor",
+        "actorUser": {
+          "accountId": "acc-04"
+        }
+      },
+      {
+        "id": 12046,
+        "type": "atlassian-user-role-actor",
+        "actorUser": {
+          "accountId": "acc-05"
+        }
+      },
+      {
+        "id": 12049,
+        "type": "atlassian-user-role-actor",
+        "actorUser": {
+          "accountId": "acc-06"
+        }
+      },
+      {
+        "id": 12047,
+        "type": "atlassian-user-role-actor",
+        "actorUser": {
+          "accountId": "acc-07"
+        }
+      },
+      {
+        "id": 12039,
+        "type": "atlassian-user-role-actor",
+        "actorUser": {
+          "accountId": "acc-08"
+        }
+      },
+      {
+        "id": 12041,
+        "type": "atlassian-user-role-actor",
+        "actorUser": {
+          "accountId": "acc-09"
+        }
+      },
+      {
+        "id": 12040,
+        "type": "atlassian-user-role-actor",
+        "actorUser": {
+          "accountId": "acc-10"
+        }
+      },
+      {
+        "id": 12045,
+        "type": "atlassian-user-role-actor",
+        "actorUser": {
+          "accountId": "acc-11"
+        }
+      },
+      {
+        "id": 12042,
+        "type": "atlassian-user-role-actor",
+        "actorUser": {
+          "accountId": "acc-12"
+        }
+      },
+      {
+        "id": 12043,
+        "type": "atlassian-user-role-actor",
+        "actorUser": {
+          "accountId": "acc-13"
+        }
+      }
+    ]
+  }
+}

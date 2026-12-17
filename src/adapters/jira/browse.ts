@@ -21,7 +21,9 @@ export async function browseGrants(jira: JiraTransport, projectId: ProjectId): P
     if (!isRecord(p) || p.permission !== BROWSE || !isRecord(p.holder)) return [];
     const type = asString(p.holder.type);
     const parameter = asString(p.holder.parameter);
-    return type === null ? [] : [parameter === null ? { type } : { type, parameter }];
+    const value = asString(p.holder.value);
+    if (type === null) return [];
+    return [{ type, ...(parameter === null ? {} : { parameter }), ...(value === null || value === parameter ? {} : { value }) }];
   });
 }
 

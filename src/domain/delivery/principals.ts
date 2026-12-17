@@ -10,6 +10,8 @@
 export interface Holder {
   readonly type: string;
   readonly parameter?: string;
+  /** The holder's ID form (a group's ID, where `parameter` is its name). */
+  readonly value?: string;
 }
 
 /** The project's BROWSE_PROJECTS grants and whether it has an issue security scheme. */

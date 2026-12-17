@@ -15,7 +15,7 @@
 export type Reading = 'lean' | 'authors';
 export const READINGS: readonly Reading[] = ['lean', 'authors'];
 
-export const FLOW_NAMES = ['discovery50', 'discovery500Off', 'discovery500On', 'conformance', 'reconciler0', 'reconciler20', 'twgSweep', 'agentRead'] as const;
+export const FLOW_NAMES = ['discovery50', 'discovery500Off', 'discovery500On', 'conformance', 'reconciler0', 'reconciler20', 'twgSweep', 'twgRelist', 'agentRead'] as const;
 export type FlowName = (typeof FLOW_NAMES)[number];
 /** Flows the JSON must have for a complete run; `discovery500On` may equal Off when no comments are fetched. */
 export const REQUIRED_FLOWS: readonly FlowName[] = ['discovery50', 'discovery500Off', 'conformance', 'reconciler0', 'reconciler20', 'agentRead'];
@@ -84,6 +84,9 @@ export interface RunTotals {
   /** Teamwork Graph sweep only: versions seen and audiences re-listed. */
   readonly versions?: number;
   readonly relisted?: number;
+  /** Teamwork Graph sweep since ADR-0034: access signals read and versions skipped. */
+  readonly signalled?: number;
+  readonly skipped?: number;
   readonly outcome: string | null;
 }
 
@@ -142,6 +145,7 @@ export function runTotals(rawCalls: readonly Call[], events: readonly Event[]): 
       enqueued: twg === undefined ? num(reconcile?.enqueued) : num(twg.enqueued),
       procedures: num(reconcile?.procedures),
       ...(twg === undefined ? {} : { versions: num(twg.versions) ?? 0, relisted: num(twg.relisted) ?? 0 }),
+      ...(twg === undefined || num(twg.signalled) === null ? {} : { signalled: num(twg.signalled) ?? 0, skipped: num(twg.skipped) ?? 0 }),
       outcome: str(check?.outcome) ?? str(drafted?.outcome) ?? null,
     };
   });
@@ -157,15 +161,27 @@ export function classify(runs: readonly RunTotals[], labels: Readonly<Partial<Re
     discovery500Off: () => last((r) => discovery(r) && (r.cases ?? 0) >= 400 && r.commentCalls === 0),
     discovery500On: () => last((r) => discovery(r) && (r.cases ?? 0) >= 400 && r.commentCalls > 0),
     conformance: () => last((r) => r.flow === 'conformance' && r.outcome === 'checked'),
-    reconciler0: () => last((r) => r.flow === 'reconciler' && r.enqueued === 0),
+    // The pass that read nothing new; before the watermark (M3-11) every pass read, so any 0-enqueued pass.
+    reconciler0: () => last((r) => r.flow === 'reconciler' && r.enqueued === 0 && r.objects === 0) ?? last((r) => r.flow === 'reconciler' && r.enqueued === 0),
+    // The pass after ~20 resolutions: by enqueued count, else (the resolve trigger checked them first, as on every
+    // live run so far) by the resolutions it read.
     reconciler20: () =>
       runs
         .filter((r) => r.flow === 'reconciler' && (r.enqueued ?? 0) > 0)
         .sort((a, b) => Math.abs((a.enqueued ?? 0) - 20) - Math.abs((b.enqueued ?? 0) - 20))
+        .at(0) ??
+      runs
+        .filter((r) => r.flow === 'reconciler' && r.objects >= 10)
+        .sort((a, b) => Math.abs(a.objects - 20) - Math.abs(b.objects - 20))
         .at(0),
     agentRead: () => last((r) => r.flow === 'agent' && r.permissionCalls > 0) ?? last((r) => r.flow === 'agent'),
-    // The Teamwork Graph part of the 0-missing pass, measured in the same hourly run.
-    twgSweep: () => (out.reconciler0 === undefined ? undefined : runs.find((r) => r.runId === `${out.reconciler0?.runId ?? ''}${TWG_SUFFIX}`)),
+    // ADR-0034: the latest pass that read signals and re-listed nothing; before it, the Teamwork Graph part of the
+    // 0-missing pass, measured in the same hourly run.
+    twgSweep: () =>
+      last((r) => r.signalled !== undefined && r.signalled > 0 && r.relisted === 0) ??
+      (out.reconciler0 === undefined ? undefined : runs.find((r) => r.runId === `${out.reconciler0?.runId ?? ''}${TWG_SUFFIX}`)),
+    // ADR-0034: the latest pass that re-listed (an access change, a missing signal or the backstop).
+    twgRelist: () => last((r) => r.signalled !== undefined && (r.relisted ?? 0) > 0),
   };
   for (const name of FLOW_NAMES) {
     const id = labels[name];
@@ -186,6 +202,8 @@ export interface FlowPoints {
   readonly procedures?: number;
   readonly versions?: number;
   readonly relisted?: number;
+  readonly signalled?: number;
+  readonly skipped?: number;
   readonly commentCalls: number;
   readonly permissionCalls: number;
   readonly byEndpoint: RunTotals['byEndpoint'];
@@ -200,6 +218,8 @@ export interface Assumptions {
   readonly agentReadsPerSitePerDay: number;
   readonly reconcilerPassesPerDay: number;
   readonly peakFactor: number;
+  /** ADR-0034: a full Teamwork Graph re-list at least this often per version (the backstop). Absent before M4-11. */
+  readonly twgRelistEveryHours?: number;
 }
 
 /** Architecture §1 load (≤ 20 procedures, monthly re-discovery, ≤ 1,000 agent reads) and M0-03's medium check rate. */
@@ -212,6 +232,7 @@ export const DEFAULT_ASSUMPTIONS: Assumptions = {
   agentReadsPerSitePerDay: 1_000,
   reconcilerPassesPerDay: 24,
   peakFactor: 5,
+  twgRelistEveryHours: 24,
 };
 
 export interface ReadingArithmetic {
@@ -248,11 +269,21 @@ export function arithmetic(flows: Flows, a: Assumptions): Arithmetic {
   const g = need(flows.agentRead, 'agentRead');
   const t = flows.twgSweep;
   const hourly = (f: FlowPoints, reading: Reading): number => Math.round(a.reconcilerPassesPerDay * a.proceduresPerSite * (f[reading] / Math.max(1, f.procedures ?? 1)));
+  const twgDay = (f: FlowPoints, reading: Reading): number => {
+    const relist = flows.twgRelist;
+    // Before ADR-0034 (no signal counts): every pass re-listed, scaled per procedure as measured (M3-06).
+    if (f.signalled === undefined || relist?.signalled === undefined || a.twgRelistEveryHours === undefined) return hourly(f, reading);
+    // ADR-0034: every pass reads the signal of every version; each version is also re-listed every N hours (the
+    // backstop), at the measured re-list pass's extra cost per re-listed version. Never assumes zero re-lists.
+    const skip = f[reading] / Math.max(1, f.signalled);
+    const extra = Math.max(0, relist[reading] - skip * relist.signalled) / Math.max(1, relist.relisted ?? 1);
+    return Math.round(a.proceduresPerSite * (a.reconcilerPassesPerDay * skip + (24 / a.twgRelistEveryHours) * extra));
+  };
   const per = (reading: Reading): ReadingArithmetic => {
     const discoveryPerDay = Math.round(((a.proceduresPerSite * a.rediscoveriesPerProcedurePerMonth) / a.daysPerMonth) * d[reading]);
     const checksPerDay = Math.round(a.checksPerSitePerDay * c[reading]);
     const reconcilerPerDay = hourly(r, reading);
-    const twgSweepPerDay = t === undefined ? undefined : hourly(t, reading);
+    const twgSweepPerDay = t === undefined ? undefined : twgDay(t, reading);
     const agentReadsPerDay = Math.round(a.agentReadsPerSitePerDay * g[reading]);
     const perSitePerDay = discoveryPerDay + checksPerDay + reconcilerPerDay + (twgSweepPerDay ?? 0) + agentReadsPerDay;
     const perSitePerHour = round1(perSitePerDay / 24);
@@ -295,6 +326,7 @@ function flowPoints(r: RunTotals): FlowPoints {
     ...(r.enqueued === null ? {} : { enqueued: r.enqueued }),
     ...(r.procedures === null ? {} : { procedures: r.procedures }),
     ...(r.versions === undefined ? {} : { versions: r.versions, relisted: r.relisted ?? 0 }),
+    ...(r.signalled === undefined ? {} : { signalled: r.signalled, skipped: r.skipped ?? 0 }),
     commentCalls: r.commentCalls,
     permissionCalls: r.permissionCalls,
     byEndpoint: r.byEndpoint,
@@ -339,16 +371,24 @@ export function buildReport(text: string, opts: { appVersion: string; labels?: P
 const fmt = (n: number): string => n.toLocaleString('en-US');
 const secs = (ms: number | null): string => (ms === null ? 'n/a' : `${round1(ms / 1000)} s`);
 
+function twgDayLabel(r: Report): string {
+  const h = r.assumptions.twgRelistEveryHours;
+  if (r.flows.twgSweep?.signalled === undefined || r.flows.twgRelist?.signalled === undefined || h === undefined) return 'Teamwork Graph sweep (hourly audience re-list)';
+  return `Teamwork Graph sweep (signal hourly, re-list every ${h} h or on a change)`;
+}
+
 /** The ADR-0020 "Measured" tables; `--check` requires every line of it in the ADR, verbatim. */
 export function measuredMarkdown(r: Report): string[] {
   const label: Record<FlowName, string> = {
-    discovery50: 'Discovery, 50 sample cases',
+    // The small discovery is the sample's 50 cases; a run on another small project says its own case count.
+    discovery50: r.flows.discovery50?.cases === undefined || r.flows.discovery50.cases === 50 ? 'Discovery, 50 sample cases' : `Discovery, ${r.flows.discovery50.cases} cases (small project)`,
     discovery500Off: 'Discovery, 500 load cases, suggestions off',
     discovery500On: 'Discovery, 500 load cases, suggestions on',
     conformance: 'One conformance check',
     reconciler0: 'Reconciler pass, 0 missing checks',
     reconciler20: 'Reconciler pass, after 20 more items resolved',
-    twgSweep: 'Teamwork Graph sweep, same hourly run (M3-06)',
+    twgSweep: r.flows.twgSweep?.signalled === undefined ? 'Teamwork Graph sweep, same hourly run (M3-06)' : 'Teamwork Graph sweep, pass with no access change (signal only, ADR-0034)',
+    twgRelist: 'Teamwork Graph sweep, pass that re-listed (access change)',
     agentRead: 'One agent read (with the permission call)',
   };
   const flows = FLOW_NAMES.flatMap((f) => {
@@ -367,7 +407,7 @@ export function measuredMarkdown(r: Report): string[] {
     row('Discovery (re-discovery of each procedure monthly)', 'discoveryPerDay'),
     row('Conformance checks', 'checksPerDay'),
     row('Reconciler passes', 'reconcilerPerDay'),
-    ...(a.lean.twgSweepPerDay === undefined ? [] : [row('Teamwork Graph sweep (hourly audience re-list)', 'twgSweepPerDay')]),
+    ...(a.lean.twgSweepPerDay === undefined ? [] : [row(twgDayLabel(r), 'twgSweepPerDay')]),
     row('Agent reads', 'agentReadsPerDay'),
     row('**Total points per site per day**', 'perSitePerDay'),
     row('Sites inside 65,000 points per hour, even spread', 'sitesEvenSpread'),
@@ -376,7 +416,7 @@ export function measuredMarkdown(r: Report): string[] {
     '',
     `| Timing | Measured | SLO |`,
     '|---|---|---|',
-    `| Discovery wall time, 50 cases | ${secs(r.timings.discovery50Ms)} | n/a |`,
+    `| Discovery wall time, ${r.flows.discovery50?.cases === undefined || r.flows.discovery50.cases === 50 ? '50' : r.flows.discovery50.cases} cases | ${secs(r.timings.discovery50Ms)} | n/a |`,
     `| Discovery wall time, 500 cases | ${secs(r.timings.discovery500Ms)} | ≤ 300 s |`,
     `| Resolve to verdict | ${secs(r.timings.resolveToVerdictMs)} | ≤ 120 s |`,
   ];
