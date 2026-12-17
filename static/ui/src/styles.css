@@ -664,10 +664,10 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 /* Admin Teamwork Graph block (M4-08): under the health panel in the rail; below settings under 1024 px. */
 .twg-admin { margin-top: var(--ds-space-300, 24px); }
 .twg-admin .twg-body { margin: var(--ds-space-100, 8px) 0; max-width: 60ch; }
-.twg-skeleton { min-height: 168px; }
+.twg-skeleton { min-height: 240px; }
 .twg-counts-title { font: var(--ds-font-heading-xsmall, 653 14px/16px ui-sans-serif, sans-serif); margin: var(--ds-space-200, 16px) 0 var(--ds-space-100, 8px); padding-top: var(--ds-space-200, 16px); border-top: var(--ds-border-width, 1px) solid var(--ds-border, #091E4224); }
 .twg-counts-row { display: flex; flex-direction: column; gap: var(--ds-space-150, 12px); }
-@media (min-width: 768px) { .twg-counts-row { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; } }
+@media (min-width: 768px) { .twg-counts-row { flex-direction: row; align-items: center; column-gap: var(--ds-space-400, 32px); flex-wrap: wrap; } }
 .twg-counts { display: flex; gap: var(--ds-space-300, 24px); margin: 0; padding: 0; }
 .twg-count dt, .twg-count dd { margin: 0; padding: 0; }
 .twg-count { display: flex; flex-direction: column-reverse; }

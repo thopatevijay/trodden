@@ -501,7 +501,8 @@ const killSwitchApi = (kill: string): KillSwitchApi => ({
   set: kill === 'saveError' ? () => Promise.reject(new Error('preview')) : (on) => killAnswer(on),
 });
 
-const twgReady = (connection: 'connected' | 'not_connected', pending = 1, failed = 1): Promise<TwgStatusResponse> => Promise.resolve({ state: 'ready', connection, counts: { published: 2, pending, failed } });
+// Not connected: a first install, so nothing is published yet (ui-reviewer, M4-08).
+const twgReady = (connection: 'connected' | 'not_connected', pending = 1, failed = 1): Promise<TwgStatusResponse> => Promise.resolve({ state: 'ready', connection, counts: { published: connection === 'connected' ? 2 : 0, pending, failed } });
 const twgApi = (twg: string): TwgApi => ({
   status: twg === 'loading' ? never : twg === 'error' ? () => Promise.reject(new Error('preview')) : () => twgReady(twg === 'notConnected' ? 'not_connected' : 'connected', twg === 'published' ? 0 : 1, twg === 'published' ? 0 : 1),
   retryAll: twg === 'retryFailed' ? () => Promise.reject(new Error('preview')) : twg === 'refused' ? () => Promise.resolve({ ok: false, error: 'not_connected' }) : () => Promise.resolve({ ok: true, queued: 2 }),
