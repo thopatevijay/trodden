@@ -781,7 +781,7 @@ p.message, .message-content > p { margin-top: 0; }
 .health-capped { margin: var(--ds-space-100, 8px) 0; padding: var(--ds-space-100, 8px) var(--ds-space-150, 12px); }
 @media (min-width: 768px) { .flag-dismiss { min-width: 32px; min-height: 32px; } }
 /* Issue panel evidence count: plain, non-interactive count until the popover ships (issue-panel.md). */
-.ip .ip-evidence { background: none; padding: 0; color: var(--ds-text-subtle, #44546F); font-weight: var(--ds-font-weight-semibold, 600); }
+.ip .ip-evidence { display: inline-flex; align-items: center; gap: var(--ds-space-050, 4px); background: none; padding: 0; color: var(--ds-text-subtle, #44546F); font-weight: var(--ds-font-weight-semibold, 600); }
 .lozenge-rework .glyph { color: inherit; }
 .workflow-title { display: flex; align-items: center; gap: var(--ds-space-050, 4px); }
 .workflow-banner.message-neutral { background: var(--ds-background-neutral, #091E420F); }
