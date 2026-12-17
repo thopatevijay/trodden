@@ -85,7 +85,7 @@ for h in 'Tagline' 'Inspiration' 'What it does' 'How we built it' 'Category' 'te
 done
 grep -qF 'Apps for Business Teams' "$F"
 grep -qF 'Requires a site with Rovo enabled.' "$F"
-! grep -niE 'adherence|returns it first' "$F"
+! grep -niE 'adherence|returns it first' "$F" || exit 1
 for u in $(grep -oE 'https://(developer\.atlassian\.com/console/install/[^ )]+|(www\.)?youtube\.com/watch\?v=[A-Za-z0-9_-]+|youtu\.be/[A-Za-z0-9_-]+)' "$F" | sort -u); do
   grep -qF "$u" README.md || { echo "not in README: $u"; exit 1; }
 done

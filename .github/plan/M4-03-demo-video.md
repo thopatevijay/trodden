@@ -89,13 +89,13 @@ here by the storyboard's ≤ 4:00.
 ```bash
 set -euo pipefail
 for t in 0:00 0:30 1:00 1:50 2:15 2:55 3:10 3:40; do grep -qF "$t" media/video/script.md || { echo "missing scene $t"; exit 1; }; done
-! grep -niE 'adherence|returns it first' media/video/script.md media/video/captions.en.srt
+! grep -niE 'adherence|returns it first' media/video/script.md media/video/captions.en.srt || exit 1
 FINAL="${FINAL:-media/raw/final.mp4}"   # path of the local final render
 d=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$FINAL")
 awk -v d="$d" 'BEGIN { if (d >= 300) { print "over the 5:00 limit: " d; exit 1 } if (d > 240) print "WARN over 4:00 target: " d; else print "duration ok: " d }'
 URL=$(grep -oE 'https://(www\.)?(youtube\.com/watch\?v=|youtu\.be/)[A-Za-z0-9_-]+' README.md | head -1)
 [ -n "$URL" ] && grep -qF "$URL" JUDGES.md
-! grep -q VIDEO_URL_PENDING README.md
+! grep -q VIDEO_URL_PENDING README.md || exit 1
 curl -fsS "https://www.youtube.com/oembed?format=json&url=$URL" >/dev/null && echo "video reachable"
 ```
 

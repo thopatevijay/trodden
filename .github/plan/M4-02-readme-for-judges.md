@@ -92,10 +92,10 @@ INTERNAL='^(\.github/plan/|PROJECT\.md$|WORKFLOW\.md$|CLAUDE\.md$|\.claude/(comm
 grep -oE '\]\([^)]+\)' README.md | sed -E 's/^\]\(//; s/\)$//; s/#.*$//' | grep -v '://' | grep -v '^$' \
   | sort -u | while read -r p; do
   git ls-files --error-unmatch -- "$p" >/dev/null 2>&1 || echo "untracked link: $p"
-  echo "$p" | grep -E "$INTERNAL" && echo "links an internal file: $p"
+  echo "$p" | grep -E "$INTERNAL" && echo "links an internal file: $p" || true
 done | tee "$TMPDIR/readme-links.txt"
 [ ! -s "$TMPDIR/readme-links.txt" ]
-! grep -niE 'adherence|returns it first' README.md
+! grep -niE 'adherence|returns it first' README.md || exit 1
 diff <(grep -oE 'https://developer\.atlassian\.com/console/install/[^ )]+' README.md | sort -u) \
      <(grep -oE 'https://developer\.atlassian\.com/console/install/[^ )]+' JUDGES.md | sort -u)
 ./scripts/landing-checks.sh --fast

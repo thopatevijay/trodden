@@ -115,7 +115,7 @@ forge deploy -e development --non-interactive
 forge install --site "$FORGE_DEV_SITE" --product jira -e development --non-interactive
 # open the admin page and the sample page at once (Chrome), then
 forge logs -e development --since 15m -n 2000 > "$TMPDIR/m4-10-logs.txt"
-! grep -E '"level":"error".*migrations_run|ERROR.*migrations_run' "$TMPDIR/m4-10-logs.txt"
+! grep -E '"level":"error".*migrations_run|ERROR.*migrations_run' "$TMPDIR/m4-10-logs.txt" || exit 1
 grep -n 'App version' docs/evidence/migration-race.md
 ./scripts/landing-checks.sh --fast
 ```

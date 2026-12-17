@@ -142,7 +142,7 @@ npm run lint
 npm run build -w static/ui
 node scripts/validate-manifest.mjs
 # storyboard 2:15 no longer relies on a history "Agent reads" section
-! grep -nE '^\| 2:15 .*history' PROJECT.md docs/design/README.md
+! grep -nE '^\| 2:15 .*history' PROJECT.md docs/design/README.md || exit 1
 grep -n 'admin.twg.step3' static/ui/src/i18n/en.json docs/design/copy.md
 forge deploy -e development --non-interactive
 forge install --upgrade --site "$FORGE_DEV_SITE" --product jira -e development --non-interactive
