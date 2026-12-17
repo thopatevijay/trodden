@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { isNotFound, type Api } from '../../api';
+import { Message, Notice } from '../../components/Message';
 import { t } from '../../i18n/t';
 import { copyText, downloadText } from './copyText';
 
@@ -10,7 +11,7 @@ import { copyText, downloadText } from './copyText';
  */
 type State = { kind: 'idle' } | { kind: 'loading' } | { kind: 'error' } | { kind: 'none' } | { kind: 'paused' } | { kind: 'ready'; fileName: string; text: string; version: number };
 
-export function SkillMdDownload({ api, procedureId, version }: { api: Required<Pick<Api, 'skillMd'>>; procedureId: string; version: number }) {
+export function SkillMdDownload({ api, procedureId, version, onNone }: { api: Required<Pick<Api, 'skillMd'>>; procedureId: string; version: number; /** No approved version any more: the header re-reads the procedure so it stops saying "Approved vN". */ onNone?: () => void }) {
   const [state, setState] = useState<State>({ kind: 'idle' });
   const [showCopy, setShowCopy] = useState(false);
   const [copied, setCopied] = useState<boolean | null>(null);
@@ -20,10 +21,11 @@ export function SkillMdDownload({ api, procedureId, version }: { api: Required<P
     setCopied(null);
     api.skillMd(procedureId).then(
       (v) => {
-        if (isNotFound(v) || v.status !== 'ok')
-          return setState({
-            kind: !isNotFound(v) && v.status === 'paused' ? 'paused' : 'none',
-          });
+        if (isNotFound(v) || v.status !== 'ok') {
+          const paused = !isNotFound(v) && v.status === 'paused';
+          if (!paused) onNone?.();
+          return setState({ kind: paused ? 'paused' : 'none' });
+        }
         downloadText(v.fileName, v.text);
         setState({
           kind: 'ready',
@@ -60,19 +62,11 @@ export function SkillMdDownload({ api, procedureId, version }: { api: Required<P
               })}
             </p>
           )}
-          {state.kind === 'none' && <p className="message message-information">{t('skill.none')}</p>}
-          {state.kind === 'paused' && <p className="message message-information">{t('skill.paused')}</p>}
+          {state.kind === 'none' && <Notice tone="information"><p>{t('skill.none')}</p></Notice>}
+          {state.kind === 'paused' && <Notice tone="information"><p>{t('skill.paused')}</p></Notice>}
         </div>
         {state.kind === 'error' && (
-          <div className="message message-danger" role="alert">
-            <h2>{t('skill.error.title')}</h2>
-            <p>{t('skill.error.body')}</p>
-            <p className="actions">
-              <button type="button" className="button" onClick={load}>
-                {t('common.retry')}
-              </button>
-            </p>
-          </div>
+          <Message tone="danger" role="alert" title={t('skill.error.title')} body={t('skill.error.body')} action={{ label: t('common.retry'), onClick: load }} />
         )}
         {state.kind === 'ready' && (
           <>

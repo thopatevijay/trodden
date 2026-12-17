@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type ChangeEvent } from 'react';
+import { Glyph } from '../../../components/Icon';
 import { t, type MessageKey } from '../../../i18n/t';
 import { REFUND_SOP, SOP_MAX_CHARS, SOP_MAX_SENTENCES, splitSop } from './shared';
 
@@ -62,12 +63,14 @@ export function SopInput({ isSample, busy, onCompare, onCancel }: SopInputProps)
       />
       <p id={ids.limit} className="muted">{t('sop.paste.limit', { max: SOP_MAX_CHARS, maxSentences: SOP_MAX_SENTENCES })}</p>
       <p id={ids.counter} className="muted sop-counter" aria-live="polite">{t('sop.paste.counter', { chars: m.chars, max: SOP_MAX_CHARS, sentences: m.sentences })}</p>
-      {error !== null && <p id={ids.error} className="field-error" role="alert">{error}</p>}
+      {error !== null && <p id={ids.error} className="field-error" role="alert"><Glyph name="status-error" />{error}</p>}
+      {/* The native file control shows browser text ("No file chosen") outside the catalogue: the input is
+          hidden and a catalogue-labelled button opens it (7704107095 item 6). */}
       <p className="sop-file">
-        <label htmlFor={ids.file}>{t('sop.file.label')}</label>
-        <input id={ids.file} ref={fileRef} type="file" accept=".md,.txt,text/markdown,text/plain" onChange={pick} />
+        <input id={ids.file} ref={fileRef} className="visually-hidden" type="file" tabIndex={-1} aria-labelledby={`${ids.file}-button`} accept=".md,.txt,text/markdown,text/plain" onChange={pick} />
+        <button id={`${ids.file}-button`} type="button" className="button" onClick={() => fileRef.current?.click()}>{t('sop.file.label')}</button>
       </p>
-      {fileError !== null && <p className="field-error" role="alert">{t(fileError)}</p>}
+      {fileError !== null && <p className="field-error" role="alert"><Glyph name="status-error" />{t(fileError)}</p>}
       <p className="actions">
         <button type="button" className="button button-primary" disabled={busy || m.error !== null} aria-busy={busy} onClick={compare}>{t('sop.compare')}</button>
         {isSample && <button type="button" className="button" disabled={busy} onClick={() => (setText(REFUND_SOP), setEmpty(false))}>{t('sop.sample')}</button>}

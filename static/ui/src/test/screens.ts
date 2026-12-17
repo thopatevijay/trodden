@@ -146,4 +146,11 @@ export const SCREENS: readonly ScreenCase[] = [
   { screen: 'admin', state: 'simulating', search: '?page=admin&state=simulating' },
   { screen: 'admin', state: 'failed', search: '?page=admin&state=failed' },
   { screen: 'admin', state: 'kill switch on', search: '?page=admin&state=ready&kill=on' },
+  // Confirm dialogs (M4-07: modal) and the global kill-switch banner (M4-07)
+  { screen: 'admin', state: 'remove sample confirm', search: '?page=admin&state=ready', press: () => [t('admin.sample.remove')] },
+  { screen: 'drift', state: 'reconfirm confirm', search: '?state=drift-open', press: reconfirm },
+  { screen: 'home', state: 'kill switch banner', search: '?state=list&paused=on' },
+  { screen: 'draft review', state: 'kill switch banner', search: '?state=draft-refund&paused=on' },
+  { screen: 'history', state: 'kill switch banner', search: '?state=draft-refund&paused=on', press: history },
+  { screen: 'issue panel', state: 'kill switch on', search: '?state=panel-approved&paused=on' },
 ];

@@ -424,7 +424,8 @@ function homeApi(state: string, params: URLSearchParams): Api {
   ...(driftParam === null
     ? {}
     : { driftBadge: () => (driftParam === 'error' ? Promise.reject(new Error('preview')) : Promise.resolve({ ok: true as const, projectId: '10300', total: 1, procedures: [{ procedureId: 'p1', projectId: '10300', issueTypeId: '10002', versionN: 1, open: 1 }] })) }),
-  listWorkTypes: lists[state] ?? lists.list ?? never,
+  // `paused=on`: the admin kill switch is on (M4-07 global banner).
+  listWorkTypes: () => (lists[state] ?? lists.list ?? never)().then((r) => (params.get('paused') === 'on' && 'state' in r && r.state === 'ready' ? { ...r, killSwitch: true } : r)),
   startDiscovery: () => Promise.resolve({ state: 'started', runId: 'run-1', existing: false }),
   status: () => Promise.resolve({ state: 'drafted', step: null, casesN: 50, errorCode: null }),
   draft: () => Promise.resolve(REFUND),
@@ -533,7 +534,7 @@ const panels: Record<string, () => Promise<PanelView | { ok: false; error: 'not_
   'panel-notstarted': () => Promise.resolve(NOT_STARTED),
   'panel-unnamed': () => Promise.resolve({ ...APPROVED, steps: APPROVED.steps.map((st) => (st.statusId === '10001' ? { ...st, label: null } : st)) }),
 };
-const panelApi = (state: string): PanelApi => ({ get: panels[state] ?? never });
+const panelApi = (state: string, paused: boolean): PanelApi => ({ get: () => (panels[state] ?? never)().then((r) => (paused && 'ok' in r && r.ok ? { ...r, killSwitch: true } : r)) });
 
 const driftViews: Record<string, () => Promise<DriftListView>> = {
   'drift-open': () => Promise.resolve(LEGAL_ALERT),
@@ -580,11 +581,11 @@ export function previewApp(search: string): ReactElement {
         <DriftCard api={driftApi(state)} procedureId="proc-1" onRevised={() => undefined} onFindAgain={() => undefined} timeZone="UTC" />
       </main>
     ) : state.startsWith('panel-') ? (
-      <IssuePanel api={panelApi(state)} timeZone="UTC" />
+      <IssuePanel api={panelApi(state, params.get('paused') === 'on')} timeZone="UTC" />
     ) : admin ? (
       <AdminPage adminApi={adminApi(state)} sampleApi={sampleApi(state)} killSwitchApi={killSwitchApi(params.get('kill') ?? 'off')} twgApi={twgApi(params.get('twg') ?? 'notConnected')} timeZone="UTC" />
     ) : state.startsWith('draft-') ? (
-      <DraftReview api={draftApi(state, params)} runId="run-1" workType={state === 'draft-trodjr' || state === 'draft-fallback' ? 'Task' : 'Refund over policy limit'} issueTypeId="10002" canStart={state !== 'draft-readonly'} onBack={() => undefined} onRestart={() => undefined} />
+      <DraftReview api={draftApi(state, params)} runId="run-1" workType={state === 'draft-trodjr' || state === 'draft-fallback' ? 'Task' : 'Refund over policy limit'} issueTypeId="10002" canStart={state !== 'draft-readonly'} onBack={() => undefined} onRestart={() => undefined} paused={params.get('paused') === 'on'} />
     ) : (
       <ProjectPage api={homeApi(state, params)} />
     )}

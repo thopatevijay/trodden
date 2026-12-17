@@ -123,7 +123,8 @@ describe('review edits and approve', () => {
     expect(screen.queryByRole('region', { name: en['draft.approveBarAria'] })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Actions for step/ })).toBeNull();
     expect(screen.getByText(/This draft is approved as v1/)).toBeTruthy();
-    expect(screen.getByText('Approved by you from 50 cases')).toBeTruthy();
+    // Outside the dialog the approver is the role, not "you" (approve.md, M4-07).
+    expect(screen.getByText(/^Approved by (the procedure owner|a project admin) from 50 cases$/)).toBeTruthy();
   });
 
   it('a skip link goes to the approve bar, and only while the bar is shown (draft-review.md, 2.4.1)', async () => {
@@ -260,7 +261,7 @@ describe('owner picker', () => {
     const { api, calls } = fakeApi();
     const saved = vi.fn();
     render(<OwnerPicker api={api} procedureId="proc-1" owner={{ kind: 'role', role: 'owner' }} canAssign onSaved={saved} />);
-    expect(screen.getByText('Owner: the procedure owner')).toBeTruthy();
+    expect(screen.getByText(en['home.owner.assigned'])).toBeTruthy(); // names off: "Owner assigned" (admin.md, M4-07)
     fireEvent.click(screen.getByRole('button', { name: en['admin.owners.change'] }));
     const box = screen.getByRole('combobox', { name: en['owner.searchLabel'] });
     fireEvent.change(box, { target: { value: 'lead' } });

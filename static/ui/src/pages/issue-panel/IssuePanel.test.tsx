@@ -83,7 +83,8 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
     const rows = [...container.querySelectorAll('.ip-step-list > li')];
     expect(rows.map((li) => li.querySelector('.ip-step-name')?.textContent)).toEqual(['Receive the refund request', 'Check the order and amount', 'Get finance approval', 'Run the legal check', 'Issue the refund', 'Close the request']);
     expect(rows[2]?.textContent).not.toContain(en['path.branch.ownerDecides']);
-    expect(rows[3]?.querySelector('.ip-decides-mark')?.textContent).toBe(`?${en['path.branch.ownerDecides']}`);
+    expect(rows[3]?.querySelector('.ip-decides-mark')?.textContent).toBe(en['path.branch.ownerDecides']);
+    expect(rows[3]?.querySelector('.ip-decides-mark [data-glyph="question-circle"]')).not.toBeNull();
     // Review #118 (1, 3): flat rows; the owner-decides row ahead names both arms with their counts at its decision point.
     expect(rows[3]?.querySelector('.ip-ahead')?.textContent).toBe(
       `${t('issuePanel.decides.after', { step: 'Get finance approval' })} Run the legal check ${t('evidence.badgeLong', { n: 2, total: 11 })} ${en['issuePanel.decides.or']} Issue the refund ${t('evidence.badgeLong', { n: 9, total: 11 })}`,
@@ -101,7 +102,7 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
     ]);
     expect(container.querySelectorAll('.ip-step-list > li')).toHaveLength(5);
     // One marker everywhere (review #118, 2): under Next and on the grouped row; the hint under Next (7).
-    expect([...container.querySelectorAll('.ip-decides-mark')].map((m) => m.textContent)).toEqual([`?${en['path.branch.ownerDecides']}`, `?${en['path.branch.ownerDecides']}`]);
+    expect([...container.querySelectorAll('.ip-decides-mark')].map((m) => m.textContent)).toEqual([en['path.branch.ownerDecides'], en['path.branch.ownerDecides']]);
     expect(screen.getByText(en['path.branch.ownerDecidesBody'])).toBeTruthy();
     expect(container.querySelector('.ip-split-others')).toBeNull(); // 2 + 9 of 11 add up
     await expectAccessible(container);
@@ -176,15 +177,20 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
     expect(time?.getAttribute('datetime')).toBe(new Date(READ_AT).toISOString());
     const kolkata = new Intl.DateTimeFormat(undefined, { timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(READ_AT);
     expect(kolkata).toMatch(/4:12|16:12/);
-    expect(time?.textContent).toContain(`Rovo agent read v1`);
-    expect(time?.textContent).toContain(kolkata);
+    // The date and time stay together with non-breaking spaces (M4-07); compare the words.
+    const words = (time?.textContent ?? '').replace(/\u00a0/g, ' ');
+    expect(words).toContain(`Rovo agent read v1`);
+    expect(words).toContain(kolkata.replace(/\u202f|\u00a0/g, ' '));
+    expect(time?.textContent).toMatch(/at\u00a0/);
     expect(container.querySelector('.ip-read-who')).toBeNull();
   });
 
   it('"workflow changed since v1" when the status is not in the version, with the live status name', async () => {
     const { container } = render(<IssuePanel api={api(() => Promise.resolve(WORKFLOW_CHANGED))} timeZone="UTC" />);
     expect(await screen.findByText(t('status.workflowChanged', { version: 1 }))).toBeTruthy();
-    expect(screen.getByText(t('issuePanel.unknown.body', { status: 'Waiting for customer', version: 1 }))).toBeTruthy();
+    const status = screen.getByText('Waiting for customer');
+    expect(status.tagName).toBe('STRONG'); // the status name is marked (M4-07)
+    expect(status.parentElement?.textContent).toBe(t('issuePanel.unknown.body', { status: 'Waiting for customer', version: 1 }));
     expect(screen.queryByRole('heading', { name: en['issuePanel.next'] })).toBeNull();
     await expectAccessible(container);
   });
@@ -249,10 +255,11 @@ describe('IssuePanel (AC 5: every state from en.json)', () => {
 describe('AgentReadLine', () => {
   it('surfaces read "MCP client" and "skill.md download"; the date shows when the read was not today', () => {
     const { rerender, container } = render(<AgentReadLine read={{ at: READ_AT, surface: 'mcp', versionN: 2 }} timeZone="UTC" now={READ_AT + 60_000} />);
-    expect(container.textContent).toMatch(/^MCP client read v2 at /);
+    const words = (): string => (container.textContent ?? '').replace(/\u00a0/g, ' ');
+    expect(words()).toMatch(/^MCP client read v2 at /);
     rerender(<AgentReadLine read={{ at: READ_AT, surface: 'skill_md', versionN: 1 }} timeZone="UTC" now={READ_AT + 3 * 86_400_000} />);
     const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(READ_AT);
-    expect(container.textContent).toContain(`skill.md download read v1 on ${date} at `);
+    expect(words()).toContain(`skill.md download read v1 on ${date.replace(/\u00a0/g, ' ')} at `);
   });
 
   it('names the person only when the payload carries onBehalf (Show names on)', () => {

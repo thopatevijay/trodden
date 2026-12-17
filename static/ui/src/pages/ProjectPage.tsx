@@ -2,6 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { isNotFound, type Api, type ListWorkTypes, type WorkTypeRow } from '../api';
 import { Message, NotFoundPage } from '../components/Message';
 import { StatusBadge } from '../components/StatusBadge';
+import { Badge } from '../components/Icon';
+import { KillSwitchBanner } from '../components/KillSwitchBanner';
+import { Skeleton } from '../components/Skeleton';
 import { t } from '../i18n/t';
 import { DraftReview } from './draft-review';
 import { DriftBadge, DriftPartial, useDriftCounts, type DriftCounts } from '../screens/home/DriftBadge';
@@ -13,7 +16,7 @@ export const POLL_MS = 2_000;
 const SLOW_MS = 2_000;
 const SETUP_GIVE_UP_MS = 60_000;
 
-type View = { kind: 'home' } | { kind: 'run'; runId: string; workType: string; issueTypeId: string; canStart: boolean };
+type View = { kind: 'home' } | { kind: 'run'; runId: string; workType: string; issueTypeId: string; canStart: boolean; paused: boolean };
 
 /** Title and lead; on the sample project, the "Sample data" badge and its note (home.md). */
 function Header({ sample }: { sample: boolean }) {
@@ -21,7 +24,7 @@ function Header({ sample }: { sample: boolean }) {
     <>
       <div className="page-title-row">
         <h1 className="page-title">{t('home.title')}</h1>
-        {sample && <span className="badge badge-neutral">{t('common.sampleData')}</span>}
+        {sample && <Badge family="neutral" icon="clipboard">{t('common.sampleData')}</Badge>}
       </div>
       <p className={sample ? 'lead lead-with-note' : 'lead'}>{t('home.lead')}</p>
       {sample && <p className="muted sample-note">{t('common.sampleData.note')}</p>}
@@ -59,13 +62,15 @@ function WorkTypeList({ rows, canStart, open, find, drift }: { rows: WorkTypeRow
         <div className="row-header" aria-hidden="true">
           <span>{t('home.col.workType')}</span>
           <span>{t('home.col.status')}</span>
+          <span>{t('home.col.drift')}</span>
           <span>{t('home.col.action')}</span>
         </div>
         <ul className="rows">
           {list.map((row, i) => (
             <li key={row.id} className="row">
               <span className="row-name">{row.name}</span>
-              <span className="row-status"><StatusBadge run={row.run?.state ?? null} current={row.current?.n ?? null} /> <DriftBadge counts={drift} issueTypeId={row.id} hasProcedure={hasProcedure(row)} /></span>
+              <span className="row-status"><StatusBadge run={row.run?.state ?? null} current={row.current?.n ?? null} /></span>
+              <span className="row-drift"><DriftBadge counts={drift} issueTypeId={row.id} hasProcedure={hasProcedure(row)} {...(row.current !== null ? { onOpen: () => open(row, row.current?.runId ?? undefined) } : {})} /></span>
               <span>{rowAction(row, canStart, open, find, firstPrimary && i === list.findIndex((r) => !hasProcedure(r) || draftPending(r)))}</span>
             </li>
           ))}
@@ -134,22 +139,23 @@ function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
   const { data, slow, retry, setupTooLong } = useWorkTypes(api);
   const live = useDraftedLive(data);
   const canStart = data !== 'loading' && data !== 'failed' && !isNotFound(data) && data.state === 'ready' && data.canStart;
+  const paused = data !== 'loading' && data !== 'failed' && !isNotFound(data) && data.state === 'ready' && data.killSwitch === true;
   const [startError, setStartError] = useState(false);
   const [drift, retryDrift] = useDriftCounts(api);
   if (data !== 'loading' && data !== 'failed' && isNotFound(data)) return <NotFoundPage />;
   const find = (row: WorkTypeRow) => {
     setStartError(false);
     api.startDiscovery(row.id).then(
-      (res) => (!isNotFound(res) && res.state === 'started' ? onOpen({ kind: 'run', runId: res.runId, workType: row.name, issueTypeId: row.id, canStart }) : setStartError(true)),
+      (res) => (!isNotFound(res) && res.state === 'started' ? onOpen({ kind: 'run', runId: res.runId, workType: row.name, issueTypeId: row.id, canStart, paused }) : setStartError(true)),
       () => setStartError(true),
     );
   };
-  const open = (row: WorkTypeRow, runId = row.run?.runId) => runId !== undefined && onOpen({ kind: 'run', runId, workType: row.name, issueTypeId: row.id, canStart });
+  const open = (row: WorkTypeRow, runId = row.run?.runId) => runId !== undefined && onOpen({ kind: 'run', runId, workType: row.name, issueTypeId: row.id, canStart, paused });
   let body;
   if (data === 'loading') {
     body = (
       <div aria-busy="true">
-        <div className="skeleton" /><div className="skeleton" /><div className="skeleton" />
+        <Skeleton shape="row" lines={[100, 100, 100]} />
         {slow && <p className="muted" role="status">{t('common.loading.slow')}</p>}
       </div>
     );
@@ -173,6 +179,9 @@ function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
     );
   }
   return (
+    <>
+      {/* Full iframe width, outside the page's max-width column (the @atlaskit/banner pattern). */}
+      <KillSwitchBanner on={paused} />
     <main className="page">
       <Header sample={data !== 'loading' && data !== 'failed' && !isNotFound(data) && data.state === 'ready' && data.isSample === true} />
       <p className="visually-hidden" aria-live="polite">{live}</p>
@@ -181,6 +190,7 @@ function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
         <HowItWorks />
       </div>
     </main>
+    </>
   );
 }
 
@@ -198,6 +208,7 @@ export function ProjectPage({ api }: { api: Api }) {
         canStart={view.canStart}
         onBack={() => setView({ kind: 'home' })}
         onRestart={(runId) => setView({ ...view, runId })}
+        paused={view.paused}
       />
     );
   }

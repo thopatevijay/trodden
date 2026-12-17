@@ -1,4 +1,4 @@
-import { invoke, router } from '@forge/bridge';
+import { events, invoke, router } from '@forge/bridge';
 import type { AdminApi, AdminHealth, Api, ListWorkTypes, NotFound, RunStatus, StartDiscovery } from './api';
 import type { DraftGet, Evidence } from './pages/draft-review/types';
 import type { PanelApi, PanelView } from './pages/issue-panel/types';
@@ -66,4 +66,9 @@ export const bridgeAdminApi: AdminApi = {
 /** The issue panel's API (M2-12): one call; the issue comes from the Forge context on the server. */
 export const bridgePanelApi: PanelApi = {
   get: () => invoke<PanelView | NotFound>('panel.get', {}).then((r) => r as PanelView | NotFound),
+  // Jira's issue view emits JIRA_ISSUE_CHANGED to Custom UI when the issue is updated (issue-panel.md: refresh on change).
+  onIssueChanged: (onChange) => {
+    const sub = events.on('JIRA_ISSUE_CHANGED', () => onChange());
+    return () => void sub.then((s) => s.unsubscribe(), () => undefined);
+  },
 };

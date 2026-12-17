@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '../../i18n/t';
@@ -50,7 +50,7 @@ describe('SampleWorkspace states (admin.md)', () => {
     expect(screen.getByRole('heading', { level: 1, name: t('admin.title') })).toBeTruthy();
     // The same h2 style as the other admin sections (health, kill switch).
     expect(screen.getByRole('heading', { level: 2, name: t('admin.sample.title') }).className).toBe('section-heading');
-    expect(container.querySelectorAll('.skeleton')).toHaveLength(2);
+    expect(container.querySelectorAll('.skeleton')).toHaveLength(3); // text lines, then the button row
     await expectAccessible(container);
   });
 
@@ -92,10 +92,12 @@ describe('SampleWorkspace states (admin.md)', () => {
     expect(dialog.textContent).toContain('TROD');
     expect(document.activeElement?.textContent).toBe(t('admin.sample.removeConfirm.title'));
     await expectAccessible(container);
-    fireEvent.click(screen.getByRole('button', { name: t('common.cancel') }));
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+    fireEvent.click(within(dialog).getByRole('button', { name: t('common.cancel') }));
     expect(screen.queryByRole('alertdialog')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: t('admin.sample.remove') })); // focus returns to the trigger
     fireEvent.click(screen.getByRole('button', { name: t('admin.sample.remove') }));
-    fireEvent.click(screen.getByRole('button', { name: t('admin.sample.removeConfirm.action') }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: t('admin.sample.removeConfirm.action') }));
     expect(calls).toContain('remove');
   });
 

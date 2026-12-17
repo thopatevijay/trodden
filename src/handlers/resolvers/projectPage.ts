@@ -2,6 +2,7 @@ import { Queue } from '@forge/events';
 import { forgeTransport, JiraError, type JiraTransport } from '../../adapters/jira/http';
 import { projectWorkTypes } from '../../adapters/jira/issueTypes';
 import { isProjectAdmin, isSiteAdmin } from '../../adapters/permissions';
+import { getKillSwitch } from '../../adapters/kvs/settings';
 import { ensureMigrated, PAGE_WAIT_MS, type MigrationState } from '../../adapters/sql/migrate';
 import { sqlRunStore, type RunStore } from '../../adapters/sql/runs';
 import { isSampleProject } from '../../adapters/sql/sample';
@@ -35,6 +36,8 @@ export interface PageDeps {
   readonly procedures?: (projectId: ProjectId) => Promise<readonly ListedProcedureRow[]>;
   /** Whether the project is the live sample (the "Sample data" badge, home.md); absent → not the sample. */
   readonly isSample?: (projectId: ProjectId) => Promise<boolean>;
+  /** The admin kill switch (M2-06), for the global banner (M4-07); absent → off. One KVS read, no Jira call. */
+  readonly killSwitch?: () => Promise<boolean>;
 }
 
 export function forgeDeps(): PageDeps {
@@ -51,6 +54,7 @@ export function forgeDeps(): PageDeps {
     now: Date.now,
     procedures: (projectId) => listProcedures(projectId),
     isSample: (projectId) => isSampleProject(projectId),
+    killSwitch: () => getKillSwitch(),
   };
 }
 
@@ -77,23 +81,25 @@ export interface WorkTypeRow {
   readonly current: { readonly n: number; readonly runId: string | null } | null;
 }
 
-export type ListWorkTypes = NotReady | { readonly state: 'ready'; readonly canStart: boolean; readonly isSample: boolean; readonly workTypes: readonly WorkTypeRow[] };
+export type ListWorkTypes = NotReady | { readonly state: 'ready'; readonly canStart: boolean; readonly isSample: boolean; readonly killSwitch: boolean; readonly workTypes: readonly WorkTypeRow[] };
 
 export async function listWorkTypes(ctx: ContextIds, deps: PageDeps): Promise<ListWorkTypes | NotFound> {
   if (ctx.projectId === undefined) return notFound();
   const notReady = await readiness(deps);
   if (notReady !== null) return notReady;
   try {
-    const [types, latest, canStart, procs, isSample] = await Promise.all([
+    const [types, latest, canStart, procs, isSample, killSwitch] = await Promise.all([
       projectWorkTypes(deps.userJira, ctx.projectId),
       deps.store.latestRuns(ctx.projectId),
       deps.canStart(ctx.projectId),
       deps.procedures?.(ctx.projectId) ?? [],
       deps.isSample?.(ctx.projectId) ?? false,
+      // The banner is information only: an unreadable switch shows no banner rather than failing the page.
+      deps.killSwitch?.().catch(() => false) ?? false,
     ]);
     const runs = new Map(latest.map((r) => [r.issueTypeId, { runId: r.runId, state: r.state }]));
     const currents = new Map(procs.flatMap((p) => (p.currentN !== null ? [[p.issueTypeId, { n: p.currentN, runId: p.currentRunId }] as const] : [])));
-    return { state: 'ready', canStart, isSample, workTypes: types.map((t) => ({ id: t.id, name: t.name, run: runs.get(t.id) ?? null, current: currents.get(t.id) ?? null })) };
+    return { state: 'ready', canStart, isSample, killSwitch, workTypes: types.map((t) => ({ id: t.id, name: t.name, run: runs.get(t.id) ?? null, current: currents.get(t.id) ?? null })) };
   } catch (err: unknown) {
     if (err instanceof JiraError && err.code === 'not_found') return notFound();
     return { state: 'error', reason: 'jira' };

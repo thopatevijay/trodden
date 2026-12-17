@@ -1,5 +1,6 @@
 import { Fragment } from 'react';
 import { t } from '../../i18n/t';
+import { Glyph } from '../../components/Icon';
 import { stepName } from './stepName';
 import type { PanelSplit } from './types';
 
@@ -7,14 +8,14 @@ import type { PanelSplit } from './types';
 export function OwnerDecidesMark() {
   return (
     <span className="lozenge ip-decides-mark">
-      <span className="ip-decides-icon" aria-hidden="true">?</span>
+      <Glyph name="question-circle" />
       <span>{t('path.branch.ownerDecides')}</span>
     </span>
   );
 }
 
 const Count = ({ taken, reached }: { taken: number | null; reached: number }) =>
-  taken === null ? null : <> <span className="badge badge-neutral ip-evidence">{t('evidence.badgeLong', { n: taken, total: reached })}</span></>;
+  taken === null ? null : <> <span className="ip-evidence"><Glyph name="chart-bar" />{t('evidence.badgeLong', { n: taken, total: reached })}</span></>;
 
 /** The option rows of an owner-decides split: each step with its own "taken of reached" count. */
 export function SplitOptions({ split }: { split: PanelSplit }) {

@@ -6,7 +6,7 @@ import { Exceptions } from './Exceptions';
 import { screenOf, stageLines, stageNumber, type DraftVM, type Screen } from './model';
 import { StepList } from './StepList';
 import { useRun, type RunView } from './useRun';
-import { ApproveBar, ApprovedNotice, useProcedure, useReview } from './approval';
+import { ApproveBar, useProcedure, useReview } from './approval';
 import { ApproveDialog } from './ApproveDialog';
 import { actorText } from './dialog';
 import { OwnerPicker } from './OwnerPicker';
@@ -18,6 +18,11 @@ import { McpSetup } from './McpSetup';
 import { AcceptedList } from './Accepted';
 import { SkillMdDownload } from './SkillMdDownload';
 import { SuggestionsSection, type SuggestionsSummary } from '../../screens/draft/suggestions/SuggestionsSection';
+import { Badge, Glyph } from '../../components/Icon';
+import { KillSwitchBanner } from '../../components/KillSwitchBanner';
+import { Notice, type Tone } from '../../components/Message';
+import { Skeleton } from '../../components/Skeleton';
+import { FlagHost, useFlag } from '../../components/Flag';
 
 /**
  * Draft review (docs/design/screens/draft-review.md), M2-07: run progress, then the draft with the
@@ -35,6 +40,8 @@ export interface DraftReviewProps {
   readonly onRestart: (runId: string) => void;
   /** The viewer's locale for numbers and dates. */
   readonly locale?: string;
+  /** The admin kill switch, from the project page's payload: shows the global banner (M4-07). */
+  readonly paused?: boolean;
 }
 
 interface Action {
@@ -42,16 +49,16 @@ interface Action {
   readonly onClick: () => void;
 }
 
-function Block({ tone, title, body, meta, action, centred = false }: { tone: 'neutral' | 'danger' | 'information'; title: string; body?: readonly string[]; meta?: string; action?: Action; centred?: boolean }) {
+function Block({ tone, title, body, meta, action, centred = false }: { tone: Tone; title: string; body?: readonly string[]; meta?: string; action?: Action; centred?: boolean }) {
   return (
-    <div className={`message message-${tone}${centred ? ' message-empty' : ''}`}>
+    <Notice tone={tone} {...(centred ? { className: 'message-empty' } : {})}>
       <h2>{title}</h2>
       {body?.map((b) => <p key={b}>{b}</p>)}
       {meta !== undefined && <p className="muted">{meta}</p>}
       {action !== undefined && (
         <p className="actions"><button type="button" className="button button-primary" onClick={action.onClick}>{action.label}</button></p>
       )}
-    </div>
+    </Notice>
   );
 }
 
@@ -65,9 +72,13 @@ function Progress({ state, casesN }: { state: RunState; casesN: number | null })
     <div className="progress" role="status" aria-label={t('run.trackerAria')}>
       <ol className="stages" aria-hidden="true">
         {STAGES.map((key, i) => (
-          <li key={key} className={i + 1 < current ? 'stage stage-done' : i + 1 === current ? 'stage stage-current' : 'stage'}>{t(key)}</li>
+          <li key={key} className={i + 1 < current ? 'stage stage-done' : i + 1 === current ? 'stage stage-current' : 'stage'}>
+            {i + 1 < current && <Glyph name="check-circle" />}
+            {t(key)}
+          </li>
         ))}
       </ol>
+      <div className="progress-bar" aria-hidden="true"><span /></div>
       <p className="progress-text">{line}</p>
       {detail.map((d) => <p key={d} className="muted">{d}</p>)}
       <p className="muted">{t('draft.run.note')}</p>
@@ -78,7 +89,8 @@ function Progress({ state, casesN }: { state: RunState; casesN: number | null })
 function Loading() {
   return (
     <div aria-busy="true" className="path-skeleton">
-      {[1, 2, 3, 4, 5].map((i) => <div key={i} className="skeleton skeleton-step" />)}
+      <Skeleton shape="line" lines={[40]} />
+      <Skeleton shape="step" lines={[100, 100, 100, 100, 100]} />
     </div>
   );
 }
@@ -93,7 +105,7 @@ function Draft({ api, runId, view, canStart, restart, review, readOnly, onSugges
   return (
     <>
       {view.fallback !== null && <Block tone="information" title={view.fallback.title} body={[view.fallback.body, view.fallback.counts]} />}
-      {readOnly && <p className="message message-information">{t('draft.readOnly')}</p>}
+      {readOnly && <Notice tone="information"><p>{t('draft.readOnly')}</p></Notice>}
       <section aria-labelledby="steps-title" id="steps">
         <h2 id="steps-title" className="visually-hidden">{t('draft.tab.procedure')}</h2>
         <StepList api={api} runId={runId} runN={view.N} rows={view.rows} review={review} />
@@ -126,14 +138,14 @@ function Finished({ api, runId, screen, canStart, restart, review, readOnly, onS
 }
 
 function StatusLozenge({ view }: { view: RunView }) {
-  if (view.kind === 'active') return <span className="badge badge-information">{t('status.running')}</span>;
+  if (view.kind === 'active') return <Badge family="information" icon="refresh">{t('status.running')}</Badge>;
   if (view.kind !== 'done') return null;
   const r = view.draft.result;
   // Empty (no resolved items) and no common path have no status of their own: the block says it.
   if ((r?.kind === 'not-enough-signal' && r.cases === 0) || r?.kind === 'no-dominant-path') return null;
-  if (r?.kind === 'not-enough-signal') return <span className="badge badge-neutral">{t('status.notEnoughSignal')}</span>;
-  if (view.draft.state === 'failed') return <span className="badge badge-danger">{t('status.runFailed')}</span>;
-  return <span className="badge badge-information">{t('status.draft')}</span>;
+  if (r?.kind === 'not-enough-signal') return <Badge family="neutral" icon="chart-bar">{t('status.notEnoughSignal')}</Badge>;
+  if (view.draft.state === 'failed') return <Badge family="danger" icon="error">{t('status.runFailed')}</Badge>;
+  return <Badge family="information" icon="edit">{t('status.draft')}</Badge>;
 }
 
 function Meta({ view, comments }: { view: DraftVM; comments: boolean }) {
@@ -154,21 +166,21 @@ function Header({ workType, view, approved, proc, api, onHistory, reloadProc, h1
     <>
       <h1 className="page-title" dir="auto" ref={h1} tabIndex={-1}>{workType}</h1>
       <p className="badges">
-        {current !== null ? <span className="badge badge-success">{t('status.approved', { version: current })}</span> : <StatusLozenge view={view} />}
-        {view.kind === 'done' && view.draft.isSample && <span className="badge badge-neutral">{t('common.sampleData')}</span>}
+        {current !== null ? <Badge family="success" icon="check-circle">{t('status.approved', { version: current })}</Badge> : <StatusLozenge view={view} />}
+        {view.kind === 'done' && view.draft.isSample && <Badge family="neutral" icon="clipboard">{t('common.sampleData')}</Badge>}
       </p>
       {proc !== null && (
         <div className="procedure-bar">
           <OwnerPicker api={api} procedureId={proc.procedureId} owner={proc.owner} canAssign={proc.viewer.canAssign} onSaved={reloadProc} />
           <button type="button" className="button" onClick={onHistory}>{t('history.open')}</button>
-          {current !== null && api.skillMd !== undefined && <SkillMdDownload api={{ skillMd: (id) => api.skillMd?.(id) ?? Promise.resolve({ ok: false, error: 'not_found' }) }} procedureId={proc.procedureId} version={current} />}
+          {current !== null && api.skillMd !== undefined && <SkillMdDownload api={{ skillMd: (id) => api.skillMd?.(id) ?? Promise.resolve({ ok: false, error: 'not_found' }) }} procedureId={proc.procedureId} version={current} onNone={reloadProc} />}
         </div>
       )}
     </>
   );
 }
 
-export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBack, onRestart, locale = navigator.language }: DraftReviewProps) {
+export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBack, onRestart, locale = navigator.language, paused = false }: DraftReviewProps) {
   const { view, retry } = useRun(api, runId);
   const restart = (): void => {
     api.startDiscovery(issueTypeId).then((res) => (!isNotFound(res) && res.state === 'started' ? onRestart(res.runId) : retry()), retry);
@@ -188,8 +200,9 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
   const [sugg, setSugg] = useState<SuggestionsSummary>({ on: false, pending: 0 });
   const [tab, setTab] = useState<'procedure' | 'sop'>('procedure');
   const [gapCount, setGapCount] = useState<number | null>(null);
+  const { flag, show: showFlag, dismiss: dismissFlag } = useFlag();
   if (mode === 'history' && proc !== null) {
-    return <VersionHistory api={api} procedureId={proc.procedureId} workType={workType} onHome={onBack} retired={proc.retired} canReview={canApprove} locale={locale} onBack={() => setMode('draft')} />;
+    return <VersionHistory api={api} procedureId={proc.procedureId} workType={workType} onHome={onBack} retired={proc.retired} canReview={canApprove} locale={locale} onBack={() => setMode('draft')} paused={paused} />;
   }
   let body;
   if (view.kind === 'loading') body = <Loading />;
@@ -201,11 +214,15 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
     setDialog(false);
     setApproved(n);
     reloadProc();
+    showFlag({ title: t('approve.success.title', { version: n }), body: t('approve.success.body', { version: n }), action: { label: t('approve.success.history'), onClick: () => (dismissFlag(), setMode('history')) } });
     setTimeout(() => h1.current?.focus(), 0);
   };
   const showBar = canEdit && draft !== null && proc !== null;
   const sop = api.sop !== undefined && draft !== null && proc !== null && view.kind === 'done' ? { sopApi: api.sop, isSample: view.draft.isSample, procedureId: proc.procedureId } : null;
   return (
+    <>
+      {/* Full iframe width, outside the page's max-width column (the @atlaskit/banner pattern). */}
+      <KillSwitchBanner on={paused} />
     <main className={`page draft-review${sop !== null ? ' has-sop' : ''}`}>
       {draft !== null && <a className="skip-link" href="#steps">{t('draft.skip.path')}</a>}
       {sop !== null && <a className="skip-link" href="#sop" onClick={() => setTab('sop')}>{t('draft.skip.sop')}</a>}
@@ -215,11 +232,10 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
       </nav>
       <Header workType={workType} view={view} approved={approved} proc={proc} api={api} onHistory={() => setMode('history')} reloadProc={reloadProc} h1={h1} />
       {draft !== null && <Meta view={draft} comments={sugg.on} />}
-      {approved !== null && <ApprovedNotice n={approved} onHistory={() => setMode('history')} />}
       {approvedHere !== null && draft !== null && (
         <>
-          <p className="approved-meta">{t('draft.approved.meta', { approver: approved !== null ? t('common.you') : proc?.currentApproval === null || proc === null ? t('common.roleOwner') : actorText(proc.currentApproval.approver), count: approved !== null ? draft.N : (proc?.currentApproval?.fromCases ?? draft.N) })}</p>
-          <p className="message message-information">{t('draft.approved.readOnly', { version: approvedHere })}</p>
+          <p className="approved-meta">{t('draft.approved.meta', { approver: approved !== null ? t(proc?.viewer.role === 'owner' ? 'common.roleOwner' : 'common.roleAdmin') : proc?.currentApproval === null || proc === null ? t('common.roleOwner') : actorText(proc.currentApproval.approver), count: approved !== null ? draft.N : (proc?.currentApproval?.fromCases ?? draft.N) })}</p>
+          <Notice tone="information"><p>{t('draft.approved.readOnly', { version: approvedHere })}</p></Notice>
           {proc !== null && <AcceptedList items={proc.currentAccepted ?? []} stepName={(key) => stepLabels(draft).get(key) ?? key} />}
           {api.drift !== undefined && proc !== null && <DriftCard api={api.drift} procedureId={proc.procedureId} onRevised={onRestart} onFindAgain={restart} />}
           {proc !== null && proc.mcpUrl !== undefined && <McpSetup url={proc.mcpUrl} />}
@@ -241,9 +257,11 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
         </div>
       )}
       {showBar && proc !== null && <ApproveBar next={proc.baseN + 1} changes={count} pending={sugg.pending} onApprove={() => setDialog(true)} />}
+      <FlagHost flag={flag} onDismiss={dismissFlag} />
       {dialog && proc !== null && (
         <ApproveDialog api={api} runId={runId} baseN={proc.baseN} edits={edits} role={proc.viewer.role === 'owner' ? 'owner' : 'admin'} onClose={() => setDialog(false)} onApproved={onApproved} onReload={() => (setDialog(false), reloadProc())} onHistory={() => (setDialog(false), setMode('history'))} />
       )}
     </main>
+    </>
   );
 }

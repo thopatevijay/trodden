@@ -228,6 +228,31 @@ items, on any screen.** "Accept all" does not exist.
 
 ---
 
+## Implementation notes (M4-07 spec sync)
+
+Where the build resolves a spec item differently from the Atlaskit package named above, this is the
+spec. Each keeps the behaviour, states and accessibility the section asks for.
+
+- **Icons:** `@atlaskit/icon` core glyphs (pinned 38.3.1, Apache-2.0) through the shared `Glyph` and
+  `Badge` (`static/ui/src/components/Icon.tsx`). The package ships extracted CSS, so it needs no inline
+  styles under the Forge CSP.
+- **Section messages (§11):** the shared `Notice` / `Message` render the appearance icon
+  (`status-error`, `status-warning`, `status-success`, `status-information`; neutral has none) in token
+  CSS. The kill switch uses the shared `KillSwitchBanner` (the `@atlaskit/banner` pattern).
+- **Confirm dialog (§12):** the shared `ModalConfirm` (scrim, `aria-modal`, focus trap, Esc unless
+  submitting, focus back to the trigger, footer Cancel then the action in DOM and visual order).
+  `@atlaskit/modal-dialog` is not installed.
+- **Flags:** the shared `FlagHost` / `useFlag` (bottom-left, `check-circle`, Dismiss, 8 s, polite).
+- **Skeleton:** the shared `Skeleton` (`color.background.neutral.hovered`, visible in both themes),
+  sized per content: line 16 px, row 44 px, step 56 px, block 72 px.
+- **Evidence popover (§1):** at 768 and up it is a centred modal dialog rather than an anchored
+  `@atlaskit/popup` (not installed); focus starts on its header and Close is the first Tab stop.
+- **Run progress (§9):** the three stages with `check-circle` on finished ones and an indeterminate
+  bar under them; no "n of N" count while collecting, because `discovery.status` knows the case count
+  only after collect.
+- **History versions:** a list at every width (no `@atlaskit/select`); the compare control is a native
+  `<select>` styled with tokens.
+
 ## Copy
 
 | Key | English |

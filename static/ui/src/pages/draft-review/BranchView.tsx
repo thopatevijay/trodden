@@ -1,4 +1,5 @@
 import type { Api } from '../../api';
+import { Glyph } from '../../components/Icon';
 import { t } from '../../i18n/t';
 import { EvidenceButton } from './EvidencePopover';
 import type { BranchVM } from './model';
@@ -14,7 +15,7 @@ export function BranchView({ api, runId, runN, branches, review = null }: { api:
   if (branches.length === 0) return null;
   return (
     <div className="branch">
-      <p className="branch-title">{t('path.branch.title')}</p>
+      <p className="branch-title"><Glyph name="branch" />{t('path.branch.title')}</p>
       {branches.map((b) => (
         <div key={b.id} className="branch-split">
           {b.source !== null && <p className="branch-source">{b.source}</p>}
@@ -61,11 +62,11 @@ export function StepLabel({ name, llm, owner = null, excluded = false }: { name:
       <span className="step-labels">
         <span className="step-label" dir="auto">{owner ?? llm ?? name}</span>
         {owner !== null ? (
-          <span className="lozenge lozenge-owner" title={t('labelSource.owner.tip')}>{t('labelSource.owner')}</span>
+          <span className="lozenge lozenge-owner" title={t('labelSource.owner.tip')}><Glyph name="edit" />{t('labelSource.owner')}</span>
         ) : llm === null ? (
-          <span className="lozenge lozenge-jira" title={t('labelSource.deterministic.tip')}>{t('labelSource.deterministic')}</span>
+          <span className="lozenge lozenge-jira" title={t('labelSource.deterministic.tip')}><Glyph name="database" />{t('labelSource.deterministic')}</span>
         ) : (
-          <span className="lozenge lozenge-llm" title={t('labelSource.llm.tip')}>{t('labelSource.llm')}</span>
+          <span className="lozenge lozenge-llm" title={t('labelSource.llm.tip')}><Glyph name="ai-generative-text-summary" />{t('labelSource.llm')}</span>
         )}
         {excluded && <span className="lozenge lozenge-excluded">{t('path.excluded')}</span>}
       </span>

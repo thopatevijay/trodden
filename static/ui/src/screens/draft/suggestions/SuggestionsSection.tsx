@@ -1,3 +1,4 @@
+import { Skeleton } from '../../../components/Skeleton';
 import SectionMessage, { SectionMessageAction } from '@atlaskit/section-message';
 import { useCallback, useEffect, useState } from 'react';
 import { isNotFound } from '../../../api';
@@ -132,7 +133,7 @@ export function SuggestionsSection({ api, runId, editable, pollMs = 4_000, stepL
   };
 
   let body;
-  if (load.kind === 'loading') body = <div aria-busy="true"><p className="muted">{t('suggestions.loading')}</p><div className="skeleton" /><div className="skeleton" />{slow && <p className="muted" role="status">{t('common.loading.slow')}</p>}</div>;
+  if (load.kind === 'loading') body = <div aria-busy="true"><p className="muted">{t('suggestions.loading')}</p><Skeleton shape="block" lines={[100, 100]} />{slow && <p className="muted" role="status">{t('common.loading.slow')}</p>}</div>;
   else if (load.kind === 'error') body = <Notice tone="error" title={t('suggestions.error')} body={t('suggestions.errorBody')} retry={reload} />;
   else body = <Body view={load.view} canDecide={canDecide} states={states} stepLabels={stepLabels} openIssue={openIssue} decide={decide} />;
   return (

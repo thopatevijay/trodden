@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { cancelAndReturn, trapKeys } from '../../components/focus';
+import { Badge } from '../../components/Icon';
+import { Notice as Block, type Tone } from '../../components/Message';
+import { ModalConfirm } from '../../components/ModalConfirm';
+import { Skeleton } from '../../components/Skeleton';
 import { t, type MessageKey } from '../../i18n/t';
 import { SimulateWork } from '../../screens/admin/sample/SimulateWork';
 import type { FailureReason, SampleApi, SampleError, SampleResponse, SampleStatus } from './sampleApi';
@@ -141,25 +144,9 @@ interface ConfirmProps {
   readonly onCancel: () => void;
 }
 
-/** Danger confirmation that names the project key; focus moves to it and Cancel returns. */
-function ConfirmPanel({ title, body, action, busy, onConfirm, onCancel: close }: ConfirmProps) {
-  const onCancel = cancelAndReturn('sample-remove', close);
-  const titleId = useId();
-  const bodyId = useId();
-  const ref = useRef<HTMLHeadingElement>(null);
-  useEffect(() => ref.current?.focus(), []);
-  return (
-    <div className="message message-warning confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={bodyId} onKeyDown={(e) => trapKeys(e, busy ? null : onCancel)}>
-      <h3 id={titleId} ref={ref} tabIndex={-1}>
-        {title}
-      </h3>
-      <p id={bodyId}>{body}</p>
-      <Buttons>
-        <Btn label={action} danger onClick={onConfirm} disabled={busy} />
-        <Btn label={t('common.cancel')} onClick={onCancel} disabled={busy} />
-      </Buttons>
-    </div>
-  );
+/** Danger confirmation that names the project key (components.md §12): a modal; Cancel and Esc return focus. */
+function ConfirmPanel({ title, body, action, busy, onConfirm, onCancel, returnKey = 'sample-remove' }: ConfirmProps & { returnKey?: string }) {
+  return <ModalConfirm title={title} body={body} primary={{ label: action, onClick: onConfirm, danger: true }} busy={busy} onCancel={onCancel} returnKey={returnKey} />;
 }
 
 interface StateProps {
@@ -175,10 +162,10 @@ function NoneOrRemoved({ status, api, busy, act }: StateProps) {
   return (
     <>
       {status.state === 'removed' && (
-        <div className="message message-success" role="status">
+        <Block tone="success" role="status">
           <h3>{t('admin.sample.removed.title')}</h3>
           <p>{t('admin.sample.removed.body', { key: status.key })}</p>
-        </div>
+        </Block>
       )}
       <h3 className="sample-subtitle">{t('admin.sample.empty.title')}</h3>
       <p>{t('admin.sample.empty.body')}</p>
@@ -195,9 +182,14 @@ function Ready({ status, api, busy, act, confirm, setConfirm }: StateProps) {
     <>
       <p>
         {t('admin.sample.ready', { workType: status.workType, key: status.key, count: status.cases })}{' '}
-        <span className="badge badge-information">{t('common.sampleData')}</span>
+        <Badge family="neutral" icon="clipboard">{t('common.sampleData')}</Badge>
       </p>
-      {confirm === 'remove' ? (
+      <SimulateWork simulation={status.simulation} busy={busy} onSimulate={() => act(() => api.simulate())} />
+      <Buttons>
+        <Btn label={t('admin.sample.open')} onClick={() => void api.openProject(status.key)} />
+        <Btn label={t('admin.sample.remove')} onClick={() => setConfirm('remove')} disabled={busy || simulating(status)} returnFocus="sample-remove" />
+      </Buttons>
+      {confirm === 'remove' && (
         <ConfirmPanel
           title={t('admin.sample.removeConfirm.title')}
           body={t('admin.sample.removeConfirm.body', { key: status.key })}
@@ -206,14 +198,6 @@ function Ready({ status, api, busy, act, confirm, setConfirm }: StateProps) {
           onConfirm={() => act(() => api.remove())}
           onCancel={() => setConfirm(null)}
         />
-      ) : (
-        <>
-          <SimulateWork simulation={status.simulation} busy={busy} onSimulate={() => act(() => api.simulate())} />
-          <Buttons>
-            <Btn label={t('admin.sample.open')} onClick={() => void api.openProject(status.key)} />
-            <Btn label={t('admin.sample.remove')} onClick={() => setConfirm('remove')} disabled={busy || simulating(status)} returnFocus="sample-remove" />
-          </Buttons>
-        </>
       )}
     </>
   );
@@ -228,22 +212,20 @@ function Failed({ status, api, busy, act, confirm, setConfirm }: StateProps) {
       : t(removing && status.reason === 'stalled' ? 'admin.sample.failed.reasonStalledRemove' : REASON_KEY[status.reason]);
   return (
     <>
-      <div className="message message-danger" role="alert">
+      <Block tone="danger" role="alert">
         <h3>{t(removing ? 'admin.sample.failed.removeTitle' : 'admin.sample.failed.title')}</h3>
         <p>{removing && status.reason === 'foreign_items' ? reason : t('admin.sample.failed.reason', { done: status.done, total: status.total, reason })}</p>
-        {confirm !== 'remove' && (
-          <Buttons>
-            {removing ? (
-              <Btn label={t('admin.sample.retryRemove')} primary disabled={busy} onClick={() => act(() => api.remove())} />
-            ) : (
-              <>
-                <Btn label={t('admin.sample.resume')} primary disabled={busy} onClick={() => act(() => api.resume())} />
-                <Btn label={t('admin.sample.remove')} disabled={busy} onClick={() => setConfirm('remove')} returnFocus="sample-remove" />
-              </>
-            )}
-          </Buttons>
-        )}
-      </div>
+        <Buttons>
+          {removing ? (
+            <Btn label={t('admin.sample.retryRemove')} primary disabled={busy} onClick={() => act(() => api.remove())} />
+          ) : (
+            <>
+              <Btn label={t('admin.sample.resume')} primary disabled={busy} onClick={() => act(() => api.resume())} />
+              <Btn label={t('admin.sample.remove')} disabled={busy} onClick={() => setConfirm('remove')} returnFocus="sample-remove" />
+            </>
+          )}
+        </Buttons>
+      </Block>
       {confirm === 'remove' && (
         <ConfirmPanel
           title={t('admin.sample.removeConfirm.title')}
@@ -261,10 +243,14 @@ function Failed({ status, api, busy, act, confirm, setConfirm }: StateProps) {
 function Previous({ status, api, busy, act, confirm, setConfirm }: StateProps) {
   if (status.state !== 'previous') return null;
   return (
-    <div className="message message-warning">
+    <Block tone="warning">
       <h3>{t('admin.sample.previous.title')}</h3>
       <p>{t(status.canAdopt ? 'admin.sample.previous.body' : 'admin.sample.previous.bodyUnfinished', { key: status.key })}</p>
-      {confirm === 'deletePrevious' ? (
+      <Buttons>
+        {status.canAdopt && <Btn label={t('admin.sample.adopt')} primary disabled={busy} onClick={() => act(() => api.adopt())} />}
+        <Btn label={t('admin.sample.deletePrevious')} disabled={busy} onClick={() => setConfirm('deletePrevious')} returnFocus="sample-delete" />
+      </Buttons>
+      {confirm === 'deletePrevious' && (
         <ConfirmPanel
           title={t('admin.sample.deleteConfirm.title', { key: status.key })}
           body={t('admin.sample.deleteConfirm.body')}
@@ -272,14 +258,10 @@ function Previous({ status, api, busy, act, confirm, setConfirm }: StateProps) {
           busy={busy}
           onConfirm={() => act(() => api.remove())}
           onCancel={() => setConfirm(null)}
+          returnKey="sample-delete"
         />
-      ) : (
-        <Buttons>
-          {status.canAdopt && <Btn label={t('admin.sample.adopt')} primary disabled={busy} onClick={() => act(() => api.adopt())} />}
-          <Btn label={t('admin.sample.deletePrevious')} disabled={busy} onClick={() => setConfirm('deletePrevious')} />
-        </Buttons>
       )}
-    </div>
+    </Block>
   );
 }
 
@@ -308,13 +290,13 @@ function Section({ children, live }: { children: React.ReactNode; live: string }
 }
 
 /** A page-level notice (setting up, not found, load error): its heading is an h2 under the page h1. */
-function Notice({ tone, title, body, role, children }: { tone: string; title: string; body: string; role?: 'status' | 'alert'; children?: React.ReactNode }) {
+function Notice({ tone, title, body, role, children }: { tone: Tone; title: string; body: string; role?: 'status' | 'alert'; children?: React.ReactNode }) {
   return (
-    <div className={`message message-${tone}`} role={role}>
+    <Block tone={tone} {...(role === undefined ? {} : { role })}>
       <h2>{title}</h2>
       <p>{body}</p>
       {children}
-    </div>
+    </Block>
   );
 }
 
@@ -322,8 +304,8 @@ function PageBody({ load, slow, refresh, state }: { load: Load; slow: boolean; r
   if (load.kind === 'loading') {
     return (
       <div aria-busy="true">
-        <div className="skeleton" />
-        <div className="skeleton" />
+        <Skeleton shape="line" lines={[70, 100]} />
+        <Skeleton shape="row" lines={[40]} />
         {slow && <p className="muted" role="status">{t('common.loading.slow')}</p>}
       </div>
     );
@@ -334,7 +316,7 @@ function PageBody({ load, slow, refresh, state }: { load: Load; slow: boolean; r
     return (
       <Notice tone="danger" title={t('admin.error.title')} body={t('admin.error.body')}>
         <Buttons>
-          <Btn label={t('common.retry')} onClick={refresh} />
+          <Btn label={t('common.retry')} primary onClick={refresh} />
         </Buttons>
       </Notice>
     );
@@ -353,9 +335,9 @@ export function SampleSection({ api }: { api: SampleApi }) {
   return (
     <Section live={live}>
       {actionError !== null && (
-        <div className="message message-danger" role="alert">
+        <Block tone="danger" role="alert">
           <p>{t(actionError)}</p>
-        </div>
+        </Block>
       )}
       <PageBody load={load} slow={slow} refresh={refresh} state={state} />
     </Section>

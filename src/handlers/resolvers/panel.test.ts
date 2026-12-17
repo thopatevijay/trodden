@@ -115,6 +115,14 @@ describe('panel.get budget and access (AC 2)', () => {
     expect(s.jira.calls).toHaveLength(0);
   });
 
+  it('carries the kill switch for the paused notice (M4-07) in the same 1 Jira call; a failed KVS read → off', async () => {
+    const s = setup();
+    expect(ok(await getPanel({ payload: {} }, ctx, s.deps)).killSwitch).toBe(false);
+    expect(ok(await getPanel({ payload: {} }, ctx, { ...s.deps, killSwitch: () => Promise.resolve(true) })).killSwitch).toBe(true);
+    expect(ok(await getPanel({ payload: {} }, ctx, { ...s.deps, killSwitch: () => Promise.reject(new Error('kvs down')) })).killSwitch).toBe(false);
+    expect(s.jira.calls).toHaveLength(3);
+  });
+
   it('is registered behind the issue_browse guard, which needs the signed issue context', async () => {
     const fn = RESOLVERS['panel.get'];
     expect(fn?.[GUARD]).toBe('issue_browse');

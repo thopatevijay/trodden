@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { isNotFound } from '../../api';
-import { Message } from '../../components/Message';
+import { Message, Notice } from '../../components/Message';
+import { Badge as StatusPill, Glyph } from '../../components/Icon';
+import { Skeleton } from '../../components/Skeleton';
 import { t } from '../../i18n/t';
 import { AgentReadLine } from './AgentReadLine';
 import { DriftLine } from './DriftLine';
@@ -38,13 +40,15 @@ function useLoad(api: PanelApi): [Load, () => void] {
       clearTimeout(timer);
     };
   }, [api, attempt]);
+  // Refresh when Jira reports the issue changed (a transition moves "Now"); one read per change.
+  useEffect(() => api.onIssueChanged?.(() => setAttempt((n) => n + 1)), [api]);
   return [load, useCallback(() => setAttempt((n) => n + 1), [])];
 }
 
 function Badge({ view }: { view: PanelView }) {
-  if (view.versionN === null) return <span className="badge badge-neutral"><span className="badge-icon" aria-hidden="true" />{t('status.noApproved')}</span>;
-  if (view.position?.unknownActivity !== undefined) return <span className="badge badge-neutral"><span className="badge-icon badge-icon-flow" aria-hidden="true" />{t('status.workflowChanged', { version: view.versionN })}</span>;
-  return <span className="badge badge-success"><span className="badge-icon" aria-hidden="true" />{t('status.approved', { version: view.versionN })}</span>;
+  if (view.versionN === null) return <StatusPill family="neutral" icon="cross-circle">{t('status.noApproved')}</StatusPill>;
+  if (view.position?.unknownActivity !== undefined) return <StatusPill family="neutral" icon="data-flow">{t('status.workflowChanged', { version: view.versionN })}</StatusPill>;
+  return <StatusPill family="success" icon="check-circle">{t('status.approved', { version: view.versionN })}</StatusPill>;
 }
 
 const OPERATOR: Readonly<Record<Because['op'], string>> = { gt: '>', gte: '≥', lt: '<', lte: '≤', eq: '=', in: '∈' };
@@ -60,7 +64,7 @@ function Next({ step }: { step: PanelStep }) {
     <div className="ip-next-block">
       {step.ownerDecides && <p className="ip-decides"><OwnerDecidesMark /></p>}
       <p className="ip-next">
-        {stepName(step)} <span className="badge badge-neutral ip-evidence">{t('evidence.badgeLong', { n: step.support.n, total: step.support.N })}</span>
+        {stepName(step)} <span className="ip-evidence"><Glyph name="chart-bar" />{t('evidence.badgeLong', { n: step.support.n, total: step.support.N })}</span>
       </p>
       {(step.because ?? []).map((b) => <p key={`${b.field}-${b.op}`} className="ip-because">{becauseText(b)}</p>)}
     </div>
@@ -85,7 +89,9 @@ function Where({ view, version }: { view: PanelView; version: number }) {
   if (pos === null) return null;
   if (pos.unknownActivity !== undefined) {
     const status = view.status.name ?? t('issuePanel.step.unnamed', { id: view.status.id });
-    return <p className="ip-body">{t('issuePanel.unknown.body', { status, version })}</p>;
+    // The status name is marked (emphasis), so the reader sees which status the version lacks.
+    const [before = '', after = ''] = t('issuePanel.unknown.body', { status: '\u0000', version }).split('\u0000');
+    return <p className="ip-body">{before}<strong dir="auto">{status}</strong>{after}</p>;
   }
   // Next is the next applicable step, as check-case says; muted and owner-decides rows are not "next".
   const current = view.steps.find((s) => s.key === pos.current);
@@ -147,8 +153,9 @@ export function IssuePanel({ api, timeZone }: { api: PanelApi; timeZone?: string
     return (
       <Shell>
         <div className="ip-loading" aria-busy="true">
-          <div className="skeleton" /><div className="skeleton" /><div className="skeleton" />
-          <p className="ip-muted" role="status">{load.slow ? t('common.loading.slow') : ''}</p>
+          <Skeleton shape="line" lines={[40, 70, 55]} />
+          {/* A screen-reader caption from the start; the visible one at 2 s (issue-panel.md, Loading). */}
+          <p className={load.slow ? 'ip-muted' : 'visually-hidden'} role="status">{load.slow ? t('common.loading.slow') : t('issuePanel.loading')}</p>
         </div>
       </Shell>
     );
@@ -162,10 +169,11 @@ export function IssuePanel({ api, timeZone }: { api: PanelApi; timeZone?: string
         <div className="ip-main"><Main view={view} /></div>
         {view.procedureId !== null && (
           <aside className="ip-side" aria-labelledby="ip-agents">
+            {view.killSwitch === true && <Notice tone="information" className="ip-paused"><p>{t('issuePanel.paused')}</p></Notice>}
             <h3 id="ip-agents" className="ip-h3">{t('issuePanel.agents')}</h3>
             {view.readsError ? (
               <>
-                <p className="ip-body">{t('issuePanel.reads.error')}</p>
+                <p className="ip-body ip-error-line"><Glyph name="error" />{t('issuePanel.reads.error')}</p>
                 <p className="ip-actions"><button type="button" className="button" onClick={retry}>{t('common.retry')}</button></p>
               </>
             ) : (

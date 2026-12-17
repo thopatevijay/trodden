@@ -67,9 +67,13 @@ export interface PanelView {
   driftOpen: number;
   /** The served procedure's step count: "of y" in "Now: step x of y", whatever applies to this item. */
   stepCount: number;
+  /** The admin kill switch (M4-07): the paused notice above Agents. Absent on older servers → off. */
+  readonly killSwitch?: boolean;
 }
 
 export interface PanelApi {
   /** `panel.get`: the issue comes from the Forge context on the server, never from here. */
   get(): Promise<PanelView | NotFound>;
+  /** Calls `onChange` when Jira reports the issue changed (Forge `JIRA_ISSUE_CHANGED`); returns the unsubscribe. Absent → no refresh. */
+  onIssueChanged?(onChange: () => void): () => void;
 }

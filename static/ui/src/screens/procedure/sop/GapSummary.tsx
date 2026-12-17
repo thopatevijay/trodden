@@ -1,5 +1,7 @@
 import type { Api } from '../../../api';
 import { t } from '../../../i18n/t';
+import { Badge } from '../../../components/Icon';
+import { Notice } from '../../../components/Message';
 import { EvidenceButton } from '../../../pages/draft-review/EvidencePopover';
 import { badge } from '../../../pages/draft-review/model';
 import { mappingText, stepLabel } from './format';
@@ -21,7 +23,7 @@ function Group({ id, title, body, count, children }: { id: string; title: string
   return (
     <section className="sop-gap" aria-labelledby={id}>
       <h4 id={id} className="sop-gap-title">
-        {title} <span className="badge badge-neutral">{t('sop.gap.count', { count })}</span>
+        {title} <Badge family="neutral" icon="chart-bar">{t('sop.gap.count', { count })}</Badge>
       </h4>
       <p className="muted">{body}</p>
       {count === 0 ? <p className="muted">{t('sop.gap.none')}</p> : <ul className="sop-gap-list">{children}</ul>}
@@ -36,7 +38,7 @@ export function GapSummary({ gaps, view, api, runId }: GapSummaryProps) {
     <div className="sop-gaps">
       <h3 className="sop-h3">{t('sop.gaps.title')}</h3>
       <p className="muted">{t('sop.gaps.help')}</p>
-      {gaps.pending.length > 0 && <p className="message message-information">{t('sop.gap.pending', { count: gaps.pending.length })}</p>}
+      {gaps.pending.length > 0 && <Notice tone="information"><p>{t('sop.gap.pending', { count: gaps.pending.length })}</p></Notice>}
       <Group id="sop-gap-practised" title={t('sop.gap.practised.title')} body={t('sop.gap.practised.body')} count={gaps.practisedNotWritten.length}>
         {gaps.practisedNotWritten.map((s) => (
           <li key={s.key} className="sop-gap-item">
@@ -52,7 +54,7 @@ export function GapSummary({ gaps, view, api, runId }: GapSummaryProps) {
             <li key={w.idx} className="sop-gap-item sop-gap-written">
               <span className="sop-sentence">{text(w.idx)}</span>
               {mapping !== undefined && mapping !== null && <span className="muted">{mappingText(mapping, view)}</span>}
-              <span className="badge badge-warning">{t('sop.match.count', { k: 0, n: w.n })}</span>
+              <Badge family="warning" icon="warning">{t('sop.match.count', { k: 0, n: w.n })}</Badge>
             </li>
           );
         })}

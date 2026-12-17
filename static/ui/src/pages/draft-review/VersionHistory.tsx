@@ -3,6 +3,10 @@ import { isNotFound, type Api } from '../../api';
 import { t, type MessageKey } from '../../i18n/t';
 import { TwgChip, TwgStatus, type RetryTwg } from '../../screens/procedure/history/TwgStatus';
 import { actorText } from './dialog';
+import { Badge } from '../../components/Icon';
+import { KillSwitchBanner } from '../../components/KillSwitchBanner';
+import { Message, Notice } from '../../components/Message';
+import { Skeleton } from '../../components/Skeleton';
 import { AcceptedChanges } from './Accepted';
 import type { DiffKind, DiffView, SideView, TwgView, VersionsView } from './procedureTypes';
 
@@ -117,7 +121,7 @@ function Detail({ data, timeZone, locale, onCompare, onRetry }: { data: Versions
   );
 }
 
-export function VersionHistory({ api, procedureId, workType, retired, canReview = false, onBack, onHome, timeZone, locale = navigator.language }: { api: Api; procedureId: string; workType: string; retired: boolean; canReview?: boolean; onBack: () => void; onHome?: () => void; timeZone?: string; locale?: string }) {
+export function VersionHistory({ api, procedureId, workType, retired, canReview = false, onBack, onHome, timeZone, locale = navigator.language, paused = false }: { api: Api; procedureId: string; workType: string; retired: boolean; canReview?: boolean; onBack: () => void; onHome?: () => void; timeZone?: string; locale?: string; paused?: boolean }) {
   const [compare, setCompare] = useState<{ from: number; to: number } | null>(null);
   const { load, retry } = useVersions(api, procedureId, compare);
   // After Retry, the current version shows the status the server answered until the next load.
@@ -138,24 +142,20 @@ export function VersionHistory({ api, procedureId, workType, retired, canReview 
     body = (
       <div aria-busy="true">
         <p className="muted" role="status">{t('history.loading')}</p>
-        <div className="skeleton" /><div className="skeleton" /><div className="skeleton" />
+        {/* Mirrors the loaded two columns: the version list, then the detail. */}
+        <div className="history-layout history-skeleton">
+          <Skeleton shape="row" lines={[100, 100, 100]} />
+          <Skeleton shape="line" lines={[40, 100, 70, 100, 55]} />
+        </div>
       </div>
     );
   } else if (load.kind === 'error') {
     body = (
-      <div className="message message-danger">
-        <h2>{t('history.error.title')}</h2>
-        <p>{t('history.error.body')}</p>
-        <p className="actions"><button type="button" className="button" onClick={retry}>{t('common.retry')}</button></p>
-      </div>
+      <Message tone="danger" className="history-block" title={t('history.error.title')} body={t('history.error.body')} action={{ label: t('common.retry'), onClick: retry }} />
     );
   } else if (load.data.versions.length === 0) {
     body = (
-      <div className="message message-neutral message-empty">
-        <h2>{t('history.empty.title')}</h2>
-        <p>{t('history.empty.body')}</p>
-        {canReview && <p className="actions"><button type="button" className="button button-primary" onClick={onBack}>{t('history.empty.action')}</button></p>}
-      </div>
+      <Message tone="neutral" className="message-empty history-block" title={t('history.empty.title')} body={t('history.empty.body')} {...(canReview ? { action: { label: t('history.empty.action'), onClick: onBack } } : {})} />
     );
   } else {
     const data: VersionsView = twgNow === null ? load.data : { ...load.data, versions: load.data.versions.map((v) => (v.twg == null ? v : { ...v, twg: twgNow })) };
@@ -173,7 +173,7 @@ export function VersionHistory({ api, procedureId, workType, retired, canReview 
               <li key={v.n}>
                 <button type="button" className={`history-item${v.n === selected ? ' history-item-selected' : ''}`} aria-current={v.n === selected ? 'true' : undefined} onClick={() => select(v.n)}>
                   {/* The spaces between parts keep the button's name readable ("v2 Current Approved by …"). */}
-                  <span className="history-pill">{t('history.version.label', { version: v.n })}{v.current && <>{' '}<span className="badge badge-success">{t('history.current')}</span></>}</span>{' '}
+                  <span className="history-pill">{t('history.version.label', { version: v.n })}{v.current && <>{' '}<Badge family="success" icon="check-circle">{t('history.current')}</Badge></>}</span>{' '}
                   <span>{t('history.version.approver', { role: actorText(v.approver) })}</span>{' '}
                   <span className="muted">{t('history.version.fromCases', { count: v.fromCases })}</span>
                   {v.twg != null && <TwgChip twg={v.twg} short />}
@@ -187,6 +187,9 @@ export function VersionHistory({ api, procedureId, workType, retired, canReview 
     );
   }
   return (
+    <>
+      {/* Full iframe width, outside the page's max-width column (the @atlaskit/banner pattern). */}
+      <KillSwitchBanner on={paused} />
     <main className="page history">
       <nav className="breadcrumbs" aria-label={t('history.breadcrumb')}>
         <ol>
@@ -199,8 +202,9 @@ export function VersionHistory({ api, procedureId, workType, retired, canReview 
         <button type="button" className="link-button" onClick={onBack} dir="auto">{workType}</button>
       </nav>
       <h1 className="page-title">{t('history.title')}</h1>
-      {retired && <p className="message message-information">{t('history.retired')}</p>}
+      {retired && <Notice tone="information" className="history-block"><p>{t('history.retired')}</p></Notice>}
       {body}
     </main>
+    </>
   );
 }

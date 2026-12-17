@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { isNotFound, type Api } from '../../api';
+import { Glyph } from '../../components/Icon';
 import { t } from '../../i18n/t';
 import { actorText } from './dialog';
 import type { ActorDisplay, UserOption } from './procedureTypes';
@@ -73,7 +74,7 @@ function Combobox({ api, onPick, onClose }: { api: Api; onPick: (u: UserOption) 
       />
       <p id={`${listId}-help`} className="muted">{t('admin.owner.personHelp')}</p>
       <p className={search.kind === 'searching' ? 'muted' : 'visually-hidden'} role="status">{search.kind === 'searching' ? t('owner.searching') : ''}</p>
-      {search.kind === 'error' && <p className="field-error">{t('owner.searchError')}</p>}
+      {search.kind === 'error' && <p className="field-error"><Glyph name="status-error" />{t('owner.searchError')}</p>}
       {search.kind === 'ok' && users.length === 0 && <p className="muted">{t('owner.searchEmpty')}</p>}
       <ul id={listId} role="listbox" aria-label={t('admin.owner.person')} className="owner-options">
         {users.map((u, i) => (
@@ -110,7 +111,8 @@ export function OwnerPicker({ api, procedureId, owner, canAssign, onSaved }: { a
   };
   return (
     <div className="owner">
-      <p className="owner-label">{owner === null ? t('owner.none') : t('owner.label', { owner: actorText(owner) })}</p>
+      {/* With names off the owner is a role: say "Owner assigned" (admin.md), not "Owner: the procedure owner". */}
+      <p className="owner-label">{owner === null ? t('owner.none') : owner.kind === 'role' ? t('home.owner.assigned') : t('owner.label', { owner: actorText(owner) })}</p>
       {canAssign && !open && (
         <button ref={trigger} type="button" className="button" onClick={() => setOpen(true)}>
           {owner === null ? t('admin.owners.assign') : t('admin.owners.change')}
@@ -118,7 +120,7 @@ export function OwnerPicker({ api, procedureId, owner, canAssign, onSaved }: { a
       )}
       {canAssign && open && <Combobox api={api} onPick={pick} onClose={close} />}
       <p className="visually-hidden" role="status">{status === 'saved' ? t('admin.owner.saved') : ''}</p>
-      {status === 'error' && <p className="field-error" role="alert">{t('owner.saveError')}</p>}
+      {status === 'error' && <p className="field-error" role="alert"><Glyph name="status-error" />{t('owner.saveError')}</p>}
     </div>
   );
 }

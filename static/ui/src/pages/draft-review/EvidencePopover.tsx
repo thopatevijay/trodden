@@ -2,6 +2,9 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { isNotFound, type Api } from '../../api';
 import { t } from '../../i18n/t';
 import { trapKeys } from './dialog';
+import { Glyph } from '../../components/Icon';
+import { Notice } from '../../components/Message';
+import { Skeleton } from '../../components/Skeleton';
 import type { Badge } from './model';
 import type { Evidence, EvidencePage, IssueRef } from './types';
 
@@ -21,6 +24,7 @@ export function EvidenceButton({ api, runId, badge, runN }: { api: Api; runId: s
   return (
     <>
       <button ref={trigger} type="button" className="evidence-badge" aria-label={badge.aria} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        <Glyph name="chart-bar" />
         <span className="badge-short">{badge.text}</span>
         <span className="badge-long">{badge.long}</span>
       </button>
@@ -116,16 +120,16 @@ function Body({ api, load, reload, setPage }: { api: Api; load: Load; reload: ()
     return (
       <div aria-busy="true">
         <p className="muted" role="status">{t('evidence.loading')}</p>
-        <div className="skeleton" /><div className="skeleton" /><div className="skeleton" />
+        <Skeleton shape="line" lines={[70, 55, 70]} />
       </div>
     );
   }
   if (load.kind === 'error') {
     return (
-      <div className="message message-danger">
+      <Notice tone="danger">
         <p>{t('evidence.error')}</p>
-        <p className="actions"><button type="button" className="button" onClick={reload}>{t('common.retry')}</button></p>
-      </div>
+        <p className="actions"><button type="button" className="button button-primary" onClick={reload}>{t('common.retry')}</button></p>
+      </Notice>
     );
   }
   const d = load.data;
@@ -144,15 +148,16 @@ export function EvidencePopover({ api, runId, badge, runN, onClose }: { api: Api
   const titleId = useId();
   const [page, setPage] = useState(0);
   const { load, reload } = useEvidence(api, runId, badge, page);
-  const closeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => closeRef.current?.focus(), []);
+  // Focus moves to the header (components.md §1); Close is next in the Tab order, as it is on screen.
+  const headRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => headRef.current?.focus(), []);
   return (
     <div className="evidence-layer">
       <div className="evidence-backdrop" aria-hidden="true" onClick={onClose} />
       <div className="evidence-popover" role="dialog" aria-modal="true" aria-labelledby={titleId} onKeyDown={(e) => trapKeys(e, onClose)}>
         <div className="evidence-head">
-          <h2 id={titleId}>{badge.title}</h2>
-          <button ref={closeRef} type="button" className="button evidence-close" onClick={onClose}>{t('common.close')}</button>
+          <h2 id={titleId} ref={headRef} tabIndex={-1}>{badge.title}</h2>
+          <button type="button" className="button evidence-close" onClick={onClose}>{t('common.close')}</button>
         </div>
         <p className="muted">{t('evidence.source', { total: runN })}</p>
         <Body api={api} load={load} reload={reload} setPage={setPage} />

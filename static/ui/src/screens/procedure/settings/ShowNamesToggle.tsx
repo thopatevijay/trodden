@@ -1,6 +1,8 @@
 import Button from '@atlaskit/button/new';
 import SectionMessage from '@atlaskit/section-message';
 import Toggle from '@atlaskit/toggle';
+import { FlagHost, useFlag } from '../../../components/Flag';
+import { Skeleton } from '../../../components/Skeleton';
 import { token } from '@atlaskit/tokens';
 import { useCallback, useEffect, useId, useState } from 'react';
 import en from '../../../i18n/en.json';
@@ -60,12 +62,16 @@ export function ShowNamesToggle({ procedureId, canEdit, api = bridgeApi }: ShowN
 
   useEffect(load, [load]);
 
+  const { flag, show, dismiss } = useFlag();
   let body: JSX.Element;
   if (state.kind === 'loading') {
+    // Skeleton lines at the loaded height (the toggle row, then the two help lines), so nothing jumps.
     body = (
-      <p aria-busy="true" style={small}>
-        {en['procedure.settings.names.loading']}
-      </p>
+      <div aria-busy="true">
+        <p className="visually-hidden" role="status">{en['procedure.settings.names.loading']}</p>
+        <Skeleton shape="row" lines={[55]} />
+        <Skeleton shape="line" lines={[70, 100]} />
+      </div>
     );
   } else if (state.kind === 'error') {
     body = (
@@ -77,10 +83,15 @@ export function ShowNamesToggle({ procedureId, canEdit, api = bridgeApi }: ShowN
     );
   } else {
     const onChange = () => {
+      // The toggle stays focusable while saving (keyboard focus never drops to the body); repeat presses are ignored.
+      if (state.saving) return;
       const next = !state.showNames;
       setState({ ...state, showNames: next, saving: true, saveError: false, saved: false });
       api.set(procedureId, next).then(
-        (r) => setState(r.ok ? { kind: 'ready', showNames: r.showNames, confirmed: r.showNames, saving: false, saveError: false, saved: true } : { ...state, saving: false, saveError: true, saved: false }),
+        (r) => {
+          if (r.ok) show({ title: en['procedure.settings.names.saved'] });
+          setState(r.ok ? { kind: 'ready', showNames: r.showNames, confirmed: r.showNames, saving: false, saveError: false, saved: true } : { ...state, saving: false, saveError: true, saved: false });
+        },
         () => setState({ ...state, saving: false, saveError: true, saved: false }),
       );
     };
@@ -90,7 +101,7 @@ export function ShowNamesToggle({ procedureId, canEdit, api = bridgeApi }: ShowN
           <label htmlFor={id} style={{ font: token('font.body', 'normal 400 14px/20px sans-serif'), color: token('color.text', '#172B4D'), cursor: canEdit ? 'pointer' : 'default', flex: '0 1 auto', padding: `${token('space.150', '12px')} 0` }}>
             {en['procedure.settings.names.label']}
           </label>
-          <Toggle id={id} size="large" isChecked={state.showNames} isDisabled={!canEdit || state.saving} onChange={onChange} descriptionId={helpId} />
+          <Toggle id={id} size="large" isChecked={state.showNames} isDisabled={!canEdit} onChange={onChange} descriptionId={helpId} />
         </div>
         <div id={helpId} style={{ display: 'grid', gap: token('space.050', '4px') }}>
           <p style={{ ...small, color: token('color.text', '#172B4D') }}>
@@ -101,13 +112,13 @@ export function ShowNamesToggle({ procedureId, canEdit, api = bridgeApi }: ShowN
         </div>
         <div aria-live="polite">
           {state.saveError ? (
-            <SectionMessage appearance="error" title={en['procedure.settings.names.saveError']}>
+            <SectionMessage appearance="error">
+              {/* The title sits at the setting label's size, not above it (7655421545 item 4). */}
+              <p style={{ margin: 0, fontWeight: 600 }}>{en['procedure.settings.names.saveError']}</p>
               <p style={{ margin: 0 }}>{en['procedure.settings.names.saveErrorBody']}</p>
             </SectionMessage>
           ) : state.saving ? (
             <p style={small}>{en['procedure.settings.names.saving']}</p>
-          ) : state.saved ? (
-            <p style={{ ...small, color: token('color.text.success', '#4C6B1F') }}>{en['procedure.settings.names.saved']}</p>
           ) : null}
         </div>
       </div>
@@ -118,6 +129,7 @@ export function ShowNamesToggle({ procedureId, canEdit, api = bridgeApi }: ShowN
     <div className="trodden-names">
       <style>{CSS}</style>
       {body}
+      <FlagHost flag={flag} onDismiss={dismiss} />
     </div>
   );
 }
