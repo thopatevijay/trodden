@@ -668,7 +668,8 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .twg-counts-title { font: var(--ds-font-heading-xsmall, 653 14px/16px ui-sans-serif, sans-serif); margin: var(--ds-space-200, 16px) 0 var(--ds-space-100, 8px); padding-top: var(--ds-space-200, 16px); border-top: var(--ds-border-width, 1px) solid var(--ds-border, #091E4224); }
 .twg-counts-row { display: flex; flex-direction: column; gap: var(--ds-space-150, 12px); }
 @media (min-width: 768px) { .twg-counts-row { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; } }
-.twg-counts { display: flex; gap: var(--ds-space-300, 24px); margin: 0; }
+.twg-counts { display: flex; gap: var(--ds-space-300, 24px); margin: 0; padding: 0; }
+.twg-count dt, .twg-count dd { margin: 0; padding: 0; }
 .twg-count { display: flex; flex-direction: column-reverse; }
 .twg-count dt { color: var(--ds-text-subtle, #44546F); font: var(--ds-font-body-small, 400 12px/16px ui-sans-serif, sans-serif); }
 .twg-count dd { margin: 0; font-weight: var(--ds-font-weight-semibold, 600); font-size: 20px; line-height: 24px; font-variant-numeric: tabular-nums; }
