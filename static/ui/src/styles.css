@@ -763,3 +763,7 @@ p.message, .message-content > p { margin-top: 0; }
 .error-text { display: flex; align-items: center; gap: var(--ds-space-050, 4px); }
 .error-text .glyph, .field-error .glyph { color: var(--ds-icon-danger, #C9372C); }
 .field-error { display: flex; align-items: center; gap: var(--ds-space-050, 4px); }
+.simulate-outcome { margin: 0 0 var(--ds-space-150, 12px); }
+.simulate-outcome:focus { outline: none; }
+.simulate-outcome:focus-visible { outline-offset: 2px; }
+.simulate-outcome .message { margin-bottom: 0; }

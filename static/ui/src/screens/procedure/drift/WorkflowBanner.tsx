@@ -1,3 +1,4 @@
+import { Notice } from '../../../components/Message';
 import { t } from '../../../i18n/t';
 import type { DriftCase, DriftListView } from './driftApi';
 
@@ -18,8 +19,8 @@ export interface WorkflowBannerProps {
 export function WorkflowBanner({ change, version, canDecide, onFindAgain, openIssue }: WorkflowBannerProps) {
   const shown = change.cases.filter((c): c is DriftCase & { key: string } => c.key !== null);
   return (
-    <div className="message message-warning workflow-banner" role="status">
-      <h3><span className="status-icon status-icon-flow" aria-hidden="true" />{t('drift.workflow.title', { version })}</h3>
+    <Notice tone="warning" className="workflow-banner" role="status">
+      <h3>{t('drift.workflow.title', { version })}</h3>
       <p>{t('drift.workflow.body', { version })}</p>
       <ul className="plain-list">
         {change.statuses.map((s) => (
@@ -39,6 +40,6 @@ export function WorkflowBanner({ change, version, canDecide, onFindAgain, openIs
       ) : (
         <p className="muted workflow-readonly">{t('drift.readOnly')}</p>
       )}
-    </div>
+    </Notice>
   );
 }

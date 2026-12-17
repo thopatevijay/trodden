@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { isNotFound, type AdminApi, type AdminHealth as Health, type HealthReady, type HealthRun } from '../api';
-import { Message } from '../components/Message';
+import { Message, Notice } from '../components/Message';
+import { Skeleton } from '../components/Skeleton';
 import { StatusBadge } from '../components/StatusBadge';
 import { t, type MessageKey } from '../i18n/t';
 
@@ -57,7 +58,11 @@ function useHealth(api: AdminApi) {
   return { data, slow, retry };
 }
 
-function RunItem({ run, when }: { run: HealthRun; when: Intl.DateTimeFormat }) {
+type When = { readonly date: Intl.DateTimeFormat; readonly time: Intl.DateTimeFormat };
+/** "10 Dec 2026 at 10:42" (`common.at`), in the viewer's time zone. */
+const at = (ms: number, when: When): string => t('common.at', { date: when.date.format(ms), time: when.time.format(ms) });
+
+function RunItem({ run, when }: { run: HealthRun; when: When }) {
   const facts = [
     run.casesN === null ? null : t('admin.health.runs.cases', { count: run.casesN }),
     run.collectMs === null ? null : t('admin.health.runs.collectMs', { ms: run.collectMs }),
@@ -74,22 +79,22 @@ function RunItem({ run, when }: { run: HealthRun; when: Intl.DateTimeFormat }) {
       {run.workType.name === null && <span className="row-meta">{t('admin.health.runs.unknownTypeHint')}</span>}
       {run.state === 'failed' && run.errorCode !== null && <span className="health-reason">{reason(run.errorCode)}</span>}
       {facts.length > 0 && <ul className="health-facts">{facts.map((f) => <li key={f}>{f}</li>)}</ul>}
-      <span className="row-meta">{t('admin.health.runs.started', { time: when.format(run.createdAt) })}</span>
+      <span className="row-meta">{t('admin.health.runs.started', { time: at(run.createdAt, when) })}</span>
     </li>
   );
 }
 
-function Sections({ health, api, when }: { health: HealthReady; api: AdminApi; when: Intl.DateTimeFormat }) {
+function Sections({ health, api, when }: { health: HealthReady; api: AdminApi; when: When }) {
   const { runs, failures, spend, pending } = health;
   return (
     <>
       <section className="health-section" aria-labelledby="health-runs">
         <h3 id="health-runs">{t('admin.health.runs')}</h3>
         {runs.length === 0 ? (
-          <div className="message message-neutral">
+          <Notice tone="neutral">
             <p className="health-empty-title">{t('admin.health.runs.empty')}</p>
             <p>{t('admin.health.runs.emptyBody')}</p>
-          </div>
+          </Notice>
         ) : (
           <ul className="health-list">{runs.map((r) => <RunItem key={r.runId} run={r} when={when} />)}</ul>
         )}
@@ -120,7 +125,7 @@ function Sections({ health, api, when }: { health: HealthReady; api: AdminApi; w
           <>
             <p className="health-value">{t('admin.health.spendValue', { used: spend.tokensIn + spend.tokensOut, cap: spend.cap })}</p>
             <p>{t('admin.health.spendCost', { cost: usd.format(spend.costUsd) })}</p>
-            {spend.tokensIn + spend.tokensOut >= spend.cap && <p className="health-reason">{t('admin.health.spendCapped')}</p>}
+            {spend.tokensIn + spend.tokensOut >= spend.cap && <Notice tone="warning" className="health-capped"><p>{t('admin.health.spendCapped')}</p></Notice>}
             <p className="row-meta">{t('admin.health.spendDay', { day: utcDay.format(new Date(`${spend.day}T00:00:00Z`)) })}</p>
           </>
         )}
@@ -151,23 +156,31 @@ export function AdminHealth({ api, timeZone, embedded = false }: { api: AdminApi
     return (
       <main className="page page-admin">
         <h1 className="page-title">{t('admin.title')}</h1>
-        <Message tone="neutral" title={t('common.notFound.title')} body={t('common.notFound.body')} />
+        <Message tone="neutral" title={t('common.notFound.title')} body={t('admin.notFound.body')} />
       </main>
     );
   }
-  const when = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', ...(timeZone === undefined ? {} : { timeZone }) });
+  const when = { date: new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', ...(timeZone === undefined ? {} : { timeZone }) }), time: new Intl.DateTimeFormat(undefined, { timeStyle: 'short', ...(timeZone === undefined ? {} : { timeZone }) }) };
   let body;
   if (data === 'loading') {
     body = (
       <div aria-busy="true">
-        <div className="skeleton" /><div className="skeleton" />
+        <Skeleton shape="line" lines={[40, 100, 70, 55]} />
         {slow && <p className="muted" role="status">{t('common.loading.slow')}</p>}
       </div>
     );
   } else if (data === 'failed' || data.state === 'error') {
     body = <Message level={3} tone="danger" title={t('admin.health.error')} body={t('admin.health.errorBody')} action={{ label: t('common.retry'), onClick: retry }} />;
   } else if (data.state === 'setting_up') {
-    body = <Message level={3} tone="information" title={t('common.settingUp')} body={t('common.settingUp.body')} />;
+    // Sections stay hidden until ready (admin.md). On the admin page the page-level notice already says
+    // "Setting up", so the rail adds nothing; alone, the notice replaces the panel's heading and lead.
+    if (embedded) return null;
+    return (
+      <main className="page page-admin">
+        <h1 className="page-title">{t('admin.title')}</h1>
+        <Message tone="information" title={t('common.settingUp')} body={t('common.settingUp.body')} />
+      </main>
+    );
   } else {
     body = <Sections health={data} api={api} when={when} />;
   }

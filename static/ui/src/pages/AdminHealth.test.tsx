@@ -47,7 +47,11 @@ describe('AdminHealth panel', () => {
     // 16:00 UTC shown as 21:30 in the viewer's Jira time zone (Asia/Kolkata), in the browser's locale.
     const kolkata = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(ready.runs[0]?.createdAt);
     expect(kolkata).toMatch(/9:30|21:30/);
-    expect(screen.getByText(`Started ${kolkata}`)).toBeTruthy();
+    // Shared `common.at` format: "{date} at {time}" (M4-07).
+    const ms = ready.runs[0]?.createdAt;
+    const date = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'Asia/Kolkata' }).format(ms);
+    const time = new Intl.DateTimeFormat(undefined, { timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(ms);
+    expect(screen.getByText(`Started ${date} at ${time}`)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Open the developer console' }));
     expect(a.opened).toEqual([ready.consoleUrl]);
     await expectAccessible(container);

@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef } from 'react';
+import { Notice } from '../../../components/Message';
 import { t, type MessageKey } from '../../../i18n/t';
 import type { FailureReason, SimulationView } from '../../../pages/admin/sampleApi';
 
@@ -32,10 +33,15 @@ export interface SimulateWorkProps {
 function Status({ simulation, focusOnRun }: { simulation: Extract<SimulationView, { available: true }>; focusOnRun: boolean }) {
   const id = useId();
   const progress = useRef<HTMLDivElement>(null);
+  const outcome = useRef<HTMLDivElement>(null);
   const b = simulation.batch;
   const running = b?.state === 'running';
+  const wasRunning = useRef(false);
   useEffect(() => {
     if (running && focusOnRun) progress.current?.focus();
+    // The focused progress block is removed when the batch ends: focus moves to the outcome, not the body.
+    if (!running && wasRunning.current && focusOnRun && document.activeElement === document.body) outcome.current?.focus();
+    wasRunning.current = running;
   }, [running, focusOnRun]);
   if (b === null) return null;
   if (b.state === 'running') {
@@ -50,15 +56,19 @@ function Status({ simulation, focusOnRun }: { simulation: Extract<SimulationView
   }
   if (b.state === 'done') {
     return (
-      <div className="message message-success">
-        <p>{t('admin.sample.simulated', { count: b.total })}</p>
+      <div ref={outcome} tabIndex={-1} className="simulate-outcome">
+        <Notice tone="success">
+          <p>{t('admin.sample.simulated', { count: b.total })}</p>
+        </Notice>
       </div>
     );
   }
   return (
-    <div className="message message-danger" role="alert">
-      <h3>{t('admin.sample.simulateFailed.title')}</h3>
-      <p>{t('admin.sample.simulateFailed.body', { done: b.done, total: b.total, reason: t(REASON_KEY[b.failed ?? 'other']) })}</p>
+    <div ref={outcome} tabIndex={-1} className="simulate-outcome">
+      <Notice tone="danger" role="alert">
+        <h3>{t('admin.sample.simulateFailed.title')}</h3>
+        <p>{t('admin.sample.simulateFailed.body', { done: b.done, total: b.total, reason: t(REASON_KEY[b.failed ?? 'other']) })}</p>
+      </Notice>
     </div>
   );
 }
