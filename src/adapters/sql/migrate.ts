@@ -10,8 +10,13 @@ import { runMigrations, type Runner } from './migrations';
  * `migrationRunner.run()` starts at most once per installation in a container: the run is memoised at
  * module level, keyed by the installation, and every caller awaits the same promise. The key matters
  * because a warm container outlives an uninstall + reinstall, whose new installation has an empty
- * database (BL-01, M2-04). The install/upgrade trigger passes `fresh` and always runs the runner. A failure is kept for `retryAfterMs` (longer than a 25 s
- * resolver) before a later call may retry, so a warm container does not keep a failure forever.
+ * database (BL-01, M2-04). The install/upgrade trigger passes `fresh` and always runs the runner.
+ *
+ * Concurrent first calls can race (BL-01 7778554576): when the runner rejects, the run waits once
+ * (`retryWaitMs()`, 0.5 to 1.5 s, jittered) and retries once inline. A retry that succeeds logs one
+ * `warn` line (`state=retried`, the first error's code), never an `error`. Only a failed retry is an
+ * `error`, kept for `retryAfterMs` (longer than a 25 s resolver) before a later call may retry, so a
+ * warm container does not keep a failure forever (ADR-0023, amendment 2026-12-17).
  *
  * The call that starts a run logs one `migrations_run` line when it settles, naming its `source` (the
  * trigger, resolver or consumer), so the logs show which path applied which migrations (BL-01: the lazy
@@ -41,6 +46,8 @@ export interface EnsureOptions {
   readonly now?: () => number;
   /** Test seam: where the `migrations_run` line goes. */
   readonly sink?: LogSink;
+  /** Test seam: the inline retry's wait. Default `retryWaitMs()`; never more than `RETRY_WAIT_MAX_MS`. */
+  readonly retryWaitMs?: number;
 }
 
 export const DEFAULT_WAIT_MS = 8_000;
@@ -51,6 +58,16 @@ export const DEFAULT_WAIT_MS = 8_000;
  */
 export const PAGE_WAIT_MS = 1_500;
 export const DEFAULT_RETRY_AFTER_MS = 30_000;
+/** The inline retry's wait after a rejected run: bounded, so one failure + wait + retry fits a 25 s resolver. */
+export const RETRY_WAIT_MIN_MS = 500;
+export const RETRY_WAIT_MAX_MS = 1_500;
+
+/** The wait before the inline retry: uniform jitter in [RETRY_WAIT_MIN_MS, RETRY_WAIT_MAX_MS], so two losers don't collide again. */
+export function retryWaitMs(random: () => number = Math.random): number {
+  return clampWait(RETRY_WAIT_MIN_MS + random() * (RETRY_WAIT_MAX_MS - RETRY_WAIT_MIN_MS));
+}
+
+const clampWait = (ms: number): number => Math.min(RETRY_WAIT_MAX_MS, Math.max(RETRY_WAIT_MIN_MS, Number.isFinite(ms) ? ms : RETRY_WAIT_MAX_MS));
 
 interface Memo {
   done: Promise<MigrationState>;
@@ -74,22 +91,33 @@ function currentInstallation(): string {
 
 const errorText = (err: unknown): string => (err instanceof Error ? `${err.name}: ${err.message}` : 'unknown error').slice(0, 300);
 
+const errorCode = (err: unknown): string => (err instanceof Error ? err.name : 'unknown');
+
+const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
 function start(options: EnsureOptions, now: () => number): Memo {
   const m: Memo = { done: Promise.resolve({ state: 'pending' }), settled: null, failedAt: null };
   const started = now();
-  const trigger = options.source ?? 'unknown';
-  m.done = (options.runner === undefined ? runMigrations() : runMigrations(options.runner)).then(
-    (applied): MigrationState => {
-      log('info', 'migrations_run', { state: 'ready', applied, ms: now() - started, trigger, component: MIGRATION_COMPONENT }, options.sink);
-      return (m.settled = { state: 'ready', applied });
-    },
-    (err: unknown): MigrationState => {
+  const fields = { trigger: options.source ?? 'unknown', component: MIGRATION_COMPONENT };
+  const run = (): Promise<string[]> => (options.runner === undefined ? runMigrations() : runMigrations(options.runner));
+  const ready = (applied: string[]): MigrationState => (m.settled = { state: 'ready', applied });
+  const retry = async (first: unknown): Promise<MigrationState> => {
+    await sleep(options.retryWaitMs === undefined ? retryWaitMs() : Math.min(RETRY_WAIT_MAX_MS, Math.max(0, options.retryWaitMs)));
+    try {
+      const applied = await run();
+      log('warn', 'migrations_run', { state: 'retried', code: errorCode(first), applied, ms: now() - started, ...fields }, options.sink);
+      return ready(applied);
+    } catch (err: unknown) {
       m.failedAt = now();
       m.settled = { state: 'error', error: errorText(err) };
-      log('error', 'migrations_run', { state: 'error', code: err instanceof Error ? err.name : 'unknown', ms: m.failedAt - started, trigger, component: MIGRATION_COMPONENT }, options.sink);
+      log('error', 'migrations_run', { state: 'error', code: errorCode(err), ms: m.failedAt - started, ...fields }, options.sink);
       return m.settled;
-    },
-  );
+    }
+  };
+  m.done = run().then((applied): MigrationState => {
+    log('info', 'migrations_run', { state: 'ready', applied, ms: now() - started, ...fields }, options.sink);
+    return ready(applied);
+  }, retry);
   return m;
 }
 
