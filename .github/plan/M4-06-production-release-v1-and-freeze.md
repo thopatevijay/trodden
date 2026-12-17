@@ -2,7 +2,7 @@
 title: "M4-06 · Production release v1.0, deploy freeze, version recorded in the judges' guide"
 milestone: "M4 · Submission"
 labels: ["infra"]
-blocked_by: ["M4-01"]
+blocked_by: ["M4-01", "M4-07", "M4-08", "M4-09", "M4-10", "M4-11"]
 estimate: "2h"
 resources: ["DEPLOY"]
 needs: ["P-07", "P-19", "P-21", "P-25"]
@@ -23,7 +23,7 @@ The manifest keeps no `licensing` and no Confluence scope (ADR-0002).
 
 1. **Release**: `package.json` version `1.0.0`; a `CHANGELOG.md` entry for 1.0.0 (what ships, per
    storyboard scene); annotated tag `v1.0.0` on the `main` commit that passed M3-GATE plus the M4-01
-   peer-swap fixes
+   peer-swap fixes and the M4-07 to M4-11 product fixes
 2. **Deploy**: run the production deploy workflow (from M0-08) on `v1.0.0`; **the owner approves**
    the environment gate. Must finish before **22 Dec 00:00 IST (21 Dec 18:30 UTC)**
 3. **Record**: replace `Version under test: <filled by M4-06>` in `JUDGES.md` with

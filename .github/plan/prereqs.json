@@ -44,7 +44,12 @@
    "M3-11",
    "M3-GATE",
    "M4-CLEANUP",
-   "M4-GATE"
+   "M4-GATE",
+   "M4-10",
+   "M4-11",
+   "M4-07",
+   "M4-09",
+   "M4-08"
   ],
   "who": "owner",
   "how": "nvm install 24.22.1 (present: 24.22.1)",
@@ -78,7 +83,11 @@
    "M3-08",
    "M3-11",
    "M3-GATE",
-   "M4-05"
+   "M4-05",
+   "M4-10",
+   "M4-11",
+   "M4-09",
+   "M4-08"
   ],
   "who": "owner",
   "how": "npm i -g @forge/cli@16.1.0",
@@ -139,7 +148,8 @@
    "M3-06",
    "M3-10",
    "M3-11",
-   "M3-GATE"
+   "M3-GATE",
+   "M4-11"
   ],
   "who": "owner",
   "how": "present: 3.15.2; for M3-10: python3.13 -m venv \"$TMPDIR/pm4py-venv\" if pm4py wheels are missing",
@@ -208,7 +218,10 @@
    "M3-GATE",
    "M4-01",
    "M4-03",
-   "M4-GATE"
+   "M4-GATE",
+   "M4-07",
+   "M4-09",
+   "M4-08"
   ],
   "who": "owner",
   "how": "Connect the Claude in Chrome extension; log in to https://<FORGE_DEV_SITE> as the account that provisioned it",
@@ -235,7 +248,8 @@
   "kind": "credential",
   "needed_by": [
    "M0-08",
-   "M3-11"
+   "M3-11",
+   "M4-11"
   ],
   "who": "owner",
   "how": "id.atlassian.com → Security → Create and manage API tokens → Create API token (name: trodden-forge)",
@@ -269,7 +283,11 @@
    "M3-08",
    "M3-11",
    "M3-GATE",
-   "M4-05"
+   "M4-05",
+   "M4-10",
+   "M4-11",
+   "M4-09",
+   "M4-08"
   ],
   "who": "owner",
   "how": "forge login (paste the API token from P-10); or rely on FORGE_EMAIL/FORGE_API_TOKEN from .env",
@@ -304,7 +322,11 @@
    "M3-11",
    "M3-GATE",
    "M4-03",
-   "M4-GATE"
+   "M4-GATE",
+   "M4-10",
+   "M4-11",
+   "M4-09",
+   "M4-08"
   ],
   "who": "owner",
   "how": "forge site provision (organiser: use this, not a Cloud trial); then put the hostname in .env",
@@ -330,7 +352,11 @@
    "M3-06",
    "M3-11",
    "M3-GATE",
-   "M4-GATE"
+   "M4-GATE",
+   "M4-10",
+   "M4-11",
+   "M4-09",
+   "M4-08"
   ],
   "who": "owner",
   "how": "Default for the account that provisioned the site; otherwise admin.atlassian.com → Directory → Groups → add yourself to site-admins / jira-admins",
@@ -351,7 +377,11 @@
    "M3-06",
    "M3-GATE",
    "M4-03",
-   "M4-GATE"
+   "M4-GATE",
+   "M4-10",
+   "M4-11",
+   "M4-09",
+   "M4-08"
   ],
   "who": "owner",
   "how": "Comes with forge site provision; confirm Rovo Chat opens in Jira",
@@ -401,7 +431,9 @@
   "kind": "console",
   "needed_by": [
    "M0-06",
-   "M3-06"
+   "M3-06",
+   "M4-11",
+   "M4-08"
   ],
   "who": "owner",
   "how": "Atlassian Administration → Apps → Sites → <site> → Connected apps → <app> → Connections → Connect",

@@ -192,8 +192,15 @@ def main() -> None:
     have = existing_issues(args.repo)
     mapping: dict[str, int] = json.loads(MAP.read_text()) if MAP.exists() else {}
 
+    # A ticket already mapped to an issue that is no longer open is closed (done): never re-create
+    # it, and leave the closed issue untouched.
+    closed = {tid for tid, num in mapping.items() if num > 0 and tid not in have}
+
     for t in tickets:
         tid, title = t["ticket_id"], t["title"]
+        if tid in closed:
+            print(f"  · #{mapping[tid]:<3} {tid}  (closed — skipped)")
+            continue
         body = (f"<!-- ticket:{tid} source:{t['file']} -->\n\n"
                 f"**Ticket** `{tid}` · **Milestone** {t['milestone']} · "
                 f"**Estimate** {t.get('estimate','—')}\n\n{t['body']}\n")
@@ -228,7 +235,7 @@ def main() -> None:
     for t in tickets:
         deps = t.get("blocked_by", [])
         tid = t["ticket_id"]
-        if not deps or tid not in mapping or mapping[tid] < 0:
+        if not deps or tid not in mapping or mapping[tid] < 0 or tid in closed:
             continue
         refs = ", ".join(f"#{mapping[d]}" for d in deps if d in mapping and mapping[d] > 0)
         if not refs:
@@ -240,6 +247,9 @@ def main() -> None:
         if not dry:
             upsert_dependency_comment(args.repo, mapping[tid], note)
 
+    if dry:
+        print(f"\ndry run: {MAP} not written")
+        return
     MAP.write_text(json.dumps(dict(sorted(mapping.items())), indent=2) + "\n")
     print(f"\nwrote {MAP} ({len(mapping)} tickets)")
     print("COMMIT issue-map.json — it is how any new session resolves ticket ids to issue numbers.")
