@@ -78,7 +78,7 @@ git merge-base --is-ancestor v1.0.0 origin/main
 ! ./scripts/check-deploy-freeze.sh 2026-12-21T18:30:00Z
 grep -rqF 'check-deploy-freeze.sh' .github/workflows/
 grep -qE '^Version under test: v1\.0\.0 \(Forge production version [0-9]+\.[0-9]+\.[0-9]+' JUDGES.md
-! grep -qF '<filled by M4-06>' JUDGES.md
+! grep -qF '<filled by M4-06>' JUDGES.md || exit 1
 ! git show v1.0.0:manifest.yml | grep -nE '^\s*licensing\s*:|confluence'
 git rev-parse -q --verify refs/remotes/origin/release/app-rovo >/dev/null
 ! git merge-base --is-ancestor origin/release/app-rovo origin/main

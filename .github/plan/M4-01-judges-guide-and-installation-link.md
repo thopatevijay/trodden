@@ -115,9 +115,9 @@ grep -qF 'Requires a site with Rovo enabled.' JUDGES.md
 grep -qiE 'Teamwork Graph' JUDGES.md && grep -qiE 'MCP' JUDGES.md
 grep -qE '^Version under test:' JUDGES.md
 [ "$(git grep -hoE 'https://developer\.atlassian\.com/console/install/[A-Za-z0-9?=&._-]+' | sort -u | wc -l)" -eq 1 ]
-! grep -nE '^\s*licensing\s*:' manifest.yml
-! grep -nE 'confluence' manifest.yml
-! grep -niE 'adherence|returns it first|[0-9]+ ?(min|minutes|hours|days) (to resolve|per case)' JUDGES.md
+! grep -nE '^\s*licensing\s*:' manifest.yml || exit 1
+! grep -nE 'confluence' manifest.yml || exit 1
+! grep -niE 'adherence|returns it first|[0-9]+ ?(min|minutes|hours|days) (to resolve|per case)' JUDGES.md || exit 1
 npx vitest run test/docs
 for p in $(grep -oE '(docs|scripts|fixtures)/[A-Za-z0-9_./-]+\.(md|png|json|ts|sh)' JUDGES.md | sort -u); do
   git ls-files --error-unmatch -- "$p" >/dev/null || { echo "untracked: $p"; exit 1; }

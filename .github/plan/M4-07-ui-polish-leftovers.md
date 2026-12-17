@@ -135,14 +135,14 @@ python3 scripts/check-prereqs.py --ticket M4-07
 if grep -q '"@atlaskit/icon"' static/ui/package.json; then
   npm view "@atlaskit/icon@$(node -p "require('./static/ui/package.json').dependencies['@atlaskit/icon']")" license \
     | tee "$TMPDIR/m4-07-icon-licence.txt"
-  ! grep -qi agpl "$TMPDIR/m4-07-icon-licence.txt"
+  ! grep -qi agpl "$TMPDIR/m4-07-icon-licence.txt" || exit 1
 fi
 npx vitest run static/ui/src
 npm run typecheck
 npm run lint
 npm run build -w static/ui
 # no empty CSS-dot badge icons left (today's StatusBadge renders <span className="badge-icon" ... />)
-! grep -rnE 'className="badge-icon"[^>]*/>' static/ui/src --include='*.tsx'
+! grep -rnE 'className="badge-icon"[^>]*/>' static/ui/src --include='*.tsx' || exit 1
 ./scripts/landing-checks.sh --fast
 ```
 

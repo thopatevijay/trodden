@@ -102,7 +102,7 @@ missing=$(git grep -hoE '(docs|scripts|infra|fixtures|\.github)/[A-Za-z0-9_./-]+
 [ -z "$missing" ] || { printf 'MISSING:\n%s\n' "$missing"; exit 1; }
 ! git grep -nE 'VIDEO_URL_PENDING|<filled by M4-06>'
 grep -qE '^Version under test: v1\.0\.0 \(Forge production version [0-9]+\.[0-9]+\.[0-9]+' JUDGES.md
-! grep -nE '^\s*licensing\s*:|confluence' manifest.yml
+! grep -nE '^\s*licensing\s*:|confluence' manifest.yml || exit 1
 npx vitest run test/docs
 gh run list --commit "$(git rev-parse HEAD)" --json name,conclusion --jq '.[] | select(.conclusion != "success")' | tee "$tmp/ci.txt"
 [ ! -s "$tmp/ci.txt" ]
