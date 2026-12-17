@@ -13,7 +13,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: 'unit',
-          include: ['src/**/*.test.ts', 'scripts/**/*.test.ts', 'evals/**/*.test.ts', 'static/ui/src/**/*.test.ts', 'static/ui/src/**/*.test.tsx'],
+          include: ['src/**/*.test.ts', 'test/**/*.test.ts', 'scripts/**/*.test.ts', 'evals/**/*.test.ts', 'static/ui/src/**/*.test.ts', 'static/ui/src/**/*.test.tsx'],
           // Heavy eval runs are collected only by vitest.eval.config.ts (`npm run eval`).
           exclude: [...exclude, '**/*.a11y.test.tsx'],
         },
