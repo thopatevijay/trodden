@@ -1,6 +1,7 @@
 import { forgeTransport, type JiraTransport } from '../../adapters/jira/http';
 import { readPanelIssue, type PanelIssue } from '../../adapters/jira/panelIssue';
 import { lookupNames } from '../../adapters/jira/users';
+import { getKillSwitch } from '../../adapters/kvs/settings';
 import { forgeKvs, getProcedureSettings } from '../../adapters/kvs/store';
 import type { ClientOptions } from '../../adapters/sql/client';
 import { latestAgentRead, panelProcedure, type AgentReadRow, type PanelProcedure, type ReadSurface } from '../../adapters/sql/panel';
@@ -28,10 +29,12 @@ export interface PanelDeps {
   readonly userJira: JiraTransport;
   readonly settings: (procedureId: ProcedureId) => Promise<DisplaySettings>;
   readonly names: (accountIds: readonly string[]) => Promise<Map<string, string>>;
+  /** The admin kill switch (M2-06); absent → off. */
+  readonly killSwitch?: () => Promise<boolean>;
 }
 
 export function forgePanelDeps(): PanelDeps {
-  return { client: {}, userJira: forgeTransport('user'), settings: (id) => getProcedureSettings(id, forgeKvs), names: (ids) => lookupNames(ids) };
+  return { client: {}, userJira: forgeTransport('user'), settings: (id) => getProcedureSettings(id, forgeKvs), names: (ids) => lookupNames(ids), killSwitch: () => getKillSwitch() };
 }
 
 export interface PanelStep {
@@ -128,6 +131,8 @@ export interface PanelView {
    * pending owner choice or a rule that doesn't hold for this item never lowers it. 0 with no version.
    */
   readonly stepCount: number;
+  /** The admin kill switch (M2-06) for the panel's paused notice (M4-07): one KVS read, no Jira call. */
+  readonly killSwitch: boolean;
 }
 
 const ruleFields = (rule: Rule): FieldId[] => (isCompound(rule) ? rule.all.map((c) => c.fieldId) : [rule.fieldId]);
@@ -224,7 +229,7 @@ async function readerOf(row: AgentReadRow | null, settingsP: Promise<DisplaySett
 }
 
 /** The panel's view of one issue against the work type's current version (pure; no I/O). */
-export function viewOf(procedure: PanelProcedure | null, issue: PanelIssue, issueId: IssueId): Omit<PanelView, 'lastAgentRead' | 'readsError'> {
+export function viewOf(procedure: PanelProcedure | null, issue: PanelIssue, issueId: IssueId): Omit<PanelView, 'lastAgentRead' | 'readsError' | 'killSwitch'> {
   const status = { id: issue.status.id, name: issue.status.name };
   const base = { ok: true as const, procedureId: procedure?.id ?? null, versionN: null, retired: procedure?.retired ?? false, position: null, steps: [], split: null, status, driftOpen: procedure?.driftOpen ?? 0, stepCount: 0 };
   const current = procedure?.current;
@@ -265,8 +270,10 @@ export async function getPanel(_req: ResolverRequest, ctx: ContextIds, deps: Pan
   // A read of another (older) procedure for this item is not shown; the KVS settings load beside Jira.
   const read = procedure !== null && row !== null && (row.procedureId === null || row.procedureId === procedure.id) ? row : null;
   const settingsP = read === null || procedure === null ? Promise.resolve(NAMES_OFF) : deps.settings(procedure.id).catch(() => NAMES_OFF);
+  // Information only: an unreadable switch shows no notice rather than failing the panel.
+  const killP = deps.killSwitch?.().catch(() => false) ?? Promise.resolve(false);
   const issue = await readPanelIssue(deps.userJira, issueId, attributeFieldsOf(procedure?.current?.steps));
   if (issue === null || issue.projectId !== projectId) return notFound();
-  if (issue.issueTypeId !== issueTypeId) return { ...viewOf(null, issue, issueId), lastAgentRead: null, readsError: false };
-  return { ...viewOf(procedure, issue, issueId), lastAgentRead: await readerOf(read, settingsP, ctx, deps), readsError };
+  if (issue.issueTypeId !== issueTypeId) return { ...viewOf(null, issue, issueId), lastAgentRead: null, readsError: false, killSwitch: await killP };
+  return { ...viewOf(procedure, issue, issueId), lastAgentRead: await readerOf(read, settingsP, ctx, deps), readsError, killSwitch: await killP };
 }

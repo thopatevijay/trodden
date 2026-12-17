@@ -86,6 +86,12 @@ describe('listWorkTypes', () => {
     expect(asked).toEqual([TRODJR_PROJECT]);
   });
 
+  it('carries the kill switch for the global banner (M4-07): absent → off, a failed read → off, no Jira call', async () => {
+    expect(await listWorkTypes(ctx, deps().d)).toMatchObject({ state: 'ready', killSwitch: false });
+    expect(await listWorkTypes(ctx, deps({ killSwitch: () => Promise.resolve(true) }).d)).toMatchObject({ state: 'ready', killSwitch: true });
+    expect(await listWorkTypes(ctx, deps({ killSwitch: () => Promise.reject(new Error('kvs down')) }).d)).toMatchObject({ state: 'ready', killSwitch: false });
+  });
+
   it('an approved work type carries its current version and the run it was approved from; retired → null (BL-01, M2-GATE: home showed "Draft")', async () => {
     const approved = async (retiredAt: number | null) => {
       const sql = sqliteDb();
