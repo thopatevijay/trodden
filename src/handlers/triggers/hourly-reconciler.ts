@@ -1,5 +1,5 @@
 import { jiraClient, RateLimited } from '../../adapters/jira/client';
-import { forgeTransport, type JiraTransport } from '../../adapters/jira/http';
+import { forgeTransport, JiraError, type JiraTransport } from '../../adapters/jira/http';
 import { correlationId, emitVia, metered } from '../../adapters/jira/points';
 import { PIPELINE_MAX_ISSUES, searchResolvedWindow } from '../../adapters/jira/search';
 import { forgeKvs, type KeyValueStore } from '../../adapters/kvs/store';
@@ -8,7 +8,7 @@ import { checkedResolutions } from '../../adapters/sql/checks';
 import type { ClientOptions } from '../../adapters/sql/client';
 import { ensureMigrated } from '../../adapters/sql/migrate';
 import { latestForSweep, type SweepVersion } from '../../adapters/sql/twg';
-import { accessSignal, type SignalPass } from '../../adapters/jira/access';
+import { accessSignal, type AccessSignal, type SignalPass } from '../../adapters/jira/access';
 import { getTwgSignal, setTwgSignal } from '../../adapters/kvs/twg-signal';
 import { relistDecision, type RelistDecision, type StoredSignal } from '../../domain/delivery/access-signal';
 import { approvedProcedures, type ApprovedProcedure } from '../../adapters/sql/versions';
@@ -124,8 +124,17 @@ interface SignalOutcome {
  * leaves an older signal stored and the next pass re-lists again.
  */
 async function signalPass(v: SweepVersion, projectId: ProjectId, jira: JiraTransport, pass: SignalPass, deps: ReconcilerDeps, now: number): Promise<SignalOutcome> {
-  const { store = forgeKvs } = deps;
-  const signal = await accessSignal(jira, projectId, pass);
+  const { store = forgeKvs, log = jsonLog } = deps;
+  let signal: AccessSignal;
+  try {
+    signal = await accessSignal(jira, projectId, pass);
+  } catch (err: unknown) {
+    if (err instanceof RateLimited) throw err;
+    // A signal read that fails (a 403 on a site that withholds it, a bad answer) never hides a change: re-list as
+    // before ADR-0034, and store nothing, so the next pass tries the signal again.
+    log({ event: 'reconcile', sweep: 'teamwork-graph', procedureId: v.procedureId, outcome: 'signal_failed', code: err instanceof JiraError ? `jira_${err.code}` : 'internal' });
+    return { decision: 'no_signal', changed: !sameAudience(v.status, await resolveAudience(jira, projectId)) };
+  }
   const sig = fingerprint(signal.text);
   const decision = relistDecision(await getTwgSignal(v.procedureId, v.n, store), sig, now);
   if (decision === 'unchanged') return { decision, changed: false };

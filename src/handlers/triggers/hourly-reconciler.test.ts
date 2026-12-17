@@ -425,6 +425,20 @@ describe('Teamwork Graph sweep: re-list only on an access change (ADR-0034)', ()
     expect((await t.pass(jiraWith(anyone))).counts).toMatchObject({ skipped: 2 }); // stored now: no second re-list
   });
 
+  it('a signal read the site refuses (403) re-lists as before and stores nothing; a 429 still stops the pass', async () => {
+    const t = await published();
+    const refused: Route = (r) => (r.path === '/rest/api/3/applicationrole' ? { status: 403, body: {} } : null);
+    const first = await t.pass(jiraWith(refused));
+    expect(userSearches(first.jira)).toBe(2);
+    expect(first.counts).toMatchObject({ signalled: 2, relisted: 2 });
+    expect(t.logs).toContainEqual(expect.objectContaining({ outcome: 'signal_failed', code: 'jira_forbidden' }));
+    expect([...t.kv.keys()].filter((k) => k.startsWith('twg:signal:'))).toEqual([]);
+    const limited: Route = (r) => (r.path === '/rest/api/3/applicationrole' ? { status: 429, body: {}, headers: { 'retry-after': '30' } } : null);
+    const stopped = await t.pass(jiraWith(limited));
+    expect(userSearches(stopped.jira)).toBe(0);
+    expect(t.logs).toContainEqual(expect.objectContaining({ sweep: 'teamwork-graph', outcome: 'rate_limited' }));
+  });
+
   /** The first pass after the change: no stored signal, so every published version is re-listed once. */
   async function pass1(t: Awaited<ReturnType<typeof published>>, jira = jiraWith()) {
     const r = await t.pass(jira);
