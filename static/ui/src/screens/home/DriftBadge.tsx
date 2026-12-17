@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { isNotFound, type Api } from '../../api';
 import { t } from '../../i18n/t';
+import { Badge } from '../../components/Icon';
+import { Notice } from '../../components/Message';
 
 /**
  * The home drift badge (home.md, M3-04): open drift alerts per work type of the context project, from
@@ -29,30 +31,22 @@ export function useDriftCounts(api: Api): [DriftCounts, () => void] {
 /** home.md, Partial: drift counts failed; statuses and actions still work. */
 export function DriftPartial({ retry }: { retry: () => void }) {
   return (
-    <div className="message message-warning drift-partial" role="status">
-      <p><span className="status-icon status-icon-unknown" aria-hidden="true" />{t('home.partial.title')}</p>
+    <Notice tone="warning" className="drift-partial" role="status">
+      <p>{t('home.partial.title')}</p>
       <p className="actions"><button type="button" className="button" onClick={retry}>{t('common.retry')}</button></p>
-    </div>
+    </Notice>
   );
 }
 
-/** "Drift: 1 open alert" for a work type with open alerts; nothing otherwise, or for a work type with no procedure. */
-export function DriftBadge({ counts, issueTypeId, hasProcedure = true }: { counts: DriftCounts; issueTypeId: string; hasProcedure?: boolean }) {
+/**
+ * "Drift: 1 open alert" for a work type with open alerts; nothing otherwise, or for a work type with
+ * no procedure. With `onOpen` it is a link to the alert (the approved procedure, where the drift card is).
+ */
+export function DriftBadge({ counts, issueTypeId, hasProcedure = true, onOpen }: { counts: DriftCounts; issueTypeId: string; hasProcedure?: boolean; onOpen?: () => void }) {
   if (!hasProcedure) return null;
-  if (counts.kind === 'failed') {
-    return (
-      <span className="badge badge-neutral">
-        <span className="badge-icon badge-icon-unknown" aria-hidden="true">?</span>
-        {t('home.partial.drift')}
-      </span>
-    );
-  }
+  if (counts.kind === 'failed') return <Badge family="neutral" icon="question-circle">{t('home.partial.drift')}</Badge>;
   const open = counts.kind === 'ready' ? (counts.byIssueType.get(issueTypeId) ?? 0) : 0;
   if (open === 0) return null;
-  return (
-    <span className="badge badge-warning drift-badge">
-      <span className="badge-icon" aria-hidden="true" />
-      {t('status.driftOpen', { count: open })}
-    </span>
-  );
+  const badge = <Badge family="warning" icon="warning" className="drift-badge">{t('status.driftOpen', { count: open })}</Badge>;
+  return onOpen === undefined ? badge : <button type="button" className="badge-link" onClick={onOpen}>{badge}</button>;
 }

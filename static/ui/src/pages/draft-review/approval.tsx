@@ -58,14 +58,3 @@ export function ApproveBar({ next, changes, pending = 0, onApprove }: { next: nu
     </div>
   );
 }
-
-/** Shown after an approval; announced politely, with a way to the history. */
-export function ApprovedNotice({ n, onHistory }: { n: number; onHistory: () => void }) {
-  return (
-    <div className="message message-success" role="status">
-      <h2>{t('approve.success.title', { version: n })}</h2>
-      <p>{t('approve.success.body', { version: n })}</p>
-      <p className="actions"><button type="button" className="button" onClick={onHistory}>{t('approve.success.history')}</button></p>
-    </div>
-  );
-}

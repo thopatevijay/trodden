@@ -88,8 +88,13 @@ body { margin: 0; background: var(--ds-surface, #FFFFFF); color: var(--ds-text, 
 .row-header > span:last-child { text-align: right; }
 /* One action column width for header and every row, so the status column lines up. */
 @media (min-width: 768px) {
-  .row, .row-header { grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) 13rem; }
+  .row, .row-header { grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1.5fr) 13rem; }
 }
+/* Drift column (home.md `home.col.drift`): its own cell; empty cells take no space when stacked. */
+@media (max-width: 767px) { .row-drift:empty { display: none; } }
+.badge-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: none; background: none; cursor: pointer; font: inherit; }
+.badge-link .badge { text-decoration: underline; }
+@media (min-width: 768px) { .badge-link { min-height: 24px; } }
 
 /* Admin health panel (M1-04, docs/design/screens/admin.md): a rail-style panel on surface.sunken. */
 .health { max-width: 760px; background: var(--ds-surface-sunken, #F7F8F9); border-radius: var(--ds-border-radius-200, 8px); padding: var(--ds-space-200, 16px); }
@@ -426,7 +431,7 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .badge-icon-flow { border-radius: 1px; transform: rotate(45deg); }
 .ip-decides { display: flex; align-items: center; gap: var(--ds-space-075, 6px); margin: 0 0 var(--ds-space-050, 4px); color: var(--ds-text-subtle, #44546F); }
 .ip-decides-icon { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; font: var(--ds-font-body-small, 400 11px/1 ui-sans-serif, sans-serif); font-weight: var(--ds-font-weight-bold, 700); }
-.ip-step-decides .ip-step-mark { border-style: dotted; }
+.ip-step-decides .ip-step-mark { border-style: solid; } /* the question-circle marker says "owner decides"; dashed stays "not done yet" */
 .ip-split { display: grid; gap: 2px; }
 .ip-split-options { list-style: none; margin: 0; padding: 0 0 0 var(--ds-space-150, 12px); border-left: 2px solid var(--ds-border, #091E4224); }
 .ip-split-options li { padding: 2px 0; }
@@ -677,3 +682,72 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .twg-live:empty { display: none; }
 .twg-retry-error { display: flex; align-items: flex-start; gap: var(--ds-space-075, 6px); margin: var(--ds-space-100, 8px) 0 0; }
 .error-icon { flex: none; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; background: var(--ds-icon-danger, #C9372C); }
+/* ---- M4-07 shared pieces (components.md, tokens.md §4) ---- */
+/* Icons: @atlaskit/icon core glyphs, decorative beside text; the glyph takes the text colour. */
+.glyph { display: inline-flex; flex: none; align-items: center; line-height: 0; }
+.badge .glyph, .lozenge .glyph, .chip .glyph { color: inherit; }
+.badge > span:last-child { min-width: 0; }
+/* Section messages: the appearance's icon in a 24 px gutter, then the content (components.md §11). */
+.message.message-icon { display: grid; grid-template-columns: 24px minmax(0, 1fr); column-gap: var(--ds-space-100, 8px); align-items: start; }
+.message.message-icon > .glyph { padding-top: 2px; }
+.message-danger > .glyph { color: var(--ds-icon-danger, #C9372C); }
+.message-warning > .glyph { color: var(--ds-icon-warning, #E56910); }
+.message-success > .glyph { color: var(--ds-icon-success, #22A06B); }
+.message-information > .glyph { color: var(--ds-icon-information, #1D7AFC); }
+.message-content > :last-child { margin-bottom: 0; }
+p.message, .message-content > p { margin-top: 0; }
+/* Error and notice titles inside a section are one step below the section's own heading. */
+.message h3, .message h4 { font: var(--ds-font-heading-xsmall, 653 14px/16px ui-sans-serif, sans-serif); margin: 0 0 var(--ds-space-050, 4px); }
+/* Skeleton: visible on surface and surface.sunken in both themes; sized to the content it replaces. */
+.skeletons { display: grid; gap: var(--ds-space-100, 8px); margin: var(--ds-space-150, 12px) 0; }
+.skeletons .skeleton { margin: 0; background: var(--ds-background-neutral-hovered, #091E4224); }
+.skeleton-line { height: 16px; } .skeleton-row { height: 44px; } .skeleton-step { height: 56px; } .skeleton-block { height: 72px; }
+.skeleton-w40 { width: 40%; } .skeleton-w55 { width: 55%; } .skeleton-w70 { width: 70%; } .skeleton-w100 { width: 100%; }
+/* Confirm dialog (components.md §12): a modal over a scrim; medium width from 768, full screen at 375. */
+.modal-scrim { position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; background: var(--ds-blanket, #091E427D); }
+.modal { box-sizing: border-box; width: 100%; height: 100%; overflow: auto; padding: var(--ds-space-300, 24px); background: var(--ds-surface-overlay, #FFFFFF); color: var(--ds-text, #172B4D); box-shadow: var(--ds-shadow-overlay, 0 8px 12px #091E4226); }
+@media (min-width: 768px) { .modal { width: 600px; height: auto; max-height: calc(100vh - 120px); border-radius: var(--ds-border-radius-200, 8px); } }
+.modal .modal-title { font: var(--ds-font-heading-medium, 653 20px/24px ui-sans-serif, sans-serif); margin: 0 0 var(--ds-space-200, 16px); }
+.modal-title:focus { outline: none; }
+.modal-title:focus-visible { outline-offset: 2px; }
+.modal-body p { margin: 0 0 var(--ds-space-150, 12px); }
+.modal-footer { display: flex; flex-direction: column-reverse; gap: var(--ds-space-100, 8px); margin: var(--ds-space-300, 24px) 0 0; }
+@media (min-width: 768px) { .modal-footer { flex-direction: row; justify-content: flex-end; } }
+/* Flags: bottom-left, raised, one at a time (`@atlaskit/flag` pattern). */
+.flags { position: fixed; left: var(--ds-space-200, 16px); right: var(--ds-space-200, 16px); bottom: var(--ds-space-200, 16px); z-index: 600; pointer-events: none; }
+@media (min-width: 768px) { .flags { right: auto; width: 400px; left: var(--ds-space-500, 40px); bottom: var(--ds-space-500, 40px); } }
+.flag { pointer-events: auto; display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; gap: var(--ds-space-100, 8px); align-items: start; padding: var(--ds-space-200, 16px); border-radius: var(--ds-border-radius-200, 8px); background: var(--ds-surface-overlay, #FFFFFF); color: var(--ds-text, #172B4D); box-shadow: var(--ds-shadow-overlay, 0 8px 12px #091E4226); }
+.flag > .glyph { color: var(--ds-icon-success, #22A06B); padding-top: 2px; }
+.flag-content p { margin: 0; }
+.flag-title { font-weight: var(--ds-font-weight-semibold, 600); }
+.flag-body { margin-top: var(--ds-space-050, 4px) !important; color: var(--ds-text-subtle, #44546F); }
+.flag-dismiss { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; border: none; border-radius: var(--ds-border-radius, 3px); background: none; color: var(--ds-icon-subtle, #626F86); cursor: pointer; }
+.flag-dismiss:hover { background: var(--ds-background-neutral-subtle-hovered, #091E420F); }
+/* Kill-switch banner (`@atlaskit/banner` pattern): full width, top of the page, danger bold. */
+.kill-banner { display: flex; align-items: center; gap: var(--ds-space-100, 8px); margin: calc(-1 * var(--ds-space-200, 16px)) calc(-1 * var(--ds-space-200, 16px)) var(--ds-space-200, 16px); padding: var(--ds-space-150, 12px) var(--ds-space-200, 16px); background: var(--ds-background-warning-bold, #F5CD47); color: var(--ds-text-warning-inverse, #172B4D); }
+.kill-banner p { margin: 0; font-weight: var(--ds-font-weight-medium, 500); }
+@media (min-width: 768px) { .kill-banner { margin: calc(-1 * var(--ds-space-300, 24px)) calc(-1 * var(--ds-space-300, 24px)) var(--ds-space-300, 24px); padding: var(--ds-space-150, 12px) var(--ds-space-300, 24px); } }
+@media (min-width: 1024px) { .kill-banner { margin: calc(-1 * var(--ds-space-400, 32px)) calc(-1 * var(--ds-space-400, 32px)) var(--ds-space-300, 24px); padding: var(--ds-space-150, 12px) var(--ds-space-400, 32px); } }
+/* Danger buttons, and the spinner on a submitting primary. */
+.button-danger { background: var(--ds-background-danger-bold, #C9372C); color: var(--ds-text-inverse, #FFFFFF); }
+.button-danger:hover { background: var(--ds-background-danger-bold-hovered, #AE2E24); }
+/* One focus ring (7704107095 item 1): every focusable element uses `color.border.focused`, 2 px
+   solid. Components set only the offset (inset where the ring would pass the gutter). */
+:focus-visible, .button:focus-visible, .link-button:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline-color: var(--ds-border-focused, #388BFF) !important; outline-style: solid !important; outline-width: 2px !important; }
+/* Issue panel (M4-07): badges on their own row at xxs, right-aligned beside the title above it;
+   a visible "Current step" tag; the paused notice; inset rings at the 16 px gutter. */
+@media (max-width: 479px) { .ip-badges { flex-basis: 100%; } .ip .button:focus-visible { outline-offset: -2px; } }
+@media (min-width: 480px) { .ip-badges { justify-content: flex-end; } }
+.ip-current-tag { margin-left: var(--ds-space-100, 8px); background: var(--ds-background-information, #E9F2FF); color: var(--ds-text-information, #0055CC); }
+.ip-paused { margin: 0 0 var(--ds-space-150, 12px); padding: var(--ds-space-100, 8px) var(--ds-space-150, 12px); }
+.ip-error-line { display: flex; align-items: center; gap: var(--ds-space-050, 4px); }
+.ip-error-line .glyph { color: var(--ds-icon-danger, #C9372C); }
+.ip-evidence { gap: var(--ds-space-050, 4px); font-variant-numeric: tabular-nums; }
+.ip-decides-mark .glyph { color: var(--ds-icon-subtle, #626F86); }
+.stage .glyph { margin-right: var(--ds-space-050, 4px); color: var(--ds-icon-success, #22A06B); vertical-align: -3px; }
+.stage-done { display: inline-flex; align-items: center; }
+/* Indeterminate progress bar under the stages (`@atlaskit/progress-bar` pattern); static under reduced motion. */
+.progress-bar { position: relative; height: 4px; margin: var(--ds-space-100, 8px) 0; overflow: hidden; border-radius: 2px; background: var(--ds-background-neutral, #091E420F); }
+.progress-bar span { position: absolute; top: 0; bottom: 0; left: 0; width: 30%; border-radius: 2px; background: var(--ds-background-brand-bold, #0C66E4); }
+@media (prefers-reduced-motion: no-preference) { .progress-bar span { animation: indeterminate 1.6s ease-in-out infinite; } }
+@keyframes indeterminate { from { left: -30%; } to { left: 100%; } }

@@ -21,7 +21,10 @@ export function AgentReadLine({ read, timeZone, now = Date.now() }: { read: Agen
   const time = formatDateTime(read.at, { timeZone, style: 'time' });
   const today = dayOf(read.at, timeZone) === dayOf(now, timeZone);
   const date = formatDateTime(read.at, { timeZone, style: 'date' });
-  const text = today ? t('issuePanel.reads.item', { surface, version: read.versionN, time }) : t('issuePanel.reads.itemDate', { surface, version: read.versionN, date, time });
+  // The date and the time stay together on one line ("… on 10 Dec 2026 at 10:42"): no break inside them or before the time.
+  const nb = (s: string): string => s.replace(/ /g, '\u00a0');
+  const raw = today ? t('issuePanel.reads.item', { surface, version: read.versionN, time: nb(time) }) : t('issuePanel.reads.itemDate', { surface, version: read.versionN, date: nb(date), time: nb(time) });
+  const text = raw.replace(/ (?=[^ ]+$)/, '\u00a0');
   return (
     <p className="ip-read">
       <time dateTime={new Date(read.at).toISOString()}>{text}</time>

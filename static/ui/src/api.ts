@@ -17,7 +17,7 @@ export interface WorkTypeRow {
   /** The current approved version and the run it was approved from (its page is the approved view). */
   current: { n: number; runId: string | null } | null;
 }
-export type ListWorkTypes = NotReady | NotFound | { state: 'ready'; canStart: boolean; /** The live sample project ("Sample data" badge); absent on older servers. */ isSample?: boolean; workTypes: WorkTypeRow[] };
+export type ListWorkTypes = NotReady | NotFound | { state: 'ready'; canStart: boolean; /** The live sample project ("Sample data" badge); absent on older servers. */ isSample?: boolean; /** The admin kill switch (M4-07 banner); absent on older servers → off. */ killSwitch?: boolean; workTypes: WorkTypeRow[] };
 export type StartDiscovery = NotReady | NotFound | { state: 'started'; runId: string; existing: boolean };
 
 export type RunStatus = NotFound | { state: RunState; step: string | null; casesN: number | null; errorCode: string | null };

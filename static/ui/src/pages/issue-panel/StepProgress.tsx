@@ -47,7 +47,7 @@ function Row({ step, state }: { step: PanelStep; state: StepState }) {
     <li className={`ip-step ip-step-${na ? 'na' : state}`} {...(state === 'current' ? { 'aria-current': 'step' as const } : {})}>
       <span className="ip-step-mark" aria-hidden="true" />
       <span className="ip-step-name">{stepName(step)}</span>
-      {na ? (step.notApplicable ?? []).map((b) => <span key={b.field} className="ip-step-note">{notAppliesText(b)}</span>) : state === 'skipped' ? <span className="ip-step-note">{t(STATE_TEXT[state])}</span> : <span className="visually-hidden">{t(STATE_TEXT[state])}</span>}
+      {na ? (step.notApplicable ?? []).map((b) => <span key={b.field} className="ip-step-note">{notAppliesText(b)}</span>) : state === 'skipped' ? <span className="ip-step-note">{t(STATE_TEXT[state])}</span> : state === 'current' ? <span className="lozenge ip-current-tag">{t(STATE_TEXT[state])}</span> : <span className="visually-hidden">{t(STATE_TEXT[state])}</span>}
       {decides && <OwnerDecidesMark />}
       <AlsoDone step={step} ahead={state === 'upcoming' && !na} />
       {decides && step.ahead !== undefined && <AheadArms split={step.ahead} />}
