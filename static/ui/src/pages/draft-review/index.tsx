@@ -245,7 +245,7 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
       {approvedHere !== null && shown && (
         <>
           <p className="approved-meta">{t('draft.approved.meta', { approver: approved !== null ? t(proc?.viewer.role === 'owner' ? 'common.roleOwner' : 'common.roleAdmin') : proc?.currentApproval === null || proc === null ? t('common.roleOwner') : actorText(proc.currentApproval.approver), count: approved !== null && version === null ? casesN : (proc?.currentApproval?.fromCases ?? casesN) })}</p>
-          <Notice tone="information"><p>{t('draft.approved.readOnly', { version: approvedHere })}</p></Notice>
+          <Notice tone="information"><p>{t(version !== null ? 'draft.approved.readOnlyVersion' : 'draft.approved.readOnly', { version: approvedHere })}</p></Notice>
           {proc !== null && <AcceptedList items={proc.currentAccepted ?? []} stepName={(key) => (version !== null ? versionLabels(version) : draft !== null ? stepLabels(draft) : new Map<string, string>()).get(key) ?? key} />}
           {api.drift !== undefined && proc !== null && <DriftCard api={api.drift} procedureId={proc.procedureId} onRevised={onRestart} onFindAgain={restart} />}
           {proc !== null && proc.mcpUrl !== undefined && <McpSetup url={proc.mcpUrl} />}

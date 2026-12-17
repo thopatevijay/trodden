@@ -199,7 +199,7 @@ function procedureApi(state: string, params: URLSearchParams): Pick<Api, 'proced
   const accParam = params.get('acc');
   const acc = accParam !== null;
   const only = accParam === 'only';
-  const role = state === 'draft-admin' || state.startsWith('draft-owner') ? 'admin' : state === 'draft-readonly' ? 'user' : 'owner';
+  const role = state === 'draft-admin' || state.startsWith('draft-owner') ? 'admin' : state === 'draft-readonly' || state === 'draft-approved-readonly' ? 'user' : 'owner';
   const proc = {
     procedureId: 'proc-1',
     baseN: v2 || approved ? 1 : 0,
@@ -605,7 +605,7 @@ export function previewApp(search: string): ReactElement {
     ) : admin ? (
       <AdminPage adminApi={adminApi(state)} sampleApi={sampleApi(state)} killSwitchApi={killSwitchApi(params.get('kill') ?? 'off')} twgApi={twgApi(params.get('twg') ?? 'notConnected')} timeZone="UTC" />
     ) : state.startsWith('draft-') ? (
-      <DraftReview api={draftApi(state, params)} runId="run-1" workType={state === 'draft-trodjr' || state === 'draft-fallback' ? 'Task' : 'Refund over policy limit'} issueTypeId="10002" canStart={state !== 'draft-readonly'} onBack={() => undefined} onRestart={() => undefined} paused={params.get('paused') === 'on'} />
+      <DraftReview api={draftApi(state, params)} runId="run-1" workType={state === 'draft-trodjr' || state === 'draft-fallback' ? 'Task' : 'Refund over policy limit'} issueTypeId="10002" canStart={state !== 'draft-readonly' && state !== 'draft-approved-readonly'} onBack={() => undefined} onRestart={() => undefined} paused={params.get('paused') === 'on'} />
     ) : (
       <ProjectPage api={homeApi(state, params)} />
     )}
