@@ -194,6 +194,7 @@ Tooling reads these variables from a local `.env` (see [`.env.example`](.env.exa
 
 - **Teams and roles by default.** Person names appear only if the owner turns them on for a procedure.
 - **Account IDs only.** Trodden stores Atlassian account IDs, never emails.
+- **Comment quotes respect comment restrictions.** A Jira comment restricted to a role or group is never read for suggestions, shown as a quote or carried into a version.
 - **Agent-read audit rows expire after 90 days**; an account closed through Atlassian's personal-data reporting is erased from every account column.
 - **Uninstall purges the data:** Forge deletes the installation's SQL and KVS data after its retention period.
 - **The sample is synthetic:** a fictional refund process with fictional amounts and accounts, and teams instead of people. No personal data.
