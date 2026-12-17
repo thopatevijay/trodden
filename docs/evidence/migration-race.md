@@ -1,6 +1,6 @@
 # Migration race on a fresh install: inline retry (M4-10)
 
-App version: **12.24.0** (development, deployed 2026-12-17 02:31 UTC from branch `feat/m4-10-migration-race-retry-inline-17-12-2026`, commits `353c77e`..`702367b`)
+App version: **12.24.0** (development, deployed 2026-12-17 02:31 UTC from branch `feat/m4-10-migration-race-retry-inline-17-12-2026`, commits `353c77e`..`702367b`). The Validation Gate's own `forge deploy` then made **12.25.0** (same code plus this file); its `forge logs --since 15m` had no `migrations_run` error line either.
 
 Decision: [ADR-0023 amendment, 2026-12-17](../adr/0023-migrations-on-lifecycle.md). Origin: BL-01 7778554576 (M3-GATE run 2, 12.11.0: `ERROR migrations_run code=ForgeSQLError state=error` on a fresh install).
 
