@@ -1,7 +1,10 @@
 import Toggle from '@atlaskit/toggle';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { FlagHost, useFlag } from '../../components/Flag';
+import { Badge } from '../../components/Icon';
 import { Message } from '../../components/Message';
-import { trapKeys } from '../../components/focus';
+import { ModalConfirm } from '../../components/ModalConfirm';
+import { Skeleton } from '../../components/Skeleton';
 import { t } from '../../i18n/t';
 
 /**
@@ -31,7 +34,7 @@ type State =
   | { kind: 'hidden' }
   | { kind: 'ready'; on: boolean; confirming: boolean; saving: boolean; saved: boolean; saveError: boolean; failed: boolean | null };
 
-function useKillSwitch(api: KillSwitchApi) {
+function useKillSwitch(api: KillSwitchApi, onSaved: () => void = () => undefined) {
   const [state, setState] = useState<State>({ kind: 'loading' });
   const load = useCallback(() => {
     setState({ kind: 'loading' });
@@ -44,7 +47,10 @@ function useKillSwitch(api: KillSwitchApi) {
   const save = (on: boolean) => {
     setState((s) => (s.kind === 'ready' ? { ...s, confirming: false, saving: true, saved: false, saveError: false } : s));
     api.set(on).then(
-      (r) => setState((s) => (s.kind !== 'ready' ? s : r.ok ? { ...s, on: r.killSwitch, saving: false, saved: true } : { ...s, saving: false, saveError: true, failed: on })),
+      (r) => {
+        if (r.ok) onSaved();
+        setState((s) => (s.kind !== 'ready' ? s : r.ok ? { ...s, on: r.killSwitch, saving: false, saved: true } : { ...s, saving: false, saveError: true, failed: on }));
+      },
       () => setState((s) => (s.kind === 'ready' ? { ...s, saving: false, saveError: true, failed: on } : s)),
     );
   };
@@ -52,43 +58,28 @@ function useKillSwitch(api: KillSwitchApi) {
   return { state, load, save, setConfirming };
 }
 
-/** Asks before pausing; focus moves to it and returns to the toggle on cancel. */
-function ConfirmPause({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
-  const titleId = useId();
-  const bodyId = useId();
-  const ref = useRef<HTMLHeadingElement>(null);
-  useEffect(() => ref.current?.focus(), []);
-  return (
-    <div className="message message-warning confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={bodyId} onKeyDown={(e) => trapKeys(e, onCancel)}>
-      <h3 id={titleId} ref={ref} tabIndex={-1}>
-        {t('admin.kill.confirm.title')}
-      </h3>
-      <p id={bodyId}>{t('admin.kill.confirm.body')}</p>
-      <p className="actions">
-        <button type="button" className="button button-danger" onClick={onConfirm}>
-          {t('admin.kill.confirm.action')}
-        </button>
-        <button type="button" className="button" onClick={onCancel}>
-          {t('common.cancel')}
-        </button>
-      </p>
-    </div>
-  );
+/** Asks before pausing (components.md §12): a modal; focus returns to the toggle on cancel or confirm. */
+function ConfirmPause({ onConfirm, onCancel, returnTo }: { onConfirm: () => void; onCancel: () => void; returnTo: () => HTMLElement | null | undefined }) {
+  return <ModalConfirm title={t('admin.kill.confirm.title')} body={t('admin.kill.confirm.body')} primary={{ label: t('admin.kill.confirm.action'), onClick: onConfirm, danger: true }} onCancel={onCancel} returnTo={returnTo} />;
 }
 
 export function KillSwitchSection({ api = bridgeKillSwitchApi }: { api?: KillSwitchApi }) {
   const id = useId();
   const helpId = `${id}-help`;
-  const { state, load, save, setConfirming } = useKillSwitch(api);
+  const { flag, show, dismiss } = useFlag();
+  const { state, load, save, setConfirming } = useKillSwitch(api, () => show({ title: t('admin.settings.saved') }));
   const toggleWrap = useRef<HTMLSpanElement>(null);
+  const input = (): HTMLInputElement | null | undefined => toggleWrap.current?.querySelector('input');
+  // The visible text names the toggle through aria-labelledby (Atlaskit's Toggle has no prop for it).
+  useEffect(() => input()?.setAttribute('aria-labelledby', `${id}-label`));
   if (state.kind === 'hidden') return null;
 
   let body;
   if (state.kind === 'loading') {
     body = (
       <div aria-busy="true">
-        <div className="skeleton" />
-        <div className="skeleton" />
+        <Skeleton shape="row" lines={[100]} />
+        <Skeleton shape="line" lines={[70]} />
       </div>
     );
   } else if (state.kind === 'error') {
@@ -99,16 +90,15 @@ export function KillSwitchSection({ api = bridgeKillSwitchApi }: { api?: KillSwi
       if (state.on) save(false);
       else setConfirming(true);
     };
-    const cancel = () => {
-      setConfirming(false);
-      toggleWrap.current?.querySelector('input')?.focus();
-    };
+    const cancel = () => setConfirming(false);
     body = (
       <div className="setting">
         <div className="setting-row">
-          <label htmlFor={id} className="setting-label">
+          {/* One accessible name: the Toggle's own aria-labelledby (its wrapping <label> is empty), so the
+              visible text is not a second <label> (axe form-field-multiple-labels; 7667560783 item 1). */}
+          <span id={`${id}-label`} className="setting-label">
             {t('admin.kill.label')}
-          </label>
+          </span>
           <span ref={toggleWrap} className="setting-toggle">
             <Toggle id={id} size="large" isChecked={state.on} onChange={onChange} descriptionId={helpId} />
           </span>
@@ -116,24 +106,20 @@ export function KillSwitchSection({ api = bridgeKillSwitchApi }: { api?: KillSwi
         <div id={helpId}>
           {state.on && (
             <p className="setting-status">
-              <span className="badge badge-danger">
-                <span className="badge-icon" aria-hidden="true" />
-                {t('status.killSwitchOn')}
-              </span>
+              <Badge family="danger" icon="power-plug">{t('status.killSwitchOn')}</Badge>
             </p>
           )}
           <p className="muted">{state.on ? t('admin.kill.onBody') : t('admin.kill.help')}</p>
         </div>
-        {state.confirming && <ConfirmPause onConfirm={() => save(true)} onCancel={cancel} />}
+        {state.confirming && <ConfirmPause onConfirm={() => save(true)} onCancel={cancel} returnTo={input} />}
         <div aria-live="polite">
           {state.saveError ? (
             <Message level={3} tone="danger" title={t(state.failed === true ? 'admin.kill.saveErrorOn' : 'admin.kill.saveErrorOff')} body={t('admin.kill.saveErrorBody')} action={{ label: t('common.retry'), onClick: () => save(state.failed === true) }} />
           ) : state.saving ? (
             <p className="muted">{t('admin.kill.saving')}</p>
-          ) : state.saved ? (
-            <p className="setting-saved">{t('admin.settings.saved')}</p>
           ) : null}
         </div>
+        <FlagHost flag={flag} onDismiss={dismiss} />
       </div>
     );
   }

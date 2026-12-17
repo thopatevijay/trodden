@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { isNotFound } from '../../../api';
-import { trapKeys } from '../../../components/focus';
+import { FlagHost, useFlag } from '../../../components/Flag';
+import { Badge, Glyph } from '../../../components/Icon';
+import { Message, Notice } from '../../../components/Message';
+import { ModalConfirm } from '../../../components/ModalConfirm';
+import { Skeleton } from '../../../components/Skeleton';
 import { formatDateTime } from '../../../i18n/format';
 import { t, type MessageKey } from '../../../i18n/t';
 import type { AlertView, Decision, DriftApi, DriftCase, DriftListView, ResolvedView } from './driftApi';
@@ -60,21 +64,16 @@ const CONFIRM: Readonly<Record<Choice, { title: MessageKey; body: MessageKey; ac
   exception: { title: 'drift.confirm.exception.title', body: 'drift.confirm.exception.body', action: 'drift.action.exception' },
 };
 
-/** The confirm step for one decision: names its consequence; focus moves in, Cancel and Esc return. */
-function Confirm({ choice, alert, version, busy, error, onConfirm, onCancel, onReload }: ConfirmProps) {
-  const titleId = useId();
-  const bodyId = useId();
+/** The confirm for one decision (components.md §12): a modal naming its consequence; Cancel and Esc return focus. */
+function Confirm({ choice, alert, version, busy, error, onConfirm, onCancel, onReload, returnTo }: ConfirmProps & { returnTo: () => HTMLElement | null | undefined }) {
   const noteId = useId();
   const helpId = useId();
   const [note, setNote] = useState('');
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
   const vars = { version, next: version + 1, count: alert.k };
   const c = CONFIRM[choice];
+  const conflict = error === 'drift.decide.conflict';
   return (
-    <div className="message message-warning confirm" role="alertdialog" aria-labelledby={titleId} aria-describedby={bodyId} onKeyDown={(e) => trapKeys(e, busy ? null : onCancel)}>
-      <h4 id={titleId} ref={heading} tabIndex={-1}>{t(c.title, vars)}</h4>
-      <p id={bodyId}>{t(c.body, vars)}</p>
+    <ModalConfirm title={t(c.title, vars)} body={t(c.body, vars)} busy={busy} onCancel={onCancel} returnTo={returnTo} primary={conflict ? { label: t('common.reload'), onClick: onReload } : { label: t(c.action, vars), onClick: () => onConfirm(note) }}>
       {choice === 'exception' && (
         <p className="field">
           <label htmlFor={noteId}>{t('drift.exception.noteLabel')}</label>
@@ -82,19 +81,8 @@ function Confirm({ choice, alert, version, busy, error, onConfirm, onCancel, onR
           <span id={helpId} className="muted">{t('drift.exception.noteHelp')}</span>
         </p>
       )}
-      {error !== null && <p className="field-error" role="alert"><span className="status-icon status-icon-error" aria-hidden="true" />{t(error)}</p>}
-      <p className="actions">
-        {error === 'drift.decide.conflict' ? (
-          <button type="button" className="button button-primary" onClick={onReload}>{t('common.reload')}</button>
-        ) : (
-          <button type="button" className={busy ? 'button button-primary is-loading' : 'button button-primary'} aria-disabled={busy} aria-busy={busy} onClick={() => !busy && onConfirm(note)}>
-            {busy && <span className="spinner" aria-hidden="true" />}
-            {t(c.action, vars)}
-          </button>
-        )}
-        <button type="button" className="button" disabled={busy} onClick={onCancel}>{t('common.cancel')}</button>
-      </p>
-    </div>
+      {error !== null && <p className="field-error" role="alert"><Glyph name="status-error" />{t(error)}</p>}
+    </ModalConfirm>
   );
 }
 
@@ -123,10 +111,8 @@ function AlertCard({ alert, view, api, onDecided, onRevised, onReload }: CardPro
   const step = stepOf(alert);
   const vars = { k: alert.k, n: alert.windowN, version, step, status: step };
   const cancel = (): void => {
-    const was = choice;
     setChoice(null);
     setError(null);
-    setTimeout(() => (was === null ? undefined : buttons.current[was]?.focus()), 0);
   };
   const confirm = (note: string): void => {
     if (choice === null) return;
@@ -150,7 +136,7 @@ function AlertCard({ alert, view, api, onDecided, onRevised, onReload }: CardPro
     <article className="drift-card" aria-labelledby={`${alert.id}-title`}>
       <h3 id={`${alert.id}-title`} className="drift-title">
         {t(TITLE[alert.kind], vars)}{' '}
-        <span className="badge badge-warning"><span className="badge-icon" aria-hidden="true" />{t('status.driftOpen', { count: 1 })}</span>
+        <Badge family="warning" icon="warning">{t('status.driftOpen', { count: 1 })}</Badge>
       </h3>
       <p>{t(SUMMARY[alert.kind], vars)}</p>
       <p className="muted">{t('drift.threshold', { k: view.threshold.k, n: view.threshold.n })}</p>
@@ -162,17 +148,18 @@ function AlertCard({ alert, view, api, onDecided, onRevised, onReload }: CardPro
       <h4 className="drift-h4">{t('drift.decide.title')}</h4>
       {!view.canDecide ? (
         <p className="muted">{t('drift.readOnly')}</p>
-      ) : choice !== null ? (
-        <Confirm choice={choice} alert={alert} version={version} busy={busy} error={error} onConfirm={confirm} onCancel={cancel} onReload={onReload} />
       ) : (
-        <ul className="drift-actions">
-          {actions.map((a) => (
-            <li key={a.choice}>
-              <button type="button" className="button" ref={(el) => void (buttons.current[a.choice] = el)} aria-describedby={ids[a.choice]} onClick={() => setChoice(a.choice)}>{a.label}</button>
-              <p id={ids[a.choice]} className="muted">{a.help}</p>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul className="drift-actions">
+            {actions.map((a) => (
+              <li key={a.choice}>
+                <button type="button" className="button" ref={(el) => void (buttons.current[a.choice] = el)} aria-describedby={ids[a.choice]} onClick={() => setChoice(a.choice)}>{a.label}</button>
+                <p id={ids[a.choice]} className="muted">{a.help}</p>
+              </li>
+            ))}
+          </ul>
+          {choice !== null && <Confirm choice={choice} alert={alert} version={version} busy={busy} error={error} onConfirm={confirm} onCancel={cancel} onReload={onReload} returnTo={() => buttons.current[choice]} />}
+        </>
       )}
     </article>
   );
@@ -208,7 +195,7 @@ function Resolved({ items, version, timeZone }: { items: readonly ResolvedView[]
           return (
             <li key={r.id}>
               <span className="drift-resolved-title">{t(TITLE[r.kind], { step, status: step })}</span>{' '}
-              <span className={r.resolution === 'exception' ? 'badge badge-neutral' : 'badge badge-success'}><span className="badge-icon" aria-hidden="true" />{t(r.resolution === 'exception' ? 'status.exception' : 'status.alertResolved')}</span>
+              {r.resolution === 'exception' ? <Badge family="neutral" icon="flag">{t('status.exception')}</Badge> : <Badge family="neutral" icon="check-circle">{t('status.alertResolved')}</Badge>}
               <span className="muted drift-outcome">{t(OUTCOME[r.resolution], { role: t(r.role === 'owner' ? 'common.roleOwner' : 'common.roleAdmin'), date: formatDateTime(r.at, { timeZone, style: 'date' }), next: version + 1 })}</span>
             </li>
           );
@@ -231,24 +218,19 @@ export interface DriftCardProps {
 /** The drift section on an approved procedure. Renders nothing before v1 or without access. */
 export function DriftCard({ api, procedureId, onRevised, onFindAgain, timeZone }: DriftCardProps) {
   const [load, reload] = useDrift(api, procedureId);
-  const [flag, setFlag] = useState('');
+  const { flag, show, dismiss } = useFlag();
   let body;
   if (load.kind === 'notFound' || (load.kind === 'ready' && load.view.versionN === null)) return null;
   if (load.kind === 'loading') {
     body = (
       <div aria-busy="true" className="drift-skeleton">
-        <div className="skeleton skeleton-title" />
-        <div className="skeleton" />
-        <div className="skeleton skeleton-short" />
+        <Skeleton shape="line" lines={[40, 100, 55]} />
+        <Skeleton shape="row" lines={[70]} />
       </div>
     );
   } else if (load.kind === 'error') {
     body = (
-      <div className="message message-danger" role="alert">
-        <h3><span className="status-icon status-icon-error" aria-hidden="true" />{t('drift.error.title')}</h3>
-        <p>{t('drift.error.body')}</p>
-        <p className="actions"><button type="button" className="button" onClick={reload}>{t('common.retry')}</button></p>
-      </div>
+      <Message tone="danger" role="alert" level={3} title={t('drift.error.title')} body={t('drift.error.body')} action={{ label: t('common.retry'), onClick: reload }} />
     );
   } else {
     const view = load.view as DriftListView & { versionN: number };
@@ -256,14 +238,14 @@ export function DriftCard({ api, procedureId, onRevised, onFindAgain, timeZone }
       <>
         {view.workflowChange !== null && <WorkflowBanner change={view.workflowChange} version={view.versionN} canDecide={view.canDecide} onFindAgain={onFindAgain} openIssue={(k) => api.openIssue(k)} />}
         {view.alerts.length === 0 ? (
-          <div className="message message-neutral empty-block">
+          <Notice tone="neutral" className="empty-block">
             <h3 className="drift-h3">{t(view.resolved.length > 0 ? 'drift.empty.titleDecided' : 'drift.empty.title')}</h3>
             <p>{emptyBody(view)}</p>
-          </div>
+          </Notice>
         ) : (
           <>
             <Rate view={view} />
-            {view.alerts.map((a) => <AlertCard key={a.id} alert={a} view={view} api={api} onDecided={(f) => (setFlag(f), reload())} onRevised={onRevised} onReload={reload} />)}
+            {view.alerts.map((a) => <AlertCard key={a.id} alert={a} view={view} api={api} onDecided={(f) => (show({ title: f }), reload())} onRevised={onRevised} onReload={reload} />)}
           </>
         )}
         {view.resolved.length > 0 && <Resolved items={view.resolved} version={view.versionN} timeZone={timeZone} />}
@@ -273,9 +255,8 @@ export function DriftCard({ api, procedureId, onRevised, onFindAgain, timeZone }
   return (
     <section className="drift-section" aria-labelledby="drift-title">
       <h2 id="drift-title" className="section-title">{t('drift.section')}</h2>
-      <p className="visually-hidden" role="status">{flag}</p>
-      {flag !== '' && <p className="message message-success">{flag}</p>}
       {body}
+      <FlagHost flag={flag} onDismiss={dismiss} />
     </section>
   );
 }

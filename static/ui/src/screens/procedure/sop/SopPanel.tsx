@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isNotFound, type Api } from '../../../api';
-import { cancelAndReturn, trapKeys } from '../../../components/focus';
+import { Message, Notice } from '../../../components/Message';
+import { ModalConfirm } from '../../../components/ModalConfirm';
+import { Skeleton } from '../../../components/Skeleton';
 import { t, type MessageKey } from '../../../i18n/t';
 import { GapSummary } from './GapSummary';
 import { MappingRow } from './MappingRow';
@@ -58,20 +60,9 @@ function usePoll(load: Load, sop: SopApi, procedureId: string, reload: () => voi
   }, [mapping, sop, procedureId, reload, announce]);
 }
 
-/** Asks before replacing the pasted SOP: focus moves in, Tab stays inside, Esc and Cancel return to "Replace". */
+/** Asks before replacing the pasted SOP (components.md §12): a modal; Esc and Cancel return focus to "Replace". */
 function ReplaceConfirm({ onReplace, onCancel }: { onReplace: () => void; onCancel: () => void }) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus(), []);
-  return (
-    <div className="message message-warning confirm" role="alertdialog" aria-labelledby="sop-replace-title" aria-describedby="sop-replace-body" onKeyDown={(e) => trapKeys(e, onCancel)}>
-      <h3 id="sop-replace-title" className="sop-h3" ref={heading} tabIndex={-1}>{t('sop.replace.confirmTitle')}</h3>
-      <p id="sop-replace-body">{t('sop.replace.confirmBody')}</p>
-      <p className="actions">
-        <button type="button" className="button button-primary" onClick={onReplace}>{t('sop.replace.confirmAction')}</button>
-        <button type="button" className="button" onClick={onCancel}>{t('common.cancel')}</button>
-      </p>
-    </div>
-  );
+  return <ModalConfirm title={t('sop.replace.confirmTitle')} body={t('sop.replace.confirmBody')} primary={{ label: t('sop.replace.confirmAction'), onClick: onReplace }} onCancel={onCancel} returnKey="sop-replace" />;
 }
 
 export function SopPanel({ api, sop, procedureId, runId, isSample, onGapCount }: SopPanelProps) {
@@ -130,18 +121,12 @@ export function SopPanel({ api, sop, procedureId, runId, isSample, onGapCount }:
   if (load.kind === 'loading') {
     body = (
       <div aria-busy="true">
-        <div className="skeleton skeleton-title" />
-        <div className="skeleton" />
-        <div className="skeleton skeleton-short" />
+        <Skeleton shape="line" lines={[40, 100, 55]} />
       </div>
     );
   } else if (load.kind === 'error') {
     body = (
-      <div className="message message-danger" role="alert">
-        <h3><span className="status-icon status-icon-error" aria-hidden="true" />{t('sop.error.load.title')}</h3>
-        <p>{t('sop.error.load.body')}</p>
-        <p className="actions"><button type="button" className="button" onClick={() => reload()}>{t('common.retry')}</button></p>
-      </div>
+      <Message tone="danger" role="alert" level={3} title={t('sop.error.load.title')} body={t('sop.error.load.body')} action={{ label: t('common.retry'), onClick: () => reload() }} />
     );
   } else if (load.view.state === 'none' || replacing === 'input') {
     body = (
@@ -159,8 +144,7 @@ export function SopPanel({ api, sop, procedureId, runId, isSample, onGapCount }:
     body = (
       <div aria-busy="true">
         <p className="sop-comparing" role="status">{t('sop.comparing')}</p>
-        <div className="skeleton" />
-        <div className="skeleton skeleton-short" />
+        <Skeleton shape="line" lines={[100, 55]} />
       </div>
     );
   } else {
@@ -171,17 +155,17 @@ export function SopPanel({ api, sop, procedureId, runId, isSample, onGapCount }:
       <>
         <p className="sop-collapsed">
           <span>{t('sop.paste.collapsed', { count: v.sentences.length })}</span>
-          {v.canDecide && replacing === 'idle' && <button type="button" className="link-button" data-return-focus="sop-replace" onClick={() => setReplacing('confirm')}>{t('sop.paste.replace')}</button>}
+          {v.canDecide && <button type="button" className="link-button" data-return-focus="sop-replace" onClick={() => setReplacing('confirm')}>{t('sop.paste.replace')}</button>}
         </p>
-        {replacing === 'confirm' && <ReplaceConfirm onReplace={() => setReplacing('input')} onCancel={cancelAndReturn('sop-replace', () => setReplacing('idle'))} />}
+        {replacing === 'confirm' && <ReplaceConfirm onReplace={() => setReplacing('input')} onCancel={() => setReplacing('idle')} />}
         {fallbackReason !== null && (
-          <div className={`message ${off ? 'message-neutral' : 'message-warning'}`} role="status">
+          <Notice tone={off ? 'information' : 'warning'} role="status">
             <h3 className="sop-h3">{t(off ? 'sop.banner.llmOff.title' : 'sop.error.mapping.title')}</h3>
             {off && <p>{t(fallbackReason === 'cap_reached' ? 'sop.banner.cap' : 'sop.banner.paused')}</p>}
             <p>{t(off ? 'sop.banner.llmOff.body' : 'sop.error.mapping.body')}</p>
-          </div>
+          </Notice>
         )}
-        {v.gaps !== null && (decided ? <GapSummary gaps={v.gaps} view={v} api={api} runId={runId} /> : v.canDecide && <p className="message message-information">{t(noProposals ? 'sop.gaps.notYetManual' : 'sop.gaps.notYet')}</p>)}
+        {v.gaps !== null && (decided ? <GapSummary gaps={v.gaps} view={v} api={api} runId={runId} /> : v.canDecide && <Notice tone="information"><p>{t(noProposals ? 'sop.gaps.notYetManual' : 'sop.gaps.notYet')}</p></Notice>)}
         <h3 className="sop-h3">{t('sop.list.title')}</h3>
         {!v.canDecide ? <p className="muted">{t('sop.readOnly')}</p> : !noProposals && <p className="muted">{t('sop.list.help')}</p>}
         <ol className="sop-rows">
@@ -195,7 +179,7 @@ export function SopPanel({ api, sop, procedureId, runId, isSample, onGapCount }:
   return (
     <section id="sop" className="sop-panel" aria-labelledby="sop-title">
       <h2 id="sop-title" className="section-title">{t('sop.title')}</h2>
-      {error !== null && <p className="message message-danger" role="alert">{t(error)}</p>}
+      {error !== null && <Notice tone="danger" role="alert"><p>{t(error)}</p></Notice>}
       {body}
       <p className="visually-hidden" aria-live="polite">{live}</p>
     </section>

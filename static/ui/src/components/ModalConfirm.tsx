@@ -15,6 +15,8 @@ export interface ModalConfirmProps {
   readonly busy?: boolean;
   /** A `data-return-focus` key, for a trigger that re-renders while the dialog is open. */
   readonly returnKey?: string;
+  /** The trigger to return focus to, when it isn't the element focused as the dialog opened. */
+  readonly returnTo?: () => HTMLElement | null | undefined;
 }
 
 /**
@@ -23,20 +25,21 @@ export interface ModalConfirmProps {
  * or on the title, never on the primary (no accidental confirms). The footer's DOM order is its
  * visual order: Cancel, then the action.
  */
-export function ModalConfirm({ title, body, children, primary, onCancel, busy = false, returnKey }: ModalConfirmProps) {
+export function ModalConfirm({ title, body, children, primary, onCancel, busy = false, returnKey, returnTo }: ModalConfirmProps) {
   const titleId = useId();
   const bodyId = useId();
   const dialog = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const back = useRef(returnTo);
+  back.current = returnTo;
   useEffect(() => {
-    const trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
     (dialog.current?.querySelector<HTMLElement>(FIRST) ?? heading.current)?.focus();
+    // On close (the dialog is already out of the DOM), focus goes back to the trigger.
     return () => {
-      setTimeout(() => {
-        if (dialog.current !== null && document.body.contains(dialog.current)) return;
-        const back = trigger !== null && document.body.contains(trigger) ? trigger : returnKey === undefined ? null : document.querySelector<HTMLElement>(`[data-return-focus="${returnKey}"]`);
-        back?.focus();
-      }, 0);
+      const keyed = returnKey === undefined ? null : document.querySelector<HTMLElement>(`[data-return-focus="${returnKey}"]`);
+      const target = back.current?.() ?? (opener !== null && document.body.contains(opener) ? opener : keyed);
+      target?.focus();
     };
   }, [returnKey]);
   return (

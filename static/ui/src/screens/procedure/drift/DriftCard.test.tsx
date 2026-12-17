@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '../../../i18n/t';
@@ -44,7 +44,7 @@ describe('DriftCard states (drift.md)', () => {
   it('loading: skeletons under the Drift heading', async () => {
     const { container } = await show(never);
     expect(screen.getByRole('heading', { level: 2, name: t('drift.section') })).toBeTruthy();
-    expect(container.querySelectorAll('.skeleton')).toHaveLength(3);
+    expect(container.querySelectorAll('.skeleton')).toHaveLength(4);
     await expectAccessible(container);
   });
 
@@ -150,7 +150,7 @@ describe('decisions', () => {
     expect(screen.getByRole('alertdialog').textContent).toContain(t('drift.confirm.reconfirm.body', { version: 1 }));
     expect(document.activeElement?.textContent).toBe(t('drift.confirm.reconfirm.title', { version: 1 }));
     await expectAccessible(container);
-    fireEvent.click(screen.getAllByRole('button', { name: 'Reconfirm v1' })[0] as HTMLElement);
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Reconfirm v1' }));
     await flush();
     expect(calls).toContain('reconfirm:proc-1:alert-1');
     expect(calls.filter((c) => c.startsWith('list'))).toHaveLength(2);
@@ -169,7 +169,7 @@ describe('decisions', () => {
     const note = screen.getByLabelText(t('drift.exception.noteLabel'));
     expect(note.getAttribute('maxlength')).toBe('280');
     fireEvent.change(note, { target: { value: 'Waived by legal for Q4' } });
-    fireEvent.click(screen.getAllByRole('button', { name: 'Mark as exception' })[0] as HTMLElement);
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Mark as exception' }));
     await flush();
     expect(calls).toContain('exception:proc-1:alert-1:Waived by legal for Q4');
   });
@@ -178,7 +178,7 @@ describe('decisions', () => {
     const { onRevised, calls } = await show(LEGAL_ALERT);
     fireEvent.click(screen.getByRole('button', { name: 'Revise to v2' }));
     expect(screen.getByRole('alertdialog').textContent).toContain('Agents keep getting v1 until you do.');
-    fireEvent.click(screen.getAllByRole('button', { name: 'Revise to v2' })[0] as HTMLElement);
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Revise to v2' }));
     await flush();
     expect(calls).toContain('revise:proc-1:alert-1');
     expect(onRevised).toHaveBeenCalledWith('run-2');
@@ -187,19 +187,19 @@ describe('decisions', () => {
   it('conflict and failure keep the alert open with a message inside the dialog', async () => {
     const { container, calls } = await show(LEGAL_ALERT, { reconfirm: () => Promise.resolve({ ok: false, error: 'CONFLICT' } as const) });
     fireEvent.click(screen.getByRole('button', { name: 'Reconfirm v1' }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Reconfirm v1' })[0] as HTMLElement);
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Reconfirm v1' }));
     await flush();
     expect(screen.getByRole('alertdialog').textContent).toContain(t('drift.decide.conflict'));
     await expectAccessible(container);
     // The conflict's primary is Reload: it refetches the alerts instead of deciding again.
-    expect(screen.queryAllByRole('button', { name: 'Reconfirm v1' })).toHaveLength(0);
+    expect(within(screen.getByRole('alertdialog')).queryAllByRole('button', { name: 'Reconfirm v1' })).toHaveLength(0);
     fireEvent.click(screen.getByRole('button', { name: t('common.reload') }));
     await flush();
     expect(calls.filter((c) => c.startsWith('list'))).toHaveLength(2);
     cleanup();
     await show(LEGAL_ALERT, { reconfirm: () => Promise.reject(new Error('down')) });
     fireEvent.click(screen.getByRole('button', { name: 'Reconfirm v1' }));
-    fireEvent.click(screen.getAllByRole('button', { name: 'Reconfirm v1' })[0] as HTMLElement);
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Reconfirm v1' }));
     await flush();
     expect(screen.getByRole('alertdialog').textContent).toContain(t('drift.decide.error'));
   });

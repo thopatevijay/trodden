@@ -1,5 +1,6 @@
 import type { Api } from '../../../api';
 import { t } from '../../../i18n/t';
+import { Notice } from '../../../components/Message';
 import { EvidenceButton } from '../../../pages/draft-review/EvidencePopover';
 import { badge } from '../../../pages/draft-review/model';
 import { mappingText, stepLabel } from './format';
@@ -36,7 +37,7 @@ export function GapSummary({ gaps, view, api, runId }: GapSummaryProps) {
     <div className="sop-gaps">
       <h3 className="sop-h3">{t('sop.gaps.title')}</h3>
       <p className="muted">{t('sop.gaps.help')}</p>
-      {gaps.pending.length > 0 && <p className="message message-information">{t('sop.gap.pending', { count: gaps.pending.length })}</p>}
+      {gaps.pending.length > 0 && <Notice tone="information"><p>{t('sop.gap.pending', { count: gaps.pending.length })}</p></Notice>}
       <Group id="sop-gap-practised" title={t('sop.gap.practised.title')} body={t('sop.gap.practised.body')} count={gaps.practisedNotWritten.length}>
         {gaps.practisedNotWritten.map((s) => (
           <li key={s.key} className="sop-gap-item">
