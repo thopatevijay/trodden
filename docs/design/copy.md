@@ -80,6 +80,7 @@ Defined in: `README.md`, `components.md`, `tokens.md`
 | `common.reload` | Reload |
 | `common.cancel` | Cancel |
 | `common.close` | Close |
+| `common.dismiss` | Dismiss |
 | `common.showMore` | Show more |
 | `common.showLess` | Show less |
 | `common.learnMore` | How this works |
@@ -94,7 +95,7 @@ Defined in: `README.md`, `components.md`, `tokens.md`
 | `common.roleAdmin` | a project admin |
 | `common.you` | you |
 | `common.ownerTeam` | {role} ({team}) |
-| `common.at` | {date, date, medium} at {date, time, short} |
+| `common.at` | {date} at {time} (date medium, time short, formatted by the caller in the viewer's time zone) |
 | `common.newTab` | (opens in a new tab) |
 
 ## `evidence.*`
@@ -491,9 +492,10 @@ Defined in: `screens/history.md`
 | `history.twg.published` | Published |
 | `history.twg.pending` | Publishing |
 | `history.twg.notPublished` | Not published: {reason} |
-| `history.twg.reason.permissions` | this project's permissions can't be mirrored safely |
+| `history.twg.reason.permissions` | Teamwork Graph can't match this project's permissions exactly |
 | `history.twg.error` | Couldn't load the Teamwork Graph status. |
 | `history.twg.retry` | Retry publishing |
+| `history.twg.recheck` | Check permissions and retry |
 | `history.twg.reason.anyone` | the project is open to anyone, so it can't be limited to people who can browse it |
 | `history.twg.reason.issueSecurity` | the project uses issue security, so some cases are hidden from some people |
 | `history.twg.reason.roleOnIssue` | some people can only see work items they reported or are assigned |
@@ -501,6 +503,7 @@ Defined in: `screens/history.md`
 | `history.twg.notPublishedShort` | Not published |
 | `history.twg.retired` | Not published: the procedure is retired |
 | `history.twg.failed` | Couldn't publish |
+| `history.twg.failedReason` | The last attempt didn't finish. Retry publishing to try again. |
 | `history.twg.retryError` | Couldn't start publishing. Try again. |
 | `history.twg.howTo` | Not connected: how to connect |
 | `history.twg.howTo.step1` | A site admin opens Atlassian Administration, then Apps, Sites, this site, Connected apps, and Trodden. |
@@ -579,6 +582,7 @@ Defined in: `screens/issue-panel.md`
 | `issuePanel.error.title` | Couldn't load the procedure |
 | `issuePanel.error.body` | Jira didn't respond in time. |
 | `issuePanel.paused` | Agent responses are paused by an admin. |
+| `issuePanel.loading` | Loading the procedure for this work item (screen-reader caption before `common.loading.slow`) |
 
 ## `admin.*`
 
@@ -587,6 +591,7 @@ Defined in: `screens/admin.md`
 | Key | English |
 |---|---|
 | `admin.title` | Trodden settings |
+| `admin.notFound.body` | This page is for site admins. A Jira admin can give you access. |
 | `admin.sample.title` | Sample workspace |
 | `admin.sample.empty.title` | Try Trodden on sample data |
 | `admin.sample.empty.body` | Creates a project with about 50 resolved refund cases from a fictional process, with teams instead of people. It uses real Jira data on this site, and you can remove it later. |
@@ -669,7 +674,14 @@ Defined in: `screens/admin.md`
 | `admin.health.spend` | Today's LLM use |
 | `admin.health.spendValue` | {used, number} of {cap, number} tokens |
 | `admin.health.spendCost` | about {cost, number, ::currency/USD} |
-| `admin.health.spendCapped` | Today's limit is reached. Wording falls back to Jira names until tomorrow. |
+| `admin.health.spendCapped` | Today's limit is reached. Wording falls back to Jira names until 00:00 UTC. |
+| `admin.health.spendDay` | Counted for {day} (UTC day) |
+| `admin.kill.loadError` | Settings didn't load |
+| `admin.kill.loadErrorBody` | Trodden couldn't read this site's settings. |
+| `admin.kill.saveErrorOn` | Couldn't pause LLM and agents |
+| `admin.kill.saveErrorOff` | Couldn't turn the pause off |
+| `admin.kill.saveErrorBody` | The setting shown is still the saved one. Try again in a moment. |
+| `admin.kill.saving` | Saving… |
 | `admin.health.pending` | Pending publications |
 | `admin.health.pendingValue` | {count, plural, =0 {None} one {# version waiting} other {# versions waiting}} |
 | `admin.health.retry` | Retry |
@@ -794,7 +806,7 @@ skill.md download on the procedure header and the "Use with MCP clients" panel (
 | `skill.download` | Download skill.md |
 | `skill.downloadAria` | Download skill.md for v{version} |
 | `skill.preparing` | Preparing skill.md… |
-| `skill.downloaded` | Downloaded {fileName}. Any agent can load it: the approved steps of v{version}, as data. |
+| `skill.downloaded` | Downloaded {fileName}: the approved steps of v{version}, as data, for agents that load skill.md files. |
 | `skill.showCopy` | No file? Copy skill.md instead |
 | `skill.hideCopy` | Hide skill.md |
 | `skill.copyLabel` | skill.md for v{version} |
