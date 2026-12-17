@@ -1,0 +1,85 @@
+{
+ "procedureId": "proc-1",
+ "baseN": 1,
+ "current": 1,
+ "currentRunId": "run-trodjr",
+ "currentApproval": {
+  "approver": {
+   "kind": "role",
+   "role": "owner"
+  },
+  "fromCases": 60
+ },
+ "retired": false,
+ "owner": {
+  "kind": "role",
+  "role": "owner"
+ },
+ "viewer": {
+  "canApprove": false,
+  "canAssign": false,
+  "role": "user"
+ },
+ "mcpUrl": null,
+ "currentAccepted": [
+  {
+   "afterStepKey": "status:10033",
+   "label": "Review the account's prior refunds",
+   "cases": 2,
+   "step": null
+  }
+ ],
+ "version": {
+  "n": 1,
+  "runId": "run-trodjr",
+  "fromCases": 60,
+  "steps": [
+   {
+    "number": 1,
+    "label": "Backlog",
+    "team": null,
+    "condition": null,
+    "ownerDecides": false,
+    "n": 60,
+    "N": 60,
+    "key": "status:10032",
+    "spine": 1,
+    "source": "deterministic",
+    "jiraName": "Backlog"
+   },
+   {
+    "number": 2,
+    "label": "Selected for Development",
+    "team": null,
+    "condition": null,
+    "ownerDecides": false,
+    "n": 60,
+    "N": 60,
+    "key": "status:10033",
+    "spine": 2,
+    "source": "deterministic",
+    "jiraName": "Selected for Development",
+    "alsoDone": [
+     {
+      "label": "Review the account's prior refunds",
+      "cases": 2
+     }
+    ]
+   },
+   {
+    "number": 3,
+    "label": "Refund closed by the owner",
+    "team": null,
+    "condition": null,
+    "ownerDecides": false,
+    "n": 60,
+    "N": 60,
+    "key": "status:10002",
+    "spine": 3,
+    "source": "owner",
+    "jiraName": "Done"
+   }
+  ]
+ },
+ "isSample": false
+}

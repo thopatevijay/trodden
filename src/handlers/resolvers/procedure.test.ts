@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import type { ChatResponse } from '@forge/llm';
 import type { HarnessDeps } from '../../adapters/llm/harness';
@@ -563,5 +563,73 @@ describe('accepted comment suggestions in the approved version (ADR-0032)', () =
     if (!('status' in md) || md.status !== 'ok') throw new Error(JSON.stringify(md));
     expect(md.text.split('\n')).toContain(line);
     expect(md.text.indexOf(line)).toBeGreaterThan(md.text.indexOf('## Steps'));
+  });
+});
+
+describe('procedure.get serves the stored version to the approved page (M4-09)', () => {
+  const SUGGESTED = [{ label: "Review the account's prior refunds", afterStepKey: 'status:10033', sources: [{ issueId: '66424', commentId: '10001', start: 0, end: 30 }, { issueId: '66425', commentId: '10002', start: 4, end: 40 }] }];
+  const QUOTE = 'checked the prior refunds on the account';
+  const EDITS = { wording: { 'status:10002': 'Refund closed by the owner' }, rejected: ['status:3'] };
+  const routes: Route[] = [(r) => (r.path === '/rest/api/3/project/10214' || r.path === '/rest/api/3/project/TRODJR' ? project('10214', 'TRODJR') : null), ...TRODJR, FIELDS];
+  /** "N. If <condition>: <label> (<team>) · n of N", the served step line, from a page step. */
+  const line = (s: { number: number; condition: string | null; ownerDecides: boolean; label: string; team: string | null; n: number; N: number }) =>
+    `${s.number}. ${s.condition !== null ? `If ${s.condition}: ` : s.ownerDecides ? 'If the procedure owner decides it applies: ' : ''}${s.label}${s.team === null ? '' : ` (${s.team})`} · ${s.n} of ${s.N}`;
+
+  /** v1 approved with an owner label edit, a rejected step and one accepted comment activity. */
+  async function approved() {
+    const s = await setup();
+    const o = { driver: s.sql.driver };
+    await writeRunSuggestions('run-trodjr', { suggestions: SUGGESTED as never, outcome: 'llm', sampled: 50 }, 5, o);
+    await appendSuggestionDecision('run-trodjr', { idx: 0, action: 'accept', quote: QUOTE, sources: SUGGESTED[0]?.sources as never, decidedBy: OWNER, role: 'owner', at: 6, idemKey: 'k-0' }, o);
+    expect(await approve({ payload: { runId: 'run-trodjr', baseN: 0, edits: EDITS } }, s.as(OWNER), s.deps)).toEqual({ ok: true, n: 1 });
+    return s;
+  }
+
+  it('with an approved version, the payload is the stored version\'s model: owner label, no rejected step, the accepted activity', async () => {
+    const { deps, as } = await approved();
+    const view = await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OTHER), deps);
+    if (!('version' in view) || view.version === null) throw new Error(JSON.stringify(view));
+    expect([view.version.n, view.version.runId, view.version.fromCases]).toEqual([1, 'run-trodjr', 60]);
+    const keys = view.version.steps.map((s) => s.key);
+    expect(keys).not.toContain('status:3');
+    expect(view.version.steps.find((s) => s.key === 'status:10002')).toMatchObject({ label: 'Refund closed by the owner', source: 'owner' });
+    expect(view.version.steps.find((s) => s.key === 'status:10033')?.alsoDone).toEqual([{ label: "Review the account's prior refunds", cases: 2 }]);
+    // Pages never show the quote (ADR-0032), and every step keeps its Jira name beside the wording.
+    expect(JSON.stringify(view.version)).not.toContain(QUOTE);
+    expect(view.version.steps.every((s) => s.jiraName.length > 0)).toBe(true);
+    // The UI's approved-view fixture is this resolver's own output (a shape drift fails the UI tests).
+    const path = 'static/ui/src/pages/draft-review/fixtures/procedure-get-approved.json';
+    const json = `${JSON.stringify(view, null, 1)}\n`;
+    if (process.env.TRODDEN_FIXTURE_WRITE === '1' || !existsSync(path)) writeFileSync(path, json);
+    expect(JSON.parse(readFileSync(path, 'utf8'))).toEqual(JSON.parse(json));
+  });
+
+  it('the page steps are the served steps: the same lines, in the same order, as skill.md', async () => {
+    const { deps, as, sql } = await approved();
+    const view = (await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps)) as unknown as { version: { steps: Parameters<typeof line>[0][] } };
+    const PROC = { id: 'proc-trodjr', projectId: TRODJR_PROJECT, issueTypeId: '10002', version: JSON.parse(sql.all<{ steps_json: string }>('SELECT steps_json FROM version')[0]?.steps_json ?? '{}') as VersionSteps };
+    const md = await skillMd({ payload: { procedureId: PROC.id } }, ctx(OWNER), { action: harness({ procedures: [PROC], routes }).deps, mcpUrl: () => null });
+    if (!('status' in md) || md.status !== 'ok') throw new Error(JSON.stringify(md));
+    expect(view.version.steps.map(line)).toEqual(md.text.split('\n').filter((l) => /^\d+\. /.test(l)));
+  });
+
+  it('with no version, the payload is unchanged (version null) and the draft view still applies', async () => {
+    const { deps, as } = await setup();
+    const view = await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), deps);
+    expect(view).toMatchObject({ baseN: 0, current: null, currentRunId: null, currentApproval: null, retired: false, currentAccepted: [], version: null });
+    expect(Object.keys(view).sort()).toEqual(['baseN', 'current', 'currentAccepted', 'currentApproval', 'currentRunId', 'isSample', 'mcpUrl', 'owner', 'procedureId', 'retired', 'version', 'viewer']);
+    // The sample workspace flag (the approved view's "Sample data" badge); a failing read is false.
+    expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), { ...deps, isSample: () => Promise.resolve(true) })).toMatchObject({ isSample: true });
+    expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, as(OWNER), { ...deps, isSample: () => Promise.reject(new Error('down')) })).toMatchObject({ isSample: false });
+  });
+
+  it('no access is not found: no Browse (the guard), another project, or an unknown run', async () => {
+    const { deps } = await approved();
+    const noBrowse = (): Permissions => ({ canBrowse: () => Promise.resolve(new Set()), isProjectAdmin: () => Promise.resolve(false), isSiteAdmin: () => Promise.resolve(false) });
+    const resolver = guarded('browse', (req, c) => getProcedure(req, c, deps), noBrowse);
+    expect(await resolver({ payload: { runId: 'run-trodjr' }, context: { accountId: OTHER, extension: { project: { id: TRODJR_PROJECT } } } })).toBe(NOT_FOUND);
+    expect(await getProcedure({ payload: { runId: 'run-trodjr' } }, { accountId: OTHER, projectId: '10016' as ProjectId }, deps)).toBe(NOT_FOUND);
+    expect(await getProcedure({ payload: { runId: 'run-nope' } }, ctx(OTHER), deps)).toBe(NOT_FOUND);
+    expect(RESOLVERS['procedure.get']?.[GUARD]).toBe('browse');
   });
 });

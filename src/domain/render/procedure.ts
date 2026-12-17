@@ -156,11 +156,37 @@ function alsoDoneByStep(accepted: readonly AcceptedActivity[] | undefined): Map<
   return out;
 }
 
-/** The model every surface renders from. */
-export function renderProcedure(version: ApprovedVersion, names: RenderNames, opts: RenderOptions): RenderedProcedure {
-  const approver = opts.showNames && names.approver !== null ? clean(names.approver) : '';
-  const also = alsoDoneByStep(version.steps.accepted);
-  const steps = orderSteps(version.steps).map((o, i): RenderedStep => {
+/** Where a step's wording came from: the owner's edit, the stored LLM wording, else the Jira name. */
+export type StepLabelSource = 'owner' | 'llm' | 'deterministic';
+
+/**
+ * One version step with what only the procedure page needs beside the served step (M4-09): its key
+ * (evidence, accepted anchors), its spine position, the wording source and the Jira name the page
+ * always shows beside the wording (ADR-0012). The served `RenderedStep` is this minus those fields.
+ */
+export interface VersionStepModel extends RenderedStep {
+  readonly key: StepKey;
+  /** Spine position (1-based), or null for a branch step. */
+  readonly spine: number | null;
+  readonly source: StepLabelSource;
+  /** The Jira status name resolved now, cleaned; the activity ID when unknown. */
+  readonly jiraName: string;
+}
+
+/** The names a step list needs (no title, project or approver). */
+export type StepNames = Pick<RenderNames, 'statuses' | 'fields' | 'options' | 'teams'>;
+
+const sourceOf = (step: VersionStep): StepLabelSource => (step.label.owner !== null ? 'owner' : step.label.llm !== null ? 'llm' : 'deterministic');
+
+/**
+ * The version's steps in the order agents follow, named: the one step model every surface renders
+ * from. `renderProcedure` (action, MCP, `skill.md`, Teamwork Graph) and the approved procedure page
+ * (`procedure.get`, M4-09) both build on it, so they cannot disagree on steps, order, labels,
+ * branches or counts.
+ */
+export function versionStepModels(s: VersionSteps, names: StepNames): VersionStepModel[] {
+  const also = alsoDoneByStep(s.accepted);
+  return orderSteps(s).map((o, i): VersionStepModel => {
     const team = o.step.team === null ? '' : clean(names.teams?.[o.step.team] ?? o.step.team);
     const alsoDone = also.get(o.step.key);
     return {
@@ -172,8 +198,31 @@ export function renderProcedure(version: ApprovedVersion, names: RenderNames, op
       n: o.n,
       N: o.N,
       ...(alsoDone === undefined ? {} : { alsoDone }),
+      key: o.step.key,
+      spine: o.spine,
+      source: sourceOf(o.step),
+      jiraName: clean(names.statuses[o.step.activityId] ?? o.step.activityId) || clean(o.step.activityId),
     };
   });
+}
+
+/** The served step: the step model without the page-only fields. */
+function servedStep(m: VersionStepModel): RenderedStep {
+  return {
+    number: m.number,
+    label: m.label,
+    team: m.team,
+    condition: m.condition,
+    ownerDecides: m.ownerDecides,
+    n: m.n,
+    N: m.N,
+    ...(m.alsoDone === undefined ? {} : { alsoDone: m.alsoDone }),
+  };
+}
+
+/** The model every surface renders from. */
+export function renderProcedure(version: ApprovedVersion, names: RenderNames, opts: RenderOptions): RenderedProcedure {
+  const approver = opts.showNames && names.approver !== null ? clean(names.approver) : '';
   return {
     title: clean(names.title).replace(/"/g, "'"),
     projectKey: clean(names.projectKey, 16),
@@ -181,7 +230,7 @@ export function renderProcedure(version: ApprovedVersion, names: RenderNames, op
     approvedOn: new Date(version.approvedAt).toISOString().slice(0, 10),
     approvedBy: approver === '' ? OWNER_FALLBACK : approver,
     fromCases: version.fromCases,
-    steps,
+    steps: versionStepModels(version.steps, names).map(servedStep),
   };
 }
 
