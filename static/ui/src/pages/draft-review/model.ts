@@ -32,6 +32,8 @@ export interface StepVM {
   readonly name: string;
   /** Suggested wording, shown beside `name` with the LLM chip; null when there is none. */
   readonly llm: string | null;
+  /** The owner's approved wording (an approved version, M4-09); absent or null in a draft. */
+  readonly owner?: string | null;
   readonly team: string;
   readonly rework: string | null;
   /** Path stroke weight in px (tokens.md `trodden.path.stroke`): 2 + 6 × n / N, rounded. */
@@ -52,14 +54,16 @@ export interface BranchVM {
   readonly stepKey: string;
   readonly stepName: string;
   readonly stepLlm: string | null;
+  /** The owner's approved wording for the branch step (M4-09); absent or null in a draft. */
+  readonly stepOwner?: string | null;
   /** The branch step's team line, as on spine steps ("Team: Finance approvals"; ADR-0031). */
   readonly stepTeam: string;
   readonly counter: string | null;
   /** "Rule from the Amount field, found in the event log"; null for owner decides. */
   readonly source: string | null;
   readonly badge: Badge;
-  /** The other arm: every case at the split is in one arm or the other. */
-  readonly otherwise: { readonly heading: string; readonly badge: Badge };
+  /** The other arm: every case at the split is in one arm or the other. Null on an approved version (its count needs the run's draft). */
+  readonly otherwise: { readonly heading: string; readonly badge: Badge } | null;
 }
 
 export interface ExceptionVM {
@@ -106,7 +110,7 @@ export function ruleText(conditions: readonly ConditionRow[], locale: string): s
   return b === undefined ? (a ?? '') : t('cond.and', { a: a ?? '', b });
 }
 
-const teamText = (team: string | null): string => (team === null ? t('path.teamUnknown') : t('path.team', { team }));
+export const teamText = (team: string | null): string => (team === null ? t('path.teamUnknown') : t('path.team', { team }));
 
 function branchVM(b: BranchRow, steps: readonly StepRow[], locale: string): BranchVM {
   const step = steps.find((s) => s.key === b.step);

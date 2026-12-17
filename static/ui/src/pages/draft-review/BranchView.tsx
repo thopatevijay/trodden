@@ -28,12 +28,14 @@ export function BranchView({ api, runId, runN, branches, review = null }: { api:
             <BranchStep b={b} review={review} />
             {b.counter !== null && <p className="muted">{b.counter}</p>}
           </div>
-          <div role="group" aria-label={b.otherwise.heading} className="branch-arm branch-otherwise">
-            <div className="branch-head">
-              <span className="branch-condition">{b.otherwise.heading}</span>
-              <EvidenceButton api={api} runId={runId} runN={runN} badge={b.otherwise.badge} />
+          {b.otherwise !== null && (
+            <div role="group" aria-label={b.otherwise.heading} className="branch-arm branch-otherwise">
+              <div className="branch-head">
+                <span className="branch-condition">{b.otherwise.heading}</span>
+                <EvidenceButton api={api} runId={runId} runN={runN} badge={b.otherwise.badge} />
+              </div>
             </div>
-          </div>
+          )}
         </div>
       ))}
     </div>
@@ -41,7 +43,7 @@ export function BranchView({ api, runId, runN, branches, review = null }: { api:
 }
 
 function BranchStep({ b, review }: { b: BranchVM; review: Review | null }) {
-  const owner = review?.wording[b.stepKey] ?? null;
+  const owner = review?.wording[b.stepKey] ?? b.stepOwner ?? null;
   const edit = stepEdit(review, b.stepKey, null, owner ?? b.stepLlm ?? b.stepName);
   return (
     <div className={edit?.rejected === true ? 'branch-step step-excluded' : 'branch-step'}>

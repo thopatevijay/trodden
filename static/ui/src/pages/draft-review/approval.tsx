@@ -4,22 +4,32 @@ import { t } from '../../i18n/t';
 import type { ProcedureView, ReviewEdits } from './procedureTypes';
 import type { Review } from './review';
 
-/** The run's procedure (owner, base version, the viewer's role); `null` while loading or unavailable. */
-export function useProcedure(api: Api, runId: string, enabled: boolean): { proc: ProcedureView | null; reload: () => void } {
+/**
+ * The run's procedure (owner, base version, the viewer's role, the current version); `null` while
+ * loading or unavailable. `settled` turns true after the first answer (or failure) and stays true
+ * through reloads, which keep the previous value until the new one arrives.
+ */
+export function useProcedure(api: Api, runId: string, enabled: boolean): { proc: ProcedureView | null; settled: boolean; reload: () => void } {
   const [proc, setProc] = useState<ProcedureView | null>(null);
+  const [settled, setSettled] = useState(false);
   const [tick, setTick] = useState(0);
   useEffect(() => {
     if (!enabled) return undefined;
     let live = true;
+    const done = (p: ProcedureView | null): void => {
+      if (!live) return;
+      setProc(p);
+      setSettled(true);
+    };
     api.procedure(runId).then(
-      (r) => live && setProc(isNotFound(r) ? null : r),
-      () => live && setProc(null),
+      (r) => done(isNotFound(r) ? null : r),
+      () => done(null),
     );
     return () => {
       live = false;
     };
   }, [api, runId, enabled, tick]);
-  return { proc, reload: useCallback(() => setTick((n) => n + 1), []) };
+  return { proc, settled, reload: useCallback(() => setTick((n) => n + 1), []) };
 }
 
 /** Review edits in client state (M2-08: no draft-edit table); sent with approve. */
