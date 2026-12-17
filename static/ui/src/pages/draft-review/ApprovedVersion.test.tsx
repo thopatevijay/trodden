@@ -72,6 +72,8 @@ describe('the approved view reads the stored version (M4-09)', () => {
     expect(screen.getByText("Also done (accepted from comments, 2 cases): Review the account's prior refunds")).toBeTruthy();
     expect([...container.querySelectorAll('.path-step .step-label')].map((e) => e.textContent)).toEqual(['Backlog', 'Selected for Development', 'Refund closed by the owner']);
     expect(screen.getByText('Approved v1')).toBeTruthy();
+    // A viewer who is neither owner nor admin is not told to find the procedure again (owner/admin only).
+    expect(screen.getByText('v1 is approved. Only the procedure owner or a project admin can start a new version.')).toBeTruthy();
     expect(calls.draft).toBe(0);
     expect(calls.status).toBe(0);
     await expectAccessible(container);
