@@ -3,7 +3,7 @@ import { isNotFound, type Api, type RunState } from '../../api';
 import type { ProcedureView } from './procedureTypes';
 import { t } from '../../i18n/t';
 import { Exceptions } from './Exceptions';
-import { screenOf, stageLines, stageNumber, type DraftVM, type Screen } from './model';
+import { POLL_MS, screenOf, stageLines, stageNumber, type DraftVM, type Screen } from './model';
 import { StepList } from './StepList';
 import { useRun, type RunView } from './useRun';
 import { ApproveBar, useProcedure, useReview } from './approval';
@@ -17,6 +17,8 @@ import { SopPanel } from '../../screens/procedure/sop/SopPanel';
 import { McpSetup } from './McpSetup';
 import { AcceptedList } from './Accepted';
 import { SkillMdDownload } from './SkillMdDownload';
+import { ApprovedVersionBody, ApprovedVersionMeta } from './ApprovedVersion';
+import { versionLabels } from './version';
 import { SuggestionsSection, type SuggestionsSummary } from '../../screens/draft/suggestions/SuggestionsSection';
 import { Badge, Glyph } from '../../components/Icon';
 import { KillSwitchBanner } from '../../components/KillSwitchBanner';
@@ -162,12 +164,13 @@ function Meta({ view, comments }: { view: DraftVM; comments: boolean }) {
 
 function Header({ workType, view, approved, proc, api, onHistory, reloadProc, h1 }: { workType: string; view: RunView; approved: number | null; proc: ProcedureView | null; api: Api; onHistory: () => void; reloadProc: () => void; h1: RefObject<HTMLHeadingElement> }) {
   const current = approved ?? proc?.current ?? null;
+  const sample = view.kind === 'done' ? view.draft.isSample : proc?.isSample === true;
   return (
     <>
       <h1 className="page-title" dir="auto" ref={h1} tabIndex={-1}>{workType}</h1>
       <p className="badges">
         {current !== null ? <Badge family="success" icon="check-circle">{t('status.approved', { version: current })}</Badge> : <StatusLozenge view={view} />}
-        {view.kind === 'done' && view.draft.isSample && <Badge family="neutral" icon="clipboard">{t('common.sampleData')}</Badge>}
+        {sample && <Badge family="neutral" icon="clipboard">{t('common.sampleData')}</Badge>}
       </p>
       {proc !== null && (
         <div className="procedure-bar">
@@ -181,13 +184,16 @@ function Header({ workType, view, approved, proc, api, onHistory, reloadProc, h1
 }
 
 export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBack, onRestart, locale = navigator.language, paused = false }: DraftReviewProps) {
-  const { view, retry } = useRun(api, runId);
+  // The procedure first: with a current version approved from this run, the page renders that stored
+  // version and never reads the run's draft (M4-09); otherwise the run and its draft load as before.
+  const { proc, settled, reload: reloadProc } = useProcedure(api, runId, true);
+  const version = proc !== null && proc.currentRunId === runId && proc.current !== null ? (proc.version ?? null) : null;
+  const { view, retry } = useRun(api, runId, POLL_MS, settled && version === null);
   const restart = (): void => {
     api.startDiscovery(issueTypeId).then((res) => (!isNotFound(res) && res.state === 'started' ? onRestart(res.runId) : retry()), retry);
   };
-  const screen = view.kind === 'done' ? screenOf(view.draft, locale) : null;
+  const screen = view.kind === 'done' && version === null ? screenOf(view.draft, locale) : null;
   const draft = screen?.kind === 'draft' ? screen.view : null;
-  const { proc, reload: reloadProc } = useProcedure(api, runId, draft !== null);
   const [mode, setMode] = useState<'draft' | 'history'>('draft');
   const [dialog, setDialog] = useState(false);
   const [approved, setApproved] = useState<number | null>(null);
@@ -205,7 +211,8 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
     return <VersionHistory api={api} procedureId={proc.procedureId} workType={workType} onHome={onBack} retired={proc.retired} canReview={canApprove} locale={locale} onBack={() => setMode('draft')} paused={paused} />;
   }
   let body;
-  if (view.kind === 'loading') body = <Loading />;
+  if (version !== null) body = <ApprovedVersionBody api={api} runId={runId} version={version} canStart={canStart} restart={restart} onSuggestions={setSugg} />;
+  else if (view.kind === 'loading') body = <Loading />;
   else if (view.kind === 'error') body = <Block tone="danger" title={t('draft.error.title')} body={[t('draft.error.body')]} action={{ label: t('common.retry'), onClick: retry }} />;
   else if (view.kind === 'not-found') body = <Block tone="neutral" title={t('common.notFound.title')} body={[t('common.notFound.body')]} />;
   else if (view.kind === 'active') body = <Progress state={view.status.state} casesN={view.status.casesN} />;
@@ -218,13 +225,15 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
     setTimeout(() => h1.current?.focus(), 0);
   };
   const showBar = canEdit && draft !== null && proc !== null;
-  const sop = api.sop !== undefined && draft !== null && proc !== null && view.kind === 'done' ? { sopApi: api.sop, isSample: view.draft.isSample, procedureId: proc.procedureId } : null;
+  const shown = draft !== null || version !== null;
+  const sop = api.sop === undefined || proc === null || !shown ? null : { sopApi: api.sop, isSample: view.kind === 'done' ? view.draft.isSample : proc.isSample === true, procedureId: proc.procedureId };
+  const casesN = version?.fromCases ?? draft?.N ?? 0;
   return (
     <>
       {/* Full iframe width, outside the page's max-width column (the @atlaskit/banner pattern). */}
       <KillSwitchBanner on={paused} />
     <main className={`page draft-review${sop !== null ? ' has-sop' : ''}`}>
-      {draft !== null && <a className="skip-link" href="#steps">{t('draft.skip.path')}</a>}
+      {shown && <a className="skip-link" href="#steps">{t('draft.skip.path')}</a>}
       {sop !== null && <a className="skip-link" href="#sop" onClick={() => setTab('sop')}>{t('draft.skip.sop')}</a>}
       {showBar && <a className="skip-link" href="#approve-bar">{t('draft.skip.approve')}</a>}
       <nav aria-label={t('draft.breadcrumb.home')} className="back">
@@ -232,11 +241,12 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
       </nav>
       <Header workType={workType} view={view} approved={approved} proc={proc} api={api} onHistory={() => setMode('history')} reloadProc={reloadProc} h1={h1} />
       {draft !== null && <Meta view={draft} comments={sugg.on} />}
-      {approvedHere !== null && draft !== null && (
+      {version !== null && <ApprovedVersionMeta version={version} sample={proc?.isSample === true} comments={sugg.on} />}
+      {approvedHere !== null && shown && (
         <>
-          <p className="approved-meta">{t('draft.approved.meta', { approver: approved !== null ? t(proc?.viewer.role === 'owner' ? 'common.roleOwner' : 'common.roleAdmin') : proc?.currentApproval === null || proc === null ? t('common.roleOwner') : actorText(proc.currentApproval.approver), count: approved !== null ? draft.N : (proc?.currentApproval?.fromCases ?? draft.N) })}</p>
-          <Notice tone="information"><p>{t('draft.approved.readOnly', { version: approvedHere })}</p></Notice>
-          {proc !== null && <AcceptedList items={proc.currentAccepted ?? []} stepName={(key) => stepLabels(draft).get(key) ?? key} />}
+          <p className="approved-meta">{t('draft.approved.meta', { approver: approved !== null ? t(proc?.viewer.role === 'owner' ? 'common.roleOwner' : 'common.roleAdmin') : proc?.currentApproval === null || proc === null ? t('common.roleOwner') : actorText(proc.currentApproval.approver), count: approved !== null && version === null ? casesN : (proc?.currentApproval?.fromCases ?? casesN) })}</p>
+          <Notice tone="information"><p>{t(version === null ? 'draft.approved.readOnly' : canApprove ? 'draft.approved.readOnlyVersion' : 'draft.approved.readOnlyViewer', { version: approvedHere })}</p></Notice>
+          {proc !== null && <AcceptedList items={proc.currentAccepted ?? []} stepName={(key) => (version !== null ? versionLabels(version) : draft !== null ? stepLabels(draft) : new Map<string, string>()).get(key) ?? key} />}
           {api.drift !== undefined && proc !== null && <DriftCard api={api.drift} procedureId={proc.procedureId} onRevised={onRestart} onFindAgain={restart} />}
           {proc !== null && proc.mcpUrl !== undefined && <McpSetup url={proc.mcpUrl} />}
         </>

@@ -12,9 +12,11 @@ export type RunView =
 
 /**
  * Polls `discovery.status` every 2 s while the run is active (ADR-0010) and stops on a terminal state
- * (`drafted` or `failed`, which includes "not enough signal"); then reads `draft.get` once.
+ * (`drafted` or `failed`, which includes "not enough signal"); then reads `draft.get` once. Nothing is
+ * read while `enabled` is false: the approved view renders the stored version and never reads the
+ * run's draft (M4-09).
  */
-export function useRun(api: Api, runId: string, interval = POLL_MS): { view: RunView; retry: () => void } {
+export function useRun(api: Api, runId: string, interval = POLL_MS, enabled = true): { view: RunView; retry: () => void } {
   const [view, setView] = useState<RunView>({ kind: 'loading' });
   const [tick, setTick] = useState(0);
 
@@ -27,6 +29,7 @@ export function useRun(api: Api, runId: string, interval = POLL_MS): { view: Run
   }, [api, runId]);
 
   useEffect(() => {
+    if (!enabled) return undefined;
     let live = true;
     load().then(
       (v) => live && setView(v),
@@ -35,7 +38,7 @@ export function useRun(api: Api, runId: string, interval = POLL_MS): { view: Run
     return () => {
       live = false;
     };
-  }, [load, tick]);
+  }, [load, tick, enabled]);
 
   useEffect(() => {
     if (view.kind !== 'active') return undefined;

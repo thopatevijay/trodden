@@ -9,6 +9,7 @@ import { lookupNames } from '../../adapters/jira/users';
 import { forgeKvs, getProcedureSettings } from '../../adapters/kvs/store';
 import { consoleSink, log, type LogSink } from '../../adapters/log';
 import { appendAudit, type AuditDeps } from '../../adapters/sql/audit';
+import { isSampleProject } from '../../adapters/sql/sample';
 import type { ClientOptions } from '../../adapters/sql/client';
 import { readRunLabels, sqlRunStore, type RunStore } from '../../adapters/sql/runs';
 import { latestVersionRef, markPending } from '../../adapters/sql/twg';
@@ -24,7 +25,7 @@ import { diff, type DiffRow, type StepSide } from '../../domain/procedure/diff';
 import { buildVersionSteps, parseEdits, type EditError, type VersionSteps } from '../../domain/procedure/version';
 import { viewOf, type TwgView } from '../../domain/delivery/status';
 import { displayActor, type ActorDisplay, type DisplaySettings } from '../../domain/privacy/display';
-import { orderSteps, skillMdFileName, toSkillMd } from '../../domain/render/procedure';
+import { orderSteps, skillMdFileName, toSkillMd, versionStepModels, type StepNames, type VersionStepModel } from '../../domain/render/procedure';
 import { isCompound, toPlain, type OptionNames } from '../../domain/rules/condition';
 import { forgeActionDeps, resolveType, servedProcedure, type ActionDeps } from '../action/get-approved-procedure';
 import type { MiningAggregates, RunResultV2 } from '../consumers/pipeline';
@@ -61,6 +62,8 @@ export interface ProcedureDeps {
   readonly mcpUrl?: () => string | null;
   /** Enqueues Teamwork Graph publications, `{ versionId }` only (M3-06). Absent → not enqueued. */
   readonly publish?: (versionIds: readonly string[]) => Promise<void>;
+  /** Whether a project is the sample workspace (the approved view's "Sample data" badge). Absent → false. */
+  readonly isSample?: (projectId: ProjectId) => Promise<boolean>;
 }
 
 export function forgeProcedureDeps(): ProcedureDeps {
@@ -75,6 +78,7 @@ export function forgeProcedureDeps(): ProcedureDeps {
     now: Date.now,
     mcpUrl: mcpServerUrl,
     publish: (ids) => pushPublications(ids),
+    isSample: (projectId) => isSampleProject(projectId),
   };
 }
 
@@ -141,6 +145,38 @@ export interface ProcedureView {
   readonly mcpUrl: string | null;
   /** The current version's owner-accepted comment activities (ADR-0032); empty when none. No quote. */
   readonly currentAccepted: readonly AcceptedView[];
+  /**
+   * The current version as the approved page renders it (M4-09): built from the stored version by the
+   * renderer every agent surface uses, never from the run. Null when there is no current version.
+   */
+  readonly version: VersionPage | null;
+  /** The procedure's project is the sample workspace: no durations or dates on its pages (ADR-0021). */
+  readonly isSample: boolean;
+}
+
+/** A version step as the page shows it: the shared step model; accepted activities carry no quote. */
+export type VersionPageStep = Omit<VersionStepModel, 'alsoDone'> & { readonly alsoDone?: readonly { readonly label: string; readonly cases: number }[] };
+
+export interface VersionPage {
+  readonly n: number;
+  /** The run the version was approved from: its evidence popovers read this run. */
+  readonly runId: string | null;
+  readonly fromCases: number;
+  /** In the order agents follow (`orderSteps`); `spine` numbers the spine, branch steps have null. */
+  readonly steps: readonly VersionPageStep[];
+}
+
+/** The step names for the page from the version reads' names (statuses, fields, options, teams). */
+function stepNames(s: VersionSteps, names: Names): StepNames {
+  const statuses = Object.fromEntries(s.steps.map((x) => [x.activityId as string, names.status(x.activityId)] as const).filter(([id, name]) => name !== id));
+  const teams = Object.fromEntries(s.steps.flatMap((x) => (x.team === null ? [] : [[x.team, names.team(x.team) ?? x.team] as const])));
+  return { statuses, fields: names.fields, options: names.options, teams };
+}
+
+/** The page's model of a stored version: the shared step model, quotes left out (ADR-0032). */
+export function versionPage(v: VersionRow, names: Names): VersionPage {
+  const steps = versionStepModels(v.steps, stepNames(v.steps, names)).map(({ alsoDone, ...step }): VersionPageStep => (alsoDone === undefined ? step : { ...step, alsoDone: alsoDone.map((a) => ({ label: a.label, cases: a.cases })) }));
+  return { n: v.n, runId: v.runId, fromCases: v.fromCases, steps };
 }
 
 /** An accepted comment activity as the pages show it (ADR-0032): never a counted step, no quote. */
@@ -179,11 +215,13 @@ export async function getProcedure(req: ResolverRequest, ctx: ContextIds, deps: 
   const found = await byRun(req, ctx, deps);
   if (found === null) return notFound();
   const p = found.procedure;
-  const [roles, baseN, current] = await Promise.all([rolesOf(p, ctx, deps), maxVersion(p.id, deps.client), getCurrent(p.id, deps.client)]);
+  const [roles, baseN, current, isSample] = await Promise.all([rolesOf(p, ctx, deps), maxVersion(p.id, deps.client), getCurrent(p.id, deps.client), deps.isSample?.(p.projectId as ProjectId).catch(() => false) ?? Promise.resolve(false)]);
   const owner = p.ownerAccountId === null ? null : await actorOf(p.ownerAccountId, 'owner', p, ctx, deps);
   const currentApproval = current === null ? null : { approver: await actorOf(current.approvedBy, current.approvedBy === p.ownerAccountId ? 'owner' : 'admin', p, ctx, deps), fromCases: current.fromCases };
   const role = roles.isOwner ? 'owner' : roles.isAdmin ? 'admin' : 'user';
-  return { procedureId: p.id, baseN, current: current?.n ?? null, currentRunId: current?.runId ?? null, currentApproval, retired: baseN > 0 && current === null, owner, viewer: { canApprove: roles.isOwner || roles.isAdmin, canAssign: roles.isAdmin, role }, mcpUrl: deps.mcpUrl?.() ?? null, currentAccepted: current === null ? [] : acceptedViews(current.steps) };
+  // The version row read above is the source of truth; the names are the reads the served render does.
+  const version = current === null ? null : versionPage(current, await nameMaps([current.steps], p, deps));
+  return { procedureId: p.id, baseN, current: current?.n ?? null, currentRunId: current?.runId ?? null, currentApproval, retired: baseN > 0 && current === null, owner, viewer: { canApprove: roles.isOwner || roles.isAdmin, canAssign: roles.isAdmin, role }, mcpUrl: deps.mcpUrl?.() ?? null, currentAccepted: current === null ? [] : acceptedViews(current.steps), version, isSample };
 }
 
 // ---------------------------------------------------------------------------------------------------

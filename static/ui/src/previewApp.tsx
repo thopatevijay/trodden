@@ -38,7 +38,7 @@ import { DraftReview } from './pages/draft-review';
 import refund from './pages/draft-review/fixtures/draft-get-refund.json';
 import trodjr from './pages/draft-review/fixtures/draft-get-trodjr.json';
 import type { DraftGet, Evidence } from './pages/draft-review/types';
-import type { ApprovePreview, BadRequest, DiffView, ReviewEdits, TwgReason, TwgView, VersionsView } from './pages/draft-review/procedureTypes';
+import type { ApprovePreview, BadRequest, DiffView, ReviewEdits, TwgReason, TwgView, VersionPage, VersionsView } from './pages/draft-review/procedureTypes';
 import { ProjectPage } from './pages/ProjectPage';
 import { IssuePanel } from './pages/issue-panel';
 import { DriftCard } from './screens/procedure/drift/DriftCard';
@@ -177,13 +177,29 @@ function twgPreview(params: URLSearchParams): TwgView | null {
 const ACCEPTED = [{ afterStepKey: 'status:10002', label: 'Look up past refunds on the account', cases: 2, step: 'Triage of case' }];
 const acceptedChange = (acc: string | null) => ACCEPTED.map((a) => ({ ...a, kind: acc === 'removed' ? ('removed' as const) : ('added' as const), step: 'Triage of case' }));
 
+/**
+ * The stored v1 `procedure.get` serves for an approved refund run (M4-09): Triage reworded by the owner,
+ * the Amount > 500 split, Finance approval kept; `acc` adds the accepted activity after Triage.
+ */
+const VERSION_V1: VersionPage = {
+  n: 1,
+  runId: 'run-1',
+  fromCases: 50,
+  steps: [
+    { key: 'status:10001', number: 1, spine: 1, label: 'Case opened', source: 'llm', jiraName: 'Open', team: 'Support', condition: null, ownerDecides: false, n: 50, N: 50 },
+    { key: 'status:10002', number: 2, spine: 2, label: 'Check the refund policy', source: 'owner', jiraName: 'Triage', team: 'Support', condition: null, ownerDecides: false, n: 50, N: 50 },
+    { key: 'status:10003', number: 3, spine: null, label: 'Finance approval step', source: 'llm', jiraName: 'Finance approval', team: 'Finance approvals', condition: 'Amount > 500', ownerDecides: false, n: 9, N: 9 },
+    { key: 'status:10004', number: 4, spine: 3, label: 'Refund issued', source: 'deterministic', jiraName: 'Refund issued', team: 'Finance', condition: null, ownerDecides: false, n: 50, N: 50 },
+  ],
+};
+
 function procedureApi(state: string, params: URLSearchParams): Pick<Api, 'procedure' | 'preview' | 'approve' | 'versions' | 'searchUsers' | 'assignOwner' | 'skillMd' | 'twgRetry'> {
   const v2 = state === 'draft-v2' || state.startsWith('draft-history');
   const approved = state.startsWith('draft-approved');
   const accParam = params.get('acc');
   const acc = accParam !== null;
   const only = accParam === 'only';
-  const role = state === 'draft-admin' || state.startsWith('draft-owner') ? 'admin' : state === 'draft-readonly' ? 'user' : 'owner';
+  const role = state === 'draft-admin' || state.startsWith('draft-owner') ? 'admin' : state === 'draft-readonly' || state === 'draft-approved-readonly' ? 'user' : 'owner';
   const proc = {
     procedureId: 'proc-1',
     baseN: v2 || approved ? 1 : 0,
@@ -194,7 +210,10 @@ function procedureApi(state: string, params: URLSearchParams): Pick<Api, 'proced
     owner: role === 'owner' ? ({ kind: 'you' } as const) : ({ kind: 'role', role: 'owner' } as const),
     viewer: { canApprove: role !== 'user', canAssign: role === 'admin', role },
     mcpUrl: state === 'draft-approved-nomcp' ? null : 'https://mcp.atlassian.com/forge/8811e08e-b4c6-47b8-8923-166d97e1d09a',
-    currentAccepted: approved && acc ? ACCEPTED : [],
+    // procedure.get names the anchor with its step's label in the version (the owner's wording here).
+    currentAccepted: approved && acc ? ACCEPTED.map((x) => ({ ...x, step: 'Check the refund policy' })) : [],
+    version: approved ? VERSION_V1 : null,
+    isSample: approved,
   } as const;
   const r = REFUND.result?.kind === 'draft' ? REFUND.result : null;
   // v1 as approved before this draft: Triage was worded "Case triage" and there was no Finance approval split.
@@ -247,7 +266,8 @@ function procedureApi(state: string, params: URLSearchParams): Pick<Api, 'proced
   const versions = state === 'draft-history-empty' ? { versions: [], diff: null } : state === 'draft-history-one' ? { versions: [{ ...history.versions[1]!, current: true }], diff: null } : history;
   const people = ['Finance ops lead', 'Support lead', 'Payments analyst'];
   return {
-    procedure: () => Promise.resolve(proc),
+    // draft-approved-loading: procedure.get never answers; draft-approved-error: it and the run status fail.
+    procedure: () => (state === 'draft-approved-loading' ? never() : state === 'draft-approved-error' ? Promise.reject(new Error('preview')) : Promise.resolve(proc)),
     preview: (_runId, edits) => (state === 'draft-approve-loading' ? never() : Promise.resolve(preview(state === 'draft-approve-empty' ? { wording: {}, rejected: (r?.steps ?? []).map((x) => x.key) } : edits))),
     approve: () => {
       if (state === 'draft-approve-stale') return Promise.resolve({ ok: false, error: 'STALE_DRAFT', current: proc.baseN + 1 });
@@ -351,7 +371,7 @@ function draftApi(state: string, params: URLSearchParams): Api {
   return {
     listWorkTypes: never,
     startDiscovery: () => Promise.resolve({ state: 'started', runId: 'run-1', existing: false }),
-    status: () => (state === 'draft-loading' ? never() : state === 'draft-error' ? Promise.reject(new Error('preview')) : Promise.resolve(st ?? { state: d?.state ?? 'drafted', step: null, casesN: d?.casesN ?? null, errorCode: d?.errorCode ?? null })),
+    status: () => (state === 'draft-loading' ? never() : state === 'draft-error' || state === 'draft-approved-error' ? Promise.reject(new Error('preview')) : Promise.resolve(st ?? { state: d?.state ?? 'drafted', step: null, casesN: d?.casesN ?? null, errorCode: d?.errorCode ?? null })),
     draft: () => Promise.resolve(d ?? REFUND),
     evidence: (_runId, target, page) => {
       if (state === 'draft-evidence-error') return Promise.reject(new Error('preview'));
@@ -585,7 +605,7 @@ export function previewApp(search: string): ReactElement {
     ) : admin ? (
       <AdminPage adminApi={adminApi(state)} sampleApi={sampleApi(state)} killSwitchApi={killSwitchApi(params.get('kill') ?? 'off')} twgApi={twgApi(params.get('twg') ?? 'notConnected')} timeZone="UTC" />
     ) : state.startsWith('draft-') ? (
-      <DraftReview api={draftApi(state, params)} runId="run-1" workType={state === 'draft-trodjr' || state === 'draft-fallback' ? 'Task' : 'Refund over policy limit'} issueTypeId="10002" canStart={state !== 'draft-readonly'} onBack={() => undefined} onRestart={() => undefined} paused={params.get('paused') === 'on'} />
+      <DraftReview api={draftApi(state, params)} runId="run-1" workType={state === 'draft-trodjr' || state === 'draft-fallback' ? 'Task' : 'Refund over policy limit'} issueTypeId="10002" canStart={state !== 'draft-readonly' && state !== 'draft-approved-readonly'} onBack={() => undefined} onRestart={() => undefined} paused={params.get('paused') === 'on'} />
     ) : (
       <ProjectPage api={homeApi(state, params)} />
     )}

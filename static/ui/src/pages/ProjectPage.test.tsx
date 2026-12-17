@@ -22,7 +22,8 @@ function api(rows: WorkTypeRow[], opened: string[] = []): Api {
     draft: (runId) => (opened.push(runId), never()),
     evidence: never,
     openIssue: () => undefined,
-    procedure: never,
+    // The run page reads procedure.get first (M4-09: an approved run renders its stored version).
+    procedure: (runId) => (opened.push(runId), never()),
     preview: never,
     approve: never,
     versions: never,

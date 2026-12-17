@@ -16,7 +16,7 @@ export function StepList({ api, runId, runN, rows, review = null }: { api: Api; 
   return (
     <ol className="path" aria-label={t('path.listAria')}>
       {rows.map((r) => {
-        const owner = review?.wording[r.key] ?? null;
+        const owner = review?.wording[r.key] ?? r.owner ?? null;
         const edit = stepEdit(review, r.key, r.number, owner ?? r.llm ?? r.name);
         return (
         <li key={r.key} className={`path-step path-w${String(r.weight)}${edit?.rejected === true ? ' step-excluded' : ''}`}>

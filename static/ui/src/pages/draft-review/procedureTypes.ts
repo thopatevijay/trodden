@@ -20,6 +20,41 @@ export interface ProcedureView {
   mcpUrl?: string | null;
   /** The current version's owner-accepted comment activities (ADR-0032); absent from an older backend. */
   currentAccepted?: AcceptedView[];
+  /** The current version as the approved page renders it (M4-09); absent from an older backend. */
+  version?: VersionPage | null;
+  /** The project is the sample workspace (M4-09); absent from an older backend. */
+  isSample?: boolean;
+}
+
+/**
+ * A stored version step as `procedure.get` serves it (M4-09): the same step model as `skill.md` and MCP
+ * (`versionStepModels`), in the order agents follow. Labels and names are untrusted text.
+ */
+export interface VersionPageStep {
+  key: string;
+  /** 1-based position in the list agents follow. */
+  number: number;
+  /** Spine position, or null for a branch step. */
+  spine: number | null;
+  label: string;
+  source: 'owner' | 'llm' | 'deterministic';
+  /** The Jira status name, resolved now (always shown beside the wording, ADR-0012). */
+  jiraName: string;
+  team: string | null;
+  /** The branch condition in plain words; null for a spine step or an owner-decides branch. */
+  condition: string | null;
+  ownerDecides: boolean;
+  n: number;
+  N: number;
+  alsoDone?: { label: string; cases: number }[];
+}
+
+export interface VersionPage {
+  n: number;
+  /** The run the version was approved from: evidence popovers read it. */
+  runId: string | null;
+  fromCases: number;
+  steps: VersionPageStep[];
 }
 
 /** An owner-accepted comment activity in a version (ADR-0032): never a counted step, no quote. */

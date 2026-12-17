@@ -46,7 +46,7 @@ describe('view model on the refund run_result (M2-02 rule, L2-recorded wording)'
     const v = view(REFUND);
     const triage = v.rows.find((r) => r.name === 'Triage');
     expect(triage?.splits.map((b) => b.summary)).toEqual(['Amount > 500 → Finance approval · 9 of 9']);
-    expect(triage?.splits[0]?.otherwise.badge.text).toBe('41 of 41');
+    expect(triage?.splits[0]?.otherwise?.badge.text).toBe('41 of 41');
     expect(triage?.splits[0]?.source).toBe('Rule from the Amount field, found in the event log');
     expect(triage?.splits[0]).toMatchObject({ heading: 'When Amount > 500', stepLlm: 'Finance approval step', counter: null, badge: { text: '9 of 9', title: '9 of 9 cases matched this condition and took this path' } });
   });
