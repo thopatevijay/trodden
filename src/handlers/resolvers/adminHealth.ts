@@ -1,3 +1,4 @@
+import { appConsoleUrl, CONSOLE_BASE } from '../../adapters/app';
 import { consoleSink, logLine, type LogSink } from '../../adapters/log';
 import { forgeTransport, JiraError } from '../../adapters/jira/http';
 import { projectWorkTypes } from '../../adapters/jira/issueTypes';
@@ -20,9 +21,6 @@ export const FAILURE_WINDOW_MS = 24 * 60 * 60 * 1000;
 /** Forge LLM, Claude Haiku 5.5 (docs/budget.md, M0-06): USD per token. */
 export const USD_PER_INPUT_TOKEN = 0.5 / 1_000_000;
 export const USD_PER_OUTPUT_TOKEN = 2.5 / 1_000_000;
-/** The app's developer console (manifest `app.id`): invocation errors are under Metrics. */
-export const APP_ID = '8811e08e-b4c6-47b8-8923-166d97e1d09a';
-export const CONSOLE_URL = `https://developer.atlassian.com/console/myapps/${APP_ID}/`;
 
 export interface HealthRun {
   readonly runId: string;
@@ -64,6 +62,8 @@ export interface HealthDeps {
   readonly canBrowse: (ids: readonly ProjectId[]) => Promise<Set<ProjectId>>;
   readonly workTypes: (projectId: ProjectId) => Promise<{ id: string; name: string }[]>;
   readonly now: () => number;
+  /** The running app's developer console, from its ARI (the listing copy has its own app ID, M4-05). */
+  readonly consoleUrl?: () => string | null;
   readonly log?: LogSink;
 }
 
@@ -80,6 +80,7 @@ export function forgeHealthDeps(): HealthDeps {
     canBrowse: (ids) => canBrowse(ids),
     workTypes: (projectId) => projectWorkTypes(userJira, projectId),
     now: Date.now,
+    consoleUrl: appConsoleUrl,
   };
 }
 
@@ -132,6 +133,6 @@ export async function adminHealth(deps: HealthDeps): Promise<AdminHealth> {
     failures: { since, total: byCode.reduce((n, f) => n + f.count, 0), byCode },
     spend: spendOf(utcDay(now), tokens, cap),
     pending,
-    consoleUrl: CONSOLE_URL,
+    consoleUrl: deps.consoleUrl?.() ?? CONSOLE_BASE,
   };
 }

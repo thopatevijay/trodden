@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixture, replay, TRODJR } from '../../adapters/jira/replay';
 import { projectWorkTypes } from '../../adapters/jira/issueTypes';
@@ -6,7 +5,9 @@ import { llmTokensKey, type KeyValueStore } from '../../adapters/kvs/store';
 import { canBrowse } from '../../adapters/permissions';
 import type { RecentRun } from '../../adapters/sql/runs';
 import { GUARD } from '../guard';
-import { adminHealth, APP_ID, CONSOLE_URL, FAILURE_WINDOW_MS, type HealthDeps } from './adminHealth';
+import { adminHealth, FAILURE_WINDOW_MS, type HealthDeps } from './adminHealth';
+
+const CONSOLE_URL = 'https://developer.atlassian.com/console/myapps/8811e08e-b4c6-47b8-8923-166d97e1d09a/';
 
 const stub = vi.hoisted((): { siteAdmin: boolean; deps: unknown } => ({ siteAdmin: false, deps: null }));
 
@@ -34,6 +35,7 @@ function deps(over: Partial<HealthDeps> = {}, kv: Record<string, unknown> = {}):
   return {
     since,
     migrated: () => Promise.resolve({ state: 'ready', applied: [] }),
+    consoleUrl: () => CONSOLE_URL,
     recentRuns: () => Promise.resolve([run({ approvedN: 1 }), run({ runId: 'run-2', projectId: '10215', state: 'failed', casesN: null, collectMs: null, mineMs: null, errorCode: 'jira_error' })]),
     failuresSince: (s) => {
       since.push(s);
@@ -117,7 +119,8 @@ describe('adminHealth sections', () => {
     expect(lines.map((l) => (JSON.parse(l) as { event: string }).event)).toEqual(['work_type_names_failed']);
   });
 
-  it('APP_ID is the manifest app id', () => {
-    expect(readFileSync('manifest.yml', 'utf8')).toContain(`app/${APP_ID}`);
+  it('the console link is the running app\'s (BL-01 7791331399); outside Forge it is the app list', async () => {
+    expect(await adminHealth(deps())).toMatchObject({ consoleUrl: CONSOLE_URL });
+    expect(await adminHealth(deps({ consoleUrl: () => null }))).toMatchObject({ consoleUrl: 'https://developer.atlassian.com/console/myapps/' });
   });
 });
