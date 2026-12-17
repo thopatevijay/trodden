@@ -2,7 +2,7 @@
 # sql and llm are declared from the first deploy: adding either later forces a major version
 # upgrade that every admin must approve. No Confluence scopes (ADR-0002), no licence module (it breaks the installation link).
 app:
-  id: ari:cloud:ecosystem::app/8811e08e-b4c6-47b8-8923-166d97e1d09a
+  id: ari:cloud:ecosystem::app/2d82cb7d-a361-4c08-bf23-571db0dbdd9b
   runtime:
     name: nodejs24.x
   # The daily LLM token counter (ADR-0013, M2-06): an entity, because only entity writes take the
