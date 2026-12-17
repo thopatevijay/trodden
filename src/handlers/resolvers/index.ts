@@ -11,6 +11,7 @@ import { forgePanelDeps, getPanel, type PanelDeps } from './panel';
 import { clear as sopClear, decide as sopDecide, forgeSopDeps, get as sopGet, save as sopSave, status as sopStatus, type SopDeps } from './sop';
 import { badge, exception, forgeDriftDeps, listDrift, reconfirm, revise, type DriftResolverDeps } from './drift';
 import { teamFieldResolvers } from './teamField';
+import { forgeTwgAdminDeps, twgRetryAll, twgStatus, type TwgAdminDeps } from './twg';
 import { decide as suggestionsDecide, forgeSuggestionsDeps, list as suggestionsList, setting as suggestionsSetting, type SuggestionsDeps } from './suggestions';
 
 /** Built on first use, so a module import does nothing with Forge. */
@@ -32,6 +33,8 @@ let sopDeps: SopDeps | null = null;
 const liveSop = (): SopDeps => (sopDeps ??= forgeSopDeps());
 let suggestionsDeps: SuggestionsDeps | null = null;
 const liveSuggestions = (): SuggestionsDeps => (suggestionsDeps ??= forgeSuggestionsDeps());
+let twgAdminDeps: TwgAdminDeps | null = null;
+const liveTwgAdmin = (): TwgAdminDeps => (twgAdminDeps ??= forgeTwgAdminDeps());
 
 /**
  * Every resolver the app defines, each wrapped by a guard (ADR-0011). `handlers/index.ts` registers
@@ -91,6 +94,9 @@ export const RESOLVERS: Readonly<Record<string, GuardedResolver<unknown>>> = ins
   'discovery.status': guarded('browse', (req, ctx) => status(req, ctx, live())),
   // Admin health panel (M1-04): site admins only; anyone else gets not_found.
   adminHealth: guarded('site_admin', () => adminHealth(liveHealth())),
+  // Admin page: the Teamwork Graph block (M4-08): connection state and counts, and Retry all; site admins only.
+  'twg.status': guarded('site_admin', () => twgStatus(liveTwgAdmin())),
+  'twg.retryAll': guarded('site_admin', () => twgRetryAll(liveTwgAdmin())),
   // Admin page: the sample workspace, site admins only (ADR-0021, M2-04).
   ...sampleResolvers(),
   // Admin page: the LLM and agent kill switch with today's use (ADR-0013, M2-06); site admins, else 403.

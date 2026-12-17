@@ -11,6 +11,7 @@ import { approveVersion, retireProcedure } from '../../adapters/sql/versions';
 import type { Draft } from '../../domain/draft';
 import type { ProcedureId } from '../../domain/ids';
 import { buildVersionSteps, type VersionSteps } from '../../domain/procedure/version';
+import { RETRY_ALL_WINDOW_MS, twgRetryAll } from '../resolvers/twg';
 import { publishVersion, versionIdOf, type TwgPublishDeps } from './twg-publish';
 
 vi.mock('@forge/events', () => ({ Queue: class {} }));
@@ -262,6 +263,26 @@ describe('twg-publish consumer, on the recorded scheme and the recorded M0-06 re
     const on = setup({ showNames: true });
     await publishVersion(await on.approve(0, Date.UTC(2026, 11, 12)), on.deps);
     expect(setReq(on.graph.sets()[0]).objects[0]?.['atlassian:document'].content.text).toContain('by Name of acc-03');
+  });
+
+  it('Retry all clicked twice before the consumer runs (M4-08): both messages are processed, one setObjects, one document by externalId', async () => {
+    const t = setup();
+    const v1 = await t.approve(0, Date.UTC(2026, 11, 12));
+    const queue: string[] = [];
+    let now = Date.UTC(2026, 11, 17, 10);
+    const admin = { migrated: () => Promise.resolve({ state: 'ready' as const, applied: [] }), store: t.store, client: t.client, push: (ids: readonly string[]) => Promise.resolve(void queue.push(...ids)), now: () => now, log: () => undefined };
+    expect(await twgRetryAll(admin)).toEqual({ ok: true, queued: 1 });
+    now += RETRY_ALL_WINDOW_MS; // the queue is slow: the window passes before the first message runs
+    expect(await twgRetryAll(admin)).toEqual({ ok: true, queued: 1 });
+    expect(queue).toEqual([v1, v1]);
+    const outcomes = [];
+    for (const id of queue) outcomes.push(await publishVersion(id, t.deps));
+    expect(outcomes).toEqual(['done', 'duplicate']);
+    expect(t.graph.sets()).toHaveLength(1);
+    expect(setReq(t.graph.sets()[0]).objects.map((o) => o.id)).toEqual(['proc-trodjr']);
+    // Now published: a third click past the window has nothing to enqueue.
+    now += RETRY_ALL_WINDOW_MS;
+    expect(await twgRetryAll(admin)).toEqual({ ok: true, queued: 0 });
   });
 
   it('accepts only { versionId } bodies', () => {
