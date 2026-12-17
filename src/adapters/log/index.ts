@@ -108,6 +108,10 @@ const ALLOWED = {
   action: token,
   versions: count,
   relisted: count,
+  // Teamwork Graph access signal (ADR-0034): signals read, versions skipped, failed signal writes.
+  signalled: count,
+  skipped: count,
+  signalWriteFailed: count,
 } as const satisfies Record<string, (v: unknown) => boolean>;
 
 export type LogField = keyof typeof ALLOWED;

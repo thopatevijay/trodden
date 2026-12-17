@@ -12,7 +12,7 @@ import type { ClientOptions } from '../../adapters/sql/client';
 import { ensureMigrated } from '../../adapters/sql/migrate';
 import { latestVersionRef, setTwgStatus, twgVersion, type TwgVersion } from '../../adapters/sql/twg';
 import { procedureById, type ProcedureRow } from '../../adapters/sql/versions';
-import { audienceText, mapPrincipals, schemeReason, USER_CAP, type Audience } from '../../domain/delivery/principals';
+import { audienceText, mapPrincipals, schemeReason, USER_CAP, type Audience, type BrowseScheme } from '../../domain/delivery/principals';
 import { statusLabel, type TwgStatus } from '../../domain/delivery/status';
 import { twgDocument } from '../../domain/delivery/twg-document';
 import { parseIssueTypeId, parseProjectId, type ProjectId } from '../../domain/ids';
@@ -61,9 +61,12 @@ export interface ResolvedAudience {
   readonly project: ProjectInfo;
 }
 
-/** The project's audience, as the app: grants first; the user list only when they can be mirrored. */
-export async function resolveAudience(jira: JiraTransport, projectId: ProjectId): Promise<ResolvedAudience> {
-  const [scheme, project] = await Promise.all([browseScheme(jira, projectId), projectInfo(jira, projectId)]);
+/**
+ * The project's audience, as the app: grants first; the user list only when they can be mirrored.
+ * The hourly sweep passes the scheme it has just read for the access signal (ADR-0034).
+ */
+export async function resolveAudience(jira: JiraTransport, projectId: ProjectId, readScheme?: BrowseScheme): Promise<ResolvedAudience> {
+  const [scheme, project] = await Promise.all([readScheme ?? browseScheme(jira, projectId), projectInfo(jira, projectId)]);
   const users = schemeReason(scheme) === null ? await browseUsers(jira, project.key, USER_CAP + 1) : null;
   const audience = mapPrincipals(scheme, users);
   return { audience, key: fingerprint(audienceText(scheme, audience)), project };

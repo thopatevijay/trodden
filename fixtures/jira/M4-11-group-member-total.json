@@ -1,0 +1,24 @@
+{
+  "recorded": "2026-12-17",
+  "source": "Live recording, 2026-12-17, dev site, sample project TROD (10265). Read-only GET from the site admin's browser session (same shapes the app reads as the app). Scrubbed: account IDs -> acc-NN, group IDs -> grp-NN, display names, emails, avatars, self links and descriptions dropped, host -> example.atlassian.net. Group site-admins; maxResults=0 was also sent and Jira answered with maxResults 1, so 1 is the minimum page.",
+  "request": {
+    "method": "GET",
+    "path": "/rest/api/3/group/member?groupId=grp-04&maxResults=1"
+  },
+  "status": 200,
+  "headers": {},
+  "body": {
+    "maxResults": 1,
+    "startAt": 0,
+    "total": 11,
+    "isLast": false,
+    "values": [
+      {
+        "accountId": "acc-01",
+        "active": true,
+        "timeZone": "America/New_York",
+        "accountType": "atlassian"
+      }
+    ]
+  }
+}

@@ -7,13 +7,16 @@ import { getWatermark, setWatermark } from '../../adapters/kvs/watermark';
 import { checkedResolutions } from '../../adapters/sql/checks';
 import type { ClientOptions } from '../../adapters/sql/client';
 import { ensureMigrated } from '../../adapters/sql/migrate';
-import { latestForSweep } from '../../adapters/sql/twg';
+import { latestForSweep, type SweepVersion } from '../../adapters/sql/twg';
+import { accessSignal, type SignalPass } from '../../adapters/jira/access';
+import { getTwgSignal, setTwgSignal } from '../../adapters/kvs/twg-signal';
+import { relistDecision, type RelistDecision, type StoredSignal } from '../../domain/delivery/access-signal';
 import { approvedProcedures, type ApprovedProcedure } from '../../adapters/sql/versions';
 import { nextWatermark, sweepSince } from '../../domain/conformance/watermark';
-import { parseIssueTypeId, parseProjectId } from '../../domain/ids';
+import { parseIssueTypeId, parseProjectId, type ProjectId } from '../../domain/ids';
 import { pushChecks } from '../consumers/conformance-check';
 import { jsonLog } from '../consumers/pipeline';
-import { pushPublications, resolveAudience, sameAudience } from '../consumers/twg-publish';
+import { fingerprint, pushPublications, resolveAudience, sameAudience } from '../consumers/twg-publish';
 
 /**
  * The hourly reconciler (ADR-0005): one scheduled trigger running a list of sweeps. The conformance
@@ -108,12 +111,50 @@ export const conformanceSweep: Sweep = {
   },
 };
 
+/** One published or unpublishable version's signal pass: whether it re-listed, and what to store after the enqueue. */
+interface SignalOutcome {
+  readonly decision: RelistDecision;
+  readonly changed: boolean;
+  readonly store?: { readonly procedureId: string; readonly n: number; readonly sig: StoredSignal };
+}
+
 /**
- * The Teamwork Graph sweep (M3-06, ADR-0025 amended). For each procedure's current version: one that
- * is not published (pending, failed, not connected) is re-enqueued, which also catches a connection
- * made after approval. A published or unpublishable one is re-enqueued only when its audience changed
- * (the users holding BROWSE, re-listed as the app, or the grants): the owner's "re-list and
- * republish". Messages carry only `{ versionId }`.
+ * Reads the access signal first (ADR-0034), then re-lists the audience only when the signal is missing or
+ * changed, or the 24 h backstop is due. The signal is read before the re-list, so a change in between
+ * leaves an older signal stored and the next pass re-lists again.
+ */
+async function signalPass(v: SweepVersion, projectId: ProjectId, jira: JiraTransport, pass: SignalPass, deps: ReconcilerDeps, now: number): Promise<SignalOutcome> {
+  const { store = forgeKvs } = deps;
+  const signal = await accessSignal(jira, projectId, pass);
+  const sig = fingerprint(signal.text);
+  const decision = relistDecision(await getTwgSignal(v.procedureId, v.n, store), sig, now);
+  if (decision === 'unchanged') return { decision, changed: false };
+  const changed = !sameAudience(v.status, await resolveAudience(jira, projectId, signal.scheme));
+  return { decision, changed, store: { procedureId: v.procedureId, n: v.n, sig: { sig, at: now } } };
+}
+
+/** Stores each re-listed version's signal. A failed write leaves the old record, so the next pass re-lists. */
+async function storeSignals(outcomes: readonly SignalOutcome[], deps: ReconcilerDeps): Promise<number> {
+  const { store = forgeKvs, log = jsonLog } = deps;
+  let failed = 0;
+  for (const o of outcomes) {
+    if (o.store === undefined) continue;
+    try {
+      await setTwgSignal(o.store.procedureId, o.store.n, o.store.sig, store);
+    } catch {
+      failed++;
+      log({ event: 'reconcile', sweep: 'teamwork-graph', procedureId: o.store.procedureId, outcome: 'signal_write_failed' });
+    }
+  }
+  return failed;
+}
+
+/**
+ * The Teamwork Graph sweep (M3-06, ADR-0025 amended, ADR-0034). For each procedure's current version: one
+ * that is not published (pending, failed, not connected) is re-enqueued, which also catches a connection
+ * made after approval. For a published or unpublishable one the sweep reads the cheap access signal and
+ * re-lists the audience only on a change or the backstop; it re-enqueues the version only when the
+ * audience differs from the published one. Messages carry only `{ versionId }`.
  */
 export const twgSweep: Sweep = {
   name: 'teamwork-graph',
@@ -122,8 +163,9 @@ export const twgSweep: Sweep = {
     const jira = jiraClient(deps.jira);
     const versions = await latestForSweep(client);
     const due: string[] = [];
-    let relisted = 0;
-    let relist = true;
+    const outcomes: SignalOutcome[] = [];
+    const pass: SignalPass = {};
+    let reading = true;
     for (const v of versions) {
       const s = v.status.kind;
       if (s === 'pending' || s === 'failed' || s === 'not_connected') {
@@ -131,18 +173,22 @@ export const twgSweep: Sweep = {
         continue;
       }
       const projectId = parseProjectId(v.projectId);
-      // Re-listing reads Jira: it stops at the deadline or a 429; unpublished versions are still enqueued.
-      if (!relist || now() > deadline || (s !== 'done' && s !== 'unpublishable') || projectId === null) continue;
+      // Signal reads and re-lists read Jira: they stop at the deadline or a 429; unpublished versions are still enqueued.
+      if (!reading || now() > deadline || (s !== 'done' && s !== 'unpublishable') || projectId === null) continue;
       try {
-        if (!sameAudience(v.status, await resolveAudience(jira, projectId))) due.push(v.versionId);
-        relisted++;
+        const o = await signalPass(v, projectId, jira, pass, deps, now());
+        outcomes.push(o);
+        if (o.changed) due.push(v.versionId);
       } catch (err: unknown) {
         log({ event: 'reconcile', sweep: 'teamwork-graph', procedureId: v.procedureId, outcome: err instanceof RateLimited ? 'rate_limited' : 'failed' });
-        if (err instanceof RateLimited) relist = false;
+        if (err instanceof RateLimited) reading = false;
       }
     }
     if (due.length > 0) await deps.pushPublications(due);
-    return { versions: versions.length, relisted, enqueued: due.length, jiraCalls: jira.calls() };
+    // Only after the enqueue succeeded: a throw above leaves every signal as it was.
+    const signalWriteFailed = await storeSignals(outcomes, deps);
+    const relisted = outcomes.filter((o) => o.decision !== 'unchanged').length;
+    return { versions: versions.length, signalled: outcomes.length, skipped: outcomes.length - relisted, relisted, enqueued: due.length, signalWriteFailed, jiraCalls: jira.calls() };
   },
 };
 

@@ -1,0 +1,23 @@
+{
+  "recorded": "2026-12-17",
+  "source": "Live recording, 2026-12-17, dev site, sample project TROD (10265). Read-only GET from the site admin's browser session (same shapes the app reads as the app). Scrubbed: account IDs -> acc-NN, group IDs -> grp-NN, display names, emails, avatars, self links and descriptions dropped, host -> example.atlassian.net.",
+  "request": {
+    "method": "GET",
+    "path": "/rest/api/3/project/10265/role/10002"
+  },
+  "status": 200,
+  "headers": {},
+  "body": {
+    "name": "Administrators",
+    "id": 10002,
+    "actors": [
+      {
+        "id": 12051,
+        "type": "atlassian-user-role-actor",
+        "actorUser": {
+          "accountId": "acc-01"
+        }
+      }
+    ]
+  }
+}
