@@ -261,7 +261,7 @@ describe('owner picker', () => {
     const { api, calls } = fakeApi();
     const saved = vi.fn();
     render(<OwnerPicker api={api} procedureId="proc-1" owner={{ kind: 'role', role: 'owner' }} canAssign onSaved={saved} />);
-    expect(screen.getByText('Owner: the procedure owner')).toBeTruthy();
+    expect(screen.getByText(en['home.owner.assigned'])).toBeTruthy(); // names off: "Owner assigned" (admin.md, M4-07)
     fireEvent.click(screen.getByRole('button', { name: en['admin.owners.change'] }));
     const box = screen.getByRole('combobox', { name: en['owner.searchLabel'] });
     fireEvent.change(box, { target: { value: 'lead' } });

@@ -283,7 +283,8 @@ body { margin: 0; background: var(--ds-surface, #FFFFFF); color: var(--ds-text, 
 .dialog-body h3 { font: var(--ds-font-heading-xsmall, 653 14px/16px ui-sans-serif, sans-serif); margin: 0 0 var(--ds-space-050, 4px); }
 .dialog-body p { margin: 0 0 var(--ds-space-050, 4px); }
 .dialog-footer { display: flex; flex-direction: column; gap: var(--ds-space-100, 8px); padding: var(--ds-space-200, 16px) var(--ds-space-300, 24px) var(--ds-space-300, 24px); }
-@media (min-width: 768px) { .dialog-footer { flex-direction: row-reverse; justify-content: flex-start; } .dialog-footer .button { width: auto; } }
+/* Visual order = DOM order (Cancel, then the action) at every width, so Tab matches the screen (M4-07). */
+@media (min-width: 768px) { .dialog-footer { flex-direction: row; justify-content: flex-end; } .dialog-footer .button { width: auto; } }
 .approve-steps { max-height: 240px; overflow: auto; border: var(--ds-border-width, 1px) solid var(--ds-border, #091E4224); border-radius: var(--ds-border-radius, 3px); }
 .approve-steps:focus-visible { outline: 2px solid var(--ds-border-focused, #388BFF); }
 .approve-steps ol { margin: 0; padding: var(--ds-space-100, 8px) var(--ds-space-100, 8px) var(--ds-space-100, 8px) var(--ds-space-400, 32px); }
@@ -711,7 +712,7 @@ p.message, .message-content > p { margin-top: 0; }
 .modal-title:focus { outline: none; }
 .modal-title:focus-visible { outline-offset: 2px; }
 .modal-body p { margin: 0 0 var(--ds-space-150, 12px); }
-.modal-footer { display: flex; flex-direction: column-reverse; gap: var(--ds-space-100, 8px); margin: var(--ds-space-300, 24px) 0 0; }
+.modal-footer { display: flex; flex-direction: column; gap: var(--ds-space-100, 8px); margin: var(--ds-space-300, 24px) 0 0; }
 @media (min-width: 768px) { .modal-footer { flex-direction: row; justify-content: flex-end; } }
 /* Flags: bottom-left, raised, one at a time (`@atlaskit/flag` pattern). */
 .flags { position: fixed; left: var(--ds-space-200, 16px); right: var(--ds-space-200, 16px); bottom: var(--ds-space-200, 16px); z-index: 600; pointer-events: none; }
@@ -769,3 +770,11 @@ p.message, .message-content > p { margin-top: 0; }
 .simulate-outcome .message { margin-bottom: 0; }
 /* skill.md and MCP notices span the column like the error block (7689308775 item 1). */
 .skill-md-status .message, .mcp-setup .message { width: 100%; box-sizing: border-box; max-width: 760px; }
+/* History: one continuous connector down the version list; blocks capped at the prose column. */
+.history-list li, .history-list li + li { margin: 0; }
+.history-block { max-width: 760px; }
+.history-skeleton { margin-top: var(--ds-space-150, 12px); }
+/* Admin: every section h2 at one size; the first block sits a full step under the h1 at every width. */
+.page-admin .section-heading { font: var(--ds-font-heading-medium, 653 20px/24px ui-sans-serif, sans-serif); }
+.page-admin > .page-title { margin-bottom: var(--ds-space-300, 24px); }
+.health-capped { margin: var(--ds-space-100, 8px) 0; padding: var(--ds-space-100, 8px) var(--ds-space-150, 12px); }

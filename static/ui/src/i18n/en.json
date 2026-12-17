@@ -318,6 +318,7 @@
   "path.wordingError": "Use one line of up to 80 characters.",
   "owner.label": "Owner: {owner}",
   "owner.none": "No owner yet",
+  "home.owner.assigned": "Owner assigned",
   "owner.erased": "a removed account",
   "owner.searchLabel": "Search people",
   "owner.searchEmpty": "No people match.",

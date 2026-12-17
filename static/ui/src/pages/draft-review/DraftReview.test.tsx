@@ -210,7 +210,9 @@ describe('evidence popover', () => {
     const dialog = await screen.findByRole('dialog');
     await within(dialog).findByText('TRODJR-1');
     const close = within(dialog).getByRole('button', { name: en['common.close'] });
-    expect(document.activeElement).toBe(close);
+    // Focus starts on the header (components.md §1); Close, top-right, is the first stop in the Tab order.
+    expect(document.activeElement?.tagName).toBe('H2');
+    expect(dialog.querySelector('button:not([disabled]), a[href]')).toBe(close);
     const focusables = dialog.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]');
     const last = focusables[focusables.length - 1] as HTMLElement;
     last.focus();

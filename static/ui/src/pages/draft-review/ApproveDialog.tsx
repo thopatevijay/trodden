@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { isNotFound, type Api } from '../../api';
 import { t } from '../../i18n/t';
 import { trapKeys } from './dialog';
+import { Notice } from '../../components/Message';
+import { Skeleton } from '../../components/Skeleton';
 import { DiffRows } from './VersionHistory';
 import { AcceptedChanges, acceptedText } from './Accepted';
 import type { ApprovePreview, ReviewEdits } from './procedureTypes';
@@ -131,10 +133,10 @@ function Summary({ p, role, onHistory }: { p: ApprovePreview; role: 'owner' | 'a
 
 function Alert({ tone, title, body }: { tone: 'warning' | 'danger'; title: string; body: string }) {
   return (
-    <div className={`message message-${tone === 'warning' ? 'warning' : 'danger'}`} role="alert">
+    <Notice tone={tone} role="alert">
       <h3>{title}</h3>
       <p>{body}</p>
-    </div>
+    </Notice>
   );
 }
 
@@ -144,7 +146,7 @@ function Body({ state, role, onHistory }: { state: State; role: 'owner' | 'admin
       return (
         <div aria-busy="true">
           <p className="muted" role="status">{t('approve.loading')}</p>
-          <div className="skeleton" /><div className="skeleton" /><div className="skeleton" />
+          <Skeleton shape="line" lines={[70, 100, 100, 55]} />
         </div>
       );
     case 'empty':
@@ -194,19 +196,20 @@ export function ApproveDialog({ api, runId, baseN, edits, role, onClose, onAppro
         <div className="dialog-body" ref={body} tabIndex={-1}>
           <Body state={state} role={role} onHistory={onHistory} />
         </div>
+        {/* DOM order is the visual order (Cancel, then the action), so Tab follows what is on screen. While
+            the preview loads there is no primary yet (approve.md, Loading). */}
         <div className="dialog-footer">
-          {state.kind === 'conflict' ? (
-            <button type="button" className="button button-primary" onClick={onReload}>{t('common.reload')}</button>
-          ) : state.kind === 'loading' ? (
-            <button type="button" className="button button-primary" disabled>{t('approve.loading')}</button>
-          ) : preview !== null && state.kind !== 'forbidden' ? (
-            <button type="button" className="button button-primary" disabled={submitting} aria-busy={submitting} onClick={() => submit(preview)}>
-              {submitting ? t('approve.submitting') : t('approve.confirm', { version: next })}
-            </button>
-          ) : null}
           <button type="button" className="button" disabled={submitting} onClick={onClose}>
             {state.kind === 'empty' || state.kind === 'forbidden' ? t('common.close') : t('common.cancel')}
           </button>
+          {state.kind === 'conflict' ? (
+            <button type="button" className="button button-primary" onClick={onReload}>{t('common.reload')}</button>
+          ) : state.kind !== 'loading' && preview !== null && state.kind !== 'forbidden' ? (
+            <button type="button" className={`button button-primary${submitting ? ' is-loading' : ''}`} aria-disabled={submitting} aria-busy={submitting} onClick={() => !submitting && submit(preview)}>
+              {submitting && <span className="spinner" aria-hidden="true" />}
+              {submitting ? t('approve.submitting') : t('approve.confirm', { version: next })}
+            </button>
+          ) : null}
         </div>
       </div>
     </div>
