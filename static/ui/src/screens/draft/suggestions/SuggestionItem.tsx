@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { Badge, Glyph } from '../../../components/Icon';
 import { t, type MessageKey } from '../../../i18n/t';
 import type { DecideAction, ItemView } from './suggestionsApi';
 
@@ -62,10 +63,7 @@ function Controls({ item, state, onDecide }: Pick<SuggestionItemProps, 'item' | 
   if (item.decision !== 'pending') {
     return (
       <div className="accept-group" role="group" aria-label={item.label}>
-        <span className={`badge accept-status ${item.decision === 'accepted' ? 'badge-success' : 'badge-neutral'}`}>
-          {item.decision === 'accepted' && <span aria-hidden="true">✓ </span>}
-          {t(item.decision === 'accepted' ? 'accept.accepted' : 'accept.dismissed')}
-        </span>
+        {item.decision === 'accepted' ? <Badge family="success" icon="check-circle" className="accept-status">{t('accept.accepted')}</Badge> : <Badge family="neutral" icon="cross-circle" className="accept-status">{t('accept.dismissed')}</Badge>}
         <DecideButton action="undo" state={state} className="link-button" label={t('accept.undoAria', { item: item.label })} text={t('accept.undo')} onDecide={onDecide} />
       </div>
     );
@@ -84,7 +82,7 @@ function Status({ state, canDecide, onDecide }: Pick<SuggestionItemProps, 'state
       {state.saving !== null && <p className="visually-hidden">{t('accept.saving')}</p>}
       {state.error !== null && (
         <div className="suggestion-error">
-          <p className="error-text"><span aria-hidden="true">⚠ </span>{t(state.error)}</p>
+          <p className="error-text"><Glyph name="status-error" />{t(state.error)}</p>
           {state.last !== null && canDecide && <button type="button" className="button" onClick={() => state.last !== null && onDecide(state.last)}>{t('common.retry')}</button>}
         </div>
       )}
@@ -98,7 +96,7 @@ export function SuggestionItem({ item, sampled, canDecide, state, afterStep, ope
   return (
     <li className="suggestion">
       <div className="suggestion-head">
-        <span className="lozenge lozenge-llm" title={t('labelSource.comments.tip')}>{t('labelSource.comments')}</span>
+        <span className="lozenge lozenge-llm" title={t('labelSource.comments.tip')}><Glyph name="ai-generative-text-summary" />{t('labelSource.comments')}</span>
         <button type="button" className="evidence-badge" aria-expanded={open} aria-controls={listId} onClick={() => setOpen(!open)}>
           {t('suggestions.support', { k: item.k, n: sampled })}
         </button>

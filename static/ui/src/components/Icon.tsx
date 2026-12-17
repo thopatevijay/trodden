@@ -1,6 +1,7 @@
 import type { ComponentType, ReactNode } from 'react';
 import type { NewCoreIconProps } from '@atlaskit/icon/types';
 import AiSummaryIcon from '@atlaskit/icon/core/ai-generative-text-summary';
+import BranchIcon from '@atlaskit/icon/core/branch';
 import ChartBarIcon from '@atlaskit/icon/core/chart-bar';
 import CheckCircleIcon from '@atlaskit/icon/core/check-circle';
 import ChevronDownIcon from '@atlaskit/icon/core/chevron-down';
@@ -34,6 +35,7 @@ import WarningIcon from '@atlaskit/icon/core/warning';
  */
 const GLYPHS = {
   'ai-generative-text-summary': AiSummaryIcon,
+  branch: BranchIcon,
   'chart-bar': ChartBarIcon,
   'check-circle': CheckCircleIcon,
   'chevron-down': ChevronDownIcon,

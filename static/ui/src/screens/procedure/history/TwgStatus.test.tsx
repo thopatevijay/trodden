@@ -15,25 +15,26 @@ async function expectAccessible(container: HTMLElement): Promise<void> {
   expect(result.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.help}`)).toEqual([]);
 }
 
-const STATES: [string, TwgView, string][] = [
-  ['Published', { status: 'done' }, 'badge-success'],
-  ['Publishing', { status: 'pending' }, 'badge-information'],
-  ['Not connected', { status: 'not_connected' }, 'badge-neutral'],
-  ["Couldn't publish", { status: 'failed' }, 'badge-danger'],
-  ['Not published: the procedure is retired', { status: 'retired' }, 'badge-neutral'],
-  ['Not published: the project uses issue security, so some cases are hidden from some people', { status: 'unpublishable', reason: 'issue_security' }, 'badge-neutral'],
-  ['Not published: the project is open to anyone, so it can\'t be limited to people who can browse it', { status: 'unpublishable', reason: 'anyone' }, 'badge-neutral'],
-  ['Not published: some people can only see work items they reported or are assigned', { status: 'unpublishable', reason: 'role_on_issue' }, 'badge-neutral'],
-  ["Not published: this project's permissions can't be mirrored safely", { status: 'unpublishable', reason: 'unknown_holder' }, 'badge-neutral'],
-  ['Not published: more than 500 people can browse the project', { status: 'unpublishable', reason: 'too_many_users' }, 'badge-neutral'],
+const STATES: [string, TwgView, string, string][] = [
+  ['Published', { status: 'done' }, 'badge-success', 'link'],
+  ['Publishing', { status: 'pending' }, 'badge-information', 'refresh'],
+  ['Not connected', { status: 'not_connected' }, 'badge-neutral', 'link-broken'],
+  ["Couldn't publish", { status: 'failed' }, 'badge-danger', 'error'],
+  ['Not published: the procedure is retired', { status: 'retired' }, 'badge-neutral', 'cross-circle'],
+  ['Not published: the project uses issue security, so some cases are hidden from some people', { status: 'unpublishable', reason: 'issue_security' }, 'badge-neutral', 'cross-circle'],
+  ['Not published: the project is open to anyone, so it can\'t be limited to people who can browse it', { status: 'unpublishable', reason: 'anyone' }, 'badge-neutral', 'cross-circle'],
+  ['Not published: some people can only see work items they reported or are assigned', { status: 'unpublishable', reason: 'role_on_issue' }, 'badge-neutral', 'cross-circle'],
+  ["Not published: Teamwork Graph can't match this project's permissions exactly", { status: 'unpublishable', reason: 'unknown_holder' }, 'badge-neutral', 'cross-circle'],
+  ['Not published: more than 500 people can browse the project', { status: 'unpublishable', reason: 'too_many_users' }, 'badge-neutral', 'cross-circle'],
 ];
 
 describe('TwgChip: every status as icon + label + colour family', () => {
-  it.each(STATES)('%s', async (label, twg, family) => {
+  it.each(STATES)('%s', async (label, twg, family, glyph) => {
     const { container } = render(<TwgChip twg={twg} />);
-    const chip = screen.getByText(label);
+    const chip = screen.getByText(label).closest('.badge') as HTMLElement;
     expect(chip.className).toContain(family);
-    expect(chip.querySelector('[aria-hidden="true"]')).not.toBeNull();
+    // The tokens.md §4 core icon, decorative beside the visible label.
+    expect(chip.querySelector(`[data-glyph="${glyph}"] [aria-hidden="true"]`)).not.toBeNull();
     await expectAccessible(container);
   });
   it('the short form (versions list) drops the reason', () => {

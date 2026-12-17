@@ -1,4 +1,6 @@
 import { useId, useRef, useState } from 'react';
+import { Badge, Glyph, type Family, type GlyphName } from '../../../components/Icon';
+import { Notice } from '../../../components/Message';
 import { t, type MessageKey } from '../../../i18n/t';
 import type { RetryTwg, TwgReason, TwgView } from '../../../pages/draft-review/procedureTypes';
 
@@ -26,21 +28,21 @@ export function reasonText(reason: TwgReason): string {
   return t(REASON[reason], { count: USER_CAP });
 }
 
-/** Status pattern: family class, icon shape and label. */
-function chip(twg: TwgView): { family: string; icon: string; label: string } {
+/** Status pattern (tokens.md §4): family, core icon and label. */
+function chip(twg: TwgView): { family: Family; icon: GlyphName; label: string } {
   switch (twg.status) {
     case 'done':
-      return { family: 'badge-success', icon: 'badge-icon', label: t('history.twg.published') };
+      return { family: 'success', icon: 'link', label: t('history.twg.published') };
     case 'pending':
-      return { family: 'badge-information', icon: 'badge-icon badge-icon-ring', label: t('history.twg.pending') };
+      return { family: 'information', icon: 'refresh', label: t('history.twg.pending') };
     case 'not_connected':
-      return { family: 'badge-neutral', icon: 'badge-icon badge-icon-broken', label: t('status.notConnected') };
+      return { family: 'neutral', icon: 'link-broken', label: t('status.notConnected') };
     case 'failed':
-      return { family: 'badge-danger', icon: 'badge-icon badge-icon-square', label: t('history.twg.failed') };
+      return { family: 'danger', icon: 'error', label: t('history.twg.failed') };
     case 'retired':
-      return { family: 'badge-neutral', icon: 'badge-icon badge-icon-square', label: t('history.twg.retired') };
+      return { family: 'neutral', icon: 'cross-circle', label: t('history.twg.retired') };
     case 'unpublishable':
-      return { family: 'badge-neutral', icon: 'badge-icon badge-icon-square', label: t('history.twg.notPublished', { reason: reasonText(twg.reason) }) };
+      return { family: 'neutral', icon: 'cross-circle', label: t('history.twg.notPublished', { reason: reasonText(twg.reason) }) };
   }
 }
 
@@ -48,12 +50,7 @@ function chip(twg: TwgView): { family: string; icon: string; label: string } {
 export function TwgChip({ twg, short = false }: { twg: TwgView; short?: boolean }) {
   const c = chip(twg);
   const label = short && (twg.status === 'unpublishable' || twg.status === 'retired') ? t('history.twg.notPublishedShort') : c.label;
-  return (
-    <span className={`badge ${c.family} twg-chip`}>
-      <span className={c.icon} aria-hidden="true" />
-      {label}
-    </span>
-  );
+  return <Badge family={c.family} icon={c.icon} className="twg-chip">{label}</Badge>;
 }
 
 const RETRYABLE = new Set<TwgView['status']>(['not_connected', 'failed', 'unpublishable']);
@@ -95,9 +92,10 @@ export function TwgStatus({ twg, canRetry, onRetry }: TwgStatusProps) {
       </p>
       {twg.status === 'unpublishable' && <p className="twg-reason">{t('history.twg.notPublished', { reason: reasonText(twg.reason) })}</p>}
       {twg.status === 'retired' && <p className="twg-reason">{t('history.twg.retired')}</p>}
+      {twg.status === 'failed' && <p className="twg-reason">{t('history.twg.failedReason')}</p>}
       {twg.status === 'not_connected' && (
         <details className="twg-howto">
-          <summary>{t('history.twg.howTo')}</summary>
+          <summary><Glyph name="chevron-right" />{t('history.twg.howTo')}</summary>
           <ol>
             <li>{t('history.twg.howTo.step1')}</li>
             <li>{t('history.twg.howTo.step2')}</li>
@@ -108,11 +106,11 @@ export function TwgStatus({ twg, canRetry, onRetry }: TwgStatusProps) {
       {showRetry && (
         <p className="actions">
           <button type="button" className="button" onClick={retry} disabled={busy} aria-busy={busy}>
-            {t('history.twg.retry')}
+            {t(twg.status === 'unpublishable' ? 'history.twg.recheck' : 'history.twg.retry')}
           </button>
         </p>
       )}
-      {error && <p className="message message-danger" role="alert">{t('history.twg.retryError')}</p>}
+      {error && <Notice tone="danger" role="alert"><p>{t('history.twg.retryError')}</p></Notice>}
     </section>
   );
 }

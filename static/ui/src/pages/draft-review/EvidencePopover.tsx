@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { isNotFound, type Api } from '../../api';
 import { t } from '../../i18n/t';
 import { trapKeys } from './dialog';
+import { Glyph } from '../../components/Icon';
 import type { Badge } from './model';
 import type { Evidence, EvidencePage, IssueRef } from './types';
 
@@ -21,6 +22,7 @@ export function EvidenceButton({ api, runId, badge, runN }: { api: Api; runId: s
   return (
     <>
       <button ref={trigger} type="button" className="evidence-badge" aria-label={badge.aria} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        <Glyph name="chart-bar" />
         <span className="badge-short">{badge.text}</span>
         <span className="badge-long">{badge.long}</span>
       </button>
