@@ -44,3 +44,6 @@ media/raw/
 # offline cross-check data (M3-10): downloaded datasets and generated logs, never committed
 offline/data/
 offline/out/
+
+# demo-video pipeline working folder (M4-03; renders and takes stay local)
+/demo-video/

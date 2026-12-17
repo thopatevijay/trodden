@@ -1,0 +1,275 @@
+1
+00:00:00,600 --> 00:00:03,600
+Teams are handing work to AI agents.
+
+2
+00:00:03,600 --> 00:00:07,457
+When nothing tells an agent the procedure,
+it improvises.
+
+3
+00:00:07,457 --> 00:00:13,886
+One Rovo user found a runbook summary full
+of steps that weren't on the page.
+
+4
+00:00:13,886 --> 00:00:19,457
+Another team spent weeks on an agent's
+instructions and still couldn't make it
+
+5
+00:00:19,457 --> 00:00:20,657
+work consistently.
+
+6
+00:00:20,657 --> 00:00:24,086
+And the procedures we do write go stale.
+
+7
+00:00:24,086 --> 00:00:29,657
+But the real procedure already exists, in
+the work your team has resolved.
+
+8
+00:00:30,500 --> 00:00:32,643
+Here's a refund in Jira:
+
+9
+00:00:32,643 --> 00:00:37,786
+seven hundred and twenty dollars, an
+enterprise account, over the policy limit.
+
+10
+00:00:37,786 --> 00:00:42,500
+We ask Rovo's stock agent, not ours, what
+steps to follow.
+
+11
+00:00:42,500 --> 00:00:47,643
+It finds no written procedure, so it works
+from the status names.
+
+12
+00:00:47,643 --> 00:00:54,929
+It can't say what the amount check is for,
+what the limit is, or who signs off.
+
+13
+00:00:54,929 --> 00:00:57,071
+And it names no team.
+
+14
+00:01:00,500 --> 00:01:03,500
+Trodden reads the team's resolved work
+instead.
+
+15
+00:01:03,500 --> 00:01:06,929
+This sample project holds fifty resolved
+refund cases:
+
+16
+00:01:06,929 --> 00:01:10,357
+fictional, but created in Jira by the app.
+
+17
+00:01:10,357 --> 00:01:11,557
+One click:
+
+18
+00:01:11,557 --> 00:01:12,843
+Find the procedure.
+
+19
+00:01:12,843 --> 00:01:17,129
+Every step, branch and count comes from
+the event log.
+
+20
+00:01:17,129 --> 00:01:19,700
+The LLM only suggests the wording.
+
+21
+00:01:19,700 --> 00:01:23,557
+Refunds over five hundred dollars go to
+Finance approvals:
+
+22
+00:01:23,557 --> 00:01:26,557
+nine of nine cases took that path.
+
+23
+00:01:26,557 --> 00:01:32,557
+Click the count, and there are the nine
+cases, each one you can open.
+
+24
+00:01:32,557 --> 00:01:35,129
+Enterprise accounts get a legal review:
+
+25
+00:01:35,129 --> 00:01:36,414
+seven of seven.
+
+26
+00:01:36,414 --> 00:01:38,557
+Now paste the written SOP.
+
+27
+00:01:38,557 --> 00:01:44,129
+I confirm each suggested match, and
+Trodden shows two steps the team practises
+
+28
+00:01:44,129 --> 00:01:48,414
+that aren't written down, and one written
+rule nobody follows:
+
+29
+00:01:48,414 --> 00:01:50,129
+zero of thirty-one cases.
+
+30
+00:01:50,729 --> 00:01:52,443
+I'm the procedure owner.
+
+31
+00:01:52,443 --> 00:01:56,300
+The approve dialog shows exactly what
+agents will get:
+
+32
+00:01:56,300 --> 00:02:01,014
+six steps, two splits and one exception,
+from fifty resolved cases.
+
+33
+00:02:01,014 --> 00:02:02,214
+Approve v1.
+
+34
+00:02:02,214 --> 00:02:09,071
+It's recorded with who approved it and
+when, and from now on every agent gets v1
+
+35
+00:02:09,071 --> 00:02:10,786
+for this work type.
+
+36
+00:02:15,500 --> 00:02:18,071
+Same refund, now with Trodden's agent.
+
+37
+00:02:18,071 --> 00:02:19,357
+It follows v1:
+
+38
+00:02:19,357 --> 00:02:24,500
+the amount check, Finance approvals for
+anything over five hundred, the legal
+
+39
+00:02:24,500 --> 00:02:30,071
+review for an enterprise account, and it
+cites v1, approved by the procedure
+
+40
+00:02:30,071 --> 00:02:31,271
+owner.
+
+41
+00:02:31,271 --> 00:02:37,700
+On the work item, Trodden's panel shows
+the current step and that the Rovo agent
+
+42
+00:02:37,700 --> 00:02:38,900
+read v1.
+
+43
+00:02:38,900 --> 00:02:45,757
+An MCP client asking about the same item
+gets the same six steps and the same
+
+44
+00:02:45,757 --> 00:02:46,957
+counts.
+
+45
+00:02:46,957 --> 00:02:51,671
+And skill.md carries v1 as a file any
+agent can load.
+
+46
+00:02:55,500 --> 00:03:01,929
+Ask about a work type that has no approved
+procedure, and the agent says so:
+
+47
+00:03:01,929 --> 00:03:04,071
+there is no approved procedure.
+
+48
+00:03:04,071 --> 00:03:05,786
+It doesn't invent one.
+
+49
+00:03:10,500 --> 00:03:11,700
+Practice changes.
+
+50
+00:03:11,700 --> 00:03:17,700
+Simulate new work resolves ten new sample
+cases, and six of them, all enterprise
+
+51
+00:03:17,700 --> 00:03:19,843
+refunds, skip the legal review.
+
+52
+00:03:19,843 --> 00:03:23,700
+Trodden raises a drift alert and lists the
+six.
+
+53
+00:03:23,700 --> 00:03:24,986
+The owner revises:
+
+54
+00:03:24,986 --> 00:03:28,843
+a new run over sixty cases, then approve
+v2.
+
+55
+00:03:28,843 --> 00:03:33,557
+The history keeps v1 and v2, and shows
+exactly what changed.
+
+56
+00:03:40,500 --> 00:03:45,214
+Trodden works on any Jira work type with
+enough resolved history.
+
+57
+00:03:45,214 --> 00:03:49,929
+One approved procedure, served to Rovo
+agents, MCP clients, skill.md and
+
+58
+00:03:49,929 --> 00:03:52,500
+Teamwork Graph, and watched for drift.
+
+59
+00:03:52,500 --> 00:03:53,700
+Next:
+
+60
+00:03:53,700 --> 00:03:57,129
+Confluence SOP sync and an organisation-
+wide procedure library.
+
+61
+00:03:57,129 --> 00:04:00,129
+The installation link is in the
+description.
