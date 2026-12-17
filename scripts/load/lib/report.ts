@@ -161,11 +161,18 @@ export function classify(runs: readonly RunTotals[], labels: Readonly<Partial<Re
     discovery500Off: () => last((r) => discovery(r) && (r.cases ?? 0) >= 400 && r.commentCalls === 0),
     discovery500On: () => last((r) => discovery(r) && (r.cases ?? 0) >= 400 && r.commentCalls > 0),
     conformance: () => last((r) => r.flow === 'conformance' && r.outcome === 'checked'),
-    reconciler0: () => last((r) => r.flow === 'reconciler' && r.enqueued === 0),
+    // The pass that read nothing new; before the watermark (M3-11) every pass read, so any 0-enqueued pass.
+    reconciler0: () => last((r) => r.flow === 'reconciler' && r.enqueued === 0 && r.objects === 0) ?? last((r) => r.flow === 'reconciler' && r.enqueued === 0),
+    // The pass after ~20 resolutions: by enqueued count, else (the resolve trigger checked them first, as on every
+    // live run so far) by the resolutions it read.
     reconciler20: () =>
       runs
         .filter((r) => r.flow === 'reconciler' && (r.enqueued ?? 0) > 0)
         .sort((a, b) => Math.abs((a.enqueued ?? 0) - 20) - Math.abs((b.enqueued ?? 0) - 20))
+        .at(0) ??
+      runs
+        .filter((r) => r.flow === 'reconciler' && r.objects >= 10)
+        .sort((a, b) => Math.abs(a.objects - 20) - Math.abs(b.objects - 20))
         .at(0),
     agentRead: () => last((r) => r.flow === 'agent' && r.permissionCalls > 0) ?? last((r) => r.flow === 'agent'),
     // ADR-0034: the latest pass that read signals and re-listed nothing; before it, the Teamwork Graph part of the
