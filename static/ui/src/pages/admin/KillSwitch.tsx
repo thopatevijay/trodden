@@ -63,12 +63,14 @@ function ConfirmPause({ onConfirm, onCancel, returnTo }: { onConfirm: () => void
   return <ModalConfirm title={t('admin.kill.confirm.title')} body={t('admin.kill.confirm.body')} primary={{ label: t('admin.kill.confirm.action'), onClick: onConfirm, danger: true }} onCancel={onCancel} returnTo={returnTo} />;
 }
 
-export function KillSwitchSection({ api = bridgeKillSwitchApi }: { api?: KillSwitchApi }) {
+export function KillSwitchSection({ api = bridgeKillSwitchApi, onState }: { api?: KillSwitchApi; /** The saved state, for the page's global banner (M4-07). */ onState?: (on: boolean) => void }) {
   const id = useId();
   const helpId = `${id}-help`;
   const { flag, show, dismiss } = useFlag();
   const { state, load, save, setConfirming } = useKillSwitch(api, () => show({ title: t('admin.settings.saved') }));
   const toggleWrap = useRef<HTMLSpanElement>(null);
+  const savedOn = state.kind === 'ready' && state.on;
+  useEffect(() => onState?.(savedOn), [savedOn, onState]);
   const input = (): HTMLInputElement | null | undefined => toggleWrap.current?.querySelector('input');
   // The visible text names the toggle through aria-labelledby (Atlaskit's Toggle has no prop for it).
   useEffect(() => input()?.setAttribute('aria-labelledby', `${id}-label`));

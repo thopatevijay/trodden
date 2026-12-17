@@ -220,8 +220,10 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
   const showBar = canEdit && draft !== null && proc !== null;
   const sop = api.sop !== undefined && draft !== null && proc !== null && view.kind === 'done' ? { sopApi: api.sop, isSample: view.draft.isSample, procedureId: proc.procedureId } : null;
   return (
-    <main className={`page draft-review${sop !== null ? ' has-sop' : ''}`}>
+    <>
+      {/* Full iframe width, outside the page's max-width column (the @atlaskit/banner pattern). */}
       <KillSwitchBanner on={paused} />
+    <main className={`page draft-review${sop !== null ? ' has-sop' : ''}`}>
       {draft !== null && <a className="skip-link" href="#steps">{t('draft.skip.path')}</a>}
       {sop !== null && <a className="skip-link" href="#sop" onClick={() => setTab('sop')}>{t('draft.skip.sop')}</a>}
       {showBar && <a className="skip-link" href="#approve-bar">{t('draft.skip.approve')}</a>}
@@ -260,5 +262,6 @@ export function DraftReview({ api, runId, workType, issueTypeId, canStart, onBac
         <ApproveDialog api={api} runId={runId} baseN={proc.baseN} edits={edits} role={proc.viewer.role === 'owner' ? 'owner' : 'admin'} onClose={() => setDialog(false)} onApproved={onApproved} onReload={() => (setDialog(false), reloadProc())} onHistory={() => (setDialog(false), setMode('history'))} />
       )}
     </main>
+    </>
   );
 }

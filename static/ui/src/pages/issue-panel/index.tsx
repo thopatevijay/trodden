@@ -64,7 +64,7 @@ function Next({ step }: { step: PanelStep }) {
     <div className="ip-next-block">
       {step.ownerDecides && <p className="ip-decides"><OwnerDecidesMark /></p>}
       <p className="ip-next">
-        {stepName(step)} <span className="badge badge-neutral ip-evidence"><Glyph name="chart-bar" />{t('evidence.badgeLong', { n: step.support.n, total: step.support.N })}</span>
+        {stepName(step)} <span className="ip-evidence"><Glyph name="chart-bar" />{t('evidence.badgeLong', { n: step.support.n, total: step.support.N })}</span>
       </p>
       {(step.because ?? []).map((b) => <p key={`${b.field}-${b.op}`} className="ip-because">{becauseText(b)}</p>)}
     </div>

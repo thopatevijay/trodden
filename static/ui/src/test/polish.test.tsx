@@ -105,6 +105,14 @@ describe('kill-switch banner (admin.md "Kill switch on")', () => {
     expect(banner()).toBeNull();
   });
 
+  it('admin page: the banner follows the saved switch', async () => {
+    await renderScreen(previewApp('?page=admin&state=ready&kill=on'));
+    expect(banner()).not.toBeNull();
+    cleanup();
+    await renderScreen(previewApp('?page=admin&state=ready&kill=off'));
+    expect(banner()).toBeNull();
+  });
+
   it('issue panel: the paused notice above Agents when on, nothing when off', async () => {
     await renderScreen(previewApp('?state=panel-approved&paused=on'));
     expect(screen.getByText(t('issuePanel.paused'))).toBeTruthy();

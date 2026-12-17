@@ -179,8 +179,10 @@ function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
     );
   }
   return (
-    <main className="page">
+    <>
+      {/* Full iframe width, outside the page's max-width column (the @atlaskit/banner pattern). */}
       <KillSwitchBanner on={paused} />
+    <main className="page">
       <Header sample={data !== 'loading' && data !== 'failed' && !isNotFound(data) && data.state === 'ready' && data.isSample === true} />
       <p className="visually-hidden" aria-live="polite">{live}</p>
       <div className="layout">
@@ -188,6 +190,7 @@ function Home({ api, onOpen }: { api: Api; onOpen: (v: View) => void }) {
         <HowItWorks />
       </div>
     </main>
+    </>
   );
 }
 

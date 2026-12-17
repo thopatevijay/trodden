@@ -1,4 +1,5 @@
 import type { Api } from '../../api';
+import { Glyph } from '../../components/Icon';
 import { t } from '../../i18n/t';
 import { BranchView, StepLabel } from './BranchView';
 import { EvidenceButton } from './EvidencePopover';
@@ -25,7 +26,7 @@ export function StepList({ api, runId, runN, rows, review = null }: { api: Api; 
               <StepLabel name={r.name} llm={r.llm} owner={owner} excluded={edit?.rejected === true} />
               <p className="step-meta">
                 <span>{r.team}</span>
-                {r.rework !== null && <span className="lozenge lozenge-rework">{r.rework}</span>}
+                {r.rework !== null && <span className="lozenge lozenge-rework"><Glyph name="refresh" />{r.rework}</span>}
               </p>
             </div>
             <EvidenceButton api={api} runId={runId} runN={runN} badge={r.badge} />

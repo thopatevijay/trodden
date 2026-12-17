@@ -722,13 +722,14 @@ p.message, .message-content > p { margin-top: 0; }
 .flag-content p { margin: 0; }
 .flag-title { font-weight: var(--ds-font-weight-semibold, 600); }
 .flag-body { margin-top: var(--ds-space-050, 4px) !important; color: var(--ds-text-subtle, #44546F); }
-.flag-dismiss { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; min-height: 32px; border: none; border-radius: var(--ds-border-radius, 3px); background: none; color: var(--ds-icon-subtle, #626F86); cursor: pointer; }
+.flag-dismiss { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; border: none; border-radius: var(--ds-border-radius, 3px); background: none; color: var(--ds-icon-subtle, #626F86); cursor: pointer; }
 .flag-dismiss:hover { background: var(--ds-background-neutral-subtle-hovered, #091E420F); }
 /* Kill-switch banner (`@atlaskit/banner` pattern): full width, top of the page, danger bold. */
-.kill-banner { display: flex; align-items: center; gap: var(--ds-space-100, 8px); margin: calc(-1 * var(--ds-space-200, 16px)) calc(-1 * var(--ds-space-200, 16px)) var(--ds-space-200, 16px); padding: var(--ds-space-150, 12px) var(--ds-space-200, 16px); background: var(--ds-background-warning-bold, #F5CD47); color: var(--ds-text-warning-inverse, #172B4D); }
+.kill-banner { display: flex; align-items: flex-start; gap: var(--ds-space-100, 8px); padding: var(--ds-space-150, 12px) var(--ds-space-200, 16px); background: var(--ds-background-warning-bold, #F5CD47); color: var(--ds-text-warning-inverse, #172B4D); }
 .kill-banner p { margin: 0; font-weight: var(--ds-font-weight-medium, 500); }
-@media (min-width: 768px) { .kill-banner { margin: calc(-1 * var(--ds-space-300, 24px)) calc(-1 * var(--ds-space-300, 24px)) var(--ds-space-300, 24px); padding: var(--ds-space-150, 12px) var(--ds-space-300, 24px); } }
-@media (min-width: 1024px) { .kill-banner { margin: calc(-1 * var(--ds-space-400, 32px)) calc(-1 * var(--ds-space-400, 32px)) var(--ds-space-300, 24px); padding: var(--ds-space-150, 12px) var(--ds-space-400, 32px); } }
+.kill-banner > .glyph { padding-top: 2px; }
+@media (min-width: 768px) { .kill-banner { padding: var(--ds-space-150, 12px) var(--ds-space-300, 24px); } }
+@media (min-width: 1024px) { .kill-banner { padding: var(--ds-space-150, 12px) var(--ds-space-400, 32px); } }
 /* Danger buttons, and the spinner on a submitting primary. */
 .button-danger { background: var(--ds-background-danger-bold, #C9372C); color: var(--ds-text-inverse, #FFFFFF); }
 .button-danger:hover { background: var(--ds-background-danger-bold-hovered, #AE2E24); }
@@ -778,3 +779,9 @@ p.message, .message-content > p { margin-top: 0; }
 .page-admin .section-heading { font: var(--ds-font-heading-medium, 653 20px/24px ui-sans-serif, sans-serif); }
 .page-admin > .page-title { margin-bottom: var(--ds-space-300, 24px); }
 .health-capped { margin: var(--ds-space-100, 8px) 0; padding: var(--ds-space-100, 8px) var(--ds-space-150, 12px); }
+@media (min-width: 768px) { .flag-dismiss { min-width: 32px; min-height: 32px; } }
+/* Issue panel evidence count: plain, non-interactive count until the popover ships (issue-panel.md). */
+.ip .ip-evidence { background: none; padding: 0; color: var(--ds-text-subtle, #44546F); font-weight: var(--ds-font-weight-semibold, 600); }
+.lozenge-rework .glyph { color: inherit; }
+.workflow-title { display: flex; align-items: center; gap: var(--ds-space-050, 4px); }
+.workflow-banner.message-neutral { background: var(--ds-background-neutral, #091E420F); }

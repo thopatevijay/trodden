@@ -15,7 +15,7 @@ export function OwnerDecidesMark() {
 }
 
 const Count = ({ taken, reached }: { taken: number | null; reached: number }) =>
-  taken === null ? null : <> <span className="badge badge-neutral ip-evidence"><Glyph name="chart-bar" />{t('evidence.badgeLong', { n: taken, total: reached })}</span></>;
+  taken === null ? null : <> <span className="ip-evidence"><Glyph name="chart-bar" />{t('evidence.badgeLong', { n: taken, total: reached })}</span></>;
 
 /** The option rows of an owner-decides split: each step with its own "taken of reached" count. */
 export function SplitOptions({ split }: { split: PanelSplit }) {

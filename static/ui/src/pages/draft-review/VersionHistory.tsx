@@ -187,8 +187,10 @@ export function VersionHistory({ api, procedureId, workType, retired, canReview 
     );
   }
   return (
-    <main className="page history">
+    <>
+      {/* Full iframe width, outside the page's max-width column (the @atlaskit/banner pattern). */}
       <KillSwitchBanner on={paused} />
+    <main className="page history">
       <nav className="breadcrumbs" aria-label={t('history.breadcrumb')}>
         <ol>
           {onHome !== undefined && <li><button type="button" className="link-button" onClick={onHome}>{t('draft.breadcrumb.home')}</button></li>}
@@ -203,5 +205,6 @@ export function VersionHistory({ api, procedureId, workType, retired, canReview 
       {retired && <Notice tone="information" className="history-block"><p>{t('history.retired')}</p></Notice>}
       {body}
     </main>
+    </>
   );
 }

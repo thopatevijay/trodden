@@ -12,10 +12,13 @@ tickets add.
 | Drift badge (`status.driftOpen`) | M3-04 |
 | Resolved: `issuePanel.resolved.*` (conformance) | M3-03 |
 | Kill switch (`issuePanel.paused`) | the ticket that adds the agent kill switch |
-| Team lines (`path.team`), the evidence popover, `issuePanel.viewProcedure`, `issuePanel.reads.more`, up to 3 reads, `issuePanel.empty.action` / `issuePanel.unknown.action`, refresh on `view.refresh` | not built yet: BL-01 (M2-12 gap entry) |
+| Refresh when Jira reports the issue changed (`JIRA_ISSUE_CHANGED`), the kill-switch notice (`issuePanel.paused`), core icons on the badges and the evidence count, the visible "Current step" tag | M4-07 |
+| Team lines (`path.team`), the evidence popover, `issuePanel.viewProcedure`, `issuePanel.reads.more`, up to 3 reads, `issuePanel.empty.action` / `issuePanel.unknown.action` | not built yet: BL-01 7667467883 (open items 1–4) |
 
-In M2-12 the evidence count is a plain badge (no popover yet), so the only interactive stop is Try
-again (error and Partial). The 2-column layout starts at a panel width of 760 px.
+Until the evidence popover ships, the evidence count is a plain, non-interactive count (`chart-bar`
+icon, tabular figures) at every width, not a button: the 44 px evidence button and the "View procedure"
+button in the 375 sketch below arrive with the popover and the verified route (BL-01 7667467883). The
+only interactive stop is Try again (error and Partial). The 2-column layout starts at a panel width of 760 px.
 
 ## Purpose and the one job
 

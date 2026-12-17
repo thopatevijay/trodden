@@ -1,3 +1,4 @@
+import { Glyph } from '../../../components/Icon';
 import { Notice } from '../../../components/Message';
 import { t } from '../../../i18n/t';
 import type { DriftCase, DriftListView } from './driftApi';
@@ -19,8 +20,9 @@ export interface WorkflowBannerProps {
 export function WorkflowBanner({ change, version, canDecide, onFindAgain, openIssue }: WorkflowBannerProps) {
   const shown = change.cases.filter((c): c is DriftCase & { key: string } => c.key !== null);
   return (
-    <Notice tone="warning" className="workflow-banner" role="status">
-      <h3>{t('drift.workflow.title', { version })}</h3>
+    // Not drift (drift.md): the neutral `status.workflowChanged` pattern with `data-flow`, never the warning look.
+    <Notice tone="neutral" className="workflow-banner" role="status">
+      <h3 className="workflow-title"><Glyph name="data-flow" />{t('drift.workflow.title', { version })}</h3>
       <p>{t('drift.workflow.body', { version })}</p>
       <ul className="plain-list">
         {change.statuses.map((s) => (
