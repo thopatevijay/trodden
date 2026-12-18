@@ -108,6 +108,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      # First check after checkout (M4-06): no production deploy at or after 2026-12-21T18:30:00Z.
+      - name: Freeze date guard
+        run: ./scripts/check-deploy-freeze.sh
+
       - name: Freeze guard
         env:
           DEPLOY_FREEZE: ${{ vars.DEPLOY_FREEZE }}
