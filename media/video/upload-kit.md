@@ -3,13 +3,13 @@
 **File:** `media/raw/final.mp4` (local only; `*.mp4` is gitignored). 1920×1080, 30 fps, H.264 + AAC,
 narration only. Duration: _fill from `ffprobe` after the final render_ (≤ 4:00 target, < 5:00 limit).
 **Captions:** `media/video/captions.en.srt` (English). Upload it in YouTube Studio → Subtitles. The
-committed file is timed from the real voice-over (`captions.py`, 62 cues, 3:14); re-run it if any section's audio changes.
+committed file is timed from the real voice-over (`captions.py`, 73 cues, 3:54); re-run it if any section's audio changes.
 **Visibility:** **Public** (the rules require a public video). Not "Made for kids".
 **Who uploads:** the owner, from the owner's channel (P-27), or a worker with the owner's approval on #46.
 
 ## Title (≤ 100 chars)
 
-Trodden: turn resolved Jira work into the procedure every agent follows (Codegeist 2026)
+Trodden: turn resolved Jira work into the procedure your Rovo agents follow (Codegeist 2026)
 
 ## Description
 
@@ -23,13 +23,13 @@ Install on your Jira site: INSTALL_LINK_PENDING
 Code and judges' guide: REPO_URL_PENDING
 
 0:00 The problem
-0:26 Before: a stock Rovo agent improvises
-0:47 Find the procedure from 50 resolved cases
-1:33 Approve v1
-1:51 After: Rovo agent, issue panel, MCP client, skill.md
-2:24 Guard: no approved procedure, no invented steps
-2:33 Drift alert, revise to v2, version history
-2:54 Any work type, every agent
+0:23 Before: a stock Rovo agent improvises
+0:41 Find the procedure from 50 resolved cases
+1:28 Approve v1
+1:43 After: Rovo agent, issue panel, MCP client, skill.md
+2:27 Guard: no approved procedure, and no skipped steps
+2:44 Drift alert, revise to v2, history, Teamwork Graph
+3:33 Any work type with enough resolved history
 
 _(Chapter times: the section starts of the generated voice-over, `demo-video/audio/timeline.json`.
 Re-check them against the final render if the edit adds holds; the first chapter must stay 0:00.)_
