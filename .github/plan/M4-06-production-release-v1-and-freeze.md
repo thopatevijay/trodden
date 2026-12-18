@@ -33,9 +33,9 @@ The manifest keeps no `licensing` and no Confluence scope (ADR-0002).
    or after `2026-12-21T18:30:00Z`; the production job in the deploy workflow runs it as its first
    step, so a production deploy after the freeze fails in CI. Development deploys are unaffected.
    Lifting the freeze after judging needs an ADR update, not a flag
-5. **`app.rovo` branch**: confirm a branch with the `app.rovo` change exists and is not deployed
-   (ADR-0009); create `release/app-rovo` from `v1.0.0` with that manifest change if no earlier
-   ticket did. It is not merged
+5. **`app.rovo` in v1.0** (owner decision 2026-12-18, ADR-0009 update of 2026-12-12): `manifest.yml`
+   carries a valid `app.rovo` block (lowercase-kebab tag) before the tag, verified first on the dev
+   site (agent, `skill.md` and the MCP tool all work). No `release/app-rovo` branch
 6. **Check** after deploy: the deploy log names the production environment and the version the
    developer console shows matches the one recorded in `JUDGES.md`. The live install through the
    link on a clean site is M4-GATE's job
@@ -57,7 +57,7 @@ The manifest keeps no `licensing` and no Confluence scope (ADR-0002).
       `scripts/check-deploy-freeze.sh 2026-12-21T18:30:00Z` exits non-zero
 - [ ] The deploy workflow's production job runs the freeze guard first (grep below)
 - [ ] `manifest.yml` at `v1.0.0` has no `licensing` and no Confluence scope
-- [ ] The `app.rovo` branch exists and is not merged into `main`
+- [ ] `manifest.yml` at `v1.0.0` has a valid `app.rovo` block, verified on the dev site before the tag
 - [ ] `./scripts/landing-checks.sh` (full) passes on `v1.0.0`
 
 ## Deliverables
@@ -65,7 +65,7 @@ The manifest keeps no `licensing` and no Confluence scope (ADR-0002).
 - `package.json`, `package-lock.json` (version bump), `CHANGELOG.md`, tag `v1.0.0`
 - `scripts/check-deploy-freeze.sh`, the deploy workflow under `.github/workflows/` (freeze step)
 - `JUDGES.md` (version line)
-- Branch `release/app-rovo`
+- `app.rovo` block in `manifest.yml` (dev-site check on the issue)
 
 ## Validation Gate
 
@@ -80,8 +80,8 @@ grep -rqF 'check-deploy-freeze.sh' .github/workflows/
 grep -qE '^Version under test: v1\.0\.0 \(Forge production version [0-9]+\.[0-9]+\.[0-9]+' JUDGES.md
 ! grep -qF '<filled by M4-06>' JUDGES.md || exit 1
 ! git show v1.0.0:manifest.yml | grep -nE '^\s*licensing\s*:|confluence' || exit 1
-git rev-parse -q --verify refs/remotes/origin/release/app-rovo >/dev/null
-! git merge-base --is-ancestor origin/release/app-rovo origin/main || exit 1
+git show v1.0.0:manifest.yml | grep -qE '^\s+rovo\s*:'
+node scripts/validate-manifest.mjs
 gh run list --branch v1.0.0 --limit 5 --json name,conclusion,createdAt
 ./scripts/landing-checks.sh
 ```
