@@ -5,6 +5,14 @@ app:
   id: ari:cloud:ecosystem::app/8811e08e-b4c6-47b8-8923-166d97e1d09a
   runtime:
     name: nodejs24.x
+  # Rovo app metadata (ADR-0009 update of 2026-12-12; owner decision on #49, 2026-12-18): required for
+  # rovo:skill and rovo:mcp from 5 Jan 2027, accepted by Forge CLI 16.1.0, shape as deployed by M0-05.
+  rovo:
+    tag: trodden
+    description: Tells you the procedure your team approved for a Jira work item, with its version. Read-only.
+    keywords:
+      - procedure
+      - jira
   # The daily LLM token counter (ADR-0013, M2-06): an entity, because only entity writes take the
   # conditions a retried-on-conflict KVS transaction needs. Key: llm:tokens:<YYYY-MM-DD UTC>.
   storage:
