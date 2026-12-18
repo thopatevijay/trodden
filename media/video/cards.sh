@@ -28,13 +28,14 @@ clip quotes 30
 
 magick -size 1920x1080 "xc:$BG" \
   -font "$SERIF" -fill "$INK" -pointsize 130 -gravity north -annotate +0+110 "Trodden" \
-  -font "$FONT" -fill "$INK" -pointsize 42 -annotate +0+300 "The procedure your team actually follows, approved and served to every agent." \
-  -fill "$MUTED" -pointsize 34 -gravity northwest -annotate +330+420 "Any Jira work type with enough resolved history" \
-  -annotate +330+480 "Rovo agent, action and skill" \
-  -annotate +330+540 "Atlassian MCP (rovo:mcp) and skill.md" \
-  -annotate +330+600 "Teamwork Graph connector" \
-  -annotate +330+660 "Drift alerts on new work" \
-  -fill "$INK" -pointsize 34 -annotate +330+760 "Next: Confluence SOP sync · an organisation-wide procedure library" \
+  -font "$FONT" -fill "$INK" -pointsize 42 -annotate +0+290 "The procedure your team actually follows, approved," \
+  -annotate +0+345 "served to Rovo agents, MCP clients, skill.md and Teamwork Graph." \
+  -fill "$MUTED" -pointsize 34 -gravity northwest -annotate +330+450 "Any work type with 30+ resolved items" \
+  -annotate +330+505 "Rovo agent, action and skill" \
+  -annotate +330+560 "Atlassian MCP (rovo:mcp) and skill.md" \
+  -annotate +330+615 "Teamwork Graph connector" \
+  -annotate +330+670 "Drift alerts on new work" \
+  -fill "$INK" -pointsize 34 -annotate +330+770 "Next: Confluence SOP sync · an organisation-wide procedure library" \
   -fill "$ACCENT" -pointsize 40 -gravity north -annotate +0+880 "Installation link and repository in the description" \
   "$B/endcard.png"
 clip endcard 20
