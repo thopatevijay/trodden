@@ -1,7 +1,7 @@
 # YouTube upload kit · Trodden demo (M4-03)
 
 **File:** `media/raw/final.mp4` (local only; `*.mp4` is gitignored). 1920×1080, 30 fps, H.264 + AAC,
-narration only. Duration: _fill from `ffprobe` after the final render_ (≤ 4:00 target, < 5:00 limit).
+narration only. Duration: **3:54.6 (234.600 s, `ffprobe`)**, rendered 2026-12-18 (≤ 4:00 target, < 5:00 limit). Takes: `media/video/takes.md`.
 **Captions:** `media/video/captions.en.srt` (English). Upload it in YouTube Studio → Subtitles. The
 committed file is timed from the real voice-over (`captions.py`, 73 cues, 3:54); re-run it if any section's audio changes.
 **Visibility:** **Public** (the rules require a public video). Not "Made for kids".
@@ -31,7 +31,7 @@ Code and judges' guide: REPO_URL_PENDING
 2:44 Drift alert, revise to v2, history, Teamwork Graph
 3:33 Any work type with enough resolved history
 
-_(Chapter times: the section starts of the generated voice-over, `demo-video/audio/timeline.json`.
+_(Chapter times: the section starts of the generated voice-over, `demo-video/audio/timeline.json`; checked against the final render, which keeps every section start.
 Re-check them against the final render if the edit adds holds; the first chapter must stay 0:00.)_
 
 Notes:
