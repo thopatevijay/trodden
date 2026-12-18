@@ -45,7 +45,7 @@ storyboard scene (PROJECT.md §2).
 
 ### Across the app
 - Observability: JSON logs with run IDs, timings, tokens and failures; admin health panel (M1-04).
-- Privacy: roles by default, a names setting, 90-day retention, account-ID purge, uninstall
+- Privacy: roles, not names, by default; 90-day retention, account-ID purge, uninstall
   clean-up (M3-07).
 - i18n catalogue, WCAG 2.2 AA pass with axe in CI, UI polish (M3-09, M4-07).
 - A fresh install's migration race retries once inline instead of logging an error (M4-10).
