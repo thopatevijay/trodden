@@ -56,7 +56,9 @@ State: 1.2 done, nothing approved (the stock agent must not see a Trodden proced
 
 ### S3 · 1:00 Find the procedure, evidence, SOP
 1. TROD sidebar → **Trodden** → on "Refund over policy limit" **Find the procedure**. Cut the progress.
-2. Draft: "Found from 50 resolved cases", **Sample data** badge.
+2. Draft: "Found from 50 resolved cases", **Sample data** badge, and **no** "Resolved between …" line
+   (durations are hidden on sample data; BL-01 7792161543 saw it in the UI preview only). If it shows,
+   stop: that is a fix ticket, not a take.
 3. **Assign owner** → search → pick the account **off camera** (the list shows names) → **Owner assigned**.
 4. Scroll to the splits: *When Amount > 500* Finance approval **9 of 9**; *When Account type = Enterprise* Legal review **7 of 7**.
 5. Click **9 of 9** → popover with 9 work items → hold → close.
