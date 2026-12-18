@@ -180,7 +180,7 @@ paste it by hand instead:
 - **"Not enough signal"**, when a work type has fewer than 30 resolved items or fewer than 3 distinct
   statuses. Trodden refuses to guess a procedure from too little history.
 - **No people rated.** Teams come from a Team field. Owners and approvers show as roles ("the procedure
-  owner"), not names, unless the owner turns names on.
+  owner"), not names.
 
 ## Cleanup
 
