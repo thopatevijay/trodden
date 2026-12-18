@@ -2,7 +2,7 @@
 # sql and llm are declared from the first deploy: adding either later forces a major version
 # upgrade that every admin must approve. No Confluence scopes (ADR-0002), no licence module (it breaks the installation link).
 app:
-  id: ari:cloud:ecosystem::app/8811e08e-b4c6-47b8-8923-166d97e1d09a
+  id: ari:cloud:ecosystem::app/2d82cb7d-a361-4c08-bf23-571db0dbdd9b
   runtime:
     name: nodejs24.x
   # Rovo app metadata (ADR-0009 update of 2026-12-12; owner decision on #49, 2026-12-18): required for
