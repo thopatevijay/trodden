@@ -58,6 +58,10 @@ through a metered transport that writes one allow-listed log line (`src/adapters
   It reads `FORGE_EMAIL` and `FORGE_API_TOKEN` from the environment and never prints them: every line
   goes through a redactor, and errors carry the method, path and status only. Canary tests are in
   `scripts/load/lib/seed.test.ts` and in the ticket's validation gate.
+- So a re-measure starts with the owner: an agent session can't export those variables (it never reads
+  `.env`). The owner exports them in their own shell, runs `node scripts/load/seed-load-project.mjs
+  --count 500` before the session, and `--remove` after it (BL-01 7799188952). M4-11's re-measure ran
+  that way, on TRODLOAD 10266 reseeded by the owner.
 - The seeder calls Jira as the owner over basic auth, not as the app, so seeding spends none of the app's points.
 
 **Report** (`scripts/load/points-report.mjs`, logic in `scripts/load/lib/report.ts`). It reads
