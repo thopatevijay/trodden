@@ -67,7 +67,9 @@ can be worded a little differently. Every count is counted from Jira's history, 
 
 1. **Load the sample.** On the admin page, under **Sample workspace**, select **Load sample**. It
    creates the project **TROD** with resolved "Refund over policy limit" cases and two open items, all
-   fictional. Wait for *50 cases created. Fictional data.*
+   fictional. Wait for *50 cases created. Fictional data.* If it shows *Creating the sample stopped*
+   instead, select **Resume**. If it stops again, select **Remove sample**, wait about a minute, then
+   select **Load sample** again.
    ![Sample loaded](docs/screenshots/judges-01-sample-loaded.png)
 2. **Find the procedure.** Select **Open sample project**, then **Trodden** in the project's sidebar.
    On "Refund over policy limit", select **Find the procedure**. Then assign yourself as owner
@@ -187,7 +189,9 @@ paste it by hand instead:
 ## Cleanup
 
 1. On the admin page, select **Remove sample** and confirm. It deletes project TROD and the fields and
-   statuses Trodden created for it, and nothing else.
+   statuses Trodden created for it, and nothing else. If you created work items in TROD yourself,
+   Trodden keeps the project and says so (*has work items Trodden didn't create*): delete or move
+   those items in Jira, then select **Try removing again**.
 2. Uninstall Trodden from **Atlassian Administration → Apps → Sites →** your site → **Connected
    apps**. The app's stored data is purged on uninstall.
 
