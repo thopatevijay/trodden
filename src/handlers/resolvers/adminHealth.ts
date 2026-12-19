@@ -18,7 +18,7 @@ import type { RunState } from '../../domain/run';
  */
 
 export const FAILURE_WINDOW_MS = 24 * 60 * 60 * 1000;
-/** Forge LLM, Claude Haiku 5.5 (docs/budget.md, M0-06): USD per token. */
+/** Forge LLM, Claude Haiku 5.5 (docs/evidence/llm-cost.md, M0-06): USD per token. */
 export const USD_PER_INPUT_TOKEN = 0.5 / 1_000_000;
 export const USD_PER_OUTPUT_TOKEN = 2.5 / 1_000_000;
 

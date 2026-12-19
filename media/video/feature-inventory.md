@@ -6,7 +6,7 @@ out. This is input for the script rewrite. It does not change the script, captio
 
 **Sources read:** `manifest.yml`; `static/ui/src/main.tsx`, `pages/`, `screens/`, `i18n/en.json`;
 `src/handlers/` (resolvers map, triggers, consumers, action, MCP); `prompts/agent-instructions.md`;
-`skills/approved-procedure/SKILL.md`; `docs/design/README.md` and `screens/*.md`; PROJECT.md §1, §2, §7,
+`skills/approved-procedure/SKILL.md`; `docs/design/README.md` and `screens/*.md`; the internal project spec §1, §2, §7,
 §11; JUDGES.md; README.md; CHANGELOG.md; `docs/evidence/` (sample-expected.json, m3-gate.md,
 trajectory/report.md, discovery-eval.md, pm4py-crosscheck.md, points-load-test.md,
 teamwork-graph*.md, simulate-new-work.md, panel-v2-live.md, privacy.md, team-field-live.md,
@@ -305,7 +305,7 @@ spoken phrase "built on Forge: Jira, Rovo, Forge LLM and Teamwork Graph; nothing
 | 2 | S8 VO "Trodden works on **any** Jira work type with enough resolved history" | Generality | The code is generic and a non-sample Task procedure on TRODJR was approved and served (`team-field-live.md`, `approved-page-version.md`); the pm4py check covers one public dataset offline only. Nothing in the video shows a second work type, and "enough" is unstated | "any Jira work type with at least 30 resolved items" (the product's own rule), or show a second work type (owner question 5) |
 | 3 | S3 VO "Every step, branch and count comes from the event log. The LLM only suggests the wording." | LLM role | True for the scripted take. If beat "Suggestions from comments" is added, the product switches to "Steps from Jira statuses, branches and counts come from the event log. The LLM suggests wording, and steps from comments that you accept." The narration must switch too | Keep as is unless comment suggestions are filmed |
 | 4 | S3 VO "Refunds over five **hundred dollars**" | Currency | The rule is "Amount > 500" on a number field; the dollar sign comes only from the sample's summaries ("$720") | "Refunds over 500" or "amounts over 500" |
-| 5 | S1 VO "One Rovo user found a **runbook** summary full of steps that weren't on the page" | Quote paraphrase | The verbatim quote (PROJECT.md §2) is about a Confluence page summary; "runbook" is not in it. Source detail is in the private dossier | Check "runbook" against the source (qaq-p/3246298) or say "a page summary" |
+| 5 | S1 VO "One Rovo user found a **runbook** summary full of steps that weren't on the page" | Quote paraphrase | The verbatim quote (internal project spec §2) is about a Confluence page summary; "runbook" is not in it. Source detail is in the private dossier | Check "runbook" against the source (qaq-p/3246298) or say "a page summary" |
 | 6 | S5 VO "It follows v1 … and it **cites v1**" | Per-take behaviour | Fine for one take; trajectory set 1 cited in 15 of 16 and called the action in 19 of 20, so a take can miss. Never turn it into a rate | Re-take until the answer cites v1; keep "it", not "it always" |
 | 7 | S7 VO "six of them, all enterprise refunds, skip the legal review" | Shape of the batch | Supported: `simulate_skip_legal` 6, and the deviating cases in `simulate-new-work.md` are all Enterprise | OK |
 | 8 | Suggested beat 1 (TWG) | "visible only to people who can browse the project" | Supported by ADR-0025 and the admin copy; do **not** say how fast it is indexed | OK as written; no time |

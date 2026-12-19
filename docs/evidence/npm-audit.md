@@ -6,7 +6,7 @@
 npm audit --omit=dev        # 12 vulnerabilities: 7 moderate, 5 high, 0 critical
 ```
 
-None of the findings is in code Trodden ships or calls at runtime. All 12 are transitive through two Atlassian packages pinned by PROJECT.md §4: `@forge/bridge` 7.5.0 (the Custom UI bridge) and `@forge/manifest` 13.10.0 (the manifest schema, which `@forge/bridge` depends on). npm's suggested fixes are **downgrades**, to `@forge/bridge` 5.8.0 and `@forge/manifest` 10.0.0, which would break the §4 versions, so they are not taken.
+None of the findings is in code Trodden ships or calls at runtime. All 12 are transitive through two Atlassian packages pinned in package.json: `@forge/bridge` 7.5.0 (the Custom UI bridge) and `@forge/manifest` 13.10.0 (the manifest schema, which `@forge/bridge` depends on). npm's suggested fixes are **downgrades**, to `@forge/bridge` 5.8.0 and `@forge/manifest` 10.0.0, which would break the §4 versions, so they are not taken.
 
 ## Findings and reachability
 
@@ -22,5 +22,5 @@ None of the findings is in code Trodden ships or calls at runtime. All 12 are tr
 The backend bundle (`src/`) imports `@forge/api`, `@forge/resolver` and `@forge/sql` only, with `@forge/kvs`, `@forge/events`, `@forge/llm` and `@forge/teamwork-graph` to come. None of the packages above is in its import graph (`grep -rn "@forge/manifest\|glob\|minimatch" src`: no matches).
 
 ## Recheck
-- When `@forge/bridge` or `@forge/manifest` releases a version whose tree clears these advisories, bump it, if PROJECT.md §4 allows, and re-run this audit.
+- When `@forge/bridge` or `@forge/manifest` releases a version whose tree clears these advisories, bump the pin, and re-run this audit.
 - Before submission (M4), re-run `npm audit --omit=dev` and the bundle grep above, and update this page.

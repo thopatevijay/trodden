@@ -20,7 +20,7 @@ Forge credentials live in GitHub Actions secrets, never in the repo.
 
 ## Amendment (2026-12-14): `DEV_SITE_LOCK` pauses the automatic development deploy
 
-**Context.** `deploy.yml` deploys development automatically after CI passes on every push to `main`. There is one provisioned dev site, so each merge overwrote the build another session was testing in a live run. It happened twice on 2026-12-14 (BL-01 7689308514, root cause in 7689451812). WORKFLOW.md's DEV_SITE rule was a process rule only, and nothing enforced it.
+**Context.** `deploy.yml` deploys development automatically after CI passes on every push to `main`. There is one provisioned dev site, so each merge overwrote the build another session was testing in a live run. It happened twice on 2026-12-14 (BL-01 7689308514, root cause in 7689451812). The build workflow's DEV_SITE rule was a process rule only, and nothing enforced it.
 
 **Decision.** A repository variable `DEV_SITE_LOCK` gates the automatic deploy:
 

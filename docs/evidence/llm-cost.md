@@ -13,7 +13,7 @@ and, for L9, from a resolver. Fixtures are in `fixtures/llm/` (see its README).
 `list()` (L0) prices models in **credits per million tokens**. `claude-haiku-5-5` is 5 input and 5
 output credits per 1M tokens. Atlassian's Forge LLMs pricing page charges **$0.10 per input credit
 and $0.50 per output credit**, with **no free allowance**. So Haiku 5.5 costs **$0.50 per 1M input
-and $2.50 per 1M output tokens**, matching `docs/budget.md`.
+and $2.50 per 1M output tokens**, matching the budget the owner approved on #2 (M0-00).
 
 ## Per-call cost (L1, L2 ×3, L9: the label call with padded evidence)
 
@@ -27,7 +27,7 @@ and $2.50 per 1M output tokens**, matching `docs/budget.md`.
 | **mean / max (L1–L2)** | 51,435 | 203.5 / 207 | **0.026226 / 0.026235** |
 
 **Per discovery.** A discovery makes one label call, so the measured cost is **$0.0262** (max
-$0.0262) at 51.4k input tokens. ADR-0017 assumed ≈ $0.02 (25k input + 3k output = $0.0200; `docs/budget.md` uses 2k output = $0.0175), and the
+$0.0262) at 51.4k input tokens. ADR-0017 assumed ≈ $0.02 (25k input + 3k output = $0.0200; the approved budget used 2k output = $0.0175), and the
 measured figure is +31%, inside the ±50% band, so ADR-0017 needs no note. The shape differs from the
 assumption, though:
 - **Input:** the padded evidence came to 2× the planned 25k tokens.

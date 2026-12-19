@@ -43,7 +43,7 @@ describe('kill switch and daily cap', () => {
     expect(s.m.get('settings:killSwitch')).toBe(true);
   });
 
-  it('daily cap defaults to docs/budget.md (400k) and rejects junk', async () => {
+  it('daily cap defaults to the approved budget (400k, ADR-0013) and rejects junk', async () => {
     const s = memoryKvs();
     expect(DEFAULT_DAILY_TOKEN_CAP).toBe(400_000);
     expect(await getDailyTokenCap(s)).toBe(400_000);

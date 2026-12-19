@@ -47,3 +47,17 @@ offline/out/
 
 # demo-video pipeline working folder (M4-03; renders and takes stay local)
 /demo-video/
+
+# build workflow: untracked before the repo goes public (M4-CLEANUP, #50). Kept on the owner's disk;
+# history is not rewritten, and the GitHub issues hold the ticket sources.
+/.github/plan/
+/PROJECT.md
+/WORKFLOW.md
+/CLAUDE.md
+/.claude/commands/
+/.claude/agents/
+# (the tooling under scripts/ and the internal docs under docs/ are listed in those folders' .gitignore)
+
+# Python bytecode
+__pycache__/
+*.pyc

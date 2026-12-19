@@ -353,7 +353,7 @@ describe('ensureMigrated', () => {
 });
 
 describe('the inline retry wait is bounded (M4-10, ADR-0023 amendment)', () => {
-  /** A resolver's limit (CLAUDE.md), and the slowest full migration run measured live (3 to 7 s, M3-GATE). */
+  /** A resolver's 25 s limit (ADR-0005), and the slowest full migration run measured live (3 to 7 s, M3-GATE). */
   const RESOLVER_BUDGET_MS = 25_000;
   const SLOWEST_RUN_MS = 7_000;
 

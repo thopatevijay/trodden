@@ -8,7 +8,7 @@ import { chat, list, type Prompt } from '@forge/llm';
 import { PROBES } from './probes';
 
 const queue = new Queue({ key: 'probes' });
-const PRICE = { in: 0.5 / 1e6, out: 2.5 / 1e6 }; // Haiku 5.5, docs/budget.md; L0 returns the listed pricing
+const PRICE = { in: 0.5 / 1e6, out: 2.5 / 1e6 }; // Haiku 5.5, docs/evidence/llm-cost.md; L0 returns the listed pricing
 const CAP = { calls: 40, usd: 0.45 };
 type Spend = { calls: number; input: number; output: number; usd: number };
 type Web = { statusCode: number; headers: Record<string, string[]>; body: string };

@@ -6,7 +6,7 @@ title = "trodden gitleaks config"
 useDefault = true
 
 [[allowlists]]
-description = "Placeholder site and account IDs in recorded fixtures (PROJECT.md §9.1)"
+description = "Placeholder site and account IDs in recorded fixtures (fixtures/*/README.md)"
 condition = "AND"
 paths = ['''^fixtures/''']
 regexTarget = "match"

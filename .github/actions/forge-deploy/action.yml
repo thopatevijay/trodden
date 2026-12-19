@@ -7,7 +7,7 @@ inputs:
     description: Forge environment (development | staging | production)
     required: true
   forge-cli-version:
-    description: Pinned @forge/cli version (PROJECT.md §4)
+    description: Pinned @forge/cli version (set in deploy.yml)
     required: true
   approve-major:
     description: >-

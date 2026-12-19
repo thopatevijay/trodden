@@ -1,6 +1,6 @@
 """Throwaway M0-02 spike: turn `forge logs` output into scrubbed fixtures.
 
-Usage: python3 -I scripts/write_fixtures.py <forge-logs.txt> <out-dir>
+Usage (from spikes/sample-schema/): python3 -I ./scripts/write_fixtures.py <forge-logs.txt> <out-dir>
 
 The resolver logs each step's outcome as chunked `TSPKLOG|<step>.<mode>.<run>.<ts>|i/n|<json>` lines
 (site host, cloud ID and the clicking admin's account ID already scrubbed). This reassembles them,

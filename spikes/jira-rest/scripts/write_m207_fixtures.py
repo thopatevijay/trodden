@@ -1,6 +1,6 @@
 """M2-07: scrub the evidence-lookup captures (issue bulkfetch, summary) into fixtures/jira/.
 
-Usage: python3 -I scripts/write_m207_fixtures.py <raw-dir> <out-dir>
+Usage (from spikes/jira-rest/): python3 -I ./scripts/write_m207_fixtures.py <raw-dir> <out-dir>
 
 <raw-dir> holds `evidenceApp.json` (the web trigger response) and `user.json` (the asUser record
 reassembled from `forge logs`). Scrubbing is M0-03's `Scrubber` (write_fixtures.py).

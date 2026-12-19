@@ -21,7 +21,7 @@ fixes every claims issue in the inventory's §4.
   after the takes, read the on-screen labels and fix any line that no longer matches before final TTS.
   The stock Rovo agent's answer (section 2) and the agent's refusal (section 6) are re-read from the
   take and the line rewritten if they differ.
-- **Never said or shown:** the banned claims in CLAUDE.md "Claims discipline" (the ticket's gate greps
+- **Never said or shown:** the project's banned claims ("agent adherence %", "Rovo returns it first") (the ticket's gate greps
   for them), any percentage or rate of agent behaviour, accuracy (only per noise level, and not in
   this video), any duration or time on sample data (sample timestamps are seed-time, ADR-0021), any
   speed claim (crop the admin page's "Read in … ms" run timings), the Teamwork Graph indexing wait, a
@@ -72,7 +72,7 @@ fixes every claims issue in the inventory's §4.
 > Business teams are handing work to AI agents, and without the procedure, an agent improvises. One Rovo user found a summary full of steps that weren't on the page. Another team spent weeks on an agent's instructions and still couldn't make it work consistently. Written procedures go stale. Yet the real procedure is already in your team's resolved work.
 
 **Screen actions**
-Card `quotes` (text only, no logos; quotes verbatim from PROJECT.md §2, sources from the dossier):
+Card `quotes` (text only, no logos; quotes verbatim from the internal project spec §2, sources from the dossier):
 1. "fabricated content — steps, commands, and details that do NOT appear on the actual Confluence page"
    · Atlassian Community, Rovo questions, June 2026 (qaq-p/3246298)
 2. "unable to get it to work consistently" · Atlassian Community, Rovo questions, 2026 (qaq-p/3272650)
@@ -141,7 +141,7 @@ $720 Enterprise refund.* → answer with the 6 numbered steps, a team on each ("
 "Legal ops"), *v1, approved … by the procedure owner*. TROD-51 → **Apps** → **Trodden procedure**:
 badge **Approved v1**, "Now: step 2 of 6" with the **Current step** tag, **Next** *Finance approval · 9
 of 9 cases* · *Because Amount is 720 (> 500)* (hold on it under "and why"), and under **Agents** "Rovo
-agent read v1 at …" (the agent-read proof is this line only, PROJECT.md §2 2:15; the clock time is
+agent read v1 at …" (the agent-read proof is this line only, storyboard 2:15; the clock time is
 real, not a duration; keep it on screen without narrating it). **Order matters:** the panel shows the
 latest read only, so film this panel shot **before** the MCP calls. MCP client (owner's, P-16):
 `get-approved-procedure {"issueKey": "TROD-51"}` → v1, the same steps, teams and counts; then
@@ -214,5 +214,5 @@ procedure your team actually follows, approved, served to Rovo agents, MCP clien
 Teamwork Graph." ·
 Modules: Rovo agent, action and skill · Atlassian MCP (rovo:mcp) and skill.md · Teamwork Graph
 connector · Drift alerts on new work · Any work type with 30+ resolved items · Next: Confluence SOP
-sync, organisation-wide procedure library (PROJECT.md §11) · Installation link and repository: in the
+sync, organisation-wide procedure library (the project's vision) · Installation link and repository: in the
 description.

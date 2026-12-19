@@ -148,7 +148,7 @@ that was not a TRODJR project admin. The resolver rules are covered by `teamFiel
 
 ## 11. Spend
 
-Two label calls on Claude Haiku 5.5 ($0.50 / 1M input, $2.50 / 1M output; `docs/budget.md`):
+Two label calls on Claude Haiku 5.5 ($0.50 / 1M input, $2.50 / 1M output; `docs/evidence/llm-cost.md`):
 
 | Run | Tokens | Cost |
 |---|---|---|

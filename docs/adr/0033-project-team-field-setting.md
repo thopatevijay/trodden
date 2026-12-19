@@ -6,7 +6,7 @@ Status: accepted (2026-12-15, owner decision "build it now"). Supersedes the **W
 
 ADR-0031 made the sample's own Team field the only team field: `sampleTeamField` returns `null` for every other project, so steps on a real project always show "Team not recorded". It left "a project admin chooses the team field" as an open owner decision. The owner decided on 2026-12-15 to build it.
 
-The constraints are fixed elsewhere: the team comes from a **field**, never the API actor (CLAUDE.md); fields and options are keyed by ID, never name (ADR-0024); option names are untrusted text (ADR-0012); counts and structure come only from the event log (ADR-0008); agent reads must not pay for `GET /rest/api/3/field` again (#110, ADR-0020's design response).
+The constraints are fixed elsewhere: the team comes from a **field**, never the API actor (ADR-0031); fields and options are keyed by ID, never name (ADR-0024); option names are untrusted text (ADR-0012); counts and structure come only from the event log (ADR-0008); agent reads must not pay for `GET /rest/api/3/field` again (#110, ADR-0020's design response).
 
 ## Decision
 
@@ -22,7 +22,7 @@ The constraints are fixed elsewhere: the team comes from a **field**, never the 
 
 - **multi-select and checkboxes**: a case can hold several teams, and "the first value" depends on option order, not on the work;
 - **labels**: free text, not IDs (ADR-0024), and the changelog stores the joined text;
-- **user pickers and the assignee**: a person, not a team (ADR-0026), and close to "the actor" (CLAUDE.md);
+- **user pickers and the assignee**: a person, not a team (ADR-0026), and close to "the actor" (ADR-0031);
 - **Atlassian Teams and cascading selects**: different value shapes that ADR-0031's create-metadata naming cannot name. They can be added later with their own ADR.
 
 **Who can change it.** The same rule as "Show names" and "Suggest from comments": a **project admin**, or the **owner of a procedure in this project** (a non-retired `work_procedure` row whose `owner_account_id` is the caller). The project comes only from `req.context`. Every resolver is guarded by BROWSE as the user (ADR-0011); anyone else gets "not found" on the owner-path resolvers and a read-only view.

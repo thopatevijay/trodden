@@ -58,7 +58,6 @@ production deploy. Owner step in the blocked note on #48 (BL-01 7791332077).
 
 ## Listing draft
 
-`docs/outreach/marketplace-listing.md` (gitignored) with assets in
-`docs/outreach/marketplace-assets/`: logo 144×144, banner 1120×548, three highlights and six
+The listing copy is kept in the owner's private outreach notes (gitignored, never tracked), with assets: logo 144×144, banner 1120×548, three highlights and six
 screenshots at 1840×900 (from `docs/screenshots/judges-*`). The owner submits it in the partner
 console (vendor 116774658).

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Trodden (M4-03): title cards for scenes 0:00 and 3:40. Text only, no logos. Every line comes from
-# PROJECT.md §2 (quotes, verbatim) and §11 (vision), or the manifest's modules.
+# the internal project spec §2 (quotes, verbatim) and §11 (vision), or the manifest's modules.
 # Setup: cp -R ~/.claude/templates/demo-video demo-video && cp media/video/cards.sh demo-video/ && ln -sf ../media/video/script.md demo-video/DEMO_SCRIPT.md
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"

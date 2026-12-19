@@ -1,6 +1,6 @@
 """M2-08: scrub the user-search and Forge SQL captures into fixtures/.
 
-Usage: python3 -I scripts/write_m208_fixtures.py <raw-dir> <repo-root>
+Usage (from spikes/jira-rest/): python3 -I ./scripts/write_m208_fixtures.py <raw-dir> <repo-root>
 
 <raw-dir> holds `user.json` (the asUser `usersearch` record reassembled from `forge logs`) and
 `sqlprobe.json` (the web trigger response of the `sqlprobe` op). Jira bodies are scrubbed with
