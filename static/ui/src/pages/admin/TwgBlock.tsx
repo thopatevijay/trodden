@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { isNotFound, type NotFound } from '../../api';
 import { Message } from '../../components/Message';
 import { useAutoRetry } from '../../components/useAutoRetry';
+import { useSlow } from '../../components/useSlow';
 import { t } from '../../i18n/t';
 
 /**
@@ -161,12 +162,15 @@ function ReadyBody({ data, retry, onRetry }: { data: Ready; retry: Retry; onRetr
 
 export function TwgBlock({ api = bridgeTwgApi }: { api?: TwgApi }) {
   const { data, load, retry, retryAll, retrying } = useTwg(api);
+  // Past 2 s of loading, automatic retries included, say so (admin.md Loading; #51 design review).
+  const slow = useSlow(data === 'loading' || retrying);
   if (data !== 'loading' && data !== 'failed' && isNotFound(data)) return null;
   let body;
   if (data === 'loading' || retrying) {
     body = (
       <div className="twg-skeleton" aria-busy="true">
         <div className="skeleton skeleton-short" /><div className="skeleton" /><div className="skeleton" />
+        {slow && <p className="muted" role="status">{t('common.loading.slow')}</p>}
       </div>
     );
   } else if (data === 'failed' || data.state === 'error') {

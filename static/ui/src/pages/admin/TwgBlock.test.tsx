@@ -79,10 +79,12 @@ describe('TwgBlock (M4-08)', () => {
     const failures = AUTO_RETRY_DELAYS_MS.map(() => new Error('boom'));
     const { api, calls } = apiFor([new Error('boom'), ...failures, ready('connected')]);
     const { container } = render(<TwgBlock api={api} />);
-    for (const ms of AUTO_RETRY_DELAYS_MS) {
+    for (const [i, ms] of AUTO_RETRY_DELAYS_MS.entries()) {
       await advance(0);
       expect(screen.queryByText(t('admin.twg.error'))).toBeNull();
       expect(container.querySelector('.twg-skeleton[aria-busy="true"]')).toBeTruthy();
+      // Past 2 s the retries say the wait is slow, as the Health panel does (admin.md Loading).
+      if (i > 0) expect(screen.getByRole('status').textContent).toBe(t('common.loading.slow'));
       await advance(ms);
     }
     await advance(0);
