@@ -612,7 +612,8 @@
   "lands_in": "decision",
   "required": true,
   "status": "done",
-  "note": "Owner decision 2026-12-13: AI voice-over approved, OpenAI TTS; key name OPENAI_API_KEY in .env.example. Used only offline for the demo video (M4-03), never by the app (no egress)."
+  "note": "Owner decision 2026-12-13: AI voice-over approved, OpenAI TTS; key name OPENAI_API_KEY in .env.example. Used only offline for the demo video (M4-03), never by the app (no egress). 2026-12-17 (M4-03): verify added; OPENAI_API_KEY is not set in the main checkout's .env, so the voice-over cannot be generated yet. Owner: add the key to .env (never paste it in an issue).",
+  "verify": "[ -n \"${OPENAI_API_KEY:-}\" ]"
  },
  {
   "id": "P-29",
@@ -676,5 +677,18 @@
   "status": "waived",
   "verify": "grep -qE '^\\| Organiser questions \\|.*https://' .dev-refs.md && ! grep -q '| not posted |' docs/outreach/organiser-questions.md",
   "note": "owner decided not to post, 2026-12-12 (https://github.com/thopatevijay/trodden/issues/3#issuecomment-7655209097)"
+ },
+ {
+  "id": "P-33",
+  "what": "M4-03 owner session: approve media/video/script.md and the AI voice sample on #46, then hand over the screen for the real-time takes (about 40 min, Do Not Disturb, hands off during each take), then upload the render Public [mid-ticket owner step after the script; never holds a ticket's start]",
+  "kind": "console",
+  "needed_by": [
+   "M4-03"
+  ],
+  "who": "owner",
+  "how": "Comment 'script and AI voice approved' on #46 (or note changes); start a session that runs /start M4-03 and say 'go' for the takes; upload media/raw/final.mp4 with media/video/upload-kit.md and captions.en.srt, Public, and post the URL on #46",
+  "lands_in": "issue #46",
+  "required": false,
+  "status": "pending"
  }
 ]
