@@ -2,8 +2,9 @@
 
 ## 1.0.1 (2026-12-19)
 
-A fix from the final gate (M4-GATE, #51). On a fresh install, the first admin-page load raced three
+Fixes from the final gate (M4-GATE, #51). On a fresh install, the first admin-page load raced three
 migration runs that all failed, and the Health and Teamwork Graph panels stayed red until Try again.
+A run refused for not enough signal showed as "Run failed" on project home.
 
 ### Fixed
 - Concurrent first calls on a fresh install no longer fail setup. A failed migration run now retries
@@ -14,7 +15,12 @@ migration runs that all failed, and the Health and Teamwork Graph panels stayed 
 - The admin Health panel and the Teamwork Graph block recover by themselves. They retry a failed load
   automatically (after 2, 4, 8, 16 and 16 s) and show their loading state meanwhile. The red error
   with Try again appears only after those retries. The Teamwork Graph block now polls while setup
-  runs, as the Health panel already did.
+  runs, as the Health panel already did. Past 2 s of loading, automatic retries included, both panels
+  say "Still loading".
+- Project home: a work type whose run was refused for not enough resolved history (for example the
+  sample's Task, with 0 resolved items) now shows the neutral "Not enough signal" badge, not a red
+  "Run failed". The home list now returns each run's error code, so the badge can tell this refusal
+  from a real failure.
 
 No manifest, scope or permission change.
 
