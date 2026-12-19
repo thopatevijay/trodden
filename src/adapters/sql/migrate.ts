@@ -12,11 +12,13 @@ import { runMigrations, type Runner } from './migrations';
  * because a warm container outlives an uninstall + reinstall, whose new installation has an empty
  * database (BL-01, M2-04). The install/upgrade trigger passes `fresh` and always runs the runner.
  *
- * Concurrent first calls can race (BL-01 7778554576): when the runner rejects, the run waits once
- * (`retryWaitMs()`, 0.5 to 1.5 s, jittered) and retries once inline. A retry that succeeds logs one
- * `warn` line (`state=retried`, the first error's code), never an `error`. Only a failed retry is an
- * `error`, kept for `retryAfterMs` (longer than a 25 s resolver) before a later call may retry, so a
- * warm container does not keep a failure forever (ADR-0023, amendment 2026-12-17).
+ * Concurrent first calls can race (BL-01 7778554576; M4-GATE #51: three containers at once). When the
+ * runner rejects, the run backs off (`retryWaitMs()`, exponential with jitter) and runs the idempotent
+ * runner again, resuming from the steps already recorded, for at most `RUN_ATTEMPTS` attempts and never
+ * starting one after `RUN_BUDGET_MS`. A run that needed retries logs one `warn` line (`state=retried`,
+ * the first error's code, `attempt`), never an `error`. Only an exhausted loop is an `error`, kept for
+ * `retryAfterMs` before a later call may retry, so a warm container does not keep a failure forever
+ * (ADR-0023, amendments 2026-12-17 and 2026-12-19).
  *
  * The call that starts a run logs one `migrations_run` line when it settles, naming its `source` (the
  * trigger, resolver or consumer), so the logs show which path applied which migrations (BL-01: the lazy
@@ -46,8 +48,10 @@ export interface EnsureOptions {
   readonly now?: () => number;
   /** Test seam: where the `migrations_run` line goes. */
   readonly sink?: LogSink;
-  /** Test seam: the inline retry's wait. Default `retryWaitMs()`; never more than `RETRY_WAIT_MAX_MS`. */
-  readonly retryWaitMs?: number;
+  /** Test seam: the wait before retry `attempt` (1-based). Default `retryWaitMs(Math.random, attempt)`. */
+  readonly retryWaitMs?: number | ((attempt: number) => number);
+  /** Test seam: no attempt starts later than this after the run started. Default `RUN_BUDGET_MS`. */
+  readonly budgetMs?: number;
 }
 
 export const DEFAULT_WAIT_MS = 8_000;
@@ -58,16 +62,24 @@ export const DEFAULT_WAIT_MS = 8_000;
  */
 export const PAGE_WAIT_MS = 1_500;
 export const DEFAULT_RETRY_AFTER_MS = 30_000;
-/** The inline retry's wait after a rejected run: bounded, so one failure + wait + retry fits a 25 s resolver. */
+/** The first retry waits 0.5 to 1.5 s; each later one doubles that range, and no wait exceeds 4 s (ADR-0023, 2026-12-19). */
 export const RETRY_WAIT_MIN_MS = 500;
-export const RETRY_WAIT_MAX_MS = 1_500;
+export const RETRY_WAIT_MAX_MS = 4_000;
+/** At most this many runs of the runner per settled run: the first and up to seven retries. */
+export const RUN_ATTEMPTS = 8;
+/** No attempt starts later than this after the run started: with a 7 s run it still settles inside a 25 s resolver. */
+export const RUN_BUDGET_MS = 15_000;
 
-/** The wait before the inline retry: uniform jitter in [RETRY_WAIT_MIN_MS, RETRY_WAIT_MAX_MS], so two losers don't collide again. */
-export function retryWaitMs(random: () => number = Math.random): number {
-  return clampWait(RETRY_WAIT_MIN_MS + random() * (RETRY_WAIT_MAX_MS - RETRY_WAIT_MIN_MS));
+/**
+ * The wait before retry `attempt` (1-based): uniform jitter in [0.5 s, 1.5 s] x 2^(attempt-1), capped at
+ * `RETRY_WAIT_MAX_MS`, so concurrent runners spread out and one soon runs alone.
+ */
+export function retryWaitMs(random: () => number = Math.random, attempt = 1): number {
+  const base = RETRY_WAIT_MIN_MS * 2 ** (Math.min(Math.max(1, Math.floor(attempt)), 8) - 1);
+  const r = random();
+  const jitter = Number.isFinite(r) ? Math.min(1, Math.max(0, r)) : 1;
+  return Math.min(RETRY_WAIT_MAX_MS, base + jitter * 2 * base);
 }
-
-const clampWait = (ms: number): number => Math.min(RETRY_WAIT_MAX_MS, Math.max(RETRY_WAIT_MIN_MS, Number.isFinite(ms) ? ms : RETRY_WAIT_MAX_MS));
 
 interface Memo {
   done: Promise<MigrationState>;
@@ -93,31 +105,62 @@ const errorText = (err: unknown): string => (err instanceof Error ? `${err.name}
 
 const errorCode = (err: unknown): string => (err instanceof Error ? err.name : 'unknown');
 
+const field = (o: unknown, k: string): unknown => (typeof o === 'object' && o !== null && k in o ? (o as Record<string, unknown>)[k] : undefined);
+
+/**
+ * The allow-listed facts of a runner error: the step it failed on, the Forge SQL API code, the database's
+ * own code when reported, the HTTP status. Every `@forge/sql` error's name is `ForgeSQLError`, so `code`
+ * alone cannot tell a collision from anything else (M4-GATE #51). IDs and codes only, never message text.
+ */
+export function errorDetail(err: unknown): Record<string, unknown> {
+  const api = field(err, 'cause') ?? err;
+  return {
+    migration: field(err, 'migrationName'),
+    sqlCode: field(api, 'code'),
+    dbCode: field(field(field(api, 'context'), 'debug'), 'code'),
+    httpStatus: field(field(api, 'responseDetails'), 'status'),
+  };
+}
+
 const sleep = (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
+
+function waitBefore(options: EnsureOptions, attempt: number): number {
+  const w = options.retryWaitMs;
+  if (w === undefined) return retryWaitMs(Math.random, attempt);
+  const ms = typeof w === 'number' ? w : w(attempt);
+  return Math.min(RETRY_WAIT_MAX_MS, Math.max(0, Number.isFinite(ms) ? ms : RETRY_WAIT_MAX_MS));
+}
 
 function start(options: EnsureOptions, now: () => number): Memo {
   const m: Memo = { done: Promise.resolve({ state: 'pending' }), settled: null, failedAt: null };
   const started = now();
+  const budget = options.budgetMs ?? RUN_BUDGET_MS;
   const fields = { trigger: options.source ?? 'unknown', component: MIGRATION_COMPONENT };
   const run = (): Promise<string[]> => (options.runner === undefined ? runMigrations() : runMigrations(options.runner));
-  const ready = (applied: string[]): MigrationState => (m.settled = { state: 'ready', applied });
-  const retry = async (first: unknown): Promise<MigrationState> => {
-    await sleep(options.retryWaitMs === undefined ? retryWaitMs() : Math.min(RETRY_WAIT_MAX_MS, Math.max(0, options.retryWaitMs)));
-    try {
-      const applied = await run();
-      log('warn', 'migrations_run', { state: 'retried', code: errorCode(first), applied, ms: now() - started, ...fields }, options.sink);
-      return ready(applied);
-    } catch (err: unknown) {
-      m.failedAt = now();
-      m.settled = { state: 'error', error: errorText(err) };
-      log('error', 'migrations_run', { state: 'error', code: errorCode(err), ms: m.failedAt - started, ...fields }, options.sink);
-      return m.settled;
+  const loop = async (): Promise<MigrationState> => {
+    let first: unknown = null;
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        const applied = await run();
+        const ms = now() - started;
+        if (attempt === 1) log('info', 'migrations_run', { state: 'ready', applied, ms, ...fields }, options.sink);
+        else log('warn', 'migrations_run', { state: 'retried', code: errorCode(first), attempt, applied, ms, ...errorDetail(first), ...fields }, options.sink);
+        return (m.settled = { state: 'ready', applied });
+      } catch (err: unknown) {
+        if (attempt === 1) first = err;
+        const left = budget - (now() - started);
+        if (attempt >= RUN_ATTEMPTS || left <= 0) {
+          m.failedAt = now();
+          m.settled = { state: 'error', error: errorText(err) };
+          log('error', 'migrations_run', { state: 'error', code: errorCode(err), attempt, ms: m.failedAt - started, ...errorDetail(err), ...fields }, options.sink);
+          return m.settled;
+        }
+        // The last wait is cut to the budget: the runners together finish soon after a lone run would.
+        await sleep(Math.min(waitBefore(options, attempt), left));
+      }
     }
   };
-  m.done = run().then((applied): MigrationState => {
-    log('info', 'migrations_run', { state: 'ready', applied, ms: now() - started, ...fields }, options.sink);
-    return ready(applied);
-  }, retry);
+  m.done = loop();
   return m;
 }
 

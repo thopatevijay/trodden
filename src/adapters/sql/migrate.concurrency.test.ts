@@ -1,8 +1,10 @@
 // The class itself (the package root exports only its singleton); the test needs two instances.
+import { ForgeSQLAPIError, MigrationExecutionError } from '@forge/sql/out/errors';
 import { MigrationRunner } from '@forge/sql/out/migration';
 import { DatabaseSync } from 'node:sqlite';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ensureMigrated, resetMigrateForTests } from './migrate';
+import { ensureMigrated, errorDetail, resetMigrateForTests, retryWaitMs, RUN_BUDGET_MS } from './migrate';
+import { logLine } from '../log';
 import { MIGRATIONS, runMigrations } from './migrations';
 
 /**
@@ -158,5 +160,141 @@ describe('two concurrent first calls on an empty database (M4-10, BL-01 77785545
     const db = sqliteSharedDb();
     const results = await Promise.allSettled([runMigrations(db.runner()), runMigrations(db.runner(true))]);
     expect(results.map((r) => r.status)).toEqual(['fulfilled', 'rejected']);
+  });
+});
+
+/**
+ * M4-GATE (#51, v1.0.1): the fresh production install of 5.2.0 raced THREE first calls (`adminHealth`,
+ * `twg.status`, `sample.status`) in three containers on an empty database. All three logged
+ * `ERROR migrations_run code=ForgeSQLError` after 2.2 to 4.7 s, the M4-10 single inline retry included,
+ * yet together they had applied v000..v017: every run made progress, then failed partway, and the next
+ * lone run (30 s later) applied only v018..v021. The log line carries the error's class name only (the
+ * logger's allow-list keeps no message text), so the stand-in models what the timeline shows: DDL from
+ * concurrent runners contends, and a CREATE that reaches the database while another runner's CREATE is
+ * still executing fails with a Forge SQL API error (which the real runner wraps in
+ * `MigrationExecutionError`, class name `ForgeSQLError`). The one that got there first completes. Time
+ * is scaled so that a lone run in the stand-in, measured first, stands for the slowest full run measured
+ * live (7 s); the retry waits and the run budget are the production ones under the same scale, so CPU
+ * load on the test machine stretches all of them together.
+ */
+function contendedDb(ddlMs = 2) {
+  const db = new DatabaseSync(':memory:');
+  db.exec('CREATE TABLE catalogue (name TEXT PRIMARY KEY)');
+  const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+  let inFlight = 0;
+  let contended = 0;
+  const contention = () =>
+    new ForgeSQLAPIError({ status: 500, statusText: 'Internal Server Error', traceId: null }, { code: 'SQL_EXECUTION_ERROR', message: 'SQL execution error', context: {} });
+  const executeDDL = async (q: string) => {
+    await sleep(0);
+    if (q.startsWith('SELECT id, name, migratedAt FROM __migrations')) return { rows: db.prepare('SELECT id, name, migratedAt FROM __migrations').all() };
+    const m = /^CREATE TABLE IF NOT EXISTS (\w+)/.exec(q);
+    if (m === null) throw new Error(`unexpected DDL: ${q.slice(0, 40)}`);
+    if (inFlight > 0) {
+      contended += 1;
+      throw contention();
+    }
+    inFlight += 1;
+    try {
+      await sleep(ddlMs);
+      if (m[1] === '__migrations') db.exec("CREATE TABLE IF NOT EXISTS __migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, migratedAt TEXT NOT NULL DEFAULT '1970-01-01')");
+      else db.prepare('INSERT OR IGNORE INTO catalogue (name) VALUES (?)').run(m[1] as string);
+      return { rows: [] };
+    } finally {
+      inFlight -= 1;
+    }
+  };
+  const client = {
+    executeDDL,
+    prepare: (q: string) => ({
+      bindParams: (name: string) => ({
+        execute: async () => {
+          await sleep(0);
+          if (!q.startsWith('INSERT INTO __migrations')) throw new Error(`unexpected statement: ${q.slice(0, 40)}`);
+          return { rows: { affectedRows: Number(db.prepare('INSERT INTO __migrations (name) VALUES (?)').run(name).changes) } };
+        },
+      }),
+    }),
+  };
+  const runner = () => new MigrationRunner(client as unknown as ConstructorParameters<typeof MigrationRunner>[0]);
+  const tables = () => db.prepare('SELECT name FROM catalogue ORDER BY name').all().map((r) => String(r['name']));
+  return { runner, tables, contended: () => contended };
+}
+
+/** A deterministic random source per container, so the jitter differs between them like it does live. */
+const seeded = (seed: number) => () => {
+  seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+  return seed / 2_147_483_648;
+};
+
+describe('three concurrent first calls on an empty database (M4-GATE #51, v1.0.1)', () => {
+  beforeEach(() => resetMigrateForTests());
+
+  /** The slowest full migration run measured live (3 to 7 s, M3-GATE). */
+  const SLOWEST_RUN_MS = 7_000;
+  const callers = [
+    { installation: 'container-a', source: 'adminHealth', seed: 1 },
+    { installation: 'container-b', source: 'twg.status', seed: 2 },
+    { installation: 'container-c', source: 'sample', seed: 3 },
+  ];
+
+  it('all three end ready, the schema is complete, and no error-level migrations_run line is logged', async () => {
+    const lone = contendedDb();
+    const t0 = performance.now();
+    await runMigrations(lone.runner());
+    const scale = SLOWEST_RUN_MS / (performance.now() - t0);
+    const db = contendedDb();
+    const out: Record<string, unknown>[] = [];
+    const sink = (l: string) => out.push(JSON.parse(l) as Record<string, unknown>);
+    const results = await Promise.all(
+      callers.map((c) => {
+        const random = seeded(c.seed);
+        return ensureMigrated({
+          installation: c.installation,
+          runner: db.runner(),
+          source: c.source,
+          sink,
+          waitMs: 25_000 / scale,
+          retryWaitMs: (attempt: number) => retryWaitMs(random, attempt) / scale,
+          budgetMs: RUN_BUDGET_MS / scale,
+        });
+      }),
+    );
+    expect(db.contended()).toBeGreaterThan(0);
+    expect(results.map((r) => r.state)).toEqual(['ready', 'ready', 'ready']);
+    expect(db.tables()).toEqual([...TABLES].sort());
+    expect(await runMigrations(db.runner())).toEqual([]);
+    expect(out.filter((l) => l['event'] === 'migrations_run' && l['level'] === 'error')).toEqual([]);
+    expect(out).toHaveLength(3);
+    // A run that needed retries says so once, at warn, with how many attempts it took.
+    for (const l of out.filter((x) => x['state'] === 'retried')) expect(l).toMatchObject({ level: 'warn', code: 'ForgeSQLError', component: 'migrationRunner' });
+  });
+
+  it('the stand-in reproduces the live failure: three bare concurrent runs, and more than one fails partway', async () => {
+    const db = contendedDb();
+    const results = await Promise.allSettled([runMigrations(db.runner()), runMigrations(db.runner()), runMigrations(db.runner())]);
+    expect(results.filter((r) => r.status === 'rejected').length).toBeGreaterThanOrEqual(2);
+    const reasons = results.flatMap((r) => (r.status === 'rejected' ? [r.reason as Error] : []));
+    expect(reasons.every((e) => e.name === 'ForgeSQLError')).toBe(true);
+  });
+});
+
+describe('a migration failure logs codes that tell one failure from another (M4-GATE #51)', () => {
+  it('names the step, the Forge SQL API code, the database code and the HTTP status, never the message', () => {
+    const api = new ForgeSQLAPIError(
+      { status: 400, statusText: 'Bad Request', traceId: 't' },
+      { code: 'SQL_EXECUTION_ERROR', message: "Table 'run' already exists", context: { debug: { code: 'ER_TABLE_EXISTS_ERROR', errno: 1050 } } },
+    );
+    const err = new MigrationExecutionError('v002_run', ['v002_run', 'v003_run_active'], api);
+    expect(err.name).toBe('ForgeSQLError');
+    const line = JSON.parse(logLine('error', 'migrations_run', { code: err.name, ...errorDetail(err) })) as Record<string, unknown>;
+    expect(line).toMatchObject({ code: 'ForgeSQLError', migration: 'v002_run', sqlCode: 'SQL_EXECUTION_ERROR', dbCode: 'ER_TABLE_EXISTS_ERROR', httpStatus: 400 });
+    expect(JSON.stringify(line)).not.toContain('already exists');
+  });
+
+  it('an error from the runner’s first statements (no step yet) still carries its API code', () => {
+    const api = new ForgeSQLAPIError({ status: 500, statusText: 'x', traceId: null }, { code: 'QUERY_TIMED_OUT', message: 'm' });
+    expect(errorDetail(api)).toMatchObject({ migration: undefined, sqlCode: 'QUERY_TIMED_OUT', httpStatus: 500 });
+    expect(errorDetail(new Error('plain'))).toEqual({ migration: undefined, sqlCode: undefined, dbCode: undefined, httpStatus: undefined });
   });
 });
