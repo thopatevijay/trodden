@@ -55,7 +55,7 @@ Requirements, checked on our own site:
 
   ![Expose tools: Enabled](docs/screenshots/judges-mcp-expose-tools.png)
 
-Version under test: <filled by M4-06>
+Version under test: v1.0.0 (Forge production version 5.2.0, deployed 2026-12-18 06:31 UTC)
 
 ## Ten-minute path
 
@@ -180,7 +180,7 @@ paste it by hand instead:
 - **"Not enough signal"**, when a work type has fewer than 30 resolved items or fewer than 3 distinct
   statuses. Trodden refuses to guess a procedure from too little history.
 - **No people rated.** Teams come from a Team field. Owners and approvers show as roles ("the procedure
-  owner"), not names, unless the owner turns names on.
+  owner"), not names.
 
 ## Cleanup
 

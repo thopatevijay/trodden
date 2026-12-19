@@ -100,7 +100,7 @@ INTERNAL='^(\.github/plan/|PROJECT\.md$|WORKFLOW\.md$|CLAUDE\.md$|\.claude/(comm
 missing=$(git grep -hoE '(docs|scripts|infra|fixtures|\.github)/[A-Za-z0-9_./-]+\.(md|ts|tsx|js|mjs|json|ya?ml|sh|py)' \
   | sort -u | while read -r p; do git ls-files --error-unmatch -- "$p" >/dev/null 2>&1 || echo "$p"; done)
 [ -z "$missing" ] || { printf 'MISSING:\n%s\n' "$missing"; exit 1; }
-! git grep -nE 'VIDEO_URL_PENDING|<filled by M4-06>' || exit 1
+! git grep -nE 'VIDEO_URL_PENDING|<filled by M4-06>' -- ':!.github/plan' || exit 1
 grep -qE '^Version under test: v1\.0\.0 \(Forge production version [0-9]+\.[0-9]+\.[0-9]+' JUDGES.md
 ! grep -nE '^\s*licensing\s*:|confluence' manifest.yml || exit 1
 npx vitest run test/docs
