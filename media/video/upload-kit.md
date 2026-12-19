@@ -51,5 +51,12 @@ Tags: Atlassian, Forge, Jira, Rovo, MCP, Teamwork Graph, Codegeist, AI agents, S
 
 1. In YouTube Studio confirm Visibility = **Public**, and the captions track is published.
 2. Open the URL in a private window (logged out) and check it plays.
-3. Post the URL and the duration on #46. A worker replaces `VIDEO_URL_PENDING` in `README.md` and
+3. Post the URL and the duration on #46. (Done: uploaded 2026-12-19, https://youtu.be/EtNKTFAAqbg, 3:54.6, Public.)
+   Original step: A worker replaces `VIDEO_URL_PENDING` in `README.md` and
    adds the URL to `JUDGES.md`, then runs the M4-03 Validation Gate.
+
+## Uploaded
+
+- URL: https://youtu.be/EtNKTFAAqbg
+- Upload date: 2026-12-19 (owner, Public; oEmbed HTTP 200)
+- Duration: 3:54.6
