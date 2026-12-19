@@ -56,13 +56,7 @@ offline/out/
 /CLAUDE.md
 /.claude/commands/
 /.claude/agents/
-/scripts/waves.py
-/scripts/bootstrap_github.py
-/scripts/check-prereqs.py
-/scripts/check-plan.py
-/docs/engineering-standards.md
-/docs/PREREQS.md
-/docs/budget.md
+# (the tooling under scripts/ and the internal docs under docs/ are listed in those folders' .gitignore)
 
 # Python bytecode
 __pycache__/

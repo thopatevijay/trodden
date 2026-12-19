@@ -1,0 +1,5 @@
+# Kickoff and milestone tooling: untracked before the repo goes public (M4-CLEANUP, #50).
+/waves.py
+/bootstrap_github.py
+/check-prereqs.py
+/check-plan.py
