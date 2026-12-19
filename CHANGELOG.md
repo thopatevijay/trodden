@@ -4,7 +4,7 @@
 
 The version deployed to production for judging. Production deploys freeze before 22 Dec 2026
 (ADR-0009, ADR-0016); the Forge production version is recorded in `JUDGES.md`. Listed by demo
-storyboard scene (PROJECT.md §2).
+storyboard scene (media/video/script.md).
 
 ### 1:00 Find the procedure
 - Project page lists work types; "Find the procedure" runs a queued, checkpointed discovery over the

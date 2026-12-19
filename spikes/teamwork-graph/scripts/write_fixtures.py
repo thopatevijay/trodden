@@ -1,6 +1,6 @@
 """Throwaway M0-06 spike: turn raw web-trigger captures into scrubbed fixtures under fixtures/teamwork-graph/.
 
-Usage: python3 -I scripts/write_fixtures.py <raw-dir> <out-dir> [<map.json>]
+Usage (from spikes/teamwork-graph/): python3 -I ./scripts/write_fixtures.py <raw-dir> <out-dir> [<map.json>]
 
 Every `<raw-dir>/<name>.json` becomes `<out-dir>/<name>.json`. Scrubbing, consistent across files:
 - literal values from the optional local map (`{"<real>": "<placeholder>"}`, gitignored), applied first

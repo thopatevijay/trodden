@@ -1,6 +1,6 @@
 /**
  * Aggregation, gating and the Markdown report for the discovery eval. Accuracy is quoted per noise
- * level only (CLAUDE.md claims discipline).
+ * level only (the README's claims rule; docs/evidence/discovery-eval.md).
  */
 import type { Score } from './score';
 

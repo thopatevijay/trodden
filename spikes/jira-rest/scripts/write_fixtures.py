@@ -1,6 +1,6 @@
 """Throwaway M0-03 spike: turn raw probe captures into scrubbed fixtures under fixtures/jira/.
 
-Usage: python3 -I scripts/write_fixtures.py <raw-dir> <out-dir>
+Usage (from spikes/jira-rest/): python3 -I ./scripts/write_fixtures.py <raw-dir> <out-dir>
 
 <raw-dir> holds the web trigger responses (`<name>.json`, each `{op, mode, calls: [...]}`) and
 `user.json` (the asUser records reassembled from `forge logs`). Each recorded call becomes one

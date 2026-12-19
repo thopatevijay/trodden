@@ -1,5 +1,5 @@
 /**
- * The conformance rate of a version (PROJECT.md §2): conforming ÷ checked, where `workflow_changed`
+ * The conformance rate of a version (ADR-0029): conforming ÷ checked, where `workflow_changed`
  * checks are not counted at all (they say the workflow moved, not how the team followed it).
  */
 import type { Verdict } from './replay';

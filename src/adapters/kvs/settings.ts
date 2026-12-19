@@ -10,7 +10,7 @@ import { llmTokensKey, type DailyTokens, type KeyValueStore, forgeKvs } from './
 
 export const KILL_SWITCH_KEY = 'settings:killSwitch';
 export const DAILY_TOKEN_CAP_KEY = 'settings:dailyTokenCap';
-/** docs/budget.md (M0-00): 400k tokens per installation per UTC day, about $0.30. */
+/** The owner-approved budget (M0-00, #2; caps per ADR-0013): 400k tokens per installation per UTC day, about $0.30. */
 export const DEFAULT_DAILY_TOKEN_CAP = 400_000;
 
 export async function getKillSwitch(store: KeyValueStore = forgeKvs): Promise<boolean> {

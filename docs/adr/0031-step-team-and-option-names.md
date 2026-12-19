@@ -10,7 +10,7 @@ The mining rule already exists ([ADR-0027](0027-rework-first-pass-traces.md)): a
 
 ## Decision
 
-**Which field.** The team field of a procedure's project is the **Team field the app created for the sample** (`sample.schema_json` → `fields.team.id`, written by the app, parsed by `parseSampleSchema`) when the project is the sample project. Any other project has no team field (`null`, so steps carry no team) until a team-field setting exists. That setting is a later owner decision and out of M2 scope. The field is never picked by its name, and never from the API actor (ADR-0024, CLAUDE.md).
+**Which field.** The team field of a procedure's project is the **Team field the app created for the sample** (`sample.schema_json` → `fields.team.id`, written by the app, parsed by `parseSampleSchema`) when the project is the sample project. Any other project has no team field (`null`, so steps carry no team) until a team-field setting exists. That setting is a later owner decision and out of M2 scope. The field is never picked by its name, and never from the API actor (ADR-0024; a project rule since kickoff).
 
 **Collection (discovery-collect).** When there is a team field, the same `changelog/bulkfetch` asks for `fieldIds: [status, <team>]` (no extra call), and the search includes the team field so its current value is known. The team at creation is the oldest team change's `from`, or the current value when the team never changed. It is recorded at the same instant as the synthetic creation status record, so the first step gets it. `buildCase` and ADR-0027's rule then give `step.team` deterministically, as an option ID, into the draft and the version. The LLM never decides teams or counts.
 

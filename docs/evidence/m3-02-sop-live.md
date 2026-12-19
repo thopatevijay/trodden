@@ -23,7 +23,7 @@ untouched: TROD, "Refund over policy limit", v1 approved.
 {"ts":"2026-12-14T13:38:38.101Z","level":"info","event":"llm_call","runId":"ff3fda50-cb5d-41fc-8506-1ccdff055373","outcome":"ok","purpose":"sop","input_tokens":1649,"output_tokens":259,"ms":1392,"attempt":1}
 {"ts":"2026-12-14T13:38:38.124Z","level":"info","event":"sop_map","runId":"ff3fda50-cb5d-41fc-8506-1ccdff055373","procedureId":"c93be077-1b5a-4062-ac0d-9cb09846e380","outcome":"mapped","cases":5,"count":5}
 ```
-1,649 + 259 = **1,908 tokens**. Cost at Haiku 5.5 ($0.50 / 1M in, $2.50 / 1M out; `docs/budget.md`):
+1,649 + 259 = **1,908 tokens**. Cost at Haiku 5.5 ($0.50 / 1M in, $2.50 / 1M out; `docs/evidence/llm-cost.md`):
 1,649 × 0.5e-6 + 259 × 2.5e-6 = **$0.00147**. One paid call; no retries.
 
 ## Before / after: admin Health panel

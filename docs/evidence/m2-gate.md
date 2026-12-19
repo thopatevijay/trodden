@@ -24,14 +24,14 @@ LLM spend: 1,169 input + 148 output tokens on Haiku ($0.50 / $2.50 per 1M) ≈ *
 
 | Line | Result |
 |---|---|
-| `python3 scripts/check-prereqs.py` | 32/32 ready. Run from the main checkout, because `.env` is not in the worktree |
+| `check-prereqs.py` (build-workflow tooling, untracked from the public tree in M4-CLEANUP, #50) | 32/32 ready. Run from the main checkout, because `.env` is not in the worktree |
 | `: "${FORGE_DEV_SITE:?…}"` | set |
 | `npm ci` | ok |
 | `./scripts/landing-checks.sh` (full level) | exit 0: 106 files, 917 tests; manifest ok; `npm run eval` 62/62 |
 | `npm run build:ui` | ok |
 | `npm run eval` | 62/62 pass (asserts the M2-05 per-noise thresholds) |
 | `node scripts/validate-manifest.mjs` | ok (@forge/manifest 13.10.0) |
-| `python3 scripts/check-plan.py` | no problems found |
+| `check-plan.py` (build-workflow tooling, untracked in M4-CLEANUP, #50) | no problems found |
 | "Remove sample" in the UI | see step 1 |
 | `forge uninstall …` | 12:09:53 → 12:11:13, uninstalled |
 | `forge deploy -e development` | 12:12:34 → 12:13:42 (deploy listed at 12:12:59.661) |
