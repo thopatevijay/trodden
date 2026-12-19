@@ -13,7 +13,8 @@ export type NotReady = { state: 'setting_up' } | { state: 'error'; reason: 'setu
 export interface WorkTypeRow {
   id: string;
   name: string;
-  run: { runId: string; state: RunState } | null;
+  /** `errorCode` is absent on older servers; `NOT_ENOUGH_SIGNAL` is a refusal, not a failure (#51). */
+  run: { runId: string; state: RunState; errorCode?: string | null; /** A refusal's counts (home.md "Not enough signal"). */ signal?: { cases: number; activities: number } | null } | null;
   /** The current approved version and the run it was approved from (its page is the approved view). */
   current: { n: number; runId: string | null } | null;
 }

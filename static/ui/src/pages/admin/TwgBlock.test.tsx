@@ -3,7 +3,8 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { t } from '../../i18n/t';
-import { POLL_MS, TwgBlock, type RetryAllResponse, type TwgApi, type TwgCounts, type TwgStatusResponse } from './TwgBlock';
+import { AUTO_RETRY_DELAYS_MS } from '../../components/useAutoRetry';
+import { POLL_MS, SETUP_POLL_MS, TwgBlock, type RetryAllResponse, type TwgApi, type TwgCounts, type TwgStatusResponse } from './TwgBlock';
 
 afterEach(() => {
   cleanup();
@@ -29,6 +30,7 @@ function apiFor(statuses: (TwgStatusResponse | Error | 'never')[], retry: () => 
 }
 
 const flush = () => act(() => Promise.resolve());
+const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 const retryButton = () => screen.queryByRole('button', { name: t('admin.twg.retryAll') });
 const seriousOrCritical = async (el: Element) => (await axe.run(el)).violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
 
@@ -72,16 +74,48 @@ describe('TwgBlock (M4-08)', () => {
     expect(await seriousOrCritical(container)).toEqual([]);
   });
 
-  it('error: an error block with Try again, which reloads', async () => {
-    const { api, calls } = apiFor([new Error('boom'), ready('connected')]);
+  it('error: once the automatic retries run out, an error block with Try again, which reloads', async () => {
+    vi.useFakeTimers();
+    const failures = AUTO_RETRY_DELAYS_MS.map(() => new Error('boom'));
+    const { api, calls } = apiFor([new Error('boom'), ...failures, ready('connected')]);
     const { container } = render(<TwgBlock api={api} />);
-    await flush();
+    for (const [i, ms] of AUTO_RETRY_DELAYS_MS.entries()) {
+      await advance(0);
+      expect(screen.queryByText(t('admin.twg.error'))).toBeNull();
+      expect(container.querySelector('.twg-skeleton[aria-busy="true"]')).toBeTruthy();
+      // Past 2 s the retries say the wait is slow, as the Health panel does (admin.md Loading).
+      if (i > 0) expect(screen.getByRole('status').textContent).toBe(t('common.loading.slow'));
+      await advance(ms);
+    }
+    await advance(0);
+    expect(calls.status).toBe(1 + AUTO_RETRY_DELAYS_MS.length);
     expect(screen.getByText(t('admin.twg.error'))).toBeTruthy();
+    vi.useRealTimers();
     expect(await seriousOrCritical(container)).toEqual([]);
     fireEvent.click(screen.getByRole('button', { name: t('common.retry') }));
     await flush();
-    expect(calls.status).toBe(2);
+    expect(calls.status).toBe(2 + AUTO_RETRY_DELAYS_MS.length);
     expect(screen.getByText(t('status.connected'))).toBeTruthy();
+  });
+
+  it('recovers by itself on a fresh install: error, setting up, then ready, with no red block and no click (M4-GATE #51)', async () => {
+    vi.useFakeTimers();
+    const { api, calls } = apiFor([{ state: 'error', reason: 'setup' }, { state: 'setting_up' }, { state: 'setting_up' }, ready('not_connected')]);
+    render(<TwgBlock api={api} />);
+    await advance(0);
+    expect(screen.queryByText(t('admin.twg.error'))).toBeNull();
+    await advance(AUTO_RETRY_DELAYS_MS[0] ?? 0);
+    expect(calls.status).toBe(2);
+    expect(screen.getByText(t('common.settingUp'))).toBeTruthy();
+    await advance(SETUP_POLL_MS);
+    expect(calls.status).toBe(3);
+    await advance(SETUP_POLL_MS);
+    expect(calls.status).toBe(4);
+    expect(screen.getByText(t('status.notConnected'))).toBeTruthy();
+    expect(screen.queryByText(t('admin.twg.error'))).toBeNull();
+    // Ready ends the polling.
+    await advance(60_000);
+    expect(calls.status).toBe(4);
   });
 
   it('a non-admin (not found) renders nothing', async () => {

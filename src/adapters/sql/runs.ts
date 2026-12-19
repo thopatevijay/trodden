@@ -40,6 +40,35 @@ export interface StepFinish {
   readonly casesN?: number;
 }
 
+/** A work type's newest run. `signal` holds a refusal's counts (home.md "Not enough signal"), else null. */
+export interface LatestRun {
+  readonly issueTypeId: string;
+  readonly runId: string;
+  readonly state: RunState;
+  readonly errorCode: string | null;
+  readonly signal: Signal | null;
+}
+export interface Signal {
+  readonly cases: number;
+  readonly activities: number;
+}
+
+/** The counts of a stored `not-enough-signal` result (`run_result.result_json`), or null for anything else. */
+export function signalOf(json: unknown): Signal | null {
+  let r: unknown = json;
+  if (typeof json === 'string') {
+    try {
+      r = JSON.parse(json);
+    } catch {
+      return null;
+    }
+  }
+  const refusal = typeof r === 'object' && r !== null && 'kind' in r && r.kind === 'not-enough-signal' && 'refusal' in r ? r.refusal : null;
+  if (typeof refusal !== 'object' || refusal === null || !('cases' in refusal) || !('activities' in refusal)) return null;
+  const { cases, activities } = refusal;
+  return typeof cases === 'number' && typeof activities === 'number' ? { cases, activities } : null;
+}
+
 /** What resolvers and the consumer need; tests use an in-memory implementation. */
 export interface RunStore {
   ensureProcedure(projectId: string, issueTypeId: string, createdBy: string, at: number): Promise<string>;
@@ -55,7 +84,8 @@ export interface RunStore {
   writeResult(runId: string, json: string, at: number): Promise<boolean>;
   getResult(runId: string): Promise<string | null>;
   /** The newest run per issue type in a project. */
-  latestRuns(projectId: string): Promise<{ issueTypeId: string; runId: string; state: RunState }[]>;
+  /** With the run's error code, so home can tell a refusal (`NOT_ENOUGH_SIGNAL`) from a failure (#51). */
+  latestRuns(projectId: string): Promise<LatestRun[]>;
   /** Records an attempt at `step` (one row per run and step) and returns the attempt number, 1-based. */
   startStep(runId: string, step: string, at: number): Promise<number>;
   finishStep(runId: string, step: string, finish: StepFinish): Promise<void>;
@@ -115,7 +145,7 @@ export const SQL = {
   insertRange: 'INSERT IGNORE INTO run_range (run_id, resolved_from, resolved_to, created_at) VALUES (?, ?, ?, ?)',
   selectRange: 'SELECT resolved_from, resolved_to FROM run_range WHERE run_id = ?',
   latestRuns:
-    'SELECT p.issue_type_id, r.id, r.state FROM run r JOIN work_procedure p ON p.id = r.procedure_id WHERE p.project_id = ? ORDER BY r.created_at DESC LIMIT 500',
+    "SELECT p.issue_type_id, r.id, r.state, r.error_code, rr.result_json FROM run r JOIN work_procedure p ON p.id = r.procedure_id LEFT JOIN run_result rr ON rr.run_id = r.id AND r.error_code = 'NOT_ENOUGH_SIGNAL' WHERE p.project_id = ? ORDER BY r.created_at DESC LIMIT 500",
 } as const;
 
 /** The Forge SQL implementation. */
@@ -197,13 +227,13 @@ export function sqlRunStore(client: ClientOptions = {}): RunStore {
       return row === undefined ? null : { from: num(row.resolved_from), to: num(row.resolved_to) };
     },
     async latestRuns(projectId) {
-      const rows = await query<{ issue_type_id: string; id: string; state: RunState }>(SQL.latestRuns, [projectId], client);
+      const rows = await query<{ issue_type_id: string; id: string; state: RunState; error_code: string | null; result_json: unknown }>(SQL.latestRuns, [projectId], client);
       const seen = new Set<string>();
       return rows.flatMap((r) => {
         const type = String(r.issue_type_id);
         if (seen.has(type)) return [];
         seen.add(type);
-        return [{ issueTypeId: type, runId: r.id, state: r.state }];
+        return [{ issueTypeId: type, runId: r.id, state: r.state, errorCode: r.error_code ?? null, signal: r.error_code === 'NOT_ENOUGH_SIGNAL' ? signalOf(r.result_json) : null }];
       });
     },
   };

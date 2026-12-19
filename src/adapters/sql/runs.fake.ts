@@ -3,7 +3,7 @@
  * run_result PK run_id, work_procedure UNIQUE (project_id, issue_type_id)). Counts every write.
  */
 import type { RunState } from '../../domain/run';
-import { stepId, type ResolvedRange, type RunRow, type RunStore, type StepFinish, type TransitionExtra } from './runs';
+import { signalOf, stepId, type ResolvedRange, type RunRow, type RunStore, type StepFinish, type TransitionExtra } from './runs';
 
 /** The row plus the columns the fake records for assertions (`run.collect_ms`, `mine_ms`, `label_ms`, `error_detail`). */
 type FakeRun = RunRow & { startedBy: string; collectMs?: number; mineMs?: number; labelMs?: number; errorDetail?: string };
@@ -117,7 +117,7 @@ export function memoryRunStore(): RunStore & {
         [...runs.values()]
           .filter((r) => r.projectId === projectId)
           .sort((a, b) => b.createdAt - a.createdAt)
-          .flatMap((r) => (seen.has(r.issueTypeId) ? [] : (seen.add(r.issueTypeId), [{ issueTypeId: r.issueTypeId, runId: r.id, state: r.state }]))),
+          .flatMap((r) => (seen.has(r.issueTypeId) ? [] : (seen.add(r.issueTypeId), [{ issueTypeId: r.issueTypeId, runId: r.id, state: r.state, errorCode: r.errorCode, signal: r.errorCode === 'NOT_ENOUGH_SIGNAL' ? signalOf(results.get(r.id) ?? null) : null }]))),
       );
     },
   };

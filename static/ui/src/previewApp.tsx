@@ -4,8 +4,9 @@
  * the production build (vite.config.ts builds index.html only) and never deployed.
  *
  * Admin page: page=admin&state=…&kill=off|on|loading|error|saveError (kill switch, M2-06).
- * Teamwork Graph block (M4-08): &twg=notConnected|connected|published|loading|error|retryFailed|refused (press Retry all for queued).
- * Home states: loading, settingUp, error, notFound, empty, emptyReadOnly, list, running, failed, approved, approvedReadOnly,
+ * Teamwork Graph block (M4-08): &twg=notConnected|connected|published|loading|error|retryFailed|refused|freshInstall (press Retry all for queued;
+ * freshInstall, #51: `error`, then setting up, then not connected, recovering by itself).
+ * Home states: loading, settingUp, error, notFound, empty, emptyReadOnly, list, running, failed, sampleSignal (#51), approved, approvedReadOnly,
  * sample, sampleReadOnly (the last two show the "Sample data" badge).
  * Draft review (`state=draft-…`): draft-refund, draft-partial, draft-trodjr, draft-sample, draft-fallback,
  * draft-readonly, draft-running, draft-mining, draft-failed, draft-signal, draft-empty, draft-nopath,
@@ -112,6 +113,8 @@ const lists: Record<string, () => Promise<ListWorkTypes>> = {
   failed: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('failed') }),
   approved: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('approved') }),
   approvedReadOnly: () => Promise.resolve({ state: 'ready', canStart: false, workTypes: types('approved') }),
+  // #51: the sample's Task (0 resolved items) refused for not enough signal: a neutral badge, not "Run failed".
+  sampleSignal: () => Promise.resolve({ state: 'ready', canStart: true, isSample: true, workTypes: SAMPLE_TYPES.map((w) => (w.id === '10002' ? { ...w, run: { runId: 'run-2', state: 'failed' as const, errorCode: 'NOT_ENOUGH_SIGNAL', signal: { cases: 0, activities: 0 } } } : w)) }),
   sample: () => Promise.resolve({ state: 'ready', canStart: true, isSample: true, workTypes: SAMPLE_TYPES }),
   sampleReadOnly: () => Promise.resolve({ state: 'ready', canStart: false, isSample: true, workTypes: SAMPLE_TYPES }),
 };
@@ -456,7 +459,8 @@ function homeApi(state: string, params: URLSearchParams): Api {
   };
 }
 
-// Admin page (?page=admin&state=ready|empty|loading|error|settingUp|notFound): the health panel (M1-04).
+// Admin page (?page=admin&state=ready|empty|loading|error|settingUp|notFound|freshInstall): the health panel (M1-04).
+// freshInstall (#51): `error` while setup settles, then a failed call, then ready; the panel recovers by itself.
 const at = (h: number, m: number) => Date.UTC(2026, 11, 12, h, m);
 const healthReady: HealthReady = {
   state: 'ready',
@@ -471,6 +475,11 @@ const healthReady: HealthReady = {
   pending: 1,
   consoleUrl: 'https://developer.atlassian.com/console/myapps/',
 };
+/** Answers in turn, then `last` for every later call: a backend that settles while the page waits. */
+function inTurn<T>(first: readonly (() => Promise<T>)[], last: () => Promise<T>): () => Promise<T> {
+  let i = 0;
+  return () => (first[i++] ?? last)();
+}
 const healths: Record<string, () => Promise<Health>> = {
   loading: never,
   settingUp: () => Promise.resolve({ state: 'setting_up' }),
@@ -479,6 +488,7 @@ const healths: Record<string, () => Promise<Health>> = {
   empty: () => Promise.resolve({ ...healthReady, runs: [], failures: { since: 0, total: 0, byCode: [] }, spend: null, pending: 0 }),
   ready: () => Promise.resolve(healthReady),
   capped: () => Promise.resolve({ ...healthReady, spend: { day: '2026-12-12', tokensIn: 396_000, tokensOut: 4_100, calls: 8, costUsd: 0.2083, cap: 400_000 } }),
+  freshInstall: inTurn<Health>([() => Promise.resolve({ state: 'error', reason: 'setup' }), () => Promise.reject(new Error('preview'))], () => Promise.resolve({ ...healthReady, runs: [], failures: { since: 0, total: 0, byCode: [] }, spend: null, pending: 0 })),
 };
 const adminApi = (state: string): AdminApi => ({ adminHealth: healths[state] ?? healths.ready ?? never, open: () => undefined });
 
@@ -524,8 +534,9 @@ const killSwitchApi = (kill: string): KillSwitchApi => ({
 
 // Not connected: a first install, so nothing is published yet (ui-reviewer, M4-08).
 const twgReady = (connection: 'connected' | 'not_connected', pending = 1, failed = 1): Promise<TwgStatusResponse> => Promise.resolve({ state: 'ready', connection, counts: { published: connection === 'connected' ? 2 : 0, pending, failed } });
+const twgFresh = inTurn<TwgStatusResponse>([() => Promise.resolve({ state: 'error', reason: 'setup' }), () => Promise.resolve({ state: 'setting_up' })], () => twgReady('not_connected', 0, 0));
 const twgApi = (twg: string): TwgApi => ({
-  status: twg === 'loading' ? never : twg === 'error' ? () => Promise.reject(new Error('preview')) : () => twgReady(twg === 'notConnected' ? 'not_connected' : 'connected', twg === 'published' ? 0 : 1, twg === 'published' ? 0 : 1),
+  status: twg === 'freshInstall' ? twgFresh : twg === 'loading' ? never : twg === 'error' ? () => Promise.reject(new Error('preview')) : () => twgReady(twg === 'notConnected' ? 'not_connected' : 'connected', twg === 'published' ? 0 : 1, twg === 'published' ? 0 : 1),
   retryAll: twg === 'retryFailed' ? () => Promise.reject(new Error('preview')) : twg === 'refused' ? () => Promise.resolve({ ok: false, error: 'not_connected' }) : () => Promise.resolve({ ok: true, queued: 2 }),
 });
 

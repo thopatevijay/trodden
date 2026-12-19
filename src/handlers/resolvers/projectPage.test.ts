@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { replay, TRODJR, TRODJR_PROJECT } from '../../adapters/jira/replay';
 import { memoryRunStore } from '../../adapters/sql/runs.fake';
+import { sqlRunStore, type RunStore } from '../../adapters/sql/runs';
 import { sqliteDb } from '../../adapters/sql/sqlite.testkit';
 import { getCurrent, listProcedures } from '../../adapters/sql/versions';
 import type { AccountId, ProcedureId, ProjectId } from '../../domain/ids';
@@ -120,7 +121,7 @@ describe('listWorkTypes', () => {
       for (const [n, at, runId] of versions) insert.run(`v-${n}`, n, at, runId, n - 1);
       // The newest run is always a later draft (re-discovery after the approval), never the approved one.
       const { d, store } = deps({ procedures: (p) => listProcedures(p, { driver: sql.driver }) });
-      store.latestRuns = () => Promise.resolve([{ issueTypeId: '10002', runId: 'run-z', state: 'drafted' }]);
+      store.latestRuns = () => Promise.resolve([{ issueTypeId: '10002', runId: 'run-z', state: 'drafted', errorCode: null, signal: null }]);
       const res = (await listWorkTypes(ctx, d)) as unknown as { workTypes: { id: string; current: { n: number; runId: string | null } | null }[] };
       const runPage = await getCurrent('proc-1' as ProcedureId, { driver: sql.driver });
       return { home: res.workTypes.find((w) => w.id === '10002')?.current ?? null, runPage: runPage === null ? null : { n: runPage.n, runId: runPage.runId } };
@@ -138,5 +139,39 @@ describe('listWorkTypes', () => {
       expect(got.runPage).toEqual(c.want);
       expect(got.home).toEqual(c.want);
     }
+  });
+});
+
+describe('project home: a run refused for not enough signal (M4-GATE #51, v1.0.1)', () => {
+  /** Task on TROD had 0 resolved items: collect refused (`NOT_ENOUGH_SIGNAL`) and home said "Run failed". */
+  const refused = async (store: RunStore, issueTypeId: string, code: string) => {
+    const procedureId = await store.ensureProcedure(TRODJR_PROJECT, issueTypeId, 'acc-01', 1);
+    const id = `run-${issueTypeId}`;
+    await store.insertRun({ id, procedureId, startedBy: 'acc-01', at: 2 });
+    await store.transition(id, 'queued', 'failed', 3, { errorCode: code });
+    await store.writeResult(id, REFUSAL, 3);
+  };
+  const REFUSAL = JSON.stringify({ version: 2, kind: 'not-enough-signal', cases: 12, refusal: { kind: 'not-enough-signal', cases: 12, activities: 2, needCases: 30, needActivities: 3 } });
+
+  it('both run stores return the newest run per work type with its error code', async () => {
+    const want = [{ issueTypeId: '10002', runId: 'run-10002', state: 'failed', errorCode: 'NOT_ENOUGH_SIGNAL', signal: { cases: 12, activities: 2 } }];
+    const memory = memoryRunStore();
+    await refused(memory, '10002', 'NOT_ENOUGH_SIGNAL');
+    expect(await memory.latestRuns(TRODJR_PROJECT)).toEqual(want);
+    // The SQL store over SQLite: the row as the collect consumer leaves it (state failed, error_code set).
+    const sql = sqliteDb();
+    sql.db.exec(`INSERT INTO work_procedure (id, project_id, issue_type_id, owner_account_id, created_by, created_at, retired_at) VALUES ('proc-1', '${TRODJR_PROJECT}', '10002', NULL, 'acc-01', 1, NULL)`);
+    sql.db.exec('ALTER TABLE run ADD COLUMN error_code TEXT NULL');
+    sql.db.exec('CREATE TABLE run_result (run_id TEXT PRIMARY KEY, result_json TEXT NOT NULL, created_at INTEGER NOT NULL)'); // the testkit's run table is the minimal one (runs.test.ts adds columns the same way)
+    sql.db.exec("INSERT INTO run (id, procedure_id, state, created_at, updated_at, started_by, error_code) VALUES ('run-10002', 'proc-1', 'failed', 2, 3, 'acc-01', 'NOT_ENOUGH_SIGNAL')");
+    sql.db.prepare('INSERT INTO run_result (run_id, result_json, created_at) VALUES (?, ?, 3)').run('run-10002', REFUSAL);
+    expect(await sqlRunStore({ driver: sql.driver }).latestRuns(TRODJR_PROJECT)).toEqual(want);
+  });
+
+  it('the home row carries the error code, so the badge can tell a refusal from a failure', async () => {
+    const { d, store } = deps();
+    await refused(store, '10002', 'NOT_ENOUGH_SIGNAL');
+    const res = (await listWorkTypes(ctx, d)) as unknown as { workTypes: { id: string; run: unknown }[] };
+    expect(res.workTypes.find((w) => w.id === '10002')?.run).toEqual({ runId: 'run-10002', state: 'failed', errorCode: 'NOT_ENOUGH_SIGNAL', signal: { cases: 12, activities: 2 } });
   });
 });

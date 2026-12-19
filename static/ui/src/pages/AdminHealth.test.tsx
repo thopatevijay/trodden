@@ -1,11 +1,18 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import axe from 'axe-core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AdminApi, AdminHealth as Health, HealthReady } from '../api';
+import { AUTO_RETRY_DELAYS_MS } from '../components/useAutoRetry';
 import { AdminHealth } from './AdminHealth';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+const advance = (ms: number) => act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+const ERROR = "Couldn't load health.";
 
 const ready: HealthReady = {
   state: 'ready',
@@ -77,16 +84,61 @@ describe('AdminHealth panel', () => {
     await expectAccessible(container);
   });
 
-  it('loading shows a busy skeleton; error shows a retry that loads again', async () => {
+  it('loading shows a busy skeleton; once the automatic retries run out, error shows a retry that loads again', async () => {
+    vi.useFakeTimers();
     const calls = vi.fn<() => Promise<Health>>(() => Promise.reject(new Error('down')));
     const { container } = render(<AdminHealth api={api(calls)} />);
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
-    expect(await screen.findByText("Couldn't load health.")).toBeTruthy();
+    for (const ms of AUTO_RETRY_DELAYS_MS) {
+      await advance(0);
+      expect(screen.queryByText(ERROR)).toBeNull();
+      await advance(ms);
+    }
+    await advance(0);
+    expect(calls).toHaveBeenCalledTimes(1 + AUTO_RETRY_DELAYS_MS.length);
+    expect(screen.getByText(ERROR)).toBeTruthy();
+    vi.useRealTimers();
     await expectAccessible(container);
     calls.mockImplementation(() => Promise.resolve(ready));
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('Task')).toBeTruthy();
+    expect(calls).toHaveBeenCalledTimes(2 + AUTO_RETRY_DELAYS_MS.length);
+  });
+
+  it('recovers by itself on a fresh install: an error answer, then a failed call, then ready, with no red panel and no click (M4-GATE #51)', async () => {
+    vi.useFakeTimers();
+    const answers: (Health | Error)[] = [{ state: 'error', reason: 'setup' }, new Error('cold start'), ready];
+    const calls = vi.fn<() => Promise<Health>>(() => {
+      const a = answers.shift() ?? ready;
+      return a instanceof Error ? Promise.reject(a) : Promise.resolve(a);
+    });
+    const { container } = render(<AdminHealth api={api(calls)} embedded />);
+    await advance(0);
+    expect(screen.queryByText(ERROR)).toBeNull();
+    expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();
+    await advance(AUTO_RETRY_DELAYS_MS[0] ?? 0);
     expect(calls).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText(ERROR)).toBeNull();
+    await advance(AUTO_RETRY_DELAYS_MS[1] ?? 0);
+    expect(calls).toHaveBeenCalledTimes(3);
+    expect(screen.getByText('Task')).toBeTruthy();
+    expect(screen.queryByText(ERROR)).toBeNull();
+    // Ready ends the retries: nothing more is asked.
+    await advance(60_000);
+    expect(calls).toHaveBeenCalledTimes(3);
+  });
+
+  it('setting up, then ready: polls without a click (embedded renders nothing meanwhile)', async () => {
+    vi.useFakeTimers();
+    const answers: Health[] = [{ state: 'setting_up' }, { state: 'setting_up' }, ready];
+    const calls = vi.fn<() => Promise<Health>>(() => Promise.resolve(answers.shift() ?? ready));
+    render(<AdminHealth api={api(calls)} embedded />);
+    await advance(0);
+    expect(screen.queryByText('Task')).toBeNull();
+    await advance(2_000);
+    await advance(2_000);
+    expect(calls).toHaveBeenCalledTimes(3);
+    expect(screen.getByText('Task')).toBeTruthy();
   });
 
   it('not_found renders the not-found page; setting up renders the setting-up message', async () => {

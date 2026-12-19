@@ -3,6 +3,7 @@ import { isNotFound, type AdminApi, type AdminHealth as Health, type HealthReady
 import { Message, Notice } from '../components/Message';
 import { Skeleton } from '../components/Skeleton';
 import { StatusBadge } from '../components/StatusBadge';
+import { useAutoRetry } from '../components/useAutoRetry';
 import { t, type MessageKey } from '../i18n/t';
 
 /** Health panel of the admin page (docs/design/screens/admin.md, M1-04). Site admins only (server-side). */
@@ -51,11 +52,18 @@ function useHealth(api: AdminApi) {
     const timer = setTimeout(load, SETUP_POLL_MS);
     return () => clearTimeout(timer);
   }, [settingUp, data, load]);
-  const retry = () => {
+  const reload = useCallback(() => {
     setData('loading');
     load();
+  }, [load]);
+  // A failed load, or the backend's `error` while setup settles, retries by itself before showing red (#51).
+  const failed = data === 'failed' || (data !== 'loading' && !isNotFound(data) && data.state === 'error');
+  const auto = useAutoRetry(failed, reload);
+  const retry = () => {
+    auto.reset();
+    reload();
   };
-  return { data, slow, retry };
+  return { data, slow, retry, retrying: auto.retrying };
 }
 
 type When = { readonly date: Intl.DateTimeFormat; readonly time: Intl.DateTimeFormat };
@@ -150,7 +158,7 @@ function Sections({ health, api, when }: { health: HealthReady; api: AdminApi; w
  * `embedded` renders only the health section, for the admin page that also holds the sample (M2-04).
  */
 export function AdminHealth({ api, timeZone, embedded = false }: { api: AdminApi; timeZone?: string; embedded?: boolean }) {
-  const { data, slow, retry } = useHealth(api);
+  const { data, slow, retry, retrying } = useHealth(api);
   if (data !== 'loading' && data !== 'failed' && isNotFound(data)) {
     if (embedded) return null;
     return (
@@ -162,7 +170,7 @@ export function AdminHealth({ api, timeZone, embedded = false }: { api: AdminApi
   }
   const when = { date: new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', ...(timeZone === undefined ? {} : { timeZone }) }), time: new Intl.DateTimeFormat(undefined, { timeStyle: 'short', ...(timeZone === undefined ? {} : { timeZone }) }) };
   let body;
-  if (data === 'loading') {
+  if (data === 'loading' || retrying) {
     body = (
       <div aria-busy="true">
         <Skeleton shape="line" lines={[40, 100, 70, 55]} />

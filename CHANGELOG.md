@@ -1,5 +1,30 @@
 # Changelog
 
+## 1.0.1 (2026-12-19)
+
+Fixes from the final gate (M4-GATE, #51). On a fresh install, the first admin-page load raced three
+migration runs that all failed, and the Health and Teamwork Graph panels stayed red until Try again.
+A run refused for not enough signal showed as "Run failed" on project home.
+
+### Fixed
+- Concurrent first calls on a fresh install no longer fail setup. A failed migration run now retries
+  with exponential backoff and jitter: at most 8 attempts, none started after 15 s. Every caller ends
+  ready, or answers "Setting up…" and is ready on its next poll. A run that needed retries logs one
+  `warn` line; only an exhausted run logs `error`. Migration failures now name the step, the Forge SQL
+  code, the database code and the HTTP status (ADR-0023, amendment 2026-12-19).
+- The admin Health panel and the Teamwork Graph block recover by themselves. They retry a failed load
+  automatically (after 2, 4, 8, 16 and 16 s) and show their loading state meanwhile. The red error
+  with Try again appears only after those retries. The Teamwork Graph block now polls while setup
+  runs, as the Health panel already did. Past 2 s of loading, automatic retries included, both panels
+  say "Still loading".
+- Project home: a work type whose run was refused for not enough resolved history (for example the
+  sample's Task, with 0 resolved items) now shows the neutral "Not enough signal" badge, not a red
+  "Run failed". Under the badge it says which threshold was missed ("0 resolved items, needs 30"),
+  and that reason replaces "Find the procedure" (home.md). The home list now returns each run's error
+  code, plus a refusal's counts, so the badge can tell this refusal from a real failure.
+
+No manifest, scope or permission change.
+
 ## 1.0.0 (2026-12-18)
 
 The version deployed to production for judging. Production deploys freeze before 22 Dec 2026
