@@ -176,7 +176,7 @@ describe('live recordings (M4-GATE)', () => {
   });
 
   it('Forge SQL ran the guarded insert once per issue: one delivery checked, the concurrent one duplicate, as the SQLite replay does', async () => {
-    const live = JSON.parse(readFileSync('fixtures/jira/M4-GATE-conformance-guarded-insert-live.json', 'utf8')) as { lines: { event: string; issueId: string; outcome: string; versionN: number }[] };
+    const live = JSON.parse(readFileSync('fixtures/sql/M4-GATE-conformance-guarded-insert-live.json', 'utf8')) as { lines: { event: string; issueId: string; outcome: string; versionN: number }[] };
     expect(live.lines.map((l) => [l.event, l.issueId, l.versionN])).toEqual([['conformance', '69015', 1], ['conformance', '69015', 1]]);
     expect(live.lines.map((l) => l.outcome).sort()).toEqual(['checked', 'duplicate']);
     const { sql, deps } = await setup(Date.UTC(2026, 11, 1));
