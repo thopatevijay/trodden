@@ -42,3 +42,49 @@ The race only happens on an empty database, which needs an uninstall of the deve
 2. `forge install --site <dev site> --product jira -e development --non-interactive`.
 3. Open the admin page and the sample page at once, before the `installed` event (45 to 65 s later).
 4. `forge logs -e development --since 15m -n 2000`: expect no `ERROR migrations_run`, and either one `ready` plus one `retried`, or a single run. Record the lines here.
+
+## v1.0.1: three concurrent first calls (M4-GATE #51, 2026-12-19)
+
+Decision: [ADR-0023 amendment, 2026-12-19](../adr/0023-migrations-on-lifecycle.md).
+
+### What the gate saw (production 5.2.0, fresh install, first admin-page load)
+
+```
+12:47:52.785Z resolver_start sample.status
+12:47:53.153Z resolver_start twg.status
+12:47:53.439Z resolver_start adminHealth
+12:47:55.992Z {"level":"error","event":"migrations_run","code":"ForgeSQLError","state":"error","trigger":"adminHealth","component":"migrationRunner","ms":2223}
+12:47:56.061Z {"level":"error","event":"migrations_run","code":"ForgeSQLError","state":"error","trigger":"twg.status","component":"migrationRunner","ms":2752}
+12:47:57.762Z {"level":"error","event":"migrations_run","code":"ForgeSQLError","state":"error","trigger":"sample","component":"migrationRunner","ms":4731}
+12:47:57.763Z resolver_done sample.status outcome=setting_up   (and every 2.5 s after, for 30 s)
+12:48:29.439Z {"level":"info","event":"migrations_run","state":"ready","trigger":"sample","ms":1391,"applied":["v018_sop_mapping","v019_sop_decision","v020_run_suggestion","v021_suggestion_decision"]}
+12:48:50.209Z {"level":"info","event":"migrations_run","state":"ready","trigger":"avi:forge:installed:app","ms":260,"applied":[]}
+```
+
+- **Three containers raced.** Each call logged its own run, and the memo is per container.
+- **Every run failed, retry included.** No `retried` line was logged.
+- **The failed runs still made progress.** Together they applied v000..v017, so each failed partway.
+- **The error text isn't in the log.** Every `@forge/sql` error has the class name `ForgeSQLError`, and the logger keeps no message text. v1.0.1 now logs `migration`, `sqlCode`, `dbCode` and `httpStatus` with the line.
+
+### Reproduction (red before, green after)
+
+`src/adapters/sql/migrate.concurrency.test.ts`, "three concurrent first calls on an empty database (M4-GATE #51, v1.0.1)". The setup:
+
+- Three `ensureMigrated` callers (`adminHealth`, `twg.status`, `sample`), each with its own memo key and its own real `@forge/sql` `MigrationRunner`, over one shared SQLite database.
+- A CREATE that reaches the database while another runner's CREATE is still executing fails with a real `ForgeSQLAPIError`.
+- Time is scaled: a lone run, measured first, stands for the slowest live run (7 s).
+
+Results:
+
+- **With the M4-10 code** (`origin/main`, 5 runs): `AssertionError: expected [ 'ready', 'error', 'error' ] to deeply equal [ 'ready', 'ready', 'ready' ]`, 5 of 5.
+- **Control:** three bare concurrent `runMigrations` calls, and two or more reject with `ForgeSQLError`.
+- **With v1.0.1:** all three `ready`, the schema complete, no `error` line, and each racer logs one `warn retried` line with `attempt` 2 to 6. Stable in 48 of 48 runs, 6 in parallel on a loaded machine.
+
+UI (`static/ui/src/pages/AdminHealth.test.tsx`, `static/ui/src/pages/admin/TwgBlock.test.tsx`):
+
+- The "recovers by itself" tests and the updated error tests fail on the old panels (`expected <h3></h3> to be null`: the red block shows at once). They pass with v1.0.1.
+- The panels show their loading state through the automatic retries. They go to ready with no click, and stop asking once ready.
+
+### Live
+
+Pending the manager's v1.0.1 deploy and a fresh install. Expect no `ERROR migrations_run`. Expect either single `ready` runs, or `warn retried` lines with `attempt` and the error's codes.

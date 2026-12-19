@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isNotFound, type NotFound } from '../../api';
 import { Message } from '../../components/Message';
+import { useAutoRetry } from '../../components/useAutoRetry';
 import { t } from '../../i18n/t';
 
 /**
@@ -29,6 +30,8 @@ export const bridgeTwgApi: TwgApi = {
   retryAll: async () => (await import('@forge/bridge')).invoke<RetryAllResponse>('twg.retryAll', {}) as Promise<RetryAllResponse>,
 };
 
+/** While the backend answers `setting_up`, the status is asked again this often (as the health panel does). */
+export const SETUP_POLL_MS = 2_000;
 /** While queued, the counts are re-read this often, for at most `POLL_MAX` reads. */
 export const POLL_MS = 5_000;
 export const POLL_MAX = 24;
@@ -42,11 +45,28 @@ const sameCounts = (a: TwgCounts, b: TwgCounts): boolean => a.published === b.pu
 function useTwg(api: TwgApi) {
   const [data, setData] = useState<Data>('loading');
   const [retry, setRetry] = useState<Retry>({ kind: 'idle' });
-  const load = useCallback(() => {
-    setData('loading');
+  const refresh = useCallback(() => {
     api.status().then(setData, () => setData('failed'));
   }, [api]);
-  useEffect(load, [load]);
+  const reload = useCallback(() => {
+    setData('loading');
+    refresh();
+  }, [refresh]);
+  useEffect(reload, [reload]);
+  // Setup still running: ask again, keeping the "Setting up" message (#51: it used to stay forever).
+  const settingUp = data !== 'loading' && data !== 'failed' && !isNotFound(data) && data.state === 'setting_up';
+  useEffect(() => {
+    if (!settingUp) return undefined;
+    const timer = setTimeout(refresh, SETUP_POLL_MS);
+    return () => clearTimeout(timer);
+  }, [settingUp, data, refresh]);
+  // A failed load, or `error` while setup settles, retries by itself before showing red (#51).
+  const failed = data === 'failed' || (data !== 'loading' && !isNotFound(data) && data.state === 'error');
+  const auto = useAutoRetry(failed, reload);
+  const load = () => {
+    auto.reset();
+    reload();
+  };
   // Queued: re-read the counts until they change; the button shows "Queued" until then.
   const polls = useRef(0);
   useEffect(() => {
@@ -79,7 +99,7 @@ function useTwg(api: TwgApi) {
       () => setRetry({ kind: 'failed', notConnected: false }),
     );
   };
-  return { data, load, retry, retryAll };
+  return { data, load, retry, retryAll, retrying: auto.retrying };
 }
 
 function Counts({ counts }: { counts: TwgCounts }) {
@@ -140,10 +160,10 @@ function ReadyBody({ data, retry, onRetry }: { data: Ready; retry: Retry; onRetr
 }
 
 export function TwgBlock({ api = bridgeTwgApi }: { api?: TwgApi }) {
-  const { data, load, retry, retryAll } = useTwg(api);
+  const { data, load, retry, retryAll, retrying } = useTwg(api);
   if (data !== 'loading' && data !== 'failed' && isNotFound(data)) return null;
   let body;
-  if (data === 'loading') {
+  if (data === 'loading' || retrying) {
     body = (
       <div className="twg-skeleton" aria-busy="true">
         <div className="skeleton skeleton-short" /><div className="skeleton" /><div className="skeleton" />
