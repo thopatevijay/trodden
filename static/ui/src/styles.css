@@ -456,6 +456,8 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .plain-list { list-style: none; margin: 0 0 var(--ds-space-100, 8px); padding: 0; }
 .workflow-banner h3 { margin: 0 0 var(--ds-space-100, 8px); }
 .row-status { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-100, 8px); }
+/* home.md "Not enough signal": each missed threshold on its own line under the badge (#51). */
+.row-signal { flex-basis: 100%; }
 .ip-badges { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-100, 8px); }
 .drift-h3 { margin: var(--ds-space-200, 16px) 0 var(--ds-space-100, 8px); font: var(--ds-font-heading-xsmall, 653 14px/16px ui-sans-serif, sans-serif); }
 .empty-block { text-align: center; }

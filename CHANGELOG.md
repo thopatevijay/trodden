@@ -19,8 +19,9 @@ A run refused for not enough signal showed as "Run failed" on project home.
   say "Still loading".
 - Project home: a work type whose run was refused for not enough resolved history (for example the
   sample's Task, with 0 resolved items) now shows the neutral "Not enough signal" badge, not a red
-  "Run failed". The home list now returns each run's error code, so the badge can tell this refusal
-  from a real failure.
+  "Run failed". Under the badge it says which threshold was missed ("0 resolved items, needs 30"),
+  and that reason replaces "Find the procedure" (home.md). The home list now returns each run's error
+  code, plus a refusal's counts, so the badge can tell this refusal from a real failure.
 
 No manifest, scope or permission change.
 

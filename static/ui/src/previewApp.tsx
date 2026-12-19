@@ -114,7 +114,7 @@ const lists: Record<string, () => Promise<ListWorkTypes>> = {
   approved: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('approved') }),
   approvedReadOnly: () => Promise.resolve({ state: 'ready', canStart: false, workTypes: types('approved') }),
   // #51: the sample's Task (0 resolved items) refused for not enough signal: a neutral badge, not "Run failed".
-  sampleSignal: () => Promise.resolve({ state: 'ready', canStart: true, isSample: true, workTypes: SAMPLE_TYPES.map((w) => (w.id === '10002' ? { ...w, run: { runId: 'run-2', state: 'failed' as const, errorCode: 'NOT_ENOUGH_SIGNAL' } } : w)) }),
+  sampleSignal: () => Promise.resolve({ state: 'ready', canStart: true, isSample: true, workTypes: SAMPLE_TYPES.map((w) => (w.id === '10002' ? { ...w, run: { runId: 'run-2', state: 'failed' as const, errorCode: 'NOT_ENOUGH_SIGNAL', signal: { cases: 0, activities: 0 } } } : w)) }),
   sample: () => Promise.resolve({ state: 'ready', canStart: true, isSample: true, workTypes: SAMPLE_TYPES }),
   sampleReadOnly: () => Promise.resolve({ state: 'ready', canStart: false, isSample: true, workTypes: SAMPLE_TYPES }),
 };

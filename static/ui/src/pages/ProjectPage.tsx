@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isNotFound, type Api, type ListWorkTypes, type WorkTypeRow } from '../api';
 import { Message, NotFoundPage } from '../components/Message';
-import { StatusBadge } from '../components/StatusBadge';
+import { NOT_ENOUGH_SIGNAL, StatusBadge } from '../components/StatusBadge';
 import { Badge } from '../components/Icon';
 import { KillSwitchBanner } from '../components/KillSwitchBanner';
 import { Skeleton } from '../components/Skeleton';
@@ -38,10 +38,23 @@ const approvedRun = (r: WorkTypeRow): boolean => r.current !== null && (r.curren
 const draftPending = (r: WorkTypeRow): boolean => r.run?.state === 'drafted' && !approvedRun(r);
 const hasProcedure = (r: WorkTypeRow): boolean => r.run !== null || r.current !== null;
 
+/** A run refused for too little history (home.md "Not enough signal"): neutral, with its reason in place of an action. */
+const refused = (r: WorkTypeRow): boolean => r.run?.state === 'failed' && r.run.errorCode === NOT_ENOUGH_SIGNAL;
+
+/** The thresholds the refused run missed, as meta text (`home.signal.items` and/or `home.signal.activities`). */
+function SignalReason({ row }: { row: WorkTypeRow }) {
+  const s = row.run?.signal ?? null;
+  if (!refused(row) || s === null) return null;
+  const lines = [s.cases < 30 ? t('home.signal.items', { count: s.cases }) : null, s.cases > 0 && s.activities < 3 ? t('home.signal.activities', { count: s.activities }) : null].filter((l): l is string => l !== null);
+  return <>{lines.map((l) => <span key={l} className="row-meta row-signal">{l}</span>)}</>;
+}
+
 function rowAction(row: WorkTypeRow, canStart: boolean, open: (row: WorkTypeRow, runId?: string) => void, find: (row: WorkTypeRow) => void, primary: boolean) {
   const state = row.run?.state ?? null;
   const current = row.current;
   if (current !== null && (state === null || state === 'failed' || approvedRun(row))) return <button type="button" className="button" onClick={() => open(row, current.runId ?? undefined)}>{t('home.row.open')}</button>;
+  // home.md: "Find the procedure" is replaced by the visible reason (under the status), not a disabled button.
+  if (refused(row)) return null;
   if (state === 'drafted') return <button type="button" className={primary ? 'button button-primary' : 'button'} onClick={() => open(row)}>{t('home.row.review')}</button>;
   if (state !== null && state !== 'failed') return <button type="button" className="button" onClick={() => open(row)}>{t('home.row.viewProgress')}</button>;
   if (!canStart) return <span className="row-meta">{t('skeleton.noAction')}</span>;
@@ -69,9 +82,10 @@ function WorkTypeList({ rows, canStart, open, find, drift }: { rows: WorkTypeRow
           {list.map((row, i) => (
             <li key={row.id} className="row">
               <span className="row-name">{row.name}</span>
-              <span className="row-status"><StatusBadge run={row.run?.state ?? null} current={row.current?.n ?? null} errorCode={row.run?.errorCode ?? null} /></span>
+              <span className="row-status"><StatusBadge run={row.run?.state ?? null} current={row.current?.n ?? null} errorCode={row.run?.errorCode ?? null} /><SignalReason row={row} /></span>
               <span className="row-drift"><DriftBadge counts={drift} issueTypeId={row.id} hasProcedure={hasProcedure(row)} {...(row.current !== null ? { onOpen: () => open(row, row.current?.runId ?? undefined) } : {})} /></span>
-              <span>{rowAction(row, canStart, open, find, firstPrimary && i === list.findIndex((r) => !hasProcedure(r) || draftPending(r)))}</span>
+              {/* A refused run has no action: no empty cell, so no gap under the reason at 375 px. */}
+              {!refused(row) && <span>{rowAction(row, canStart, open, find, firstPrimary && i === list.findIndex((r) => !hasProcedure(r) || draftPending(r)))}</span>}
             </li>
           ))}
         </ul>

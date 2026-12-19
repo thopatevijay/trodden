@@ -149,7 +149,8 @@ describe('project home: a run refused for not enough signal (M4-GATE #51, v1.0.1
     const { container } = render(
       <ProjectPage
         api={api([
-          { id: '10002', name: 'Task', run: { runId: 'run-1', state: 'failed', errorCode: 'NOT_ENOUGH_SIGNAL' }, current: null },
+          { id: '10002', name: 'Task', run: { runId: 'run-1', state: 'failed', errorCode: 'NOT_ENOUGH_SIGNAL', signal: { cases: 12, activities: 2 } }, current: null },
+          { id: '10004', name: 'Story', run: { runId: 'run-3', state: 'failed', errorCode: 'NOT_ENOUGH_SIGNAL', signal: { cases: 0, activities: 0 } }, current: null },
           { id: '10003', name: 'Bug', run: { runId: 'run-2', state: 'failed', errorCode: 'JIRA_RATE_LIMITED' }, current: null },
         ])}
       />,
@@ -159,7 +160,17 @@ describe('project home: a run refused for not enough signal (M4-GATE #51, v1.0.1
     expect(within(task).getByText(t('status.notEnoughSignal'))).toBeTruthy();
     expect(within(task).queryByText(t('status.runFailed'))).toBeNull();
     expect(within(task).getByText(t('status.notEnoughSignal')).closest('.badge')?.className).toContain('badge-neutral');
+    // home.md "Not enough signal": the failed threshold as meta text, and the reason replaces "Find the procedure".
+    expect(within(task).getByText(t('home.signal.items', { count: 12 }))).toBeTruthy();
+    expect(within(task).getByText(t('home.signal.activities', { count: 2 }))).toBeTruthy();
+    expect(within(task).queryByRole('button')).toBeNull();
+    const story = rowOf('Story');
+    expect(within(story).getByText(t('home.signal.items', { count: 0 }))).toBeTruthy();
+    expect(within(story).queryByText(t('home.signal.activities', { count: 0 }))).toBeNull();
+    expect(within(story).queryByRole('button')).toBeNull();
+    // A real failure keeps its badge and still offers a new run.
     expect(within(rowOf('Bug')).getByText(t('status.runFailed'))).toBeTruthy();
+    expect(within(rowOf('Bug')).getByRole('button', { name: t('home.row.findAria', { workType: 'Bug' }) })).toBeTruthy();
     const violations = (await axe.run(container)).violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     expect(violations).toEqual([]);
   });
