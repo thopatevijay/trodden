@@ -189,7 +189,9 @@ paste it by hand instead:
 ## Cleanup
 
 1. On the admin page, select **Remove sample** and confirm. It deletes project TROD and the fields and
-   statuses Trodden created for it, and nothing else.
+   statuses Trodden created for it, and nothing else. If you created work items in TROD yourself,
+   Trodden keeps the project and says so (*has work items Trodden didn't create*): delete or move
+   those items in Jira, then select **Try removing again**.
 2. Uninstall Trodden from **Atlassian Administration → Apps → Sites →** your site → **Connected
    apps**. The app's stored data is purged on uninstall.
 

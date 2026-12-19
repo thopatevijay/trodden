@@ -23,14 +23,17 @@ Pipeline (local, gitignored): `demo-video/` (`take.sh`, `choreography.sh`, `edit
 | 0.9 | Screen ready | owner | Do Not Disturb on, private windows closed, Chrome fullscreen on the built-in display, zoom 110 % | the pointer shows in a 3 s test capture (`demo-video` skill, Phase 4) |
 
 Step 0.7 runs against the sample with v1 or v2 approved, so it would change the sample's state.
-Run it **before** 1.1 below, so 1.1 removes everything it created (its eval items included) and the
-takes start from a clean sample. Step 0.8 touches TRODJR only, never TROD.
+Run it **before** 1.1 below, so the takes start from a clean sample. Its eval items (label
+`trodden-eval`, created through REST, not by Trodden) block **Remove sample**: it stops with *Project
+TROD has work items Trodden didn't create* and keeps the project (BL-01 7833534532). Delete them in
+Jira first (search `project = TROD AND labels = trodden-eval`), then run 1.1.
+Step 0.8 touches TRODJR only, never TROD.
 
 ## 1 · Starting state for the takes
 
 | # | Step | How | Check |
 |---|---|---|---|
-| 1.1 | Clean sample | Admin page (Jira → Settings → Apps → **Trodden**) → Sample workspace → **Remove sample** → modal *Remove the sample?* → **Remove sample** (skip if no sample exists) | *Sample removed* |
+| 1.1 | Clean sample | Delete any `trodden-eval` item in TROD first (see above). Then Admin page (Jira → Settings → Apps → **Trodden**) → Sample workspace → **Remove sample** → modal *Remove the sample?* → **Remove sample** (skip if no sample exists). If it stops with *has work items Trodden didn't create*, delete those items, then **Try removing again** | *Sample removed* |
 | 1.2 | Load the sample | **Load sample** | *50 cases created. Fictional data.*; TROD holds TROD-1…TROD-52 |
 | 1.3 | No owner, no procedure yet | TROD → **Trodden**: "Refund over policy limit" shows **Find the procedure** | nothing approved, no owner |
 | 1.4 | Rovo chat history clean | Rovo Chat → new chat | no earlier Trodden answers visible |
