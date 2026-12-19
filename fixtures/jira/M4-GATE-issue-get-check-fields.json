@@ -1,0 +1,64 @@
+{
+ "recorded": "2026-12-19",
+ "source": "Live recording, 2026-12-19 (M4-GATE), dev site, sample project TROD (10270), work type 10260, Trodden v1.0.0 (Forge production 5.2.0). Read-only, from the site admin's browser session (the same endpoints and shapes the app reads). Scrubbed: host -> REDACTED-SITE, query strings dropped from links. No account IDs, names or emails are in these responses.",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/issue/68970?fields=project,issuetype,status,resolutiondate,created,customfield_10974,customfield_10975"
+ },
+ "status": 200,
+ "headers": {},
+ "body": {
+  "expand": "renderedFields,names,schema,operations,editmeta,changelog,versionedRepresentations",
+  "id": "68970",
+  "self": "https://REDACTED-SITE/rest/api/3/issue/68970",
+  "key": "TROD-10",
+  "fields": {
+   "issuetype": {
+    "self": "https://REDACTED-SITE/rest/api/3/issuetype/10260",
+    "id": "10260",
+    "description": "Created by Trodden for its sample workspace (trodden-sample). Fictional data.",
+    "iconUrl": "https://REDACTED-SITE/rest/api/2/universal_avatar/view/type/issuetype/avatar/10300",
+    "name": "Refund over policy limit",
+    "subtask": false,
+    "avatarId": 10300,
+    "hierarchyLevel": 0
+   },
+   "customfield_10974": 1160,
+   "customfield_10975": {
+    "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10792",
+    "value": "Enterprise",
+    "id": "10792"
+   },
+   "created": "2026-12-19T07:51:00.828-0500",
+   "resolutiondate": "2026-12-19T07:51:04.584-0500",
+   "project": {
+    "self": "https://REDACTED-SITE/rest/api/3/project/10270",
+    "id": "10270",
+    "key": "TROD",
+    "name": "Trodden sample: refunds (TROD)",
+    "projectTypeKey": "business",
+    "simplified": false,
+    "avatarUrls": {
+     "48x48": "https://REDACTED-SITE/rest/api/3/universal_avatar/view/type/project/avatar/10409",
+     "24x24": "https://REDACTED-SITE/rest/api/3/universal_avatar/view/type/project/avatar/10409",
+     "16x16": "https://REDACTED-SITE/rest/api/3/universal_avatar/view/type/project/avatar/10409",
+     "32x32": "https://REDACTED-SITE/rest/api/3/universal_avatar/view/type/project/avatar/10409"
+    }
+   },
+   "status": {
+    "self": "https://REDACTED-SITE/rest/api/3/status/10464",
+    "description": "Created by Trodden for its sample workspace (trodden-sample). Fictional data.",
+    "iconUrl": "https://REDACTED-SITE/",
+    "name": "CASE CLOSED",
+    "id": "10464",
+    "statusCategory": {
+     "self": "https://REDACTED-SITE/rest/api/3/statuscategory/3",
+     "id": 3,
+     "key": "done",
+     "colorName": "green",
+     "name": "Done"
+    }
+   }
+  }
+ }
+}

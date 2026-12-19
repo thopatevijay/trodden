@@ -1,0 +1,38 @@
+{
+ "recorded": "2026-12-19",
+ "source": "Live Forge SQL, production 5.2.0 on the dev site, `forge logs -e production` after one Simulate new work (M4-GATE). The conformance consumer ran twice for issue 69015 (the issue-resolved trigger and the simulator both enqueue it): the guarded INSERT ... SELECT ... WHERE NOT EXISTS on conformance_check wrote one row (outcome checked) and the other delivery, running concurrently (14 ms apart in the log), wrote none (outcome duplicate). The same pair was logged for all 10 simulated issues (69013-69022). Log lines verbatim; they carry IDs and counts only.",
+ "lines": [
+  {
+   "ts": "2026-12-19T13:04:37.553Z",
+   "level": "info",
+   "event": "conformance",
+   "runId": "chk-38f5b462-d647-4fb6-b0ac-3ee158ae1c25",
+   "procedureId": "dcb72b70-27f0-4db6-883e-ecc667e931bf",
+   "outcome": "duplicate",
+   "issueId": "69015",
+   "verdict": "deviating",
+   "versionN": 1,
+   "deviations": 1,
+   "unknown": 0,
+   "ms": 639,
+   "jiraCalls": 3,
+   "lagMs": 3844
+  },
+  {
+   "ts": "2026-12-19T13:04:37.567Z",
+   "level": "info",
+   "event": "conformance",
+   "runId": "chk-cc195f7c-368c-43fa-bcb7-c836f3650a24",
+   "procedureId": "dcb72b70-27f0-4db6-883e-ecc667e931bf",
+   "outcome": "checked",
+   "issueId": "69015",
+   "verdict": "deviating",
+   "versionN": 1,
+   "deviations": 1,
+   "unknown": 0,
+   "ms": 719,
+   "jiraCalls": 3,
+   "lagMs": 3858
+  }
+ ]
+}

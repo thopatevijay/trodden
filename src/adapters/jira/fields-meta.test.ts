@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { FIELD_SEARCH_MAX_IDS, fieldMeta, fieldNamesByIds, optionName } from './fields';
-import type { FieldId } from '../../domain/ids';
+import type { FieldId, IssueId } from '../../domain/ids';
 import { JiraError } from './http';
+import { optionNames } from './issues';
 import { FIELD_SEARCH, replay } from './replay';
 
 vi.mock('@forge/api', () => ({ default: {}, assumeTrustedRoute: (p: string) => p }));
@@ -75,5 +77,35 @@ describe('fieldNamesByIds: only the named fields (ADR-0020 design response to M3
     await fieldNamesByIds(jira, f(...Array.from({ length: 60 }, (_, i) => `customfield_${10000 + i}`)));
     expect(new URLSearchParams(jira.calls[0]?.path.split('?')[1]).getAll('id')).toHaveLength(FIELD_SEARCH_MAX_IDS);
     await expect(fieldNamesByIds(replay(() => ({ status: 200, body: [] })), f('customfield_10071'))).rejects.toBeInstanceOf(JiraError);
+  });
+});
+
+/**
+ * BL-01 7656612560: the option-name paths replayed against live recordings of the sample's work type
+ * (M4-GATE, 2026-12-19, `fixtures/jira/M4-GATE-*.json`), not the REST reference's shape.
+ */
+describe('option names from live recordings (M4-GATE)', () => {
+  const ACCOUNT_TYPE = 'customfield_10975' as FieldId;
+  const META = '/rest/api/3/issue/createmeta/10270/issuetypes/10260?maxResults=200';
+
+  it('createmeta names Account type and Team options; the Amount number field and system fields carry none', async () => {
+    const jira = replay((r) => (r.path === META ? 'M4-GATE-createmeta-refund-sample.json' : null));
+    const meta = await fieldMeta(jira, '10270', '10260');
+    expect(jira.calls).toHaveLength(1);
+    expect(meta.names.get(ACCOUNT_TYPE)).toBe('Account type');
+    expect(meta.names.get('customfield_10974' as FieldId)).toBe('Amount');
+    expect([...meta.options.keys()]).toEqual(['customfield_10975', 'customfield_10976']);
+    expect(Object.fromEntries(meta.options.get(ACCOUNT_TYPE) ?? [])).toEqual({ '10792': 'Enterprise', '10793': 'Business', '10794': 'Personal' });
+    expect(['10795', '10796', '10797', '10798'].map((id) => optionName(meta, id))).toEqual(['Support', 'Finance', 'Finance approvals', 'Legal ops']);
+  });
+
+  it('issue/bulkfetch with the Account type field gives the same names for the options the issues carry', async () => {
+    const recorded = JSON.parse(readFileSync('fixtures/jira/M4-GATE-issue-bulkfetch-account-type.json', 'utf8')) as { request: { body: { issueIdsOrKeys: IssueId[] } } };
+    const ids = recorded.request.body.issueIdsOrKeys;
+    const jira = replay((r) => (r.method === 'POST' && r.path === '/rest/api/3/issue/bulkfetch' ? 'M4-GATE-issue-bulkfetch-account-type.json' : null));
+    const names = await optionNames(jira, ids, [ACCOUNT_TYPE]);
+    expect(jira.calls).toHaveLength(1);
+    expect(jira.calls[0]?.body).toMatchObject({ issueIdsOrKeys: ids, fields: [ACCOUNT_TYPE] });
+    expect(Object.fromEntries(names.get(ACCOUNT_TYPE) ?? [])).toEqual({ '10792': 'Enterprise', '10793': 'Business', '10794': 'Personal' });
   });
 });

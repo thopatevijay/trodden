@@ -1,0 +1,163 @@
+{
+ "recorded": "2026-12-19",
+ "source": "Live recording, 2026-12-19 (M4-GATE), dev site, sample project TROD (10270), work type 10260, Trodden v1.0.0 (Forge production 5.2.0). Read-only, from the site admin's browser session (the same endpoints and shapes the app reads). Scrubbed: host -> REDACTED-SITE, query strings dropped from links. No account IDs, names or emails are in these responses.",
+ "request": {
+  "method": "POST",
+  "path": "/rest/api/3/issue/bulkfetch",
+  "body": {
+   "issueIdsOrKeys": [
+    "68961",
+    "68962",
+    "68963",
+    "68964",
+    "68965",
+    "68966",
+    "68967",
+    "68968",
+    "68969",
+    "68970"
+   ],
+   "fields": [
+    "customfield_10975"
+   ]
+  }
+ },
+ "status": 200,
+ "headers": {},
+ "body": {
+  "expand": "names,schema",
+  "issues": [
+   {
+    "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+    "id": "68961",
+    "self": "https://REDACTED-SITE/rest/api/3/issue/68961",
+    "key": "TROD-1",
+    "fields": {
+     "customfield_10975": {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10794",
+      "value": "Personal",
+      "id": "10794"
+     }
+    }
+   },
+   {
+    "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+    "id": "68962",
+    "self": "https://REDACTED-SITE/rest/api/3/issue/68962",
+    "key": "TROD-2",
+    "fields": {
+     "customfield_10975": {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10794",
+      "value": "Personal",
+      "id": "10794"
+     }
+    }
+   },
+   {
+    "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+    "id": "68963",
+    "self": "https://REDACTED-SITE/rest/api/3/issue/68963",
+    "key": "TROD-3",
+    "fields": {
+     "customfield_10975": {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10793",
+      "value": "Business",
+      "id": "10793"
+     }
+    }
+   },
+   {
+    "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+    "id": "68964",
+    "self": "https://REDACTED-SITE/rest/api/3/issue/68964",
+    "key": "TROD-4",
+    "fields": {
+     "customfield_10975": {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10793",
+      "value": "Business",
+      "id": "10793"
+     }
+    }
+   },
+   {
+    "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+    "id": "68965",
+    "self": "https://REDACTED-SITE/rest/api/3/issue/68965",
+    "key": "TROD-5",
+    "fields": {
+     "customfield_10975": {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10794",
+      "value": "Personal",
+      "id": "10794"
+     }
+    }
+   },
+   {
+    "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+    "id": "68966",
+    "self": "https://REDACTED-SITE/rest/api/3/issue/68966",
+    "key": "TROD-6",
+    "fields": {
+     "customfield_10975": {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10793",
+      "value": "Business",
+      "id": "10793"
+     }
+    }
+   },
+   {
+    "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+    "id": "68967",
+    "self": "https://REDACTED-SITE/rest/api/3/issue/68967",
+    "key": "TROD-7",
+    "fields": {
+     "customfield_10975": {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10793",
+      "value": "Business",
+      "id": "10793"
+     }
+    }
+   },
+   {
+    "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+    "id": "68968",
+    "self": "https://REDACTED-SITE/rest/api/3/issue/68968",
+    "key": "TROD-8",
+    "fields": {
+     "customfield_10975": {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10793",
+      "value": "Business",
+      "id": "10793"
+     }
+    }
+   },
+   {
+    "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+    "id": "68969",
+    "self": "https://REDACTED-SITE/rest/api/3/issue/68969",
+    "key": "TROD-9",
+    "fields": {
+     "customfield_10975": {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10793",
+      "value": "Business",
+      "id": "10793"
+     }
+    }
+   },
+   {
+    "expand": "operations,versionedRepresentations,editmeta,changelog,renderedFields",
+    "id": "68970",
+    "self": "https://REDACTED-SITE/rest/api/3/issue/68970",
+    "key": "TROD-10",
+    "fields": {
+     "customfield_10975": {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10792",
+      "value": "Enterprise",
+      "id": "10792"
+     }
+    }
+   }
+  ],
+  "issueErrors": []
+ }
+}
