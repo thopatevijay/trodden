@@ -30,7 +30,7 @@ The step from "know-how lives in old tickets" to "*exception handling* lives in 
 
 ## Solution
 
-Trodden learns the procedure from what the team did, not from what someone wrote down. Every step, branch and count comes from the Jira event log, so each one shows "n of N cases" and opens to the cases behind it. An owner approves the result as a version. Every agent surface serves that version, and new resolved work is checked against it.
+Trodden learns the procedure from what the team did, not from what someone wrote down. Every step, branch and count comes from the Jira event log, so each one shows "n of N cases" and opens to the cases behind it. An owner approves the result as a version. Rovo agents, MCP clients and skill.md serve that version, and new resolved work is checked against it.
 
 **The journey, in eight steps:**
 
@@ -43,7 +43,7 @@ Trodden learns the procedure from what the team did, not from what someone wrote
 7. Drift raises an alert when the same change keeps appearing.
 8. The owner reconfirms v1, revises to **v2**, or marks the cases as an exception.
 
-**What is new:** the procedure is *distilled from resolved history with evidence counts*, *approved by an owner*, *served to every agent* from one version, and *watched for drift*. The LLM (Claude through Forge LLM) writes step wording and proposes SOP-sentence matches that the owner confirms. It never decides a step, a branch or a count ([ADR-0008](docs/adr/0008-llm-for-wording-only.md)).
+**What is new:** the procedure is *distilled from resolved history with evidence counts*, *approved by an owner*, *served to Rovo agents, MCP clients and skill.md* from one version, and *watched for drift*. The LLM (Claude through Forge LLM) writes step wording and proposes SOP-sentence matches that the owner confirms. It never decides a step, a branch or a count ([ADR-0008](docs/adr/0008-llm-for-wording-only.md)).
 
 ![The draft: every step and branch with its case count, and the SOP comparison panel](docs/screenshots/readme-1-draft-evidence.png)
 
@@ -171,7 +171,7 @@ What it needs:
 
 - **Next 3 months:** many procedures per project; Confluence SOP sync once Confluence installs are fixed on the platform; Slack and Teams through MCP clients; a Marketplace free tier.
 - **6–12 months:** procedures become the policy layer for assignable agents (an agent receives the approved procedure when it is assigned an item and reports its step); an organisation-wide procedure library; multi-owner approvals; regional variants as branches.
-- **Long term:** the company's verified operating manual, built from behaviour and kept current by drift detection, inside the tools teams already use and readable by every agent through open formats.
+- **Long term:** the company's verified operating manual, built from behaviour and kept current by drift detection, inside the tools teams already use and readable by agents through open formats.
 
 ## How to run
 
