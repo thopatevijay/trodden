@@ -1,0 +1,405 @@
+{
+ "recorded": "2026-12-19",
+ "source": "Live recording, 2026-12-19 (M4-GATE), dev site, sample project TROD (10270), work type 10260, Trodden v1.0.0 (Forge production 5.2.0). Read-only, from the site admin's browser session (the same endpoints and shapes the app reads). Scrubbed: host -> REDACTED-SITE, query strings dropped from links. No account IDs, names or emails are in these responses.",
+ "request": {
+  "method": "GET",
+  "path": "/rest/api/3/issue/createmeta/10270/issuetypes/10260?maxResults=200"
+ },
+ "status": 200,
+ "headers": {},
+ "body": {
+  "startAt": 0,
+  "maxResults": 200,
+  "total": 18,
+  "fields": [
+   {
+    "required": false,
+    "schema": {
+     "type": "user",
+     "system": "assignee"
+    },
+    "name": "Assignee",
+    "key": "assignee",
+    "autoCompleteUrl": "https://REDACTED-SITE/rest/api/3/user/assignable/search",
+    "hasDefaultValue": true,
+    "operations": [
+     "set"
+    ],
+    "fieldId": "assignee"
+   },
+   {
+    "required": false,
+    "schema": {
+     "type": "array",
+     "items": "attachment",
+     "system": "attachment"
+    },
+    "name": "Attachment",
+    "key": "attachment",
+    "hasDefaultValue": false,
+    "operations": [
+     "set",
+     "copy"
+    ],
+    "fieldId": "attachment"
+   },
+   {
+    "required": false,
+    "schema": {
+     "type": "team",
+     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:atlassian-team",
+     "customId": 10001,
+     "configuration": {
+      "com.atlassian.jira.plugin.system.customfieldtypes:atlassian-team": true
+     }
+    },
+    "name": "Team",
+    "key": "customfield_10001",
+    "autoCompleteUrl": "https://REDACTED-SITE/gateway/api/v1/recommendations",
+    "hasDefaultValue": false,
+    "operations": [
+     "set"
+    ],
+    "fieldId": "customfield_10001"
+   },
+   {
+    "required": false,
+    "schema": {
+     "type": "date",
+     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:datepicker",
+     "customId": 10015
+    },
+    "name": "Start date",
+    "key": "customfield_10015",
+    "hasDefaultValue": false,
+    "operations": [
+     "set"
+    ],
+    "fieldId": "customfield_10015"
+   },
+   {
+    "required": false,
+    "schema": {
+     "type": "option",
+     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:jwm-category",
+     "customId": 10160
+    },
+    "name": "Category",
+    "key": "customfield_10160",
+    "hasDefaultValue": false,
+    "operations": [
+     "set"
+    ],
+    "allowedValues": [],
+    "fieldId": "customfield_10160"
+   },
+   {
+    "required": false,
+    "schema": {
+     "type": "atlas-project",
+     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:atlas-project",
+     "customId": 10561
+    },
+    "name": "Atlassian Project",
+    "key": "customfield_10561",
+    "hasDefaultValue": false,
+    "operations": [
+     "set"
+    ],
+    "allowedValues": [],
+    "fieldId": "customfield_10561"
+   },
+   {
+    "required": false,
+    "schema": {
+     "type": "number",
+     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:float",
+     "customId": 10974
+    },
+    "name": "Amount",
+    "key": "customfield_10974",
+    "hasDefaultValue": false,
+    "operations": [
+     "set"
+    ],
+    "fieldId": "customfield_10974"
+   },
+   {
+    "required": false,
+    "schema": {
+     "type": "option",
+     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+     "customId": 10975
+    },
+    "name": "Account type",
+    "key": "customfield_10975",
+    "hasDefaultValue": false,
+    "operations": [
+     "set"
+    ],
+    "allowedValues": [
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10792",
+      "value": "Enterprise",
+      "id": "10792"
+     },
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10793",
+      "value": "Business",
+      "id": "10793"
+     },
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10794",
+      "value": "Personal",
+      "id": "10794"
+     }
+    ],
+    "fieldId": "customfield_10975"
+   },
+   {
+    "required": false,
+    "schema": {
+     "type": "option",
+     "custom": "com.atlassian.jira.plugin.system.customfieldtypes:select",
+     "customId": 10976
+    },
+    "name": "Team",
+    "key": "customfield_10976",
+    "hasDefaultValue": false,
+    "operations": [
+     "set"
+    ],
+    "allowedValues": [
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10795",
+      "value": "Support",
+      "id": "10795"
+     },
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10796",
+      "value": "Finance",
+      "id": "10796"
+     },
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10797",
+      "value": "Finance approvals",
+      "id": "10797"
+     },
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/customFieldOption/10798",
+      "value": "Legal ops",
+      "id": "10798"
+     }
+    ],
+    "fieldId": "customfield_10976"
+   },
+   {
+    "required": false,
+    "schema": {
+     "type": "string",
+     "system": "description"
+    },
+    "name": "Description",
+    "key": "description",
+    "hasDefaultValue": false,
+    "operations": [
+     "set"
+    ],
+    "fieldId": "description"
+   },
+   {
+    "required": false,
+    "schema": {
+     "type": "date",
+     "system": "duedate"
+    },
+    "name": "Due date",
+    "key": "duedate",
+    "hasDefaultValue": false,
+    "operations": [
+     "set"
+    ],
+    "fieldId": "duedate"
+   },
+   {
+    "required": true,
+    "schema": {
+     "type": "issuetype",
+     "system": "issuetype"
+    },
+    "name": "Issue Type",
+    "key": "issuetype",
+    "hasDefaultValue": false,
+    "operations": [],
+    "allowedValues": [
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/issuetype/10260",
+      "id": "10260",
+      "description": "Created by Trodden for its sample workspace (trodden-sample). Fictional data.",
+      "iconUrl": "https://REDACTED-SITE/rest/api/2/universal_avatar/view/type/issuetype/avatar/10300",
+      "name": "Refund over policy limit",
+      "subtask": false,
+      "avatarId": 10300,
+      "hierarchyLevel": 0
+     }
+    ],
+    "fieldId": "issuetype"
+   },
+   {
+    "required": false,
+    "schema": {
+     "type": "array",
+     "items": "string",
+     "system": "labels"
+    },
+    "name": "Labels",
+    "key": "labels",
+    "autoCompleteUrl": "https://REDACTED-SITE/rest/api/1.0/labels/suggest",
+    "hasDefaultValue": false,
+    "operations": [
+     "add",
+     "set",
+     "remove"
+    ],
+    "fieldId": "labels"
+   },
+   {
+    "required": false,
+    "schema": {
+     "type": "issuelink",
+     "system": "parent"
+    },
+    "name": "Parent",
+    "key": "parent",
+    "hasDefaultValue": false,
+    "operations": [
+     "set"
+    ],
+    "fieldId": "parent"
+   },
+   {
+    "required": false,
+    "schema": {
+     "type": "priority",
+     "system": "priority"
+    },
+    "name": "Priority",
+    "key": "priority",
+    "hasDefaultValue": true,
+    "operations": [
+     "set"
+    ],
+    "allowedValues": [
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/priority/10000",
+      "iconUrl": "https://REDACTED-SITE/images/icons/priorities/blocker_new.svg",
+      "name": "Critical",
+      "id": "10000"
+     },
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/priority/1",
+      "iconUrl": "https://REDACTED-SITE/images/icons/priorities/highest_new.svg",
+      "name": "Highest",
+      "id": "1"
+     },
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/priority/2",
+      "iconUrl": "https://REDACTED-SITE/images/icons/priorities/high_new.svg",
+      "name": "High",
+      "id": "2"
+     },
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/priority/3",
+      "iconUrl": "https://REDACTED-SITE/images/icons/priorities/medium_new.svg",
+      "name": "Medium",
+      "id": "3"
+     },
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/priority/4",
+      "iconUrl": "https://REDACTED-SITE/images/icons/priorities/low.svg",
+      "name": "Low",
+      "id": "4"
+     },
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/priority/5",
+      "iconUrl": "https://REDACTED-SITE/images/icons/priorities/lowest_new.svg",
+      "name": "Lowest",
+      "id": "5"
+     },
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/priority/10001",
+      "iconUrl": "https://REDACTED-SITE/images/icons/priorities/minor_new.svg",
+      "name": "Informational",
+      "id": "10001"
+     }
+    ],
+    "defaultValue": {
+     "self": "https://REDACTED-SITE/rest/api/3/priority/10000",
+     "iconUrl": "https://REDACTED-SITE/images/icons/priorities/blocker_new.svg",
+     "name": "Critical",
+     "id": "10000"
+    },
+    "fieldId": "priority"
+   },
+   {
+    "required": true,
+    "schema": {
+     "type": "project",
+     "system": "project"
+    },
+    "name": "Project",
+    "key": "project",
+    "hasDefaultValue": false,
+    "operations": [
+     "set"
+    ],
+    "allowedValues": [
+     {
+      "self": "https://REDACTED-SITE/rest/api/3/project/10270",
+      "id": "10270",
+      "key": "TROD",
+      "name": "Trodden sample: refunds (TROD)",
+      "projectTypeKey": "business",
+      "simplified": false,
+      "avatarUrls": {
+       "48x48": "https://REDACTED-SITE/rest/api/3/universal_avatar/view/type/project/avatar/10409",
+       "24x24": "https://REDACTED-SITE/rest/api/3/universal_avatar/view/type/project/avatar/10409",
+       "16x16": "https://REDACTED-SITE/rest/api/3/universal_avatar/view/type/project/avatar/10409",
+       "32x32": "https://REDACTED-SITE/rest/api/3/universal_avatar/view/type/project/avatar/10409"
+      }
+     }
+    ],
+    "fieldId": "project"
+   },
+   {
+    "required": true,
+    "schema": {
+     "type": "user",
+     "system": "reporter"
+    },
+    "name": "Reporter",
+    "key": "reporter",
+    "autoCompleteUrl": "https://REDACTED-SITE/rest/api/3/user/recommend",
+    "hasDefaultValue": true,
+    "operations": [
+     "set"
+    ],
+    "fieldId": "reporter"
+   },
+   {
+    "required": true,
+    "schema": {
+     "type": "string",
+     "system": "summary"
+    },
+    "name": "Summary",
+    "key": "summary",
+    "hasDefaultValue": false,
+    "operations": [
+     "set"
+    ],
+    "fieldId": "summary"
+   }
+  ]
+ }
+}

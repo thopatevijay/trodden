@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
+import { issueForCheck } from '../../adapters/jira/issues';
 import { fixture, replay as replayJira, TRODJR, TRODJR_PROJECT, TRODJR_TASK, type Recorded, type Route } from '../../adapters/jira/replay';
 import { checksByVersion } from '../../adapters/sql/checks';
 import { sqliteDb } from '../../adapters/sql/sqlite.testkit';
@@ -146,5 +147,40 @@ describe('queue body', () => {
     expect(issueIdOf({ body: { issueId: 'TRODJR-60' } })).toBeNull();
     expect(issueIdOf({ body: {} })).toBeNull();
     expect(CONFORMANCE_QUEUE).toBe('conformance');
+  });
+});
+
+/**
+ * BL-01 7667298287: the two M3-03 reads, now backed by live recordings (M4-GATE, 2026-12-19, production
+ * 5.2.0 on the dev site): the issue GET with `fields=project,…` and the guarded insert on Forge SQL.
+ */
+describe('live recordings (M4-GATE)', () => {
+  const LIVE_ISSUE = '68970' as IssueId; // TROD-10, Enterprise, Amount 1160, resolved
+  const ATTRS = ['customfield_10974', 'customfield_10975'] as never[];
+
+  it('the recorded GET /issue/{id}?fields=project,… gives the project ID, the work type, the resolution time and the rule fields', async () => {
+    const jira = replayJira((r) => (r.path.startsWith(`/rest/api/3/issue/${LIVE_ISSUE}?fields=`) ? 'M4-GATE-issue-get-check-fields.json' : null));
+    const got = await issueForCheck(jira, LIVE_ISSUE, ATTRS);
+    expect(decodeURIComponent(jira.calls[0]?.path ?? '')).toBe(`/rest/api/3/issue/${LIVE_ISSUE}?fields=project,issuetype,status,resolutiondate,created,customfield_10974,customfield_10975`);
+    expect(got).toEqual({
+      projectId: '10270',
+      issue: {
+        issueId: LIVE_ISSUE,
+        statusId: '10464',
+        issueTypeId: '10260',
+        resolvedAt: Date.parse('2026-12-19T07:51:04.584-0500'),
+        createdAt: Date.parse('2026-12-19T07:51:00.828-0500'),
+        attributes: { customfield_10974: 1160, customfield_10975: '10792' },
+      },
+    });
+  });
+
+  it('Forge SQL ran the guarded insert once per issue: one delivery checked, the concurrent one duplicate, as the SQLite replay does', async () => {
+    const live = JSON.parse(readFileSync('fixtures/sql/M4-GATE-conformance-guarded-insert-live.json', 'utf8')) as { lines: { event: string; issueId: string; outcome: string; versionN: number }[] };
+    expect(live.lines.map((l) => [l.event, l.issueId, l.versionN])).toEqual([['conformance', '69015', 1], ['conformance', '69015', 1]]);
+    expect(live.lines.map((l) => l.outcome).sort()).toEqual(['checked', 'duplicate']);
+    const { sql, deps } = await setup(Date.UTC(2026, 11, 1));
+    expect((await Promise.all([checkIssue(ISSUE, deps), checkIssue(ISSUE, deps)])).sort()).toEqual(live.lines.map((l) => l.outcome).sort());
+    expect(sql.all('SELECT id FROM conformance_check')).toHaveLength(1);
   });
 });
