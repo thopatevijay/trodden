@@ -73,7 +73,8 @@ export const field = (payload: unknown, key: string): unknown =>
 export interface WorkTypeRow {
   readonly id: string;
   readonly name: string;
-  readonly run: { readonly runId: string; readonly state: RunState } | null;
+  /** `errorCode` tells a refusal (`NOT_ENOUGH_SIGNAL`, neutral badge) from a failure (#51). */
+  readonly run: { readonly runId: string; readonly state: RunState; readonly errorCode: string | null } | null;
   /**
    * The current approved version (same rule as getCurrent) and the run it was approved from, null when
    * the version row links no run; `current` is null only when none is approved (or it was retired).
@@ -97,7 +98,7 @@ export async function listWorkTypes(ctx: ContextIds, deps: PageDeps): Promise<Li
       // The banner is information only: an unreadable switch shows no banner rather than failing the page.
       deps.killSwitch?.().catch(() => false) ?? false,
     ]);
-    const runs = new Map(latest.map((r) => [r.issueTypeId, { runId: r.runId, state: r.state }]));
+    const runs = new Map(latest.map((r) => [r.issueTypeId, { runId: r.runId, state: r.state, errorCode: r.errorCode }]));
     const currents = new Map(procs.flatMap((p) => (p.currentN !== null ? [[p.issueTypeId, { n: p.currentN, runId: p.currentRunId }] as const] : [])));
     return { state: 'ready', canStart, isSample, killSwitch, workTypes: types.map((t) => ({ id: t.id, name: t.name, run: runs.get(t.id) ?? null, current: currents.get(t.id) ?? null })) };
   } catch (err: unknown) {

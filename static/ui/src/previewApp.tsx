@@ -6,7 +6,7 @@
  * Admin page: page=admin&state=…&kill=off|on|loading|error|saveError (kill switch, M2-06).
  * Teamwork Graph block (M4-08): &twg=notConnected|connected|published|loading|error|retryFailed|refused|freshInstall (press Retry all for queued;
  * freshInstall, #51: `error`, then setting up, then not connected, recovering by itself).
- * Home states: loading, settingUp, error, notFound, empty, emptyReadOnly, list, running, failed, approved, approvedReadOnly,
+ * Home states: loading, settingUp, error, notFound, empty, emptyReadOnly, list, running, failed, sampleSignal (#51), approved, approvedReadOnly,
  * sample, sampleReadOnly (the last two show the "Sample data" badge).
  * Draft review (`state=draft-…`): draft-refund, draft-partial, draft-trodjr, draft-sample, draft-fallback,
  * draft-readonly, draft-running, draft-mining, draft-failed, draft-signal, draft-empty, draft-nopath,
@@ -113,6 +113,8 @@ const lists: Record<string, () => Promise<ListWorkTypes>> = {
   failed: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('failed') }),
   approved: () => Promise.resolve({ state: 'ready', canStart: true, workTypes: types('approved') }),
   approvedReadOnly: () => Promise.resolve({ state: 'ready', canStart: false, workTypes: types('approved') }),
+  // #51: the sample's Task (0 resolved items) refused for not enough signal: a neutral badge, not "Run failed".
+  sampleSignal: () => Promise.resolve({ state: 'ready', canStart: true, isSample: true, workTypes: SAMPLE_TYPES.map((w) => (w.id === '10002' ? { ...w, run: { runId: 'run-2', state: 'failed' as const, errorCode: 'NOT_ENOUGH_SIGNAL' } } : w)) }),
   sample: () => Promise.resolve({ state: 'ready', canStart: true, isSample: true, workTypes: SAMPLE_TYPES }),
   sampleReadOnly: () => Promise.resolve({ state: 'ready', canStart: false, isSample: true, workTypes: SAMPLE_TYPES }),
 };
@@ -486,7 +488,7 @@ const healths: Record<string, () => Promise<Health>> = {
   empty: () => Promise.resolve({ ...healthReady, runs: [], failures: { since: 0, total: 0, byCode: [] }, spend: null, pending: 0 }),
   ready: () => Promise.resolve(healthReady),
   capped: () => Promise.resolve({ ...healthReady, spend: { day: '2026-12-12', tokensIn: 396_000, tokensOut: 4_100, calls: 8, costUsd: 0.2083, cap: 400_000 } }),
-  freshInstall: inTurn<Health>([() => Promise.resolve({ state: 'error', reason: 'setup' }), () => Promise.reject(new Error('preview'))], () => Promise.resolve(healthReady)),
+  freshInstall: inTurn<Health>([() => Promise.resolve({ state: 'error', reason: 'setup' }), () => Promise.reject(new Error('preview'))], () => Promise.resolve({ ...healthReady, runs: [], failures: { since: 0, total: 0, byCode: [] }, spend: null, pending: 0 })),
 };
 const adminApi = (state: string): AdminApi => ({ adminHealth: healths[state] ?? healths.ready ?? never, open: () => undefined });
 

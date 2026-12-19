@@ -117,7 +117,7 @@ export function memoryRunStore(): RunStore & {
         [...runs.values()]
           .filter((r) => r.projectId === projectId)
           .sort((a, b) => b.createdAt - a.createdAt)
-          .flatMap((r) => (seen.has(r.issueTypeId) ? [] : (seen.add(r.issueTypeId), [{ issueTypeId: r.issueTypeId, runId: r.id, state: r.state }]))),
+          .flatMap((r) => (seen.has(r.issueTypeId) ? [] : (seen.add(r.issueTypeId), [{ issueTypeId: r.issueTypeId, runId: r.id, state: r.state, errorCode: r.errorCode }]))),
       );
     },
   };

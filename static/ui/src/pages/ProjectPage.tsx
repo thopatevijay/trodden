@@ -69,7 +69,7 @@ function WorkTypeList({ rows, canStart, open, find, drift }: { rows: WorkTypeRow
           {list.map((row, i) => (
             <li key={row.id} className="row">
               <span className="row-name">{row.name}</span>
-              <span className="row-status"><StatusBadge run={row.run?.state ?? null} current={row.current?.n ?? null} /></span>
+              <span className="row-status"><StatusBadge run={row.run?.state ?? null} current={row.current?.n ?? null} errorCode={row.run?.errorCode ?? null} /></span>
               <span className="row-drift"><DriftBadge counts={drift} issueTypeId={row.id} hasProcedure={hasProcedure(row)} {...(row.current !== null ? { onOpen: () => open(row, row.current?.runId ?? undefined) } : {})} /></span>
               <span>{rowAction(row, canStart, open, find, firstPrimary && i === list.findIndex((r) => !hasProcedure(r) || draftPending(r)))}</span>
             </li>

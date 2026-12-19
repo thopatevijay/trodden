@@ -143,3 +143,24 @@ describe('project home: first load after a cold start (BL-01 7762689164)', () =>
     expect(screen.getByText(t('home.error.title'))).toBeTruthy();
   });
 });
+
+describe('project home: a run refused for not enough signal (M4-GATE #51, v1.0.1)', () => {
+  it('shows the neutral "Not enough signal" badge, not "Run failed"; any other failure still says "Run failed"', async () => {
+    const { container } = render(
+      <ProjectPage
+        api={api([
+          { id: '10002', name: 'Task', run: { runId: 'run-1', state: 'failed', errorCode: 'NOT_ENOUGH_SIGNAL' }, current: null },
+          { id: '10003', name: 'Bug', run: { runId: 'run-2', state: 'failed', errorCode: 'JIRA_RATE_LIMITED' }, current: null },
+        ])}
+      />,
+    );
+    await settle();
+    const task = rowOf('Task');
+    expect(within(task).getByText(t('status.notEnoughSignal'))).toBeTruthy();
+    expect(within(task).queryByText(t('status.runFailed'))).toBeNull();
+    expect(within(task).getByText(t('status.notEnoughSignal')).closest('.badge')?.className).toContain('badge-neutral');
+    expect(within(rowOf('Bug')).getByText(t('status.runFailed'))).toBeTruthy();
+    const violations = (await axe.run(container)).violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
+    expect(violations).toEqual([]);
+  });
+});

@@ -55,7 +55,8 @@ export interface RunStore {
   writeResult(runId: string, json: string, at: number): Promise<boolean>;
   getResult(runId: string): Promise<string | null>;
   /** The newest run per issue type in a project. */
-  latestRuns(projectId: string): Promise<{ issueTypeId: string; runId: string; state: RunState }[]>;
+  /** With the run's error code, so home can tell a refusal (`NOT_ENOUGH_SIGNAL`) from a failure (#51). */
+  latestRuns(projectId: string): Promise<{ issueTypeId: string; runId: string; state: RunState; errorCode: string | null }[]>;
   /** Records an attempt at `step` (one row per run and step) and returns the attempt number, 1-based. */
   startStep(runId: string, step: string, at: number): Promise<number>;
   finishStep(runId: string, step: string, finish: StepFinish): Promise<void>;
@@ -115,7 +116,7 @@ export const SQL = {
   insertRange: 'INSERT IGNORE INTO run_range (run_id, resolved_from, resolved_to, created_at) VALUES (?, ?, ?, ?)',
   selectRange: 'SELECT resolved_from, resolved_to FROM run_range WHERE run_id = ?',
   latestRuns:
-    'SELECT p.issue_type_id, r.id, r.state FROM run r JOIN work_procedure p ON p.id = r.procedure_id WHERE p.project_id = ? ORDER BY r.created_at DESC LIMIT 500',
+    'SELECT p.issue_type_id, r.id, r.state, r.error_code FROM run r JOIN work_procedure p ON p.id = r.procedure_id WHERE p.project_id = ? ORDER BY r.created_at DESC LIMIT 500',
 } as const;
 
 /** The Forge SQL implementation. */
@@ -197,13 +198,13 @@ export function sqlRunStore(client: ClientOptions = {}): RunStore {
       return row === undefined ? null : { from: num(row.resolved_from), to: num(row.resolved_to) };
     },
     async latestRuns(projectId) {
-      const rows = await query<{ issue_type_id: string; id: string; state: RunState }>(SQL.latestRuns, [projectId], client);
+      const rows = await query<{ issue_type_id: string; id: string; state: RunState; error_code: string | null }>(SQL.latestRuns, [projectId], client);
       const seen = new Set<string>();
       return rows.flatMap((r) => {
         const type = String(r.issue_type_id);
         if (seen.has(type)) return [];
         seen.add(type);
-        return [{ issueTypeId: type, runId: r.id, state: r.state }];
+        return [{ issueTypeId: type, runId: r.id, state: r.state, errorCode: r.error_code ?? null }];
       });
     },
   };
