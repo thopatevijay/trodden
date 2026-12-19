@@ -149,4 +149,4 @@ about 15 min at M3-GATE run 2); never film, show or narrate the wait.
    `demo-video/captions.srt` to `media/video/captions.en.srt`.
 3. `edit.json` → `python3 -I demo-video/assemble.py` → `ffprobe` duration ≤ 240 s (target about 235 s).
 4. Record on #46: the take list with timestamps, the Forge version, the trajectory report link, `ffprobe` output.
-5. Owner uploads Public with `upload-kit.md` and the captions; the URL replaces `VIDEO_URL_PENDING` in README.md and goes into JUDGES.md.
+5. Owner uploads Public with `upload-kit.md` and the captions; the URL replaces the video placeholder in README.md and goes into JUDGES.md (done: https://youtu.be/EtNKTFAAqbg).
