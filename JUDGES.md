@@ -16,9 +16,10 @@ Demo video (3:54): https://youtu.be/EtNKTFAAqbg
 
 1. Open the link while signed in as a **site admin** of your Atlassian site.
 2. Install into **Jira only**. Trodden asks for Jira scopes only: no Confluence scope, no licensing.
-3. When the install finishes, open **Jira → Settings (cog) → Apps**, then **Trodden** in the sidebar.
-   This is the admin page. The first visit sets up the app's storage; a short "Still loading" is
-   normal.
+3. After you select **Install**, the developer console returns to the app page without a success
+   message. To confirm the install, open **Jira → Settings (cog) → Apps**: **Trodden** is listed in
+   the sidebar. Select it. This is the admin page. The first visit sets up the app's storage; a short
+   "Still loading" is normal.
 
 Requirements, checked on our own site:
 
@@ -81,7 +82,8 @@ can be worded a little differently. Every count is counted from Jira's history, 
    work items that matched the condition and took the path.
    ![Evidence popover](docs/screenshots/judges-03-evidence-9of9.png)
 4. **Compare the written SOP.** Select **Use the sample SOP** (or paste the text below), then
-   **Compare**. Confirm each suggested match. You get the gap summary.
+   **Compare**. Confirm each suggested match. You get the gap summary. It counts confirmed matches
+   only, so its numbers can change while you confirm; they settle once each match is confirmed.
    ![SOP gaps](docs/screenshots/judges-04-sop-gaps.png)
 5. **Approve v1.** Select **Approve v1** in the footer and confirm. The page reads "Approved v1".
    ![Approve v1](docs/screenshots/judges-05-approve-v1.png)
