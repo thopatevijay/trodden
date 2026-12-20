@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.2 (unreleased, pending deploy)
+## 1.0.2 (unreleased,
 
 Fixes from a peer's test on their own site (BL-01, M4-01) and the remaining small UI polish.
 
