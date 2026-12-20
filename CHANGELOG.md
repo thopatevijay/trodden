@@ -1,5 +1,32 @@
 # Changelog
 
+## 1.0.2 (unreleased, pending deploy)
+
+Fixes from a peer's test on their own site (BL-01, M4-01) and the remaining small UI polish.
+
+### Fixed
+- Sample summaries now read "(sample seed #N)" (simulated: "(new sample, seed #N)"). The number is
+  the seed index, and issues are created concurrently, so the old "(case 4)" beside TROD-5 looked like
+  a mismatch in the evidence list. Applies to samples loaded from this version on.
+- Admin Health: "Pending publications" now reads "N versions waiting for Teamwork Graph", with a line
+  saying publishing needs a Teamwork Graph connection and that Rovo agents, MCP clients and `skill.md`
+  don't wait for it.
+- SOP compare: while any suggested match is undecided, each summary count reads "N so far", the
+  notice says the counts are provisional, and the SOP tab shows no count. Counting is unchanged:
+  confirmed matches only, from the event log.
+- Owner picker: an ARIA 1.2 list-autocomplete combobox. The listbox is exposed while it has options,
+  the status line announces how many people were found, no option is active until an arrow key or the
+  pointer moves to one, and the list no longer empties on every keystroke.
+- Admin Teamwork Graph block: the shared Badge (link / link-broken) and danger Notice replace the CSS
+  dot and error dot; the "How to connect" disclosure has a chevron.
+- "Accepted from comments" says the activities aren't in the step counts.
+
+### Docs
+- JUDGES.md: where to confirm the install (the console shows no success message), and that the SOP
+  summary settles once each match is confirmed.
+
+No manifest, scope or permission change.
+
 ## 1.0.1 (2026-12-19)
 
 Fixes from the final gate (M4-GATE, #51). On a fresh install, the first admin-page load raced three

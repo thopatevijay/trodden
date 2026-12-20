@@ -1,6 +1,6 @@
 {
   "name": "trodden",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "Trodden: distils the procedure a team actually follows from resolved Jira history (Atlassian Forge app).",
   "license": "MIT",
