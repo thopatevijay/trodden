@@ -58,7 +58,7 @@ Requirements, checked on our own site:
 
   ![Expose tools: Enabled](docs/screenshots/judges-mcp-expose-tools.png)
 
-Version under test: v1.0.1 (Forge production version 5.3.0, deployed 2026-12-19 13:30 UTC)
+Version under test: v1.0.2 (Forge production version 5.4.0, deployed 2026-12-20 10:55 UTC)
 
 ## Guided path
 
