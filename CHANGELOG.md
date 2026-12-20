@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.3 (pending deploy)
+## 1.0.3
 
 Shorter waits on the judges' guided path (docs/evidence/judge-path-timing.md).
 
