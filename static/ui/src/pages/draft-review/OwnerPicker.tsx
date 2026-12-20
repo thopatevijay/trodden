@@ -15,16 +15,27 @@ export const SEARCH_DEBOUNCE_MS = 300;
 
 type Search = { kind: 'idle' } | { kind: 'searching' } | { kind: 'error' } | { kind: 'ok'; users: UserOption[] };
 
-function useUserSearch(api: Api, query: string, open: boolean): Search {
+/** The search state, and the last results kept on screen while a newer search runs (no flicker). */
+function useUserSearch(api: Api, query: string, open: boolean): { search: Search; users: UserOption[] } {
   const [search, setSearch] = useState<Search>({ kind: 'idle' });
+  const [users, setUsers] = useState<UserOption[]>([]);
   useEffect(() => {
     if (!open) return undefined;
     let live = true;
     setSearch({ kind: 'searching' });
     const timer = setTimeout(() => {
       api.searchUsers(query).then(
-        (r) => live && setSearch(isNotFound(r) ? { kind: 'error' } : { kind: 'ok', users: r.users }),
-        () => live && setSearch({ kind: 'error' }),
+        (r) => {
+          if (!live) return;
+          const next: Search = isNotFound(r) ? { kind: 'error' } : { kind: 'ok', users: r.users };
+          setSearch(next);
+          setUsers(next.kind === 'ok' ? next.users : []);
+        },
+        () => {
+          if (!live) return;
+          setSearch({ kind: 'error' });
+          setUsers([]);
+        },
       );
     }, SEARCH_DEBOUNCE_MS);
     return () => {
@@ -32,25 +43,38 @@ function useUserSearch(api: Api, query: string, open: boolean): Search {
       clearTimeout(timer);
     };
   }, [api, query, open]);
-  return search;
+  return { search, users };
 }
 
+/** What the status line says: searching, or how many people were found (BL-01 7883510083). */
+function statusText(search: Search): string {
+  if (search.kind === 'searching') return t('owner.searching');
+  if (search.kind === 'ok' && search.users.length > 0) return t('owner.results', { count: search.users.length });
+  return '';
+}
+
+/**
+ * ARIA 1.2 combobox with list autocomplete (APG): the input owns `aria-expanded`, `aria-controls` and
+ * `aria-activedescendant`; no option is active until the user presses an arrow key or points at one.
+ */
 function Combobox({ api, onPick, onClose }: { api: Api; onPick: (u: UserOption) => void; onClose: () => void }) {
   const [query, setQuery] = useState('');
-  const [active, setActive] = useState(0);
-  const search = useUserSearch(api, query, true);
+  const [active, setActive] = useState(-1);
+  const { search, users } = useUserSearch(api, query, true);
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
   useEffect(() => input.current?.focus(), []);
-  const users = search.kind === 'ok' ? search.users : [];
+  const expanded = users.length > 0;
+  const optionId = (i: number): string => `${listId}-${String(i)}`;
   const onKey = (e: KeyboardEvent<HTMLInputElement>): void => {
     if (e.key === 'Escape') onClose();
-    else if (e.key === 'ArrowDown') setActive((i) => Math.min(i + 1, users.length - 1));
-    else if (e.key === 'ArrowUp') setActive((i) => Math.max(i - 1, 0));
+    else if (e.key === 'ArrowDown' && expanded) setActive((i) => Math.min(i + 1, users.length - 1));
+    else if (e.key === 'ArrowUp' && expanded) setActive((i) => Math.max(i - 1, 0));
     else if (e.key === 'Enter' && users[active] !== undefined) onPick(users[active]);
     else return;
     e.preventDefault();
   };
+  const status = statusText(search);
   return (
     <div className="owner-combobox">
       <label className="field-label" htmlFor={`${listId}-input`}>{t('owner.searchLabel')}</label>
@@ -59,30 +83,32 @@ function Combobox({ api, onPick, onClose }: { api: Api; onPick: (u: UserOption) 
         ref={input}
         className="text-input"
         role="combobox"
-        aria-expanded={users.length > 0}
-        aria-controls={listId}
+        aria-expanded={expanded}
+        aria-controls={expanded ? listId : undefined}
         aria-autocomplete="list"
-        aria-activedescendant={users[active] === undefined ? undefined : `${listId}-${String(active)}`}
+        aria-activedescendant={expanded && users[active] !== undefined ? optionId(active) : undefined}
         aria-describedby={`${listId}-help`}
         value={query}
         maxLength={64}
         onChange={(e) => {
           setQuery(e.target.value);
-          setActive(0);
+          setActive(-1);
         }}
         onKeyDown={onKey}
       />
       <p id={`${listId}-help`} className="muted">{t('admin.owner.personHelp')}</p>
-      <p className={search.kind === 'searching' ? 'muted' : 'visually-hidden'} role="status">{search.kind === 'searching' ? t('owner.searching') : ''}</p>
+      <p className={search.kind === 'searching' ? 'muted' : 'visually-hidden'} role="status">{status}</p>
       {search.kind === 'error' && <p className="field-error"><Glyph name="status-error" />{t('owner.searchError')}</p>}
       {search.kind === 'ok' && users.length === 0 && <p className="muted">{t('owner.searchEmpty')}</p>}
-      <ul id={listId} role="listbox" aria-label={t('admin.owner.person')} className="owner-options">
-        {users.map((u, i) => (
-          <li key={u.accountId} id={`${listId}-${String(i)}`} role="option" aria-selected={i === active} className={i === active ? 'owner-option owner-option-active' : 'owner-option'} onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(u)}>
-            <span dir="auto">{u.displayName}</span>
-          </li>
-        ))}
-      </ul>
+      {expanded && (
+        <ul id={listId} role="listbox" aria-label={t('admin.owner.person')} className="owner-options">
+          {users.map((u, i) => (
+            <li key={u.accountId} id={optionId(i)} role="option" aria-selected={i === active} className={i === active ? 'owner-option owner-option-active' : 'owner-option'} onMouseEnter={() => setActive(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => onPick(u)}>
+              <span dir="auto">{u.displayName}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       <button type="button" className="button" onClick={onClose}>{t('common.cancel')}</button>
     </div>
   );

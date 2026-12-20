@@ -786,6 +786,7 @@ Keys the M2-07 build needed beyond the M0-09 catalogue. Same rules: ICU plurals,
 | `owner.searchEmpty` | No people match. |
 | `owner.searchError` | Couldn't search people. |
 | `owner.searching` | Searching… |
+| `owner.results` | {count, plural, one {# person found} other {# people found}}. Use the up and down arrow keys to move, then Enter to choose. |
 | `owner.saveError` | Couldn't save the owner. Try again. |
 | `history.open` | History |
 | `history.back` | Back to the draft |
