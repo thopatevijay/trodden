@@ -43,6 +43,8 @@ describe('TwgBlock (M4-08)', () => {
     expect(screen.getByText(t('status.notConnected'))).toBeTruthy();
     expect(screen.getByText(t('admin.twg.notConnected.body'))).toBeTruthy();
     expect(screen.getByText(t('admin.twg.howTo')).tagName).toBe('SUMMARY');
+    // An open/closed cue, as on the history how-to (BL-01 7791574737 item 1).
+    expect(container.querySelector('.twg-howto summary [data-glyph="chevron-right"]')).not.toBeNull();
     expect([...container.querySelectorAll('.twg-howto ol li')].map((li) => li.textContent)).toEqual([t('admin.twg.step1'), t('admin.twg.step2'), t('admin.twg.step3')]);
     expect([...container.querySelectorAll('.twg-count')].map((c) => `${c.querySelector('dt')?.textContent}=${c.querySelector('dd')?.textContent}`)).toEqual([`${t('admin.twg.published')}=1`, `${t('admin.twg.pending')}=2`, `${t('admin.twg.failed')}=1`]);
     expect(retryButton()).toBeNull();

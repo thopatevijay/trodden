@@ -278,7 +278,7 @@
   "accepted.line": "Also done (accepted from comments, {count, plural, one {# case} other {# cases}}): {label}",
   "accepted.after": "After step: {step}",
   "accepted.section.title": "Accepted from comments",
-  "accepted.section.body": "The owner accepted these activities from comments. They aren't steps from the event log, and they aren't counted.",
+  "accepted.section.body": "The owner accepted these activities from comments. They aren't steps from the event log, and they aren't in the step counts.",
   "diff.acceptedAdded": "Accepted activity added",
   "diff.acceptedRemoved": "Accepted activity removed",
   "diff.added": "Added",

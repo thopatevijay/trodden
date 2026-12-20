@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isNotFound, type NotFound } from '../../api';
-import { Badge } from '../../components/Icon';
+import { Badge, Glyph } from '../../components/Icon';
 import { Message, Notice } from '../../components/Message';
 import { useAutoRetry } from '../../components/useAutoRetry';
 import { useSlow } from '../../components/useSlow';
@@ -132,7 +132,7 @@ function ReadyBody({ data, retry, onRetry }: { data: Ready; retry: Retry; onRetr
       <p className="twg-body">{connected ? t('admin.twg.connected.body') : t('admin.twg.notConnected.body')}</p>
       {!connected && (
         <details className="twg-howto">
-          <summary>{t('admin.twg.howTo')}</summary>
+          <summary><Glyph name="chevron-right" />{t('admin.twg.howTo')}</summary>
           <ol>
             <li>{t('admin.twg.step1')}</li>
             <li>{t('admin.twg.step2')}</li>

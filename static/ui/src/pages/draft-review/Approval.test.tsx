@@ -359,6 +359,8 @@ describe('accepted comment activities (ADR-0032)', () => {
     const section = await screen.findByLabelText(en['accepted.section.title'], { selector: 'section, [role="region"]' });
     expect(within(section).getByText(line)).toBeTruthy();
     expect(within(section).getByText("After step: Case opened")).toBeTruthy();
+    // The item shows "N cases", so the body says they aren't in the step counts, not "aren't counted" (BL-01 7792380608 item 5).
+    expect(within(section).getByText(/aren't in the step counts\.$/)).toBeTruthy();
     await expectAccessible(container);
     cleanup();
     renderReview(fakeApi({ procedure: () => Promise.resolve({ ...proc('owner', 1), currentRunId: 'run-1' }) }).api);
