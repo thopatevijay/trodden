@@ -4,7 +4,7 @@
 
 - **Install:** [installation link](<https://developer.atlassian.com/console/install/8811e08e-b4c6-47b8-8923-166d97e1d09a?signature=AYABeCRyHvH4RoEtpAPaWo8qKqUAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBH0karYAEbg2dckiRx77iIgAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDG8Y%2FmHyemlzy0H6RgIBEIA7IpgVDQtYSFXxC10F6Uc62mCXVGXzFT9s1vR42hLozpmymrdsp1id7skm7qVOWafSJu4B5HCt3T2imlcAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgF5AJQyHTdhar7HaY%2F9IYGJAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMfo%2FDkgBPxC1xExrjAgEQgDtUmMtQpDm5DrbTBVDQj3G02uSzfX0nYF9DZAqqF6O0tFABugnyx937pjwXDfj8T3Uaq2iv%2BZevq%2FI0XgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAcPRvIp4wOLxkfaIahgw2EIAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAwozAImCN%2F0hIswaAMCARCAO20yq8yIsFN6TCdFMSEWyVdhJkzkHQbgTmtlGLp6tGJIuD5QyHbQlsAsPulRqQ1EEpAsnbbQ%2FNUVJLN6AgAAAAAMAAAQAAAAAAAAAAAAAAAAAJShoD5KBOdeBxIMRkRYuVb%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADIAPfrVzdt21Nb2SlMlbqbPS7emRGXtmLUuBMr7nGfSfgoXheJc4lQ1GXTU5pVNhiXAAnnDqT5GKQIN4byLshG6%2BJ4%3D&product=jira>) (Jira, Rovo-enabled site)
 - **Video:** https://youtu.be/EtNKTFAAqbg
-- **Judges' guide:** [`JUDGES.md`](JUDGES.md), the ten-minute path with the numbers you should see
+- **Judges' guide:** [`JUDGES.md`](JUDGES.md), the guided path (allow about 25 minutes) with the numbers you should see
 
 Atlassian Forge app for Jira · Codegeist 2026, Apps for Business Teams · bonus modules: Rovo agent, skill and action; Atlassian MCP with `skill.md`; Teamwork Graph.
 
@@ -127,7 +127,7 @@ Steps hold up under noise; branch rules (which field value sends a case down a b
 ## Demo
 
 - **Video:** https://youtu.be/EtNKTFAAqbg
-- **Judges' guide:** [`JUDGES.md`](JUDGES.md), the ten-minute path and the numbers to expect
+- **Judges' guide:** [`JUDGES.md`](JUDGES.md), the guided path and the numbers to expect
 
 Screens from the M3 gate run on the sample workspace (a fictional "Refund over policy limit" process, 50 resolved cases; [`docs/evidence/m3-gate.md`](docs/evidence/m3-gate.md); every expected value is in [`docs/evidence/sample-expected.json`](docs/evidence/sample-expected.json)):
 

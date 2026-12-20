@@ -60,7 +60,10 @@ Requirements, checked on our own site:
 
 Version under test: v1.0.1 (Forge production version 5.3.0, deployed 2026-12-19 13:30 UTC)
 
-## Ten-minute path
+## Guided path
+
+Allow about 25 minutes in all. A peer tester on their own Rovo site took about 25 minutes, most of it
+waiting for **Load sample** (step 1) and **Simulate new work** (step 10) to finish.
 
 One site-admin account can play every role here: admin, procedure owner and agent user. Screenshots
 come from our own run of this path on a clean site. Step wording is written by Claude, so your labels

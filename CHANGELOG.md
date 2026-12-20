@@ -24,6 +24,8 @@ Fixes from a peer's test on their own site (BL-01, M4-01) and the remaining smal
 ### Docs
 - JUDGES.md: where to confirm the install (the console shows no success message), and that the SOP
   summary settles once each match is confirmed.
+- JUDGES.md and README: the "Ten-minute path" is now the "Guided path", with the measured time (a peer
+  tester took about 25 minutes, mostly waiting for Load sample and Simulate new work).
 
 No manifest, scope or permission change.
 
