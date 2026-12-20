@@ -219,7 +219,7 @@ describe('populated, from the recorded M3-01 sample mapping', () => {
     const settled: (number | null)[] = [];
     const r = render(<SopPanel api={api} sop={sopApi([recordedView(true)]).s} procedureId="proc-1" runId="run-1" isSample onGapCount={(c) => void settled.push(c)} />);
     await flush();
-    expect(r.container.textContent).not.toMatch(/so far|provisional/);
+    expect(r.container.textContent).not.toMatch(/for now|provisional/);
     expect(settled.at(-1)).toBe(3);
   });
 

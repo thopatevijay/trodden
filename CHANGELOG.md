@@ -11,7 +11,7 @@ Fixes from a peer's test on their own site (BL-01, M4-01) and the remaining smal
 - Admin Health: "Pending publications" now reads "N versions waiting for Teamwork Graph", with a line
   saying they publish once Teamwork Graph is connected (or on the next retry if it already is) and that
   Rovo agents, MCP clients and `skill.md` don't wait for it.
-- SOP compare: while any suggested match is undecided, each summary count reads "N so far", the
+- SOP compare: while any suggested match is undecided, each summary count reads "N for now", the
   notice says the counts are provisional, and the SOP tab shows no count. Counting is unchanged:
   confirmed matches only, from the event log.
 - Owner picker: an ARIA 1.2 list-autocomplete combobox. The listbox is exposed while it has options,

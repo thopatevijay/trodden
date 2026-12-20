@@ -53,7 +53,7 @@ describe('AdminHealth panel', () => {
     // Says what it waits for, so a version held by a missing connection doesn't read as stuck (BL-01 7883511130).
     expect(screen.getByText('1 version waiting for Teamwork Graph')).toBeTruthy();
     // True whether or not Teamwork Graph is connected: the Health panel doesn't know the connection (ui-reviewer round 1).
-    expect(screen.getByText(/^They publish once Teamwork Graph is connected, or on the next retry if it already is\. Rovo agents, MCP clients and skill\.md don't wait for it\.$/)).toBeTruthy();
+    expect(screen.getByText(/^Versions publish once Teamwork Graph is connected, or on the next retry if it already is\. Rovo agents, MCP clients and skill\.md don't wait for it\.$/)).toBeTruthy();
     // 16:00 UTC shown as 21:30 in the viewer's Jira time zone (Asia/Kolkata), in the browser's locale.
     const kolkata = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' }).format(ready.runs[0]?.createdAt);
     expect(kolkata).toMatch(/9:30|21:30/);
