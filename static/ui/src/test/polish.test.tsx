@@ -147,8 +147,8 @@ describe('tokens.md §4 icons on every screen', () => {
   it.each(SCREENS.map((c) => [`${c.screen} · ${c.state}`, c] as const))('%s: every badge and message carries a core icon; no dot badges', async (_name, c) => {
     await renderScreen(previewApp(c.search), c.press?.() ?? []);
     await settle();
-    // The admin Teamwork Graph block (.twg-admin) is M4-08's, merged after this pass; its chip is logged on BL-01.
-    const mine = (sel: string): Element[] => [...document.querySelectorAll(sel)].filter((e) => e.closest('.twg-admin') === null);
+    // The admin Teamwork Graph block is covered too, since its chip moved to the shared Badge (BL-01 7792307192).
+    const mine = (sel: string): Element[] => [...document.querySelectorAll(sel)];
     expect(mine('.badge-icon')).toHaveLength(0);
     for (const b of mine('.badge')) expect(b.querySelector('[data-glyph]'), b.textContent ?? '').not.toBeNull();
     for (const m of mine('.message:not(.message-neutral)')) expect(m.querySelector(':scope > [data-glyph]'), m.textContent ?? '').not.toBeNull();
