@@ -683,7 +683,8 @@ Defined in: `screens/admin.md`
 | `admin.kill.saveErrorBody` | The setting shown is still the saved one. Try again in a moment. |
 | `admin.kill.saving` | Saving… |
 | `admin.health.pending` | Pending publications |
-| `admin.health.pendingValue` | {count, plural, =0 {None} one {# version waiting} other {# versions waiting}} |
+| `admin.health.pendingValue` | {count, plural, =0 {None} one {# version waiting for Teamwork Graph} other {# versions waiting for Teamwork Graph}} |
+| `admin.health.pendingHint` | Publishing needs a Teamwork Graph connection. Rovo agents, MCP clients and skill.md don't wait for it. |
 | `admin.health.retry` | Retry |
 | `admin.health.error` | Couldn't load health. |
 | `admin.twg.title` | Teamwork Graph |

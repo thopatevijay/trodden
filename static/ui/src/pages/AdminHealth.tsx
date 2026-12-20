@@ -140,7 +140,14 @@ function Sections({ health, api, when }: { health: HealthReady; api: AdminApi; w
       </section>
       <section className="health-section" aria-labelledby="health-pending">
         <h3 id="health-pending">{t('admin.health.pending')}</h3>
-        <p className="health-value">{pending === 0 ? t('admin.health.pendingNone') : t('admin.health.pendingValue', { count: pending })}</p>
+        {pending === 0 ? (
+          <p className="health-value">{t('admin.health.pendingNone')}</p>
+        ) : (
+          <>
+            <p className="health-value">{t('admin.health.pendingValue', { count: pending })}</p>
+            <p className="row-meta">{t('admin.health.pendingHint')}</p>
+          </>
+        )}
       </section>
       <section className="health-section" aria-labelledby="health-console">
         <h3 id="health-console">{t('admin.health.console')}</h3>
