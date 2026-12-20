@@ -89,6 +89,14 @@ describe('seed plan', () => {
     expect(planCase(-1)).toBeNull();
   });
 
+  it('labels each summary with its seed index, never a bare "case N" a reader pairs with the issue key (BL-01 7883510607)', () => {
+    // Issues are created concurrently, so TROD-5 can hold seed 4: a bare "(case 4)" beside TROD-5 reads as a mismatch.
+    const all = [...samplePlan(), ...Array.from({ length: 10 }, (_, i) => planCase(SAMPLE_TOTAL + i))];
+    for (const spec of all) expect(spec?.summary).not.toMatch(/\bcase \d/);
+    expect(planCase(3)?.summary).toMatch(/\(sample seed #4\)$/);
+    expect(planCase(SAMPLE_TOTAL)?.summary).toBe(`Refund over policy limit (new sample, seed #${SAMPLE_TOTAL + 1})`);
+  });
+
   it('resumes from stepsDone and reconciles a transition made before a crash', () => {
     const spec = planCase(0);
     if (spec === null) throw new Error('no spec');

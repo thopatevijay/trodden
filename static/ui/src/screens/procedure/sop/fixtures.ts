@@ -15,7 +15,7 @@ import type { SentenceView, SopMapping, SopStatus, SopView } from './sopApi';
  * (`fixtures/llm/sop-mapping-sample.json`) validated, confirmed, and counted by the domain core over
  * M2-04's ground truth under the dev sample's real IDs.
  */
-export function recordedView(confirmAll: boolean): SopView {
+export function recordedView(confirmAll: boolean, confirmFirst = 0): SopView {
   const rec = recording as unknown as { response: { choices: { message: { tool_calls: { function: { arguments: string } }[] } }[] } };
   const args = JSON.parse(rec.response.choices[0]?.message.tool_calls[0]?.function.arguments ?? '{}') as unknown;
   const S = { received: '10411', check: '10412', financeApproval: '10413', legalCheck: '10414', issueRefund: '10415', done: '10002' };
@@ -34,9 +34,10 @@ export function recordedView(confirmAll: boolean): SopView {
   const sentences: SentenceView[] = split.sentences.map((s) => {
     // The server's domain type, seen through the UI's response type (the JSON the resolver returns).
     const m = (mapped.mappings[s.idx] ?? { kind: 'none' }) as unknown as SopMapping;
-    return { idx: s.idx, text: s.text, proposal: m, proposalSource: 'llm', decision: confirmAll ? 'confirm' : null, mapping: confirmAll ? m : null, count: countMapping(m as never, steps, facts) };
+    const done = confirmAll || s.idx < confirmFirst;
+    return { idx: s.idx, text: s.text, proposal: m, proposalSource: 'llm', decision: done ? 'confirm' : null, mapping: done ? m : null, count: countMapping(m as never, steps, facts) };
   });
-  const states = sentences.map((s) => (confirmAll ? { idx: s.idx, status: 'confirmed' as const, mapping: s.mapping ?? { kind: 'none' as const } } : { idx: s.idx, status: 'pending' as const, proposal: s.proposal ?? { kind: 'none' as const } }));
+  const states = sentences.map((s) => (s.decision === 'confirm' ? { idx: s.idx, status: 'confirmed' as const, mapping: s.mapping ?? { kind: 'none' as const } } : { idx: s.idx, status: 'pending' as const, proposal: s.proposal ?? { kind: 'none' as const } }));
   return {
     ok: true,
     state: 'mapped',

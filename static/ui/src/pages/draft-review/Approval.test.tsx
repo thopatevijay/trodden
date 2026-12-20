@@ -260,19 +260,54 @@ describe('owner picker', () => {
     vi.useFakeTimers();
     const { api, calls } = fakeApi();
     const saved = vi.fn();
-    render(<OwnerPicker api={api} procedureId="proc-1" owner={{ kind: 'role', role: 'owner' }} canAssign onSaved={saved} />);
+    const { container } = render(<OwnerPicker api={api} procedureId="proc-1" owner={{ kind: 'role', role: 'owner' }} canAssign onSaved={saved} />);
     expect(screen.getByText(en['home.owner.assigned'])).toBeTruthy(); // names off: "Owner assigned" (admin.md, M4-07)
     fireEvent.click(screen.getByRole('button', { name: en['admin.owners.change'] }));
     const box = screen.getByRole('combobox', { name: en['owner.searchLabel'] });
+    expect(box.getAttribute('aria-expanded')).toBe('false');
     fireEvent.change(box, { target: { value: 'lead' } });
     await act(() => vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS));
-    expect(screen.getAllByRole('option').map((o) => o.textContent)).toEqual(['Finance ops lead', 'Support lead']);
+    // The options are exposed to assistive tech (BL-01 7883510083): an expanded combobox that controls a
+    // listbox of options, a status line that announces the results, and no option active until the user moves.
+    const list = screen.getByRole('listbox', { name: en['admin.owner.person'] });
+    expect(box.getAttribute('aria-expanded')).toBe('true');
+    expect(box.getAttribute('aria-controls')).toBe(list.id);
+    expect(within(list).getAllByRole('option').map((o) => o.textContent)).toEqual(['Finance ops lead', 'Support lead']);
+    expect(screen.getAllByRole('status')[0]?.textContent).toMatch(/^2 people found\./);
+    expect(box.getAttribute('aria-activedescendant')).toBeNull();
+    vi.useRealTimers(); // axe schedules with real timers
+    await expectAccessible(container);
+    fireEvent.keyDown(box, { key: 'ArrowDown' });
+    expect(box.getAttribute('aria-activedescendant')).toBe(screen.getAllByRole('option')[0]?.id);
     fireEvent.keyDown(box, { key: 'ArrowDown' });
     expect(screen.getAllByRole('option')[1]?.getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(box, { key: 'ArrowUp' });
+    expect(screen.getAllByRole('option')[0]?.getAttribute('aria-selected')).toBe('true');
     fireEvent.keyDown(box, { key: 'Enter' });
+    await act(() => Promise.resolve());
+    expect(calls.assign).toEqual(['acc-10']);
+    expect(saved).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the options while a new search runs; the mouse highlights and picks one; Enter with nothing active picks nobody', async () => {
+    vi.useFakeTimers();
+    const { api, calls } = fakeApi();
+    render(<OwnerPicker api={api} procedureId="proc-1" owner={null} canAssign onSaved={() => undefined} />);
+    fireEvent.click(screen.getByRole('button', { name: en['admin.owners.assign'] }));
+    const box = screen.getByRole('combobox', { name: en['owner.searchLabel'] });
+    fireEvent.change(box, { target: { value: 'lea' } });
+    await act(() => vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS));
+    fireEvent.keyDown(box, { key: 'Enter' });
+    expect(calls.assign).toEqual([]);
+    fireEvent.change(box, { target: { value: 'lead' } });
+    expect(screen.getAllByRole('option')).toHaveLength(2); // no flicker to an empty list while searching
+    await act(() => vi.advanceTimersByTimeAsync(SEARCH_DEBOUNCE_MS));
+    const second = screen.getAllByRole('option')[1] as HTMLElement;
+    fireEvent.mouseEnter(second);
+    expect(second.getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(second);
     await act(() => vi.advanceTimersByTimeAsync(0));
     expect(calls.assign).toEqual(['acc-11']);
-    expect(saved).toHaveBeenCalledTimes(1);
   });
 
   it('is read-only for everyone else, and names nobody when names are off', () => {
@@ -324,6 +359,8 @@ describe('accepted comment activities (ADR-0032)', () => {
     const section = await screen.findByLabelText(en['accepted.section.title'], { selector: 'section, [role="region"]' });
     expect(within(section).getByText(line)).toBeTruthy();
     expect(within(section).getByText("After step: Case opened")).toBeTruthy();
+    // The item shows "N cases", so the body says they aren't in the step counts, not "aren't counted" (BL-01 7792380608 item 5).
+    expect(within(section).getByText(/aren't in the step counts\.$/)).toBeTruthy();
     await expectAccessible(container);
     cleanup();
     renderReview(fakeApi({ procedure: () => Promise.resolve({ ...proc('owner', 1), currentRunId: 'run-1' }) }).api);

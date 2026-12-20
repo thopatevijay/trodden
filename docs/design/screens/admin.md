@@ -204,7 +204,8 @@ cover the last 24 hours (`admin.health.failures.title`, ticket M1-04); the full 
 | `admin.health.spendCost` | about {cost, number, ::currency/USD} |
 | `admin.health.spendCapped` | Today's limit is reached. Wording falls back to Jira names until tomorrow. |
 | `admin.health.pending` | Pending publications |
-| `admin.health.pendingValue` | {count, plural, =0 {None} one {# version waiting} other {# versions waiting}} |
+| `admin.health.pendingValue` | {count, plural, =0 {None} one {# version waiting for Teamwork Graph} other {# versions waiting for Teamwork Graph}} |
+| `admin.health.pendingHint` | Versions publish once Teamwork Graph is connected, or on the next retry if it already is. Rovo agents, MCP clients and skill.md don't wait for it. |
 | `admin.health.retry` | Retry |
 | `admin.health.error` | Couldn't load health. |
 | `admin.twg.title` | Teamwork Graph |

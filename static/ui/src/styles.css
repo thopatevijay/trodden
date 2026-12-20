@@ -579,7 +579,6 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .twg-chip { white-space: normal; text-align: left; }
 .badge-icon-ring { background: none; border: 2px solid currentColor; width: 8px; height: 8px; box-sizing: border-box; }
 .badge-icon-square { border-radius: 1px; }
-.badge-icon-broken { background: linear-gradient(135deg, currentColor 40%, transparent 40%, transparent 60%, currentColor 60%); border-radius: 1px; }
 .twg-status { margin: var(--ds-space-150, 12px) 0 0; }
 .twg-status-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-075, 6px); }
 .twg-howto { margin: var(--ds-space-100, 8px) 0; max-width: 60ch; }
@@ -683,8 +682,7 @@ html:has(.approve-bar) { scroll-padding-bottom: 160px; }
 .twg-count dd { margin: 0; font-weight: var(--ds-font-weight-semibold, 600); font-size: 20px; line-height: 24px; font-variant-numeric: tabular-nums; }
 .twg-live { margin: var(--ds-space-100, 8px) 0 0; }
 .twg-live:empty { display: none; }
-.twg-retry-error { display: flex; align-items: flex-start; gap: var(--ds-space-075, 6px); margin: var(--ds-space-100, 8px) 0 0; }
-.error-icon { flex: none; width: 12px; height: 12px; margin-top: 4px; border-radius: 50%; background: var(--ds-icon-danger, #C9372C); }
+.twg-retry-error { margin: var(--ds-space-100, 8px) 0 0; }
 /* ---- M4-07 shared pieces (components.md, tokens.md §4) ---- */
 /* Icons: @atlaskit/icon core glyphs, decorative beside text; the glyph takes the text colour. */
 .glyph { display: inline-flex; flex: none; align-items: center; line-height: 0; }

@@ -200,7 +200,7 @@ describe('JUDGES.md expected numbers (M4-01)', () => {
   });
 
   it('has the sections in the ticket order', () => {
-    const order = ['## Install', 'Version under test:', '## Ten-minute path', '## Expected numbers on the sample', '## The sample SOP', '## What you will not see, and why', '## Cleanup', '## Evidence'];
+    const order = ['## Install', 'Version under test:', '## Guided path', '## Expected numbers on the sample', '## The sample SOP', '## What you will not see, and why', '## Cleanup', '## Evidence'];
     const at = order.map((h) => judges.indexOf(h));
     expect(at.every((i) => i >= 0), JSON.stringify(at)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);

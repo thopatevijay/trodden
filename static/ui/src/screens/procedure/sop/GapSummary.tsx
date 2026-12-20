@@ -19,11 +19,11 @@ export interface GapSummaryProps {
   readonly runId: string;
 }
 
-function Group({ id, title, body, count, children }: { id: string; title: string; body: string; count: number; children: React.ReactNode }) {
+function Group({ id, title, body, count, provisional, children }: { id: string; title: string; body: string; count: number; provisional: boolean; children: React.ReactNode }) {
   return (
     <section className="sop-gap" aria-labelledby={id}>
       <h4 id={id} className="sop-gap-title">
-        {title} <Badge family="neutral" icon="chart-bar">{t('sop.gap.count', { count })}</Badge>
+        {title} <Badge family="neutral" icon="chart-bar">{t(provisional ? 'sop.gap.countProvisional' : 'sop.gap.count', { count })}</Badge>
       </h4>
       <p className="muted">{body}</p>
       {count === 0 ? <p className="muted">{t('sop.gap.none')}</p> : <ul className="sop-gap-list">{children}</ul>}
@@ -34,12 +34,14 @@ function Group({ id, title, body, count, children }: { id: string; title: string
 export function GapSummary({ gaps, view, api, runId }: GapSummaryProps) {
   const text = (idx: number): string => view.sentences.find((s) => s.idx === idx)?.text ?? '';
   const N = view.steps[0]?.support.N ?? 0;
+  // Counted over confirmed matches only: while suggestions wait, a count can still change (BL-01 7883510337).
+  const provisional = gaps.pending.length > 0;
   return (
     <div className="sop-gaps">
       <h3 className="sop-h3">{t('sop.gaps.title')}</h3>
       <p className="muted">{t('sop.gaps.help')}</p>
-      {gaps.pending.length > 0 && <Notice tone="information"><p>{t('sop.gap.pending', { count: gaps.pending.length })}</p></Notice>}
-      <Group id="sop-gap-practised" title={t('sop.gap.practised.title')} body={t('sop.gap.practised.body')} count={gaps.practisedNotWritten.length}>
+      {provisional && <Notice tone="information"><p>{t('sop.gap.pending', { count: gaps.pending.length })}</p></Notice>}
+      <Group id="sop-gap-practised" title={t('sop.gap.practised.title')} body={t('sop.gap.practised.body')} count={gaps.practisedNotWritten.length} provisional={provisional}>
         {gaps.practisedNotWritten.map((s) => (
           <li key={s.key} className="sop-gap-item">
             <span>{stepLabel(s, view, s.key)}</span>
@@ -47,7 +49,7 @@ export function GapSummary({ gaps, view, api, runId }: GapSummaryProps) {
           </li>
         ))}
       </Group>
-      <Group id="sop-gap-written" title={t('sop.gap.written.title')} body={t('sop.gap.written.body')} count={gaps.writtenNeverPractised.length}>
+      <Group id="sop-gap-written" title={t('sop.gap.written.title')} body={t('sop.gap.written.body')} count={gaps.writtenNeverPractised.length} provisional={provisional}>
         {gaps.writtenNeverPractised.map((w) => {
           const mapping = view.sentences.find((s) => s.idx === w.idx)?.mapping;
           return (
@@ -59,7 +61,7 @@ export function GapSummary({ gaps, view, api, runId }: GapSummaryProps) {
           );
         })}
       </Group>
-      <Group id="sop-gap-unmatched" title={t('sop.gap.unmatched.title')} body={t('sop.gap.unmatched.body')} count={gaps.couldntMatch.length}>
+      <Group id="sop-gap-unmatched" title={t('sop.gap.unmatched.title')} body={t('sop.gap.unmatched.body')} count={gaps.couldntMatch.length} provisional={provisional}>
         {gaps.couldntMatch.map((idx) => (
           <li key={idx} className="sop-gap-item">
             <span className="sop-sentence">{text(idx)}</span>

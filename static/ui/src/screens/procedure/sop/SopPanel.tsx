@@ -77,7 +77,7 @@ export function SopPanel({ api, sop, procedureId, runId, isSample, onGapCount }:
   usePoll(load, sop, procedureId, reload, setLive);
   const view = load.kind === 'ready' ? load.view : null;
   const decided = view?.sentences.some((s) => s.decision !== null) ?? false;
-  const gapCount = view?.gaps === null || view === null || view.state !== 'mapped' || !decided ? null : view.gaps.practisedNotWritten.length + view.gaps.writtenNeverPractised.length + view.gaps.couldntMatch.length;
+  const gapCount = view?.gaps === null || view === null || view.state !== 'mapped' || !decided || view.gaps.pending.length > 0 ? null : view.gaps.practisedNotWritten.length + view.gaps.writtenNeverPractised.length + view.gaps.couldntMatch.length;
   useEffect(() => onGapCount?.(gapCount), [gapCount, onGapCount]);
   useEffect(() => {
     if (view?.state !== 'mapped') return;

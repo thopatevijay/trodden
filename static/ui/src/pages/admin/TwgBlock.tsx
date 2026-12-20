@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isNotFound, type NotFound } from '../../api';
-import { Message } from '../../components/Message';
+import { Badge, Glyph } from '../../components/Icon';
+import { Message, Notice } from '../../components/Message';
 import { useAutoRetry } from '../../components/useAutoRetry';
 import { useSlow } from '../../components/useSlow';
 import { t } from '../../i18n/t';
@@ -124,15 +125,14 @@ function ReadyBody({ data, retry, onRetry }: { data: Ready; retry: Retry; onRetr
   return (
     <>
       <p className="twg-status-line">
-        <span className={`badge ${connected ? 'badge-success' : 'badge-neutral'} twg-chip`}>
-          <span className={connected ? 'badge-icon' : 'badge-icon badge-icon-broken'} aria-hidden="true" />
+        <Badge family={connected ? 'success' : 'neutral'} icon={connected ? 'link' : 'link-broken'} className="twg-chip">
           {connected ? t('status.connected') : t('status.notConnected')}
-        </span>
+        </Badge>
       </p>
       <p className="twg-body">{connected ? t('admin.twg.connected.body') : t('admin.twg.notConnected.body')}</p>
       {!connected && (
         <details className="twg-howto">
-          <summary>{t('admin.twg.howTo')}</summary>
+          <summary><Glyph name="chevron-right" />{t('admin.twg.howTo')}</summary>
           <ol>
             <li>{t('admin.twg.step1')}</li>
             <li>{t('admin.twg.step2')}</li>
@@ -151,10 +151,9 @@ function ReadyBody({ data, retry, onRetry }: { data: Ready; retry: Retry; onRetr
       </div>
       <p className="twg-live" role="status">{queued ? t('admin.twg.queuedBody', { count: retry.count }) : ''}</p>
       {retry.kind === 'failed' && (
-        <p className="message message-danger twg-retry-error" role="alert">
-          <span className="error-icon" aria-hidden="true" />
-          {retry.notConnected ? t('admin.twg.retryNotConnected') : t('admin.twg.retryError')}
-        </p>
+        <Notice tone="danger" role="alert" className="twg-retry-error">
+          <p>{retry.notConnected ? t('admin.twg.retryNotConnected') : t('admin.twg.retryError')}</p>
+        </Notice>
       )}
     </>
   );

@@ -203,6 +203,26 @@ describe('populated, from the recorded M3-01 sample mapping', () => {
     expect(decisions[2]).toEqual({ sentence: 2, d: { action: 'manual', mapping: { kind: 'activity', activityId: 'status:10413', when: { fieldId: 'customfield_10931', op: 'lt', value: 100 } } } });
   });
 
+  it('while suggested matches are undecided, the summary is marked provisional and the tab shows no count (BL-01 7883510337)', async () => {
+    // One confirmed, four still pending: the server counts over confirmed matches only, so these numbers can still change.
+    const partial = recordedView(false, 1);
+    const counts: (number | null)[] = [];
+    const { container } = render(<SopPanel api={api} sop={sopApi([partial]).s} procedureId="proc-1" runId="run-1" isSample onGapCount={(c) => void counts.push(c)} />);
+    await flush();
+    expect(screen.getByText(t('sop.gap.pending', { count: 4 })).textContent).toMatch(/provisional/);
+    const practised = container.querySelector('#sop-gap-practised') as HTMLElement;
+    expect(practised.textContent).toContain(t('sop.gap.countProvisional', { count: partial.gaps?.practisedNotWritten.length ?? -1 }));
+    expect(counts.at(-1)).toBeNull();
+    await expectAccessible(container);
+    cleanup();
+    // Settled: every match decided, plain counts, and the tab count appears.
+    const settled: (number | null)[] = [];
+    const r = render(<SopPanel api={api} sop={sopApi([recordedView(true)]).s} procedureId="proc-1" runId="run-1" isSample onGapCount={(c) => void settled.push(c)} />);
+    await flush();
+    expect(r.container.textContent).not.toMatch(/for now|provisional/);
+    expect(settled.at(-1)).toBe(3);
+  });
+
   it('read-only for others: no decision buttons and no paste box', async () => {
     await show(sopApi([{ ...recordedView(true), canDecide: false }]).s);
     expect(screen.queryByRole('button', { name: /Confirm match/ })).toBeNull();

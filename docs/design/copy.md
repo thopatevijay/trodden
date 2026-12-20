@@ -349,6 +349,8 @@ Defined in: `screens/draft-review.md`
 | `sop.gap.unmatched.body` | These sentences didn't match any step or condition, so they aren't counted. |
 | `sop.gap.unmatched.count` | {count, plural, one {# sentence} other {# sentences}} |
 | `sop.gap.none` | None |
+| `sop.gap.countProvisional` | {count, number} for now (while suggested matches are undecided; BL-01 7883510337) |
+| `sop.gap.pending` | {count, plural, one {# suggested match is} other {# suggested matches are}} waiting for you. Until you confirm or change each one, these counts are provisional and can change. |
 | `sop.match.label` | Matched to: {step} |
 | `sop.match.condition` | Matched to: when {field} {operator} {value} |
 | `sop.match.confirm` | Confirm match |
@@ -683,7 +685,8 @@ Defined in: `screens/admin.md`
 | `admin.kill.saveErrorBody` | The setting shown is still the saved one. Try again in a moment. |
 | `admin.kill.saving` | Saving… |
 | `admin.health.pending` | Pending publications |
-| `admin.health.pendingValue` | {count, plural, =0 {None} one {# version waiting} other {# versions waiting}} |
+| `admin.health.pendingValue` | {count, plural, =0 {None} one {# version waiting for Teamwork Graph} other {# versions waiting for Teamwork Graph}} |
+| `admin.health.pendingHint` | Versions publish once Teamwork Graph is connected, or on the next retry if it already is. Rovo agents, MCP clients and skill.md don't wait for it. |
 | `admin.health.retry` | Retry |
 | `admin.health.error` | Couldn't load health. |
 | `admin.twg.title` | Teamwork Graph |
@@ -783,6 +786,7 @@ Keys the M2-07 build needed beyond the M0-09 catalogue. Same rules: ICU plurals,
 | `owner.searchEmpty` | No people match. |
 | `owner.searchError` | Couldn't search people. |
 | `owner.searching` | Searching… |
+| `owner.results` | {count, plural, one {# person found} other {# people found}}. Use the up and down arrow keys to move, then Enter to choose. |
 | `owner.saveError` | Couldn't save the owner. Try again. |
 | `history.open` | History |
 | `history.back` | Back to the draft |
