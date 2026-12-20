@@ -343,13 +343,14 @@ function suggestionsApi(params: URLSearchParams): SuggestionsApi | undefined {
   };
 }
 
-// SOP comparison (M3-02): any draft state plus `sop=empty|loading|mapping|pending|populated|llmoff|failed|error|readonly`.
+// SOP comparison (M3-02): any draft state plus `sop=empty|loading|mapping|pending|partial|populated|llmoff|failed|error|readonly`.
 function sopPreview(kind: string): SopApi {
   const views: Record<string, () => Promise<SopView>> = {
     empty: () => Promise.resolve(SOP_EMPTY),
     loading: never,
     mapping: () => Promise.resolve({ ...SOP_EMPTY, state: 'mapping', rev: 1 }),
     pending: () => Promise.resolve(recordedView(false)),
+    partial: () => Promise.resolve(recordedView(false, 1)),
     populated: () => Promise.resolve(recordedView(true)),
     llmoff: () => Promise.resolve(fallbackView()),
     failed: () => Promise.resolve(fallbackView()),

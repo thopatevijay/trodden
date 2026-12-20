@@ -111,6 +111,7 @@ export const SCREENS: readonly ScreenCase[] = [
   { screen: 'sop', state: 'error', search: '?state=draft-refund&sop=error' },
   { screen: 'sop', state: 'populated', search: '?state=draft-refund&sop=populated' },
   { screen: 'sop', state: 'pending', search: '?state=draft-refund&sop=pending' },
+  { screen: 'sop', state: 'partly confirmed (provisional)', search: '?state=draft-refund&sop=partial' },
   { screen: 'sop', state: 'llm off', search: '?state=draft-refund&sop=llmoff' },
   // Drift
   { screen: 'drift', state: 'loading', search: '?state=drift-loading' },
