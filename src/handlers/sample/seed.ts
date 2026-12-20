@@ -28,7 +28,15 @@ import { logEvent, type SampleDeps } from './deps';
  * (20 per 2 s, M0-03), which is how ~50 cases fit the reset budget (BL-01 7653265359).
  */
 
-export const SEED_CONCURRENCY = 6;
+/**
+ * Cases in flight at once (v1.0.3, docs/evidence/judge-path-timing.md). 12 cuts the 52-case seed from
+ * 76 to 41 Jira round trips and runs a 10-case simulate batch in one wave (14 to 9). The call count
+ * (430) and the points are unchanged; each case's calls stay sequential, so the per-issue write limit
+ * is untouched. At about 0.4 s a round trip that is roughly 27 calls/s at peak, far under the burst
+ * quotas M0-03 measured (200 to 400; 120 parallel GETs drew no 429). A 429 still requeues after
+ * Retry-After (`retryDelay`).
+ */
+export const SEED_CONCURRENCY = 12;
 /** A round stops starting work after this; the function's timeout is far above it. */
 export const SEED_ROUND_MS = 120_000;
 /** 429: requeue after Jira's Retry-After, bounded so the stall detector never fires on a live run. */
@@ -178,6 +186,9 @@ async function walk(r: Round, pending: readonly number[], cases: ReadonlyMap<num
 
 const retryDelay = (err: AdminError): number => Math.min(MAX_RETRY_DELAY_S, Math.max(5, err.retryAfter ?? 10));
 
+/** Wall time of a round so far: the round line's `ms`, so `forge logs` shows the seed apart from the queue hop. */
+const roundMs = (r: Round): number => Math.max(0, r.deps.now() - (r.deadline - SEED_ROUND_MS));
+
 function newRound(deps: SampleDeps, row: SampleRow, schema: SampleSchema, done: number, hooks: Pick<Round, 'progress' | 'onComplete'>): Round {
   return { deps, row, schema, deadline: deps.now() + SEED_ROUND_MS, done, moved: 0, found: null, ...hooks };
 }
@@ -201,7 +212,7 @@ export async function seedRound(deps: SampleDeps, row: SampleRow): Promise<Round
     }
     return fail(deps, row, err instanceof AdminError ? err.code : 'other');
   }
-  logEvent(deps, 'sample-seed', 'sample_seed_round', { projectId: row.projectId, cases: r.done, count: row.total });
+  logEvent(deps, 'sample-seed', 'sample_seed_round', { projectId: row.projectId, cases: r.done, count: row.total, ms: roundMs(r) });
   if (r.done >= row.total) {
     await transitionSample(row.projectId, { from: ['seeding'], to: 'ready', now: deps.now() }, deps.sql);
     return 'ready';
@@ -242,7 +253,7 @@ export async function simulateRound(deps: SampleDeps, row: SampleRow, batchSeed:
     logEvent(deps, 'sample-seed', 'sample_simulate_rate_limited', { projectId: row.projectId, delaySec: err.retryAfter ?? undefined });
     return 'requeued';
   }
-  logEvent(deps, 'sample-seed', 'sample_simulate_round', { projectId: row.projectId, cases: r.done, count: batch.size });
+  logEvent(deps, 'sample-seed', 'sample_simulate_round', { projectId: row.projectId, cases: r.done, count: batch.size, ms: roundMs(r) });
   await progress(r.done);
   if (r.done >= batch.size) {
     await transitionBatch(row.projectId, batchSeed, 'running', 'done', deps.now(), null, deps.sql);

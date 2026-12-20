@@ -128,8 +128,9 @@ describe('sample-seed consumer', () => {
   it('a run killed halfway resumes to exactly 50 resolved cases with no duplicate seed index', async () => {
     const { h } = await loaded();
     let writes = 0;
-    // Kill the run after ~half the writes: the next transition throws like a dead invocation would.
-    h.site.failWhen = (q) => (q.path.endsWith('/transitions') && ++writes > 160 ? new Error('consumer killed') : null);
+    // Kill the run part-way, while some cases are not created yet (12 in flight create all 52 by
+    // about the 100th transition): the next transition throws like a dead invocation would.
+    h.site.failWhen = (q) => (q.path.endsWith('/transitions') && ++writes > 80 ? new Error('consumer killed') : null);
     await drain(h);
     expect((await sampleStatus(h.deps)) as { state: string }).toMatchObject({ state: 'failed', during: 'seeding' });
     const before = h.site.issues.size;

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.0.3 (pending deploy)
+
+Shorter waits on the judges' guided path (docs/evidence/judge-path-timing.md).
+
+### Changed
+- Load sample and Simulate new work create twelve sample cases at a time, not six. Each case's own
+  calls stay sequential. The number of Jira calls, the points and the counts are unchanged, and a
+  Jira 429 still waits for Retry-After. Offline, the 52-case seed falls from 76 to 41 Jira round trips
+  and a 10-case batch from 14 to 9 (one wave). From production's 28 to 30 s seed round, that is about
+  16 s, and the simulate round goes from about 7 s to about 4.5 s. These are computed, not measured
+  live (ADR-0021 amendment 2026-12-20).
+- The `sample_seed_round` and `sample_simulate_round` log lines carry the round's wall time (`ms`), so
+  `forge logs` separates the seed from the queue hop.
+
+No manifest, scope, permission or migration change.
+
 ## 1.0.2 (unreleased,
 
 Fixes from a peer's test on their own site (BL-01, M4-01) and the remaining small UI polish.

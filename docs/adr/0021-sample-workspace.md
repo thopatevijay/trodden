@@ -1,6 +1,6 @@
 # 0021. A sample workspace that works on an empty judge site
 
-Status: accepted (2026-12-12, /kickoff Approval 2)
+Status: accepted (2026-12-12, /kickoff Approval 2); amended 2026-12-20 (v1.0.3): twelve cases in flight, not six (see Amendment)
 
 ## Context
 
@@ -28,7 +28,7 @@ The highest-risk ticket; spiked first.
 - **Lookup before create** (BL-01 7653265516). Global statuses are reused only when this sample created them (see the 2026-12-16 amendment). Fields are reused only when tagged in their description and not removed by an earlier sample. The work type is reused by name, and the workflow and scheme by a name that carries the project key. The scheme assignment is read back, because the PUT answers 204 even without an ID.
 - **Tags.** Every issue is created with the label `trodden-sample` and the entity property `trodden.seed = {index, sampleProjectId}` in one call. The project carries `trodden.sample = {projectId, projectKey, schema, objects}`, written after creation and again when the schema is complete.
 - **Resumable, with no duplicates.** The `sample` row moves state by compare-and-set UPDATEs. A `sample_case` row per seed index is claimed by primary key before its issue is created, and it records the steps made. A resume starts a new generation. A claim left without an issue is first matched to Jira by `trodden.seed`, and only then taken over. One chain per sample is enforced by the queue's concurrency key (limit 1). A run without a heartbeat for 5 min shows as failed and resumable.
-- **Team before each transition** (BL-01 7653265181). Transition IDs are fixed in the workflow we create, so a step costs two calls (PUT Team, POST transition). Six cases run in parallel per round (BL-01 7653265359).
+- **Team before each transition** (BL-01 7653265181). Transition IDs are fixed in the workflow we create, so a step costs two calls (PUT Team, POST transition). Six cases ran in parallel per round (BL-01 7653265359); twelve from v1.0.3 (Amendment 2026-12-20).
 - **Remove.** The project is deleted only when every item in it carries the label. Deleting it removes its work items, because per-issue deletes are 403 for the admin on the business template (M0-02). After that, only the recorded objects are deleted, in M0-02's order, each idempotent (404 = gone; 400/409 "in use" = left in place and logged). Field deletes are asynchronous, so a removed field ID is never reused.
 - **Adopt** (BL-01 7655247624). With no `sample` row, a project named `Trodden sample: refunds (<KEY>)` whose property parses is offered to adopt (if its schema is complete) or delete. Adopt rebuilds the case rows from a JQL search. If creation is refused on a site, the page says so and points to the manual steps in the guide.
 
@@ -41,3 +41,13 @@ The highest-risk ticket; spiked first.
 - **Reuse only what the sample created.** A same-name status is reused only when its ID is among this sample's recorded objects (a resume). Any other one is left alone and never recorded: the sample creates `<name> (<KEY>)`, or fails with `status_taken` when that name is taken too.
 - **Writes touch only owned statuses.** The workflow payload carries only statuses the sample created or recorded, each with the name and category Jira stores and the sample tag as its description. A status that is not owned stops the call before anything is sent (`foreign_status`).
 - **Removal reads before it deletes.** A recorded status is deleted only if it is not a reserved name and is tagged or named as a sample status (now or in an earlier seed). The recorded list can come from the project property, which is user-editable (ADR-0012). Anything else is skipped and logged (`sample_remove_foreign_status`).
+
+## Amendment 2026-12-20 (v1.0.3): twelve cases in flight
+
+A peer tester spent most of about 25 minutes on the guided path waiting for Load sample and Simulate new work. The seed's own round was 28 to 30 s of a 41 to 54 s Load sample on production (`docs/evidence/judge-path-timing.md`). `SEED_CONCURRENCY` goes from 6 to 12.
+
+- **What changes:** only how many cases are in flight. Each case's calls stay sequential (Team before each transition, per-issue write limit untouched). The call count (430 for the 52 cases, 74 for a 10-case batch) and therefore the points are unchanged. Claims, generations, Retry-After requeues and the 2-minute round are unchanged.
+- **Measured offline:** a fake clock in Jira round trips (`sample-seed.latency.test.ts`): Load sample 76 → 41 round trips; a 10-case simulate batch 14 → 9 (one wave).
+- **Rate:** about 27 calls/s at peak at production's ~0.4 s per round trip, against burst quotas of 200 to 400 (M0-03; 120 parallel GETs drew no 429). A 429 still requeues after Retry-After.
+- **Rejected:** more than 12. The critical path of one case (about 13 calls) bounds the gain, and 16 saves 7 more round trips for a third more calls in flight on a judge's site we cannot watch.
+
