@@ -124,7 +124,7 @@
   "admin.health.pending": "Pending publications",
   "admin.health.pendingNone": "None",
   "admin.health.pendingValue": "{count, plural, one {# version waiting for Teamwork Graph} other {# versions waiting for Teamwork Graph}}",
-  "admin.health.pendingHint": "Publishing needs a Teamwork Graph connection. Rovo agents, MCP clients and skill.md don't wait for it.",
+  "admin.health.pendingHint": "They publish once Teamwork Graph is connected, or on the next retry if it already is. Rovo agents, MCP clients and skill.md don't wait for it.",
   "admin.health.console": "Invocation errors",
   "admin.health.consoleBody": "Function errors and invocation metrics are in the Forge developer console, under Metrics.",
   "admin.health.consoleLink": "Open the developer console",
