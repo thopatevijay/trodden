@@ -108,3 +108,16 @@ After a deploy, `sample_seed_round` and `sample_simulate_round` now log the roun
 | Parallel schema calls in `sample.load` (10–12.6 s) | each admin call looks up before it creates and none is idempotent in Jira (BL-01 7653265516); order matters for screens, scheme and workflow |
 | Migration retry on first visit | Forge SQL DDL limit; a change here is riskier than the ≈ 30 s it could save once per install |
 | More than 12 in flight | 16 saves 7 more round trips (≈ 3 s) for a third more concurrent calls on a judge site we cannot watch |
+
+## Live, v1.0.3 (production Forge 5.5.0), 2026-12-20
+
+Measured on the dev site after the v1.0.3 deploy (seeding 12 at a time), from `forge logs -e production`:
+
+| Step | Before (v1.0.2) | v1.0.3, measured |
+|---|---|---|
+| `sample_seed_round` (52 cases) | 28–30 s | **16.1 s** (`ms` 16064) |
+| Load sample, click → "50 cases created" | 41–54 s | about 27 s server-side; ≤ 34 s in the UI (coarse polling) |
+| `sample_simulate_round` (10 cases) | 6.8–7.6 s | **3.75 s** (`ms` 3750) |
+| Simulate, click → "Drift: 1 open alert" | 10–11.5 s | ≤ 15 s in the UI (first check) |
+
+No `429`, `RATE_LIMIT`, warn or error lines in the 30 minutes of logs. Counts unchanged: 9 of 9, 7 of 7, SOP 2 / 1 (0 of 31), drift 6 of 10 / 4 of 10.
