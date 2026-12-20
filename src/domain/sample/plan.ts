@@ -33,7 +33,9 @@ export const SEED_PROPERTY = 'trodden.seed';
 export const PROJECT_PROPERTY = 'trodden.sample';
 
 function fromTruth(c: GroundTruthCase): CaseSpec {
-  const summary = c.rework ? `Partial refund after a 2nd complaint (case ${c.index + 1})` : `${SAMPLE_WORK_TYPE} (case ${c.index + 1})`;
+  // A seed index, not an ordinal: issues are created concurrently, so seed #4 may hold TROD-5 (BL-01 7883510607).
+  const tag = `(sample seed #${c.index + 1})`;
+  const summary = c.rework ? `Partial refund after a 2nd complaint ${tag}` : `${SAMPLE_WORK_TYPE} ${tag}`;
   return { index: c.index, kind: 'refund', summary, amount: c.amount, accountType: c.accountType, steps: c.steps, resolved: true };
 }
 

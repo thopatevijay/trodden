@@ -42,7 +42,7 @@ export function simulateBatch(batchSeed: number): CaseSpec[] {
     const accountType: AccountType = skip ? 'Enterprise' : rand() < 0.55 ? 'Business' : 'Personal';
     const steps = stepsFor(amount, accountType, false).filter((s) => !(skip && s.activity === SIMULATE_SKIPPED_ACTIVITY));
     const index = batchSeed + i;
-    return { index, kind: 'refund', summary: `Refund over policy limit (new case ${index + 1})`, amount, accountType, steps, resolved: true };
+    return { index, kind: 'refund', summary: `Refund over policy limit (new sample, seed #${index + 1})`, amount, accountType, steps, resolved: true };
   });
 }
 
