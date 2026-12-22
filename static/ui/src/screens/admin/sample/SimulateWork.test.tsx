@@ -24,7 +24,7 @@ const button = (): HTMLButtonElement => screen.getByRole<HTMLButtonElement>('but
 describe('SimulateWork states (admin.md "Simulate new work")', () => {
   it('disabled before v1 is approved, with the visible reason as its description', async () => {
     const onSimulate = vi.fn();
-    const { container } = render(<SimulateWork simulation={{ available: false, reason: 'no_version', size: 10, skips: 6 }} busy={false} onSimulate={onSimulate} />);
+    const { container } = render(<SimulateWork sampleKey="TROD" simulation={{ available: false, reason: 'no_version', size: 10, skips: 6 }} busy={false} onSimulate={onSimulate} />);
     expect(button().disabled).toBe(true);
     const reason = screen.getByText(t('admin.sample.simulateNeedsApproval'));
     const help = screen.getByText('Resolves 10 new sample refunds; 6 of them skip the legal check. Each one is then checked against the approved version.');
@@ -36,7 +36,7 @@ describe('SimulateWork states (admin.md "Simulate new work")', () => {
 
   it('idle: the primary button with the one-line explanation "10 … 6 skip the legal check"', async () => {
     const onSimulate = vi.fn();
-    const { container } = render(<SimulateWork simulation={available(null)} busy={false} onSimulate={onSimulate} />);
+    const { container } = render(<SimulateWork sampleKey="TROD" simulation={available(null)} busy={false} onSimulate={onSimulate} />);
     expect(screen.getByText('Resolves 10 new sample refunds; 6 of them skip the legal check. Each one is then checked against the approved version.')).toBeTruthy();
     expect(button().className).toContain('button-primary');
     fireEvent.click(button());
@@ -45,7 +45,7 @@ describe('SimulateWork states (admin.md "Simulate new work")', () => {
   });
 
   it('loading: progress "4 of 10" and the button disabled while the batch runs, no durations', async () => {
-    const { container } = render(<SimulateWork simulation={available({ state: 'running', done: 4, total: 10, failed: null })} busy={false} onSimulate={vi.fn()} />);
+    const { container } = render(<SimulateWork sampleKey="TROD" simulation={available({ state: 'running', done: 4, total: 10, failed: null })} busy={false} onSimulate={vi.fn()} />);
     expect(screen.getByText(t('admin.sample.simulating', { done: 4, total: 10 }))).toBeTruthy();
     expect(container.querySelector('progress')?.getAttribute('value')).toBe('4');
     expect(button().disabled).toBe(true);
@@ -55,7 +55,7 @@ describe('SimulateWork states (admin.md "Simulate new work")', () => {
 
   it('done: a result line, and the button starts the next batch', async () => {
     const onSimulate = vi.fn();
-    const { container } = render(<SimulateWork simulation={available({ state: 'done', done: 10, total: 10, failed: null })} busy={false} onSimulate={onSimulate} />);
+    const { container } = render(<SimulateWork sampleKey="TROD" simulation={available({ state: 'done', done: 10, total: 10, failed: null })} busy={false} onSimulate={onSimulate} />);
     expect(screen.getByText(t('admin.sample.simulated', { count: 10 }))).toBeTruthy();
     fireEvent.click(button());
     expect(onSimulate).toHaveBeenCalledTimes(1);
@@ -64,7 +64,7 @@ describe('SimulateWork states (admin.md "Simulate new work")', () => {
 
   it('error: an alert with where it stopped and why, and "Resume simulating"', async () => {
     const onSimulate = vi.fn();
-    const { container } = render(<SimulateWork simulation={available({ state: 'failed', done: 3, total: 10, failed: 'rate_limited' })} busy={false} onSimulate={onSimulate} />);
+    const { container } = render(<SimulateWork sampleKey="TROD" simulation={available({ state: 'failed', done: 3, total: 10, failed: 'rate_limited' })} busy={false} onSimulate={onSimulate} />);
     expect(screen.getByRole('alert').textContent).toContain(t('admin.sample.failed.reasonJira'));
     expect(screen.getByRole('alert').textContent).toContain('3 of 10');
     expect(button().textContent).toBe(t('admin.sample.simulateResume'));
@@ -73,8 +73,14 @@ describe('SimulateWork states (admin.md "Simulate new work")', () => {
     await expectAccessible(container);
   });
 
+  it('error with a refused status change: the HTTP status in the reason (v1.0.4)', async () => {
+    const { container } = render(<SimulateWork sampleKey="TROD" simulation={available({ state: 'failed', done: 3, total: 10, failed: 'transition_refused', detail: { httpStatus: 409 } })} busy={false} onSimulate={vi.fn()} />);
+    expect(screen.getByRole('alert').textContent).toContain(t('admin.sample.failed.reasonTransitionRefused', { status: '409' }));
+    await expectAccessible(container);
+  });
+
   it('busy (another action in flight) disables the button', () => {
-    render(<SimulateWork simulation={available(null)} busy onSimulate={vi.fn()} />);
+    render(<SimulateWork sampleKey="TROD" simulation={available(null)} busy onSimulate={vi.fn()} />);
     expect(button().disabled).toBe(true);
   });
 });

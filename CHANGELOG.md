@@ -1,5 +1,34 @@
 # Changelog
 
+## 1.0.4 (pending deploy)
+
+Load sample on a peer tester's site stopped at its first seed step with a generic "Jira returned an
+error Trodden didn't expect", and Remove sample seemed to do nothing (ADR-0021 amendment 2026-12-22).
+
+### Fixed
+- Seeding moves each sample case by the transition that reaches the step's status, read from Jira
+  once per round, instead of transition IDs fixed when the workflow was created. A site whose Jira
+  numbered the transitions itself now seeds. No transition into a status fails with its own reason.
+- Each seed round first checks, as the app, the project permissions seeding uses (Browse projects,
+  Create, Edit and Transition work items, Add comments). A missing one stops the round before any
+  write, and the admin page names it with the fix: grant it to the atlassian-addons-project-access
+  role in the sample project's permission scheme, then Resume.
+- A refused status change, a refused Team edit and other Jira errors now show their HTTP status on
+  the admin page ("Jira refused a status change (400).").
+- Confirm dialogs (Remove sample, Delete it, kill switch, SOP replace, drift actions) open level with
+  the button that opened them. The admin page's frame grows to its content, so a dialog centred in it
+  could open out of sight.
+- The sample's workflow and workflow scheme are reused by name only when they carry the sample tag.
+
+### Changed
+- The Team field is set before a step only when the step's team differs from the previous one (Jira
+  records no history for an unchanged value). Offline, a Load sample makes 328 Jira calls instead of
+  430, and a 10-case Simulate batch 55 instead of 74. Concurrency (12) is unchanged.
+- A failed seed or simulate round logs the HTTP status, the request path as a template and the keys
+  of Jira's `errors` object, never Jira's message text.
+
+No manifest, scope or migration change.
+
 ## 1.0.3
 
 Shorter waits on the judges' guided path (docs/evidence/judge-path-timing.md).

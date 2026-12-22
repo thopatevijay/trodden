@@ -4,6 +4,7 @@ import { Notice as Block, type Tone } from '../../components/Message';
 import { ModalConfirm } from '../../components/ModalConfirm';
 import { Skeleton } from '../../components/Skeleton';
 import { t, type MessageKey } from '../../i18n/t';
+import { stepFailureText } from '../../screens/admin/sample/failureText';
 import { SimulateWork } from '../../screens/admin/sample/SimulateWork';
 import type { FailureReason, SampleApi, SampleError, SampleResponse, SampleStatus } from './sampleApi';
 
@@ -37,6 +38,11 @@ const REASON_KEY: Readonly<Record<Exclude<FailureReason, 'foreign_items'>, Messa
   rate_limited: 'admin.sample.failed.reasonJira',
   forbidden: 'admin.sample.failed.reasonPermission',
   stalled: 'admin.sample.failed.reasonStalled',
+  // Worded with their detail by `stepFailureText`; these are the fallbacks without one.
+  missing_permission: 'admin.sample.failed.reasonPermission',
+  no_transition: 'admin.sample.failed.reasonOther',
+  transition_refused: 'admin.sample.failed.reasonOther',
+  edit_refused: 'admin.sample.failed.reasonOther',
   other: 'admin.sample.failed.reasonOther',
 };
 
@@ -184,7 +190,7 @@ function Ready({ status, api, busy, act, confirm, setConfirm }: StateProps) {
         {t('admin.sample.ready', { workType: status.workType, key: status.key, count: status.cases })}{' '}
         <Badge family="neutral" icon="clipboard">{t('common.sampleData')}</Badge>
       </p>
-      <SimulateWork simulation={status.simulation} busy={busy} onSimulate={() => act(() => api.simulate())} />
+      <SimulateWork sampleKey={status.key} simulation={status.simulation} busy={busy} onSimulate={() => act(() => api.simulate())} />
       <Buttons>
         <Btn label={t('admin.sample.open')} onClick={() => void api.openProject(status.key)} />
         <Btn label={t('admin.sample.remove')} onClick={() => setConfirm('remove')} disabled={busy || simulating(status)} returnFocus="sample-remove" />
@@ -209,7 +215,7 @@ function Failed({ status, api, busy, act, confirm, setConfirm }: StateProps) {
   const reason =
     status.reason === 'foreign_items'
       ? t('admin.sample.failed.reasonForeign', { key: status.key })
-      : t(removing && status.reason === 'stalled' ? 'admin.sample.failed.reasonStalledRemove' : REASON_KEY[status.reason]);
+      : (stepFailureText(status.reason, status.detail, status.key) ?? t(removing && status.reason === 'stalled' ? 'admin.sample.failed.reasonStalledRemove' : REASON_KEY[status.reason]));
   return (
     <>
       <Block tone="danger" role="alert">

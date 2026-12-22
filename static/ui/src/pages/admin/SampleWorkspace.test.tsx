@@ -171,3 +171,54 @@ describe('SampleWorkspace states (admin.md)', () => {
     expect(screen.getByRole('button', { name: t('admin.sample.load') })).toBeTruthy();
   });
 });
+
+describe('v1.0.4: the seed failures name their cause (ADR-0021, 2026-12-22)', () => {
+  const failed = (reason: string, detail?: object): SampleResponse => ({ ok: true, state: 'failed', key: 'TROD', done: 0, total: 52, reason, during: 'seeding', ...(detail === undefined ? {} : { detail }) }) as SampleResponse;
+  const line = (reason: string): string => t('admin.sample.failed.reason', { done: 0, total: 52, reason });
+
+  it('a missing permission is named, with the role to grant it to and Resume as the next step', async () => {
+    const { container } = await show(failed('missing_permission', { permissions: ['transition', 'comment'] }));
+    const text = screen.getByRole('alert').textContent ?? '';
+    expect(text).toContain(`${t('admin.sample.permission.transition')} and ${t('admin.sample.permission.comment')}`);
+    expect(text).toContain('atlassian-addons-project-access');
+    expect(text).toContain('TROD');
+    expect(screen.getByRole('button', { name: t('admin.sample.resume') })).toBeTruthy();
+    await expectAccessible(container);
+  });
+
+  it('a refused status change, a refused Team edit and other Jira errors show the HTTP status', async () => {
+    await show(failed('transition_refused', { httpStatus: 400 }));
+    expect(screen.getByText(line(t('admin.sample.failed.reasonTransitionRefused', { status: '400' })))).toBeTruthy();
+    expect(screen.getByRole('alert').textContent).toContain('Jira refused a status change (400).');
+    cleanup();
+    await show(failed('edit_refused', { httpStatus: 400 }));
+    expect(screen.getByText(line(t('admin.sample.failed.reasonEditRefused', { status: '400', key: 'TROD' })))).toBeTruthy();
+    cleanup();
+    await show(failed('other', { httpStatus: 503 }));
+    expect(screen.getByText(line(t('admin.sample.failed.reasonOtherStatus', { status: '503' })))).toBeTruthy();
+    cleanup();
+    await show(failed('no_transition'));
+    expect(screen.getByText(line(t('admin.sample.failed.reasonNoTransition', { key: 'TROD' })))).toBeTruthy();
+  });
+
+  it('without a detail, each falls back to a generic reason (an older server)', async () => {
+    await show(failed('transition_refused'));
+    expect(screen.getByText(line(t('admin.sample.failed.reasonOther')))).toBeTruthy();
+  });
+});
+
+describe('v1.0.4: Remove opens its confirm at the trigger in a frame taller than the screen', () => {
+  it('the dialog is placed level with "Remove sample", not in the middle of a 3,000 px frame', async () => {
+    const tall = vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(3000);
+    await show({ ok: true, state: 'ready', key: 'TROD', cases: 50, workType: 'Refund over policy limit', simulation: { available: true, size: 10, skips: 6, batch: null } });
+    const remove = screen.getByRole('button', { name: t('admin.sample.remove') });
+    vi.spyOn(remove, 'getBoundingClientRect').mockReturnValue({ top: 2400, height: 32, bottom: 2432, left: 0, right: 100, width: 100, x: 0, y: 2400, toJSON: () => ({}) });
+    remove.focus();
+    fireEvent.click(remove);
+    const dialog = screen.getByRole('alertdialog', { name: t('admin.sample.removeConfirm.title') });
+    expect(dialog.classList.contains('is-anchored')).toBe(true);
+    expect(dialog.style.getPropertyValue('--modal-top')).toBe('2416px');
+    fireEvent.click(within(dialog).getByRole('button', { name: t('admin.sample.removeConfirm.action') }));
+    tall.mockRestore();
+  });
+});

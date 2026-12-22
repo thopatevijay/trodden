@@ -708,6 +708,10 @@ p.message, .message-content > p { margin-top: 0; }
 .modal-scrim { position: fixed; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; background: var(--ds-blanket, #091E427D); }
 .modal { box-sizing: border-box; width: 100%; height: 100%; overflow: auto; padding: var(--ds-space-300, 24px); background: var(--ds-surface-overlay, #FFFFFF); color: var(--ds-text, #172B4D); box-shadow: var(--ds-shadow-overlay, 0 8px 12px #091E4226); }
 @media (min-width: 768px) { .modal { width: 600px; height: auto; max-height: calc(100vh - 120px); border-radius: var(--ds-border-radius-200, 8px); } }
+/* v1.0.4: opened level with its trigger (ModalConfirm `placeAt`), because a Custom UI frame that grows to
+   its content can be far taller than the part on screen. Full width with the content's height at 375,
+   600 px from 768; the scrim still covers the frame. */
+.modal.is-anchored { position: absolute; top: var(--modal-top, 16px); left: 0; right: 0; margin: 0 auto; height: auto; max-height: calc(100% - 32px); border-radius: var(--ds-border-radius-200, 8px); }
 .modal .modal-title { font: var(--ds-font-heading-medium, 653 20px/24px ui-sans-serif, sans-serif); margin: 0 0 var(--ds-space-200, 16px); }
 .modal-title:focus { outline: none; }
 .modal-title:focus-visible { outline-offset: 2px; }
