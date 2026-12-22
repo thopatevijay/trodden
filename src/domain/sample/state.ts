@@ -8,10 +8,10 @@ import { isSeedPermission, type SeedPermission } from './permissions';
 
 export type StoredState = 'schema' | 'seeding' | 'ready' | 'failed' | 'removing' | 'removed';
 /**
- * Why a run stopped. `missing_permission`, `no_transition`, `transition_refused` and `edit_refused`
+ * Why a run stopped. `missing_permission`, `no_transition`, `workflow_mismatch`, `transition_refused` and `edit_refused`
  * name the seed-step failures of ADR-0021's 2026-12-22 amendment.
  */
-export type FailureReason = 'rate_limited' | 'forbidden' | 'stalled' | 'foreign_items' | 'missing_permission' | 'no_transition' | 'transition_refused' | 'edit_refused' | 'other';
+export type FailureReason = 'rate_limited' | 'forbidden' | 'stalled' | 'foreign_items' | 'missing_permission' | 'no_transition' | 'workflow_mismatch' | 'transition_refused' | 'edit_refused' | 'other';
 
 /** What the page can add to a reason: Jira's HTTP status, or the permissions the app is missing. */
 export interface FailureDetail {
@@ -32,7 +32,7 @@ export type ViewState =
   | { readonly state: 'seeding' | 'ready' | 'removing' | 'removed' }
   | { readonly state: 'failed'; readonly reason: FailureReason; readonly during: 'seeding' | 'removing'; readonly detail?: FailureDetail };
 
-const REASONS: readonly FailureReason[] = ['rate_limited', 'forbidden', 'stalled', 'foreign_items', 'no_transition', 'transition_refused', 'edit_refused'];
+const REASONS: readonly FailureReason[] = ['rate_limited', 'forbidden', 'stalled', 'foreign_items', 'no_transition', 'workflow_mismatch', 'transition_refused', 'edit_refused'];
 const HTTP_STATUS = /^[1-5][0-9]{2}$/;
 
 export interface Failure {

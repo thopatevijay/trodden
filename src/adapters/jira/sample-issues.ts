@@ -51,13 +51,15 @@ export async function setOption(t: AdminTransport, issueId: string, fieldId: str
 }
 
 /**
- * A step Jira didn't let through: no transition available reaches the step's status
- * (`no_transition`), or the transition POST was refused (`transition_refused`, 400 or 409).
+ * A step Jira didn't let through: no transition at all is available (`no_transition`: an empty list,
+ * as a just-created workflow can answer), transitions are available but none reaches the step's
+ * status (`workflow_mismatch`: the project's workflow isn't on the sample's statuses), or the
+ * transition POST was refused (`transition_refused`, 400 or 409).
  * `statusId` is the schema's target status ID, safe to log.
  */
 export class TransitionStepError extends AdminError {
   constructor(
-    code: 'no_transition' | 'transition_refused',
+    code: 'no_transition' | 'workflow_mismatch' | 'transition_refused',
     readonly statusId: string,
     status: number | null,
     path: string,
@@ -99,8 +101,8 @@ export interface Transitioner {
  * Transition by target status (ADR-0021 amendment 2026-12-22), for one seed round. The sample
  * workflow's transitions are global, so the list is read once per work type and shared by every case
  * in flight (one GET per round, not per item). A status missing from it is looked up once more on that
- * item (a site may leave out the transition into the item's own status) and merged in; still missing
- * is `no_transition`.
+ * item (a site may leave out the transition into the item's own status) and merged in. Still missing
+ * is `no_transition` when nothing at all is available (retried by the round), else `workflow_mismatch`.
  */
 export function transitioner(t: AdminTransport): Transitioner {
   const byType = new Map<string, Promise<Map<string, string>>>();
@@ -127,7 +129,7 @@ export function transitioner(t: AdminTransport): Transitioner {
         await retry;
       }
       const transitionId = map.get(targetStatusId);
-      if (transitionId === undefined) throw new TransitionStepError('no_transition', targetStatusId, null, `/rest/api/3/issue/${q(issueId)}/transitions`);
+      if (transitionId === undefined) throw new TransitionStepError(map.size === 0 ? 'no_transition' : 'workflow_mismatch', targetStatusId, null, `/rest/api/3/issue/${q(issueId)}/transitions`);
       await postTransition(t, issueId, transitionId, targetStatusId);
     },
   };

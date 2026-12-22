@@ -41,6 +41,7 @@ const REASON_KEY: Readonly<Record<Exclude<FailureReason, 'foreign_items'>, Messa
   // Worded with their detail by `stepFailureText`; these are the fallbacks without one.
   missing_permission: 'admin.sample.failed.reasonPermission',
   no_transition: 'admin.sample.failed.reasonOther',
+  workflow_mismatch: 'admin.sample.failed.reasonWorkflowMismatch',
   transition_refused: 'admin.sample.failed.reasonOther',
   edit_refused: 'admin.sample.failed.reasonOther',
   other: 'admin.sample.failed.reasonOther',

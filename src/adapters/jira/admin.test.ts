@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { parseSampleProperty } from '../../domain/sample/schema';
 import { recorded } from '../../handlers/sample/jira.testkit';
-import { AdminError, assignWorkflowScheme, ensureField, ensureProjectAdmin, ensureWorkflow, ensureWorkflowScheme, errorKeysOf, findFreeKey, getProjectProperty, pathTemplate, projectScreens, SAMPLE_TAG, send, type AdminRequest, type AdminResponse } from './admin';
+import { AdminError, type WorkflowStatus, assignWorkflowScheme, ensureField, ensureProjectAdmin, ensureWorkflow, ensureWorkflowScheme, errorKeysOf, findFreeKey, getProjectProperty, pathTemplate, projectScreens, SAMPLE_TAG, send, type AdminRequest, type AdminResponse } from './admin';
 import { deleteObject, deniedPermissions, issueStatus, searchSampleIssues, transitionsOf } from './sample-issues';
 
 vi.mock('@forge/api', () => ({ default: {}, assumeTrustedRoute: (p: string) => p }));
@@ -165,26 +165,48 @@ describe('v1.0.4 sample robustness (ADR-0021 amendment 2026-12-22)', () => {
     body.values = body.values.slice(0, 1).map((v) => ({ ...v, name: WF, description }));
     return { ...r, body };
   };
-  const schemePage = (description: string): AdminResponse => {
+  const schemePage = (description: string, defaultWorkflow = WF): AdminResponse => {
     const r = from('T1.asUser.final.json', 'GET', /workflowscheme\?/);
     const body = structuredClone(r.body) as { values: Record<string, unknown>[] };
-    body.values = [...body.values, { ...body.values[0], id: 10999, name: SCHEME, description }];
+    body.values = [...body.values, { ...body.values[0], id: 10999, name: SCHEME, description, defaultWorkflow, issueTypeMappings: { '10205': defaultWorkflow } }];
     return { ...r, body };
   };
+  // The statuses the recorded workflow uses (10327 … 10332), as the sample would ensure them.
+  const ensured = (ids: readonly string[]): WorkflowStatus[] => ids.map((id, i) => ({ id, name: `S${i}`, owned: true, category: 'IN_PROGRESS', transitionId: String(11 + 10 * i), resolves: i === ids.length - 1 }));
+  const RECORDED = ['10327', '10328', '10329', '10330', '10331', '10332'];
+  const OTHER = ['10513', '10514', '10515', '10516', '10517', '10518'];
+  const withCreate = (page: AdminResponse) =>
+    replay((r) => {
+      if (r.method === 'GET') return page;
+      const made = from('A2.asUser.run1.json', 'POST', /workflows\/create/);
+      return r.path === '/rest/api/3/workflows/create' ? made : from('A3.asUser.run1.json', 'POST', /workflowscheme$/);
+    });
 
-  it('ensureWorkflow reuses a same-name workflow only when tagged; an untagged one is foreign_workflow and nothing is written', async () => {
-    const tagged = replay(() => workflowPage(SAMPLE_TAG));
-    expect(await ensureWorkflow(tagged, WF, [], null)).toMatchObject({ created: false });
-    const foreign = replay(() => workflowPage("Someone else's workflow"));
-    await expect(ensureWorkflow(foreign, WF, [], null)).rejects.toMatchObject({ code: 'foreign_workflow' });
-    expect(foreign.calls.filter((c) => c.method !== 'GET')).toEqual([]);
+  it('ensureWorkflow reuses a tagged same-name workflow only when it uses exactly the ensured statuses', async () => {
+    expect(await ensureWorkflow(withCreate(workflowPage(SAMPLE_TAG)), WF, ensured(RECORDED), null)).toMatchObject({ name: WF, created: false });
   });
 
-  it('ensureWorkflowScheme reuses a same-name scheme only when tagged; an untagged one is foreign_workflow', async () => {
-    expect(await ensureWorkflowScheme(replay(() => schemePage(SAMPLE_TAG)), SCHEME, WF, '10205')).toEqual({ id: '10999', created: false });
-    const foreign = replay(() => schemePage('classic'));
-    await expect(ensureWorkflowScheme(foreign, SCHEME, WF, '10205')).rejects.toMatchObject({ code: 'foreign_workflow' });
-    expect(foreign.calls.filter((c) => c.method !== 'GET')).toEqual([]);
+  it('a tagged leftover on other statuses (the one-atlas-twia site) is left alone: "<name> 2" is created on the ensured statuses', async () => {
+    const t = withCreate(workflowPage(SAMPLE_TAG));
+    expect(await ensureWorkflow(t, WF, ensured(OTHER), null)).toMatchObject({ name: `${WF} 2`, created: true });
+    const create = t.calls.find((c) => c.path === '/rest/api/3/workflows/create')?.body as { statuses: { id: string }[]; workflows: { name: string }[] };
+    expect(create.workflows[0]?.name).toBe(`${WF} 2`);
+    expect(create.statuses.map((x) => x.id)).toEqual(OTHER);
+  });
+
+  it('an untagged same-name workflow is never reused or written: "<name> 2" is created', async () => {
+    const t = withCreate(workflowPage("Someone else's workflow"));
+    expect(await ensureWorkflow(t, WF, ensured(RECORDED), null)).toMatchObject({ name: `${WF} 2`, created: true });
+    expect(t.calls.filter((c) => c.method !== 'GET').map((c) => c.path)).toEqual(['/rest/api/3/workflows/create']);
+  });
+
+  it('ensureWorkflowScheme reuses a tagged scheme only when it maps to the ensured workflow; otherwise "<name> 2" is created', async () => {
+    expect(await ensureWorkflowScheme(withCreate(schemePage(SAMPLE_TAG)), SCHEME, WF, '10205')).toEqual({ id: '10999', name: SCHEME, created: false });
+    const leftover = withCreate(schemePage(SAMPLE_TAG));
+    expect(await ensureWorkflowScheme(leftover, SCHEME, `${WF} 2`, '10205')).toMatchObject({ name: `${SCHEME} 2`, created: true });
+    expect(leftover.calls.find((c) => c.method === 'POST')?.body).toMatchObject({ name: `${SCHEME} 2`, defaultWorkflow: `${WF} 2`, issueTypeMappings: { '10205': `${WF} 2` } });
+    const foreign = withCreate(schemePage('classic'));
+    expect(await ensureWorkflowScheme(foreign, SCHEME, WF, '10205')).toMatchObject({ name: `${SCHEME} 2`, created: true });
   });
 
   it('transitionsOf maps target status → transition ID from the recorded A5 list (asApp)', async () => {

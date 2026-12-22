@@ -1,7 +1,7 @@
 import { invoke, router } from '@forge/bridge';
 
 /** Response shapes of the `sample.*` resolvers (src/handlers/sample/actions.ts). */
-export type FailureReason = 'rate_limited' | 'forbidden' | 'stalled' | 'foreign_items' | 'missing_permission' | 'no_transition' | 'transition_refused' | 'edit_refused' | 'other';
+export type FailureReason = 'rate_limited' | 'forbidden' | 'stalled' | 'foreign_items' | 'missing_permission' | 'no_transition' | 'workflow_mismatch' | 'transition_refused' | 'edit_refused' | 'other';
 /** A project permission the seeder uses (src/domain/sample/permissions.ts). */
 export type SeedPermission = 'browse' | 'create' | 'edit' | 'transition' | 'comment';
 /** Jira's HTTP status, or the permissions the app lacks, behind a failure (ADR-0021, 2026-12-22). */

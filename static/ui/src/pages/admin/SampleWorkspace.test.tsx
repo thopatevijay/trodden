@@ -199,6 +199,11 @@ describe('v1.0.4: the seed failures name their cause (ADR-0021, 2026-12-22)', ()
     cleanup();
     await show(failed('no_transition'));
     expect(screen.getByText(line(t('admin.sample.failed.reasonNoTransition', { key: 'TROD' })))).toBeTruthy();
+    cleanup();
+    // A workflow that isn't on the sample's statuses: says so, and that Remove then Load fixes it.
+    await show(failed('workflow_mismatch'));
+    expect(screen.getByRole('alert').textContent).toContain("TROD's workflow doesn't match the sample's statuses");
+    expect(screen.getByRole('alert').textContent).toContain('Select Remove sample, then Load sample.');
   });
 
   it('without a detail, each falls back to a generic reason (an older server)', async () => {

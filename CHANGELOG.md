@@ -18,7 +18,13 @@ error Trodden didn't expect", and Remove sample seemed to do nothing (ADR-0021 a
 - Confirm dialogs (Remove sample, Delete it, kill switch, SOP replace, drift actions) open level with
   the button that opened them. The admin page's frame grows to its content, so a dialog centred in it
   could open out of sight.
-- The sample's workflow and workflow scheme are reused by name only when they carry the sample tag.
+- The sample's workflow and workflow scheme are reused only when they carry the sample tag and use
+  the sample's own statuses; otherwise a new "… (TROD) 2" is created. A leftover workflow from an
+  earlier install made a fresh Load sample fail at 0 of 52 (no transition into the new statuses).
+- Remove sample also deletes the workflow and scheme it created (tagged only; one Jira still uses is
+  kept and logged), and its message no longer claims more than was deleted.
+- A workflow that offers transitions but none into the sample's next status fails at once and says
+  to remove and load the sample again; only an empty transitions list is retried.
 - A seed step that Jira doesn't let through (no transition into the status, or a 400 on the
   transition) is retried after 15, 30 and 60 s before Load sample stops. Two fresh installs failed
   their first Load sample this way, and a Load about a minute later succeeded: a new workflow is not

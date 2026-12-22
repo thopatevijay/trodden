@@ -72,6 +72,35 @@ export interface FakeSite {
   roleActors: Map<string, string[]>;
   /** Global statuses by ID: Jira's own (Closed is 6) plus every one created; see `statusRoutes`. */
   statuses: Map<string, FakeStatus>;
+  /** Workflows by ID: every one created, plus any leftover a test puts on the site; see `workflowStore`. */
+  workflows: Map<string, FakeWorkflow>;
+  /** Workflow schemes created (or left over) by ID; Jira's recorded T1 schemes are listed too. */
+  schemes: Map<string, FakeScheme>;
+  /** Workflow scheme ID assigned per project ID (`PUT /workflowscheme/project`). */
+  assigned: Map<string, string>;
+}
+
+/**
+ * A workflow on the site. `transitions: null` is a workflow this run created: its transitions are
+ * `site.transitions` (so a test can renumber them). A leftover carries its own transition → status map,
+ * its initial status and the status that resolves.
+ */
+export interface FakeWorkflow {
+  id: string;
+  name: string;
+  description: string;
+  statuses: string[];
+  transitions: Map<string, string> | null;
+  initial?: string;
+  done?: string;
+}
+
+export interface FakeScheme {
+  id: string;
+  name: string;
+  description: string;
+  defaultWorkflow: string;
+  issueTypeMappings: Record<string, string>;
 }
 
 export interface FakeStatus {
@@ -131,12 +160,71 @@ function workflowRoutes(req: AdminRequest): AdminResponse | null {
   if (m === 'GET' && p.startsWith('/rest/api/3/issuetypescheme/mapping')) return res(200, { isLast: true, startAt: 0, maxResults: 50, total: 1, values: [{ issueTypeSchemeId: '11042', issueTypeId: '10002' }] });
   if (m === 'PUT' && /issuetypescheme\/\d+\/issuetype$/.test(p)) return rec(recorded('S4.asUser.run1.json', 'PUT', /issuetypescheme/));
   if (m === 'GET' && p === '/rest/api/3/resolution') return rec(recorded('A2.asUser.run1.json', 'GET', /resolution/));
-  if (m === 'GET' && p.startsWith('/rest/api/3/workflows/search')) return rec(recorded('T1.verify.json', 'GET', /workflows\/search/));
-  if (m === 'GET' && p.startsWith('/rest/api/3/workflowscheme?')) return rec(recorded('T1.verify.json', 'GET', /workflowscheme\?/));
-  if (m === 'POST' && p === '/rest/api/3/workflowscheme') return rec(recorded('A3.asUser.run1.json', 'POST', /workflowscheme$/));
-  if (m === 'PUT' && p === '/rest/api/3/workflowscheme/project') return rec(recorded('A4.asUser.run1.json', 'PUT', /workflowscheme\/project/));
   return null;
 }
+
+/**
+ * Workflows, workflow schemes and the scheme assignment, kept stateful so a leftover from an earlier
+ * install can sit on the site. Answers use the recorded shapes: search as `T1.asUser.final.json` (status
+ * IDs in `statuses[].statusReference`, no transitions), the workflow create as A2, the scheme list as
+ * `T1.verify.json` (Jira's own schemes, plus the stored ones), the scheme create as A3 and the
+ * assignment PUT as A4. UNRECORDED: the assignment GET (OpenAPI WorkflowSchemeAssociations).
+ */
+function workflowStore(site: FakeSite, req: AdminRequest): AdminResponse | null {
+  const { method: m, path: p } = req;
+  if (m === 'GET' && p.startsWith('/rest/api/3/workflows/search')) {
+    const r = recorded('T1.asUser.final.json', 'GET', /workflows\/search\?queryString=TSPK/);
+    const page = r.body as { values: Record<string, unknown>[]; statuses: unknown[] };
+    const template = page.values[0] ?? {};
+    const st = (template.statuses as Record<string, unknown>[])[0] ?? {};
+    const want = decodeURIComponent(/queryString=([^&]*)/.exec(p)?.[1] ?? '').toLowerCase();
+    const values = [...site.workflows.values()].filter((w) => w.name.toLowerCase().includes(want)).map((w) => ({ ...template, id: w.id, name: w.name, description: w.description, statuses: w.statuses.map((id) => ({ ...st, statusReference: id })), transitions: [] }));
+    return res(r.status, { ...page, values, total: values.length });
+  }
+  if (m === 'POST' && p === '/rest/api/3/workflows/create') {
+    const r = recorded('A2.asUser.run1.json', 'POST', /workflows\/create/);
+    const b = body(req) as { statuses: { id: string; statusReference: string }[]; workflows: { name: string; description: string; statuses: { statusReference: string }[] }[] };
+    const wf = b.workflows[0];
+    if (wf === undefined) return res(400, null);
+    if ([...site.workflows.values()].some((w) => w.name.toLowerCase() === wf.name.toLowerCase())) return res(400, { errorMessages: ['A workflow with this name already exists.'] });
+    const idOfRef = new Map(b.statuses.map((x) => [x.statusReference, x.id]));
+    const id = `wf-${site.workflows.size + 1}`;
+    site.workflows.set(id, { id, name: wf.name, description: wf.description, statuses: wf.statuses.map((x) => idOfRef.get(x.statusReference) ?? ''), transitions: null });
+    const made = structuredClone(r.body) as { workflows: Record<string, unknown>[] };
+    made.workflows = made.workflows.slice(0, 1).map((w) => ({ ...w, id, name: wf.name }));
+    return res(r.status, made);
+  }
+  if (m === 'GET' && p.startsWith('/rest/api/3/workflowscheme?')) {
+    const r = rec(recorded('T1.verify.json', 'GET', /workflowscheme\?/));
+    const page = r.body as { values: unknown[] };
+    return res(r.status, { ...page, isLast: true, values: [...page.values, ...[...site.schemes.values()].map((x) => ({ ...x, id: Number(x.id) }))] });
+  }
+  if (m === 'POST' && p === '/rest/api/3/workflowscheme') {
+    const r = recorded('A3.asUser.run1.json', 'POST', /workflowscheme$/);
+    const b = body(req) as Omit<FakeScheme, 'id'>;
+    if ([...site.schemes.values()].some((x) => x.name.toLowerCase() === b.name.toLowerCase())) return res(400, { errorMessages: ['A workflow scheme with this name already exists.'] });
+    const id = String(10204 + site.schemes.size);
+    site.schemes.set(id, { id, name: b.name, description: b.description, defaultWorkflow: b.defaultWorkflow, issueTypeMappings: b.issueTypeMappings });
+    return res(r.status, { ...(r.body as object), id: Number(id), name: b.name, defaultWorkflow: b.defaultWorkflow, issueTypeMappings: b.issueTypeMappings });
+  }
+  if (m === 'PUT' && p === '/rest/api/3/workflowscheme/project') {
+    const b = body(req) as { projectId: string; workflowSchemeId: string };
+    site.assigned.set(String(b.projectId), String(b.workflowSchemeId));
+    return rec(recorded('A4.asUser.run1.json', 'PUT', /workflowscheme\/project/));
+  }
+  const assoc = /^\/rest\/api\/3\/workflowscheme\/project\?projectId=(\d+)$/.exec(p);
+  if (m === 'GET' && assoc !== null) return res(200, { values: [{ projectIds: [assoc[1]], workflowScheme: { id: Number(site.assigned.get(assoc[1] ?? '') ?? 10000) } }] });
+  return null;
+}
+
+/** The workflow the project's assigned scheme uses, if the site holds it. */
+function projectWorkflow(site: FakeSite, projectId: string): FakeWorkflow | undefined {
+  const scheme = site.schemes.get(site.assigned.get(projectId) ?? '');
+  return scheme === undefined ? undefined : [...site.workflows.values()].find((w) => w.name === scheme.defaultWorkflow);
+}
+
+/** Transition ID → status ID for the project's workflow: a leftover's own map, else `site.transitions`. */
+const transitionsFor = (site: FakeSite, projectId: string): Map<string, string> => projectWorkflow(site, projectId)?.transitions ?? site.transitions;
 
 const scoped = (st: FakeStatus): Record<string, unknown> => ({ ...st, scope: { type: 'GLOBAL' } });
 
@@ -184,7 +272,7 @@ function statusRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
       const existing = st.id === undefined ? undefined : site.statuses.get(st.id);
       if (existing !== undefined) Object.assign(existing, { name: st.name, statusCategory: st.statusCategory, description: st.description ?? '' });
     }
-    return rec(recorded('A2.asUser.run1.json', 'POST', /workflows\/create/));
+    return workflowStore(site, req);
   }
   return null;
 }
@@ -239,12 +327,6 @@ function projectRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null 
     const r = recorded('T1.asUser.run1.json', 'GET', /project\/search/);
     return res(r.status, { isLast: true, values: [...site.projects.values()].map((x) => ({ id: x.id, key: x.key, name: x.name, properties: x.properties })) });
   }
-  const assoc = /^\/rest\/api\/3\/workflowscheme\/project\?projectId=(\d+)$/.exec(p);
-  // UNRECORDED: GET workflow scheme associations (OpenAPI WorkflowSchemeAssociations): after A4, the scheme from A3.
-  if (m === 'GET' && assoc !== null) {
-    const assigned = site.transport.calls.some((c) => c.method === 'PUT' && c.path === '/rest/api/3/workflowscheme/project');
-    return res(200, { values: [{ projectIds: [assoc[1]], workflowScheme: { id: assigned ? 10204 : 10000 } }] });
-  }
   return null;
 }
 
@@ -294,10 +376,10 @@ function commentRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null 
  * transition listed, the one into the item's own status included), one entry per transition of the
  * site's workflow. Empty without TRANSITION_ISSUES, as Jira documents.
  */
-function transitionsList(site: FakeSite): AdminResponse {
+function transitionsList(site: FakeSite, transitions: Map<string, string>): AdminResponse {
   const r = recorded('A5.asApp.run3.json', 'GET', /transitions$/);
   const template = (r.body as { transitions: Record<string, unknown>[] }).transitions[0] ?? {};
-  const list = site.permissions.TRANSITION_ISSUES === false ? [] : [...site.transitions].map(([id, to]) => ({ ...template, id, to: { ...(template.to as object), id: to } }));
+  const list = site.permissions.TRANSITION_ISSUES === false ? [] : [...transitions].map(([id, to]) => ({ ...template, id, to: { ...(template.to as object), id: to } }));
   return res(r.status, { ...(r.body as object), transitions: list });
 }
 
@@ -321,7 +403,7 @@ function issueRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
     const r = recorded('A5.asUser.run1.json', 'POST', /issue$/);
     const id = String(66400 + site.issues.size);
     const f = b.fields as { project: { id: string }; issuetype: { id: string }; labels: string[] };
-    site.issues.set(id, { id, projectId: f.project.id, issueTypeId: f.issuetype.id, statusId: site.initialStatusId, resolved: false, labels: f.labels, properties: Object.fromEntries(b.properties.map((x) => [x.key, x.value])), fields: b.fields, log: [], comments: [] });
+    site.issues.set(id, { id, projectId: f.project.id, issueTypeId: f.issuetype.id, statusId: projectWorkflow(site, f.project.id)?.initial ?? site.initialStatusId, resolved: false, labels: f.labels, properties: Object.fromEntries(b.properties.map((x) => [x.key, x.value])), fields: b.fields, log: [], comments: [] });
     return res(r.status, { id, key: `TROD-${site.issues.size}` });
   }
   const comments = commentRoutes(site, req);
@@ -335,12 +417,12 @@ function issueRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
     for (const v of Object.values(fields)) issue.log.push(`team:${v.id}`);
     return rec(recorded('A5.asUser.run1.json', 'PUT', /issue\//));
   }
-  if (m === 'GET' && one[2] !== undefined) return transitionsList(site);
+  if (m === 'GET' && one[2] !== undefined) return transitionsList(site, transitionsFor(site, issue.projectId));
   if (m === 'POST' && one[2] !== undefined) {
-    const to = site.permissions.TRANSITION_ISSUES === false ? undefined : site.transitions.get(String((body(req).transition as { id: string }).id));
+    const to = site.permissions.TRANSITION_ISSUES === false ? undefined : transitionsFor(site, issue.projectId).get(String((body(req).transition as { id: string }).id));
     if (to === undefined || to === issue.statusId) return res(400, { errorMessages: ['Transition is not valid'] });
     issue.statusId = to;
-    issue.resolved = to === site.doneStatusId;
+    issue.resolved = to === (projectWorkflow(site, issue.projectId)?.done ?? site.doneStatusId);
     issue.log.push(`status:${to}`);
     return rec(recorded('A5.asUser.run1.json', 'POST', /transitions$/, 1));
   }
@@ -359,6 +441,13 @@ function deleteRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
     return rec(recorded('T1.asUser.run1.json', 'DELETE', /project\/\d+\?enableUndo=false/));
   }
   if (req.path.startsWith('/rest/api/3/field/')) return rec(recorded('T1.asUser.run1.json', 'DELETE', /field\/customfield/));
+  const wf = /^\/rest\/api\/3\/workflow\/([\w-]+)$/.exec(req.path);
+  if (wf !== null) {
+    if (!site.workflows.delete(wf[1] ?? '')) return res(404, null);
+    return rec(recorded('T1.asUser.run1.json', 'DELETE', /workflow\/[\w-]+$/));
+  }
+  const ws = /^\/rest\/api\/3\/workflowscheme\/(\d+)$/.exec(req.path);
+  if (ws !== null && !site.schemes.delete(ws[1] ?? '')) return res(404, null);
   return rec(recorded('T1.asUser.run1.json', 'DELETE', /workflowscheme\/\d+/));
 }
 
@@ -375,6 +464,9 @@ export function fakeSite(): FakeSite {
     roleActors: new Map<string, string[]>(),
     permissions: {},
     statuses: new Map(BUILT_IN_STATUSES.map((st) => [st.id, { ...st }])),
+    workflows: new Map(),
+    schemes: new Map(),
+    assigned: new Map(),
   } as unknown as FakeSite;
   const calls: AdminRequest[] = [];
   const fn = (req: AdminRequest): Promise<AdminResponse> => {
@@ -383,7 +475,7 @@ export function fakeSite(): FakeSite {
     if (injected instanceof Error) return Promise.reject(injected);
     if (injected !== null) return Promise.resolve(injected);
     if (req.method === 'POST' && req.path === '/rest/api/3/search/jql') return Promise.resolve(search(site, req));
-    const hit = statusRoutes(site, req) ?? deleteRoutes(site, req) ?? projectRoutes(site, req) ?? roleRoutes(site, req) ?? permissionRoutes(site, req) ?? issueRoutes(site, req) ?? schemaRoutes(req) ?? workflowRoutes(req);
+    const hit = statusRoutes(site, req) ?? deleteRoutes(site, req) ?? projectRoutes(site, req) ?? roleRoutes(site, req) ?? permissionRoutes(site, req) ?? workflowStore(site, req) ?? issueRoutes(site, req) ?? schemaRoutes(req) ?? workflowRoutes(req);
     return hit === null ? Promise.reject(new Error(`no route for ${req.method} ${req.path}`)) : Promise.resolve(hit);
   };
   Object.assign(site, { transport: Object.assign(fn, { calls }) });

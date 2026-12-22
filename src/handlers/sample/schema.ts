@@ -100,11 +100,10 @@ async function workflow(c: Ctx, issueTypeId: string): Promise<{ statusIds: Recor
     await record(c, 'status', s.id, s.created);
   }
   check(c);
-  const workflowName = workflowNameFor(c.key);
   const resolutionId = await doneResolutionId(c.t);
   const wf = await ensureWorkflow(
     c.t,
-    workflowName,
+    workflowNameFor(c.key),
     statuses.map((s, i) => {
       const a = SAMPLE_ACTIVITIES[i] as SampleActivity;
       return { id: s.id, name: s.name, owned: s.created || owned.has(s.id), category: s.category, transitionId: TRANSITION_IDS[a], resolves: a === 'done' };
@@ -113,10 +112,11 @@ async function workflow(c: Ctx, issueTypeId: string): Promise<{ statusIds: Recor
   );
   await record(c, 'workflow', wf.id, wf.created);
   check(c);
-  const scheme = await ensureWorkflowScheme(c.t, schemeNameFor(c.key), workflowName, issueTypeId);
+  // The workflow's own name (`… (TROD) 2` when a leftover on other statuses holds the first one, ADR-0021 2026-12-22).
+  const scheme = await ensureWorkflowScheme(c.t, schemeNameFor(c.key), wf.name, issueTypeId);
   await record(c, 'workflowscheme', scheme.id, scheme.created);
   await assignWorkflowScheme(c.t, c.projectId, scheme.id);
-  return { statusIds, schemeId: scheme.id, workflowName };
+  return { statusIds, schemeId: scheme.id, workflowName: wf.name };
 }
 
 const optionsOf = (f: EnsuredField): Record<string, string> => ({ ...f.options });

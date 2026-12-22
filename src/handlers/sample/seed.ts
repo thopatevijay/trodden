@@ -45,13 +45,15 @@ export const SEED_ROUND_MS = 120_000;
 /** 429: requeue after Jira's Retry-After, bounded so the stall detector never fires on a live run. */
 export const MAX_RETRY_DELAY_S = 120;
 /**
- * A step Jira didn't let through (no transition into the status, or a 400 on the transition POST) is
+ * A step Jira didn't let through (an empty transitions list, or a 400 on the transition POST) is
  * retried in a later round, after these delays, before the run fails (ADR-0021, 2026-12-22, update).
  * Two fresh installs failed this way on their first Load sample and their Resume seconds later, while
  * a Load about a minute later went through: a new workflow and its scheme are not usable by the app
  * at once. About 105 s in all, under the 5-minute stall detector (each delay ≤ MAX_RETRY_DELAY_S).
  */
 export const STEP_RETRY_DELAYS_S: readonly number[] = [15, 30, 60];
+// Only an empty transitions list (`no_transition`) or a 400 is retried; a list without the step's
+// status (`workflow_mismatch`) is a schema that won't fix itself, so it fails at once.
 const RETRY_CODE = /^retry:([1-9])$/;
 
 interface Round {
@@ -213,6 +215,8 @@ export class MissingPermissionError extends Error {
 /** Fails the round before any write when Jira says the app lacks a permission the seeder uses. */
 async function preflight(deps: SampleDeps, projectId: string): Promise<void> {
   const missing = missingPermissions(await deniedPermissions(deps.app, projectId, SEED_PERMISSION_KEYS));
+  // One line per round, passed or not, so a live check can quote the outcome.
+  logEvent(deps, 'sample-seed', 'sample_preflight', { projectId, outcome: missing.length === 0 ? 'ok' : 'missing', ...(missing.length === 0 ? {} : { missing }) });
   if (missing.length > 0) throw new MissingPermissionError(missing);
 }
 

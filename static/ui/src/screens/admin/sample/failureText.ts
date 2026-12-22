@@ -25,6 +25,7 @@ export function stepFailureText(reason: FailureReason, detail: FailureDetail | u
     return t('admin.sample.failed.reasonMissingPermission', { count: permissions.length, permissions: list(permissions.map((p) => t(PERMISSION_KEY[p]))), key });
   }
   if (reason === 'no_transition') return t('admin.sample.failed.reasonNoTransition', { key });
+  if (reason === 'workflow_mismatch') return t('admin.sample.failed.reasonWorkflowMismatch', { key });
   if (status === undefined) return null;
   if (reason === 'transition_refused') return t('admin.sample.failed.reasonTransitionRefused', { status: String(status) });
   if (reason === 'edit_refused') return t('admin.sample.failed.reasonEditRefused', { status: String(status), key });

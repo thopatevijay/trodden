@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getSample } from '../../adapters/sql/sample';
+import { SAMPLE_TAG } from '../../adapters/jira/admin';
+import { getSample, listObjects, recordObject } from '../../adapters/sql/sample';
 import { SAMPLE_TOTAL, planCase } from '../../domain/sample/plan';
 import { parseSampleSchema, type SampleSchema } from '../../domain/sample/schema';
-import { loadSample, resumeSample, sampleStatus } from '../sample/actions';
+import { loadSample, removeSample, resumeSample, sampleStatus } from '../sample/actions';
 import { harness, type Harness } from '../sample/deps.testkit';
 import { recorded, response } from '../sample/jira.testkit';
 import { runSampleJob } from './sample-seed';
@@ -85,12 +86,13 @@ describe('transition by target status (the tester site: transition IDs differ)',
     expect(h.site.transport.calls.filter((c) => c.method === 'GET' && c.path.endsWith('/transitions'))).toHaveLength(rounds + 1);
   });
 
-  it('no transition into a step status fails with the named code no_transition, logged with the status ID', async () => {
+  it('transitions available but none into a step status is workflow_mismatch: it fails at once, logged with the status ID, no retry', async () => {
     const { h, schema } = await loaded();
     h.site.transitions = new Map([...h.site.transitions].filter(([, to]) => to !== schema.statusIds.check));
-    expect((await drain(h)).at(-1)).toBe('failed');
-    expect(await sampleStatus(h.deps)).toMatchObject({ state: 'failed', reason: 'no_transition', during: 'seeding' });
-    expect(failedLine(h)).toMatchObject({ code: 'no_transition', statusId: schema.statusIds.check, jiraPath: '/rest/api/3/issue/{id}/transitions', projectId: PROJECT });
+    expect(await drain(h)).toEqual(['failed']);
+    expect(await sampleStatus(h.deps)).toMatchObject({ state: 'failed', reason: 'workflow_mismatch', during: 'seeding' });
+    expect(failedLine(h)).toMatchObject({ code: 'workflow_mismatch', statusId: schema.statusIds.check, jiraPath: '/rest/api/3/issue/{id}/transitions', projectId: PROJECT });
+    expect(h.logs.some((l) => l.includes('sample_seed_step_retry'))).toBe(false);
   });
 });
 
@@ -179,17 +181,86 @@ describe('the Team PUT and a refused transition: named, with status and field ke
   });
 });
 
-describe('reuse by name needs the sample tag (workflow and scheme)', () => {
-  it('a workflow of the sample name that Trodden did not create stops the schema step; it is never written or recorded', async () => {
+describe('workflow and scheme reuse: tagged and on the ensured statuses only (live failure on one-atlas-twia, 2026-12-22)', () => {
+  const WF = 'Trodden sample workflow (TROD)';
+  const SCHEME = 'Trodden sample workflow scheme (TROD)';
+  const A = ['10459', '10460', '10461', '10462', '10463', '10464'];
+  const NAMES = ['REQ IN', 'CHK-AMT', 'FIN APPR', 'LEGAL RVW', 'REFUND ISSUED', 'CASE CLOSED'];
+
+  /**
+   * The twia site: an earlier install's tagged workflow and scheme on statuses A (10459 … 10464, tagged,
+   * named like the sample's), recorded nowhere in this install's SQL. Its transitions 11 … 61 go to A.
+   */
+  function leftoverSite(h: Harness): void {
+    A.forEach((id, i) => h.site.statuses.set(id, { id, name: NAMES[i] ?? '', statusCategory: i === 5 ? 'DONE' : 'IN_PROGRESS', description: SAMPLE_TAG }));
+    h.site.workflows.set('wf-leftover', { id: 'wf-leftover', name: WF, description: SAMPLE_TAG, statuses: [...A], transitions: new Map(A.map((to, i) => [String(11 + 10 * i), to])), initial: '10459', done: '10464' });
+    h.site.schemes.set('10288', { id: '10288', name: SCHEME, description: SAMPLE_TAG, defaultWorkflow: WF, issueTypeMappings: {} });
+  }
+
+  it('Load reaches ready through a new workflow and scheme on the suffixed statuses; the leftover is untouched', async () => {
     const h = harness();
-    const page = recorded('T1.asUser.final.json', 'GET', /workflows\/search\?queryString=TSPK/);
-    const foreign = (page.body as { values: Record<string, unknown>[] }).values.slice(0, 1).map((v) => ({ ...v, name: 'Trodden sample workflow (TROD)', description: 'Our own refund flow' }));
-    h.site.failWhen = (q) => (q.method === 'GET' && q.path.startsWith('/rest/api/3/workflows/search') ? response(200, { ...(page.body as object), values: foreign }) : null);
-    await loadSample(h.deps, ADMIN);
-    expect(await sampleStatus(h.deps)).toMatchObject({ state: 'failed', during: 'seeding' });
-    expect((await getSample(PROJECT, h.deps.sql))?.errorCode).toBe('foreign_workflow');
-    expect(h.site.transport.calls.filter((c) => c.path === '/rest/api/3/workflows/create' || (c.method !== 'GET' && c.path.startsWith('/rest/api/3/workflowscheme')))).toEqual([]);
+    leftoverSite(h);
+    const { schema } = await loaded(h);
+    const B = Object.values(schema.statusIds);
+    expect(B.filter((id) => A.includes(id))).toEqual([]);
+    expect(h.site.statuses.get(schema.statusIds.received)?.name).toBe('REQ IN (TROD)');
+    expect(schema.workflowName).toBe(`${WF} 2`);
+    const assigned = h.site.schemes.get(h.site.assigned.get(PROJECT) ?? '');
+    expect(assigned).toMatchObject({ name: `${SCHEME} 2`, defaultWorkflow: `${WF} 2` });
+    expect([...h.site.workflows.values()].find((w) => w.name === `${WF} 2`)?.statuses).toEqual(B);
+    expect((await drain(h)).at(-1)).toBe('ready');
+    expect([...h.site.issues.values()].filter((i) => i.resolved)).toHaveLength(50);
+    expect(h.site.workflows.get('wf-leftover')).toMatchObject({ name: WF, statuses: A });
+    expect(h.site.schemes.get('10288')).toMatchObject({ name: SCHEME, defaultWorkflow: WF });
+    // Remove deletes this install's own workflow and scheme, never the leftover.
+    await removeSample(h.deps, ADMIN);
+    expect((await drain(h)).at(-1)).toBe('ready');
+    expect([...h.site.workflows.keys()]).toEqual(['wf-leftover']);
+    expect([...h.site.schemes.keys()]).toEqual(['10288']);
+  });
+
+  it('an untagged workflow of the sample name is never written or recorded; the sample uses "<name> 2"', async () => {
+    const h = harness();
+    h.site.workflows.set('wf-theirs', { id: 'wf-theirs', name: WF, description: 'Our own refund flow', statuses: ['10000'], transitions: new Map() });
+    const { schema } = await loaded(h);
+    expect(schema.workflowName).toBe(`${WF} 2`);
+    expect(h.site.workflows.get('wf-theirs')).toMatchObject({ name: WF, description: 'Our own refund flow' });
+    expect((await listObjects(PROJECT, h.deps.sql)).filter((o) => o.kind === 'workflow').map((o) => o.objectId)).not.toContain('wf-theirs');
     expect(h.logs.join('\n')).not.toMatch(/Our own refund flow/);
+  });
+});
+
+describe('Remove deletes the workflow and scheme it recorded, tagged only, after the project', () => {
+  it('deletes both in order; a forged record of an untagged one is skipped; "in use" (400) is kept and logged', async () => {
+    const { h } = await loaded();
+    await drain(h);
+    h.site.workflows.set('wf-theirs', { id: 'wf-theirs', name: 'Their workflow', description: 'theirs', statuses: [], transitions: new Map() });
+    await recordObject(PROJECT, 'workflow', 'wf-theirs', h.deps.now(), h.deps.sql);
+    let inUse = true;
+    h.site.failWhen = (q) => (inUse && q.method === 'DELETE' && /^\/rest\/api\/3\/workflowscheme\/\d+$/.test(q.path) ? ((inUse = false), response(400, { errorMessages: ['in use'] })) : null);
+    await removeSample(h.deps, ADMIN);
+    expect((await drain(h)).at(-1)).toBe('ready');
+    const kinds = h.site.deleted.map((p) => /^\/rest\/api\/3\/(\w+)/.exec(p)?.[1]);
+    expect(kinds.indexOf('project')).toBeLessThan(kinds.indexOf('workflow'));
+    expect(h.site.deleted).not.toContain('/rest/api/3/workflow/wf-theirs');
+    expect(h.site.workflows.has('wf-theirs')).toBe(true);
+    expect([...h.site.workflows.keys()]).toEqual(['wf-theirs']);
+    const lines = h.logs.map((l) => JSON.parse(l) as Record<string, unknown>);
+    expect(lines.some((l) => l.event === 'sample_remove_kept' && l.kind === 'workflowscheme')).toBe(true);
+    // Not a sample-named workflow: not found among the tagged ones, so it is left alone and logged.
+    expect(lines.some((l) => l.event === 'sample_remove_unconfirmed' && l.objectId === 'wf-theirs')).toBe(true);
+  });
+});
+
+describe('preflight log line', () => {
+  it('logs sample_preflight with outcome ok when it passes, and the missing slugs when not', async () => {
+    const { h } = await loaded();
+    await drain(h);
+    expect(h.logs.some((l) => l.includes('"event":"sample_preflight"') && l.includes('"outcome":"ok"'))).toBe(true);
+    const other = await loaded(harness());
+    other.h.site.permissions = { EDIT_ISSUES: false };
+    await drain(other.h);
+    expect(other.h.logs.some((l) => l.includes('"event":"sample_preflight"') && l.includes('"outcome":"missing"') && l.includes('"missing":["edit"]'))).toBe(true);
   });
 });
 

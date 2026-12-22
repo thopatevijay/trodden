@@ -54,6 +54,7 @@ describe('admin-page view of a stored sample', () => {
     expect(failureOf('transition_refused:400')).toEqual({ reason: 'transition_refused', detail: { httpStatus: 400 } });
     expect(failureOf('edit_refused:400')).toEqual({ reason: 'edit_refused', detail: { httpStatus: 400 } });
     expect(failureOf('no_transition')).toEqual({ reason: 'no_transition' });
+    expect(failureOf('workflow_mismatch')).toEqual({ reason: 'workflow_mismatch' });
     expect(failureOf('jira_error:503')).toEqual({ reason: 'other', detail: { httpStatus: 503 } });
     expect(failureOf('forbidden:transition,comment')).toEqual({ reason: 'missing_permission', detail: { permissions: ['transition', 'comment'] } });
     // Unknown slugs are dropped; none left is the plain `forbidden`. A detail that isn't a status is ignored.
