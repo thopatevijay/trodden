@@ -3,8 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { parseSampleProperty } from '../../domain/sample/schema';
 import { recorded } from '../../handlers/sample/jira.testkit';
-import { AdminError, assignWorkflowScheme, ensureField, ensureProjectAdmin, findFreeKey, getProjectProperty, projectScreens, send, type AdminRequest, type AdminResponse } from './admin';
-import { deleteObject, issueStatus, searchSampleIssues } from './sample-issues';
+import { AdminError, type WorkflowStatus, assignWorkflowScheme, ensureField, ensureProjectAdmin, ensureWorkflow, ensureWorkflowScheme, errorKeysOf, findFreeKey, getProjectProperty, pathTemplate, projectScreens, SAMPLE_TAG, send, type AdminRequest, type AdminResponse } from './admin';
+import { deleteObject, deniedPermissions, issueStatus, searchSampleIssues, transitionsOf } from './sample-issues';
 
 vi.mock('@forge/api', () => ({ default: {}, assumeTrustedRoute: (p: string) => p }));
 
@@ -152,5 +152,90 @@ describe('ensureProjectAdmin (ADR-0030), replaying the BL-01 recording (BL01-adm
   it('a refused write throws a forbidden AdminError (the caller logs it and goes on)', async () => {
     const t = site((r) => (r.method === 'POST' ? { status: 403, body: { errorMessages: ['no'] }, retryAfter: null } : null));
     await expect(ensureProjectAdmin(t, '10220', 'acc-01')).rejects.toMatchObject({ code: 'forbidden', status: 403 });
+  });
+});
+
+describe('v1.0.4 sample robustness (ADR-0021 amendment 2026-12-22)', () => {
+  const WF = 'Trodden sample workflow (TROD)';
+  const SCHEME = 'Trodden sample workflow scheme (TROD)';
+  // The recorded workflows/search page (T1.asUser.final.json), with its first workflow renamed to the sample's name.
+  const workflowPage = (description: string): AdminResponse => {
+    const r = from('T1.asUser.final.json', 'GET', /workflows\/search\?queryString=TSPK/);
+    const body = structuredClone(r.body) as { values: Record<string, unknown>[] };
+    body.values = body.values.slice(0, 1).map((v) => ({ ...v, name: WF, description }));
+    return { ...r, body };
+  };
+  const schemePage = (description: string, defaultWorkflow = WF): AdminResponse => {
+    const r = from('T1.asUser.final.json', 'GET', /workflowscheme\?/);
+    const body = structuredClone(r.body) as { values: Record<string, unknown>[] };
+    body.values = [...body.values, { ...body.values[0], id: 10999, name: SCHEME, description, defaultWorkflow, issueTypeMappings: { '10205': defaultWorkflow } }];
+    return { ...r, body };
+  };
+  // The statuses the recorded workflow uses (10327 … 10332), as the sample would ensure them.
+  const ensured = (ids: readonly string[]): WorkflowStatus[] => ids.map((id, i) => ({ id, name: `S${i}`, owned: true, category: 'IN_PROGRESS', transitionId: String(11 + 10 * i), resolves: i === ids.length - 1 }));
+  const RECORDED = ['10327', '10328', '10329', '10330', '10331', '10332'];
+  const OTHER = ['10513', '10514', '10515', '10516', '10517', '10518'];
+  const withCreate = (page: AdminResponse) =>
+    replay((r) => {
+      if (r.method === 'GET') return page;
+      const made = from('A2.asUser.run1.json', 'POST', /workflows\/create/);
+      return r.path === '/rest/api/3/workflows/create' ? made : from('A3.asUser.run1.json', 'POST', /workflowscheme$/);
+    });
+
+  it('ensureWorkflow reuses a tagged same-name workflow only when it uses exactly the ensured statuses', async () => {
+    expect(await ensureWorkflow(withCreate(workflowPage(SAMPLE_TAG)), WF, ensured(RECORDED), null)).toMatchObject({ name: WF, created: false });
+  });
+
+  it('a tagged leftover on other statuses (the one-atlas-twia site) is left alone: "<name> 2" is created on the ensured statuses', async () => {
+    const t = withCreate(workflowPage(SAMPLE_TAG));
+    expect(await ensureWorkflow(t, WF, ensured(OTHER), null)).toMatchObject({ name: `${WF} 2`, created: true });
+    const create = t.calls.find((c) => c.path === '/rest/api/3/workflows/create')?.body as { statuses: { id: string }[]; workflows: { name: string }[] };
+    expect(create.workflows[0]?.name).toBe(`${WF} 2`);
+    expect(create.statuses.map((x) => x.id)).toEqual(OTHER);
+  });
+
+  it('an untagged same-name workflow is never reused or written: "<name> 2" is created', async () => {
+    const t = withCreate(workflowPage("Someone else's workflow"));
+    expect(await ensureWorkflow(t, WF, ensured(RECORDED), null)).toMatchObject({ name: `${WF} 2`, created: true });
+    expect(t.calls.filter((c) => c.method !== 'GET').map((c) => c.path)).toEqual(['/rest/api/3/workflows/create']);
+  });
+
+  it('ensureWorkflowScheme reuses a tagged scheme only when it maps to the ensured workflow; otherwise "<name> 2" is created', async () => {
+    expect(await ensureWorkflowScheme(withCreate(schemePage(SAMPLE_TAG)), SCHEME, WF, '10205')).toEqual({ id: '10999', name: SCHEME, created: false });
+    const leftover = withCreate(schemePage(SAMPLE_TAG));
+    expect(await ensureWorkflowScheme(leftover, SCHEME, `${WF} 2`, '10205')).toMatchObject({ name: `${SCHEME} 2`, created: true });
+    expect(leftover.calls.find((c) => c.method === 'POST')?.body).toMatchObject({ name: `${SCHEME} 2`, defaultWorkflow: `${WF} 2`, issueTypeMappings: { '10205': `${WF} 2` } });
+    const foreign = withCreate(schemePage('classic'));
+    expect(await ensureWorkflowScheme(foreign, SCHEME, WF, '10205')).toMatchObject({ name: `${SCHEME} 2`, created: true });
+  });
+
+  it('transitionsOf maps target status → transition ID from the recorded A5 list (asApp)', async () => {
+    const t = replay(() => from('A5.asApp.run3.json', 'GET', /transitions$/));
+    expect(Object.fromEntries(await transitionsOf(t, '66400'))).toEqual({ '10339': '11', '10340': '21', '10341': '31', '10342': '41', '10343': '51', '10344': '61' });
+  });
+
+  it('deniedPermissions counts only an explicit havePermission: false (the recorded P6 shapes)', async () => {
+    const p6 = (file: string): AdminResponse => {
+      const raw = JSON.parse(readFileSync(join('fixtures/jira', file), 'utf8')) as { status: number; body: unknown };
+      return { status: raw.status, body: raw.body, retryAfter: null };
+    };
+    expect([...(await deniedPermissions(replay(() => p6('P6-mypermissions-browse-denied.json')), '10202', ['BROWSE_PROJECTS', 'EDIT_ISSUES']))]).toEqual(['BROWSE_PROJECTS']);
+    expect([...(await deniedPermissions(replay(() => p6('P6-mypermissions-browse-granted.json')), '10202', ['BROWSE_PROJECTS', 'EDIT_ISSUES']))]).toEqual([]);
+  });
+
+  it('pathTemplate drops the query and every ID; errorKeysOf keeps field-ID keys and never a message', () => {
+    expect(pathTemplate('/rest/api/3/issue/66400/transitions')).toBe('/rest/api/3/issue/{id}/transitions');
+    expect(pathTemplate('/rest/api/3/mypermissions?projectId=10202&permissions=EDIT_ISSUES')).toBe('/rest/api/3/mypermissions');
+    expect(pathTemplate('/rest/api/3/field/customfield_10877/context/10100/option')).toBe('/rest/api/3/field/{id}/context/{id}/option');
+    expect(pathTemplate('/rest/api/3/project/TROD')).toBe('/rest/api/3/project/{id}');
+    const a5 = recorded('A5.asApp.run3.json', 'POST', /transitions$/).body;
+    expect(errorKeysOf(a5)).toEqual(['customfield_10877']);
+    expect(errorKeysOf({ errors: { "Field 'x' is bad": 'y' } })).toEqual([]);
+    expect(errorKeysOf(null)).toEqual([]);
+  });
+
+  it('send carries the error keys on the AdminError (status 400)', async () => {
+    const a5 = recorded('A5.asApp.run3.json', 'POST', /transitions$/);
+    await expect(send(replay(() => ({ status: a5.status, body: a5.body, retryAfter: null })), { method: 'POST', path: '/rest/api/3/issue/1/transitions' })).rejects.toMatchObject({ code: 'jira_error', status: 400, errorKeys: ['customfield_10877'] });
   });
 });

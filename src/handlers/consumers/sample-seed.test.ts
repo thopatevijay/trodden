@@ -50,7 +50,7 @@ function seedIndexes(h: Harness): number[] {
 }
 
 describe('sample-seed consumer', () => {
-  it('seeds 50 resolved cases and the 2 demo items, tagged, with Team set before every transition', async () => {
+  it('seeds 50 resolved cases and the 2 demo items, tagged, with Team set before every transition that changes it', async () => {
     const { h, schema } = await loaded();
     const results = await drain(h);
     expect(results.at(-1)).toBe('ready');
@@ -66,8 +66,9 @@ describe('sample-seed consumer', () => {
     for (const issue of issues) {
       const spec = planCase((issue.properties['trodden.seed'] as { index: number }).index);
       if (spec === null) throw new Error('spec');
-      // Each step: team:<option> immediately before status:<status> (BL-01 7653265181).
-      const expected = spec.steps.slice(1).flatMap((s) => [`team:${schema.fields.team.options[s.team] ?? ''}`, `status:${schema.statusIds[s.activity]}`]);
+      // Each step: team:<option> immediately before status:<status> (BL-01 7653265181), unless the team
+      // is the previous step's (v1.0.4: Jira records no history for an unchanged value).
+      const expected = spec.steps.slice(1).flatMap((s, k) => [...(s.team === spec.steps[k]?.team ? [] : [`team:${schema.fields.team.options[s.team] ?? ''}`]), `status:${schema.statusIds[s.activity]}`]);
       expect(issue.log).toEqual(expected);
       expect(issue.issueTypeId).toBe(spec.kind === 'refund' ? schema.issueTypeId : schema.otherIssueTypeId);
     }

@@ -1,5 +1,44 @@
 # Changelog
 
+## 1.0.4 (pending deploy)
+
+Load sample on a peer tester's site stopped at its first seed step with a generic "Jira returned an
+error Trodden didn't expect", and Remove sample seemed to do nothing (ADR-0021 amendment 2026-12-22).
+
+### Fixed
+- Seeding moves each sample case by the transition that reaches the step's status, read from Jira
+  once per round, instead of transition IDs fixed when the workflow was created. A site whose Jira
+  numbered the transitions itself now seeds. No transition into a status fails with its own reason.
+- Each seed round first checks, as the app, the project permissions seeding uses (Browse projects,
+  Create, Edit and Transition work items, Add comments). A missing one stops the round before any
+  write, and the admin page names it with the fix: grant it to the atlassian-addons-project-access
+  role in the sample project's permission scheme, then Resume.
+- A refused status change, a refused Team edit and other Jira errors now show their HTTP status on
+  the admin page ("Jira refused a status change (400).").
+- Confirm dialogs (Remove sample, Delete it, kill switch, SOP replace, drift actions) open level with
+  the button that opened them. The admin page's frame grows to its content, so a dialog centred in it
+  could open out of sight.
+- The sample's workflow and workflow scheme are reused only when they carry the sample tag and use
+  the sample's own statuses; otherwise a new "… (TROD) 2" is created. A leftover workflow from an
+  earlier install made a fresh Load sample fail at 0 of 52 (no transition into the new statuses).
+- Remove sample also deletes the workflow and scheme it created (tagged only; one Jira still uses is
+  kept and logged), and its message no longer claims more than was deleted.
+- A workflow that offers transitions but none into the sample's next status fails at once and says
+  to remove and load the sample again; only an empty transitions list is retried.
+- A seed step that Jira doesn't let through (no transition into the status, or a 400 on the
+  transition) is retried after 15, 30 and 60 s before Load sample stops. Two fresh installs failed
+  their first Load sample this way, and a Load about a minute later succeeded: a new workflow is not
+  usable by the app at once.
+
+### Changed
+- The Team field is set before a step only when the step's team differs from the previous one (Jira
+  records no history for an unchanged value). Offline, a Load sample makes 328 Jira calls instead of
+  430, and a 10-case Simulate batch 55 instead of 74. Concurrency (12) is unchanged.
+- A failed seed or simulate round logs the HTTP status, the request path as a template and the keys
+  of Jira's `errors` object, never Jira's message text.
+
+No manifest, scope or migration change.
+
 ## 1.0.3
 
 Shorter waits on the judges' guided path (docs/evidence/judge-path-timing.md).

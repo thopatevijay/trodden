@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { t } from '../i18n/t';
 import { trapKeys } from './focus';
 
@@ -19,11 +19,64 @@ export interface ModalConfirmProps {
   readonly returnTo?: () => HTMLElement | null | undefined;
 }
 
+/** Space kept between the dialog and the edge of the frame, in px. */
+const EDGE = 16;
+
+/**
+ * Places the dialog level with its trigger (v1.0.4). Custom UI frames such as `jira:adminPage` grow to
+ * their content's height, so the frame's viewport can be far taller than the part on screen, and a
+ * dialog centred in it can open out of sight (a Remove that "did nothing"). The trigger was just
+ * pressed, so it is on screen: the dialog is centred on it, kept inside the frame. Written through
+ * CSSOM (a custom property), which the Forge CSP allows, never as a style attribute.
+ */
+function placeAt(dialog: HTMLElement, anchor: HTMLElement | null): void {
+  // No trigger to measure (it re-rendered away): keep the last position rather than jump to the centre.
+  if (anchor === null) return;
+  const at = anchor.getBoundingClientRect();
+  const room = Math.max(EDGE, window.innerHeight - dialog.offsetHeight - EDGE);
+  const top = Math.min(room, Math.max(EDGE, at.top + at.height / 2 - dialog.offsetHeight / 2));
+  dialog.style.setProperty('--modal-top', `${Math.round(top)}px`);
+  dialog.classList.add('is-anchored');
+}
+
+const keyedTrigger = (key: string | undefined): HTMLElement | null => (key === undefined ? null : document.querySelector<HTMLElement>(`[data-return-focus="${key}"]`));
+const focusedElement = (): HTMLElement | null => (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null);
+
+/**
+ * Opens the dialog at its trigger and moves focus in; on close, focus returns to the trigger. The
+ * trigger is looked up again on every placement (`returnTo`, the opener if still in the page, then the
+ * `data-return-focus` element), and the dialog follows resizes of the frame and of itself.
+ */
+function useAnchoredDialog(dialog: RefObject<HTMLDivElement | null>, heading: RefObject<HTMLHeadingElement | null>, returnKey: string | undefined, back: RefObject<(() => HTMLElement | null | undefined) | undefined>): void {
+  // A layout effect: the trigger is still focused and the dialog is placed before it is painted.
+  useLayoutEffect(() => {
+    const opener = focusedElement();
+    const trigger = (): HTMLElement | null => back.current?.() ?? (opener?.isConnected === true ? opener : keyedTrigger(returnKey));
+    const el = dialog.current;
+    const place = (): void => {
+      if (el !== null) placeAt(el, trigger());
+    };
+    place();
+    (el?.querySelector<HTMLElement>(FIRST) ?? heading.current)?.focus({ preventScroll: true });
+    el?.scrollIntoView?.({ block: 'nearest' });
+    window.addEventListener('resize', place);
+    const resized = typeof ResizeObserver === 'undefined' || el === null ? null : new ResizeObserver(place);
+    if (el !== null) resized?.observe(el);
+    return () => {
+      window.removeEventListener('resize', place);
+      resized?.disconnect();
+      // The dialog is already out of the DOM: focus goes back to the trigger.
+      trigger()?.focus();
+    };
+  }, [dialog, heading, returnKey, back]);
+}
+
 /**
  * The confirm dialog (components.md §12): a modal over a scrim, focus trapped inside, Esc cancels
- * unless submitting, and focus returns to the trigger. Focus starts on the first field in the body,
- * or on the title, never on the primary (no accidental confirms). The footer's DOM order is its
- * visual order: Cancel, then the action.
+ * unless submitting, and focus returns to the trigger. It opens level with its trigger, so it is on
+ * screen inside an auto-height frame (`placeAt`). Focus starts on the first field in the body, or on
+ * the title, never on the primary (no accidental confirms). The footer's DOM order is its visual
+ * order: Cancel, then the action.
  */
 export function ModalConfirm({ title, body, children, primary, onCancel, busy = false, returnKey, returnTo }: ModalConfirmProps) {
   const titleId = useId();
@@ -32,16 +85,7 @@ export function ModalConfirm({ title, body, children, primary, onCancel, busy = 
   const heading = useRef<HTMLHeadingElement>(null);
   const back = useRef(returnTo);
   back.current = returnTo;
-  useEffect(() => {
-    const opener = document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null;
-    (dialog.current?.querySelector<HTMLElement>(FIRST) ?? heading.current)?.focus();
-    // On close (the dialog is already out of the DOM), focus goes back to the trigger.
-    return () => {
-      const keyed = returnKey === undefined ? null : document.querySelector<HTMLElement>(`[data-return-focus="${returnKey}"]`);
-      const target = back.current?.() ?? (opener !== null && document.body.contains(opener) ? opener : keyed);
-      target?.focus();
-    };
-  }, [returnKey]);
+  useAnchoredDialog(dialog, heading, returnKey, back);
   return (
     <div className="modal-scrim">
       <div ref={dialog} className="modal" role="alertdialog" aria-modal="true" aria-labelledby={titleId} aria-describedby={bodyId} onKeyDown={(e) => trapKeys(e, busy ? null : onCancel)}>

@@ -31,6 +31,15 @@ describe('logger', () => {
     expect(allowed({ status: 'Refund over policy limit (v1)', versionId: { id: 'x' } })).toEqual({});
   });
 
+  it('keeps a failed sample step\'s path template, error keys, status ID and missing permissions (v1.0.4), never an ID in a path or prose', () => {
+    const fields = { jiraPath: '/rest/api/3/issue/{id}/transitions', errorKeys: ['customfield_10877'], statusId: '10304', missing: ['transition', 'comment'] };
+    expect(allowed(fields)).toEqual(fields);
+    expect(allowed({ jiraPath: '/rest/api/3/issue/66400/transitions' })).toEqual({});
+    expect(allowed({ jiraPath: '/rest/api/3/issue/TROD-1' })).toEqual({});
+    expect(allowed({ jiraPath: 'Field cannot be set' })).toEqual({});
+    expect(allowed({ errorKeys: ["Field 'customfield_10877' cannot be set"] })).toEqual({});
+  });
+
   it('never writes account IDs, tokens or request bodies, which are not on the list', () => {
     const line = logLine('warn', 'x', { accountId: '557058:abc', token: 'eyJhbGci', body: '{"a":1}', authorization: 'Bearer z' });
     expect(Object.keys(parse(line)).sort()).toEqual(['event', 'level', 'ts']);

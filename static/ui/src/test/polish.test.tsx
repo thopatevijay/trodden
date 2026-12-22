@@ -53,6 +53,37 @@ describe('ModalConfirm (components.md §12)', () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  it('opens level with its trigger and stays inside the frame (v1.0.4: auto-height Custom UI frames)', () => {
+    const tall = vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(3000);
+    render(<Harness />);
+    const trigger = screen.getByRole('button', { name: 'Open' });
+    const at = (top: number) => vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue({ top, height: 40, bottom: top + 40, left: 0, right: 80, width: 80, x: 0, y: top, toJSON: () => ({}) });
+    at(1800);
+    trigger.focus();
+    fireEvent.click(trigger);
+    const dialog = screen.getByRole('alertdialog');
+    expect(dialog.classList.contains('is-anchored')).toBe(true);
+    expect(dialog.style.getPropertyValue('--modal-top')).toBe('1820px');
+    expect(document.activeElement?.textContent).toBe('Pause?');
+    fireEvent.keyDown(dialog, { key: 'Escape' });
+    expect(document.activeElement).toBe(trigger);
+    // A trigger at the very bottom: the dialog is kept 16 px inside the frame, never below it.
+    at(2990);
+    fireEvent.click(trigger);
+    expect(screen.getByRole('alertdialog').style.getPropertyValue('--modal-top')).toBe('2984px');
+    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' });
+    // A trigger at the very top: 16 px from the top edge.
+    at(-50);
+    fireEvent.click(trigger);
+    expect(screen.getByRole('alertdialog').style.getPropertyValue('--modal-top')).toBe('16px');
+    tall.mockRestore();
+  });
+
+  it('without a trigger to measure, it stays centred over the scrim (the stylesheet default)', () => {
+    render(<ModalConfirm title="Pause?" body="Agents stop." primary={{ label: 'Pause', onClick: () => undefined }} onCancel={() => undefined} />);
+    expect(screen.getByRole('alertdialog').classList.contains('is-anchored')).toBe(false);
+  });
+
   it('while submitting, Esc does nothing and Cancel is disabled', () => {
     render(<Harness busy />);
     fireEvent.click(screen.getByRole('button', { name: 'Open' }));

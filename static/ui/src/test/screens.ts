@@ -146,6 +146,10 @@ export const SCREENS: readonly ScreenCase[] = [
   { screen: 'admin', state: 'seeding', search: '?page=admin&state=seeding' },
   { screen: 'admin', state: 'simulating', search: '?page=admin&state=simulating' },
   { screen: 'admin', state: 'failed', search: '?page=admin&state=failed' },
+  { screen: 'admin', state: 'failed: missing permission', search: '?page=admin&state=failedPermission' },
+  { screen: 'admin', state: 'failed: refused status change', search: '?page=admin&state=failedTransition' },
+  { screen: 'admin', state: 'failed: workflow mismatch', search: '?page=admin&state=failedMismatch' },
+  { screen: 'admin', state: 'simulate failed with status', search: '?page=admin&state=simulateFailedStatus' },
   { screen: 'admin', state: 'kill switch on', search: '?page=admin&state=ready&kill=on' },
   // Confirm dialogs (M4-07: modal) and the global kill-switch banner (M4-07)
   { screen: 'admin', state: 'remove sample confirm', search: '?page=admin&state=ready', press: () => [t('admin.sample.remove')] },

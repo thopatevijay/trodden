@@ -30,7 +30,12 @@ export interface AdminResponse {
 /** One HTTP call to Jira. Tests replay `fixtures/sample-schema/`. */
 export type AdminTransport = (req: AdminRequest) => Promise<AdminResponse>;
 
-export type AdminErrorCode = 'rate_limited' | 'forbidden' | 'not_found' | 'jira_error' | 'timeout' | 'bad_response';
+/**
+ * `no_transition`, `workflow_mismatch`, `transition_refused` and `edit_refused` name a seed step Jira
+ * refused (ADR-0021 amendment 2026-12-22); `foreign_workflow`: no free name was left for the sample's
+ * workflow or scheme.
+ */
+export type AdminErrorCode = 'rate_limited' | 'forbidden' | 'not_found' | 'jira_error' | 'timeout' | 'bad_response' | 'no_transition' | 'workflow_mismatch' | 'transition_refused' | 'edit_refused' | 'foreign_workflow';
 
 export class AdminError extends Error {
   constructor(
@@ -38,6 +43,8 @@ export class AdminError extends Error {
     readonly status: number | null,
     readonly path: string,
     readonly retryAfter: number | null = null,
+    /** Keys of Jira's `errors` object (field IDs), never its messages (ADR-0012). */
+    readonly errorKeys: readonly string[] = [],
   ) {
     super(`Jira ${code}${status === null ? '' : ` (${status})`}: ${path.split('?')[0] ?? path}`);
     this.name = 'AdminError';
@@ -87,6 +94,27 @@ function codeFor(status: number): AdminErrorCode {
   return 'jira_error';
 }
 
+const ERROR_KEY = /^[A-Za-z0-9_.-]{1,64}$/;
+
+/** The keys of a Jira error body's `errors` object that look like field IDs (at most 10); never a message. */
+export function errorKeysOf(body: unknown): string[] {
+  const errors = isRecord(body) && isRecord(body.errors) ? body.errors : {};
+  return Object.keys(errors).filter((k) => ERROR_KEY.test(k)).slice(0, 10);
+}
+
+/**
+ * A request path as a template for logs: the query dropped, and every segment that isn't a lower-case
+ * word (an ID, a key, a field ID) replaced by `{id}`. `/rest/api/3/issue/66400/transitions` →
+ * `/rest/api/3/issue/{id}/transitions`.
+ */
+export function pathTemplate(path: string): string {
+  const bare = path.split('?')[0] ?? '';
+  return bare
+    .split('/')
+    .map((seg, i) => (seg === '' || /^[a-z]+$/.test(seg) || (i === 3 && seg === '3') ? seg : '{id}'))
+    .join('/');
+}
+
 /** Calls Jira; returns the response when its status is one of `accept` (default: any 2xx), else throws. */
 export async function send(t: AdminTransport, req: AdminRequest, accept: readonly number[] = []): Promise<AdminResponse> {
   let res: AdminResponse;
@@ -96,7 +124,7 @@ export async function send(t: AdminTransport, req: AdminRequest, accept: readonl
     throw err instanceof AdminError ? err : new AdminError('jira_error', null, req.path);
   }
   if ((res.status >= 200 && res.status < 300) || accept.includes(res.status)) return res;
-  throw new AdminError(codeFor(res.status), res.status, req.path, res.retryAfter);
+  throw new AdminError(codeFor(res.status), res.status, req.path, res.retryAfter, errorKeysOf(res.body));
 }
 
 export const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -104,6 +132,8 @@ export const asArray = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 export const idOf = (v: unknown): string | null => (typeof v === 'string' && v !== '' ? v : typeof v === 'number' ? String(v) : null);
 const valuesOf = (body: unknown): Record<string, unknown>[] => asArray(isRecord(body) ? body.values : body).filter(isRecord);
 const sameName = (a: unknown, b: string): boolean => typeof a === 'string' && a.trim().toLowerCase() === b.trim().toLowerCase();
+/** An object the sample created carries the tag in its description (`SAMPLE_TAG`). */
+const tagged = (o: Record<string, unknown>): boolean => typeof o.description === 'string' && o.description.includes('trodden-sample');
 const q = encodeURIComponent;
 
 /** Every object the sample creates carries this in its description, so a reinstall can recognise it. */
@@ -421,15 +451,28 @@ export interface WorkflowStatus {
   /** Created by this sample or recorded as its own. A status that is not is never written. */
   readonly owned: boolean;
   readonly category: string;
-  /** The global transition into this status (fixed ID, so seeding needs no lookup). */
+  /** The ID sent for the global transition into this status. Seeding never relies on it: it looks transitions up by target status (ADR-0021, 2026-12-22). */
   readonly transitionId: string;
   readonly resolves: boolean;
 }
 
 export interface EnsuredWorkflow {
   readonly id: string;
+  /** The name it has in Jira: the wanted name, or `<name> 2` … when that one is taken (ADR-0021, 2026-12-22). */
+  readonly name: string;
   readonly created: boolean;
 }
+
+/** Names tried in order for the sample's workflow and scheme: `<name>`, `<name> 2` … `<name> 9`. */
+export const MAX_NAME_TRIES = 9;
+export const nameTry = (name: string, n: number): string => (n === 1 ? name : `${name} ${n}`);
+
+/** The status IDs a workflow from `workflows/search` uses (`statuses[].statusReference`, IDs in the recorded T1 shape). */
+function workflowStatusIds(w: Record<string, unknown>): Set<string> {
+  return new Set(asArray(w.statuses).filter(isRecord).map((s) => idOf(s.statusReference)).filter((id): id is string => id !== null));
+}
+
+const sameSet = (a: ReadonlySet<string>, b: ReadonlySet<string>): boolean => a.size === b.size && [...a].every((x) => b.has(x));
 
 /**
  * The workflow create payload. Its top-level `statuses[]` is an upsert in Jira: an entry with an `id`
@@ -464,37 +507,95 @@ function workflowBody(name: string, statuses: readonly WorkflowStatus[], resolut
   };
 }
 
-/** The sample workflow (M0-02 A2): global transitions, the one into Done sets the resolution. */
+/**
+ * The sample workflow (M0-02 A2): global transitions, the one into Done sets the resolution. A
+ * same-name workflow is reused only when it carries the sample tag **and** uses exactly the ensured
+ * statuses (ADR-0021, 2026-12-22). A leftover from an earlier install on other statuses, or one Trodden
+ * didn't create, is left alone, and the next free name (`<name> 2` …) is created instead. Seeding by a
+ * reused workflow on other statuses had no transition into the sample's statuses (live, one-atlas-twia).
+ * The recorded search shape lists statuses but not transitions, so the statuses are what is compared.
+ */
 export async function ensureWorkflow(t: AdminTransport, name: string, statuses: readonly WorkflowStatus[], resolutionId: string | null): Promise<EnsuredWorkflow> {
   const found = await send(t, { method: 'GET', path: `/rest/api/3/workflows/search?queryString=${q(name)}&maxResults=50` });
-  const hit = valuesOf(found.body).find((w) => sameName(w.name, name));
-  if (hit !== undefined && idOf(hit.id) !== null) return { id: idOf(hit.id) as string, created: false };
+  const values = valuesOf(found.body);
+  const want = new Set(statuses.map((s) => s.id));
+  for (let n = 1; n <= MAX_NAME_TRIES; n++) {
+    const candidate = nameTry(name, n);
+    const hit = values.find((w) => sameName(w.name, candidate));
+    if (hit === undefined) return createWorkflow(t, candidate, statuses, resolutionId);
+    const id = idOf(hit.id);
+    if (id !== null && tagged(hit) && sameSet(workflowStatusIds(hit), want)) return { id, name: candidate, created: false };
+  }
+  throw new AdminError('foreign_workflow', null, '/rest/api/3/workflows/search');
+}
+
+async function createWorkflow(t: AdminTransport, name: string, statuses: readonly WorkflowStatus[], resolutionId: string | null): Promise<EnsuredWorkflow> {
   const res = await send(t, { method: 'POST', path: '/rest/api/3/workflows/create', body: workflowBody(name, statuses, resolutionId) });
   const made = asArray(isRecord(res.body) ? res.body.workflows : null).filter(isRecord)[0];
   const id = made === undefined ? null : idOf(made.id);
   if (id === null) throw new AdminError('bad_response', res.status, '/rest/api/3/workflows/create');
-  return { id, created: true };
+  return { id, name, created: true };
 }
 
-/** A workflow scheme by exact name (paged list), else created (M0-02 A3; a second POST is 400). */
-export async function ensureWorkflowScheme(t: AdminTransport, name: string, workflowName: string, issueTypeId: string): Promise<{ id: string; created: boolean }> {
+/** Every workflow scheme on the site (paged list, at most 20 pages of 50). */
+export async function listWorkflowSchemes(t: AdminTransport): Promise<Record<string, unknown>[]> {
+  const out: Record<string, unknown>[] = [];
   for (let startAt = 0, page = 0; page < 20; page++) {
     const res = await send(t, { method: 'GET', path: `/rest/api/3/workflowscheme?startAt=${startAt}&maxResults=50` });
     const values = valuesOf(res.body);
-    const hit = values.find((s) => sameName(s.name, name));
-    if (hit !== undefined && idOf(hit.id) !== null) return { id: idOf(hit.id) as string, created: false };
+    out.push(...values);
     if (!isRecord(res.body) || res.body.isLast !== false || values.length === 0) break;
     startAt += values.length;
   }
-  const res = await send(t, {
-    method: 'POST',
-    path: '/rest/api/3/workflowscheme',
-    body: { name, description: SAMPLE_TAG, defaultWorkflow: workflowName, issueTypeMappings: { [issueTypeId]: workflowName } },
-  });
-  const id = isRecord(res.body) ? idOf(res.body.id) : null;
-  if (id === null) throw new AdminError('bad_response', res.status, '/rest/api/3/workflowscheme');
-  return { id, created: true };
+  return out;
 }
+
+/** A scheme that maps the work type (and its default) to exactly `workflowName`. */
+function mapsTo(s: Record<string, unknown>, workflowName: string, issueTypeId: string): boolean {
+  const mapped = isRecord(s.issueTypeMappings) ? s.issueTypeMappings[issueTypeId] : undefined;
+  return s.defaultWorkflow === workflowName && (mapped === undefined || mapped === workflowName);
+}
+
+/**
+ * A workflow scheme by exact name, reused only when tagged and mapped to `workflowName`; otherwise the
+ * next free name is created (M0-02 A3; a second POST of a name is 400). So the project is always
+ * assigned a scheme whose workflow uses the ensured statuses; `assignWorkflowScheme` reads it back.
+ */
+export async function ensureWorkflowScheme(t: AdminTransport, name: string, workflowName: string, issueTypeId: string): Promise<{ id: string; name: string; created: boolean }> {
+  const all = await listWorkflowSchemes(t);
+  for (let n = 1; n <= MAX_NAME_TRIES; n++) {
+    const candidate = nameTry(name, n);
+    const hit = all.find((s) => sameName(s.name, candidate));
+    const id = hit === undefined ? null : idOf(hit.id);
+    if (hit !== undefined && id !== null && tagged(hit) && mapsTo(hit, workflowName, issueTypeId)) return { id, name: candidate, created: false };
+    if (hit !== undefined) continue;
+    const res = await send(t, {
+      method: 'POST',
+      path: '/rest/api/3/workflowscheme',
+      body: { name: candidate, description: SAMPLE_TAG, defaultWorkflow: workflowName, issueTypeMappings: { [issueTypeId]: workflowName } },
+    });
+    const made = isRecord(res.body) ? idOf(res.body.id) : null;
+    if (made === null) throw new AdminError('bad_response', res.status, '/rest/api/3/workflowscheme');
+    return { id: made, name: candidate, created: true };
+  }
+  throw new AdminError('foreign_workflow', null, '/rest/api/3/workflowscheme');
+}
+
+/** Whether a workflow with this ID exists and carries the sample tag (Remove reads before it deletes). */
+export async function isTaggedWorkflow(t: AdminTransport, id: string): Promise<boolean | null> {
+  const res = await send(t, { method: 'GET', path: `/rest/api/3/workflows/search?queryString=${q(SAMPLE_WORKFLOW_QUERY)}&maxResults=50` });
+  const hit = valuesOf(res.body).find((w) => idOf(w.id) === id);
+  return hit === undefined ? null : tagged(hit);
+}
+
+/** Whether a workflow scheme with this ID exists and carries the sample tag; `null` when it is gone. */
+export async function isTaggedWorkflowScheme(t: AdminTransport, id: string): Promise<boolean | null> {
+  const hit = (await listWorkflowSchemes(t)).find((s) => idOf(s.id) === id);
+  return hit === undefined ? null : tagged(hit);
+}
+
+/** Every sample workflow name starts with this (`workflowNameFor` in handlers/sample/schema.ts). */
+export const SAMPLE_WORKFLOW_QUERY = 'Trodden sample workflow';
 
 /**
  * Assigns the scheme (M0-02 A4) and reads the assignment back: the PUT answers 204 even without a

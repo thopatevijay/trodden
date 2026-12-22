@@ -16,6 +16,9 @@ const token = (v: unknown): v is string => typeof v === 'string' && TOKEN.test(v
 const count = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
 const flag = (v: unknown): v is boolean => typeof v === 'boolean';
 const tokens = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 64 && v.every(token);
+/** A Jira request path template: lower-case segments and `{id}` placeholders only, so no ID or prose fits. */
+const PATH_TEMPLATE = /^(\/([a-z]+|3|\{id\})){1,12}$/;
+const pathTemplate = (v: unknown): v is string => typeof v === 'string' && PATH_TEMPLATE.test(v);
 
 /** Field → the shape its value must have. Anything else is dropped. */
 const ALLOWED = {
@@ -47,6 +50,12 @@ const ALLOWED = {
   projectId: token,
   kind: token,
   objectId: token,
+  // A failed sample step (ADR-0021, 2026-12-22): the path template, the keys of Jira's `errors` object
+  // (field IDs), the target status ID and the missing permission slugs. Never Jira's message text.
+  jiraPath: pathTemplate,
+  errorKeys: tokens,
+  statusId: token,
+  missing: tokens,
   // Conformance (M3-03): IDs, the verdict and counts; deviation keys stay in SQL.
   issueId: token,
   deviationKey: token,

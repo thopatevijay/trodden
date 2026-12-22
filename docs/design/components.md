@@ -209,6 +209,12 @@ Shows a discovery run as it happens (2 s polling, ADR-0010).
   `screens/approve.md`).
 - **Keyboard:** focus starts on the first focusable element in the body (not the primary button, to
   avoid accidental confirms); Esc cancels unless submitting; focus returns to the trigger.
+- **Position (v1.0.4, 2026-12-22):** the dialog opens **level with its trigger**, kept 16 px inside
+  the frame, over a scrim that covers the whole frame. Custom UI frames such as `jira:adminPage` grow
+  to their content's height, so a dialog centred in the frame can open out of sight; the trigger was
+  just pressed, so it is on screen. Width `medium` (600 px) from 768; full width with the content's
+  height at 375 (full screen is not possible in a frame taller than the screen). Without a trigger to
+  measure, it is centred.
 
 ## 13. Per-item accept control
 
@@ -240,7 +246,8 @@ spec. Each keeps the behaviour, states and accessibility the section asks for.
   (`status-error`, `status-warning`, `status-success`, `status-information`; neutral has none) in token
   CSS. The kill switch uses the shared `KillSwitchBanner` (the `@atlaskit/banner` pattern).
 - **Confirm dialog (§12):** the shared `ModalConfirm` (scrim, `aria-modal`, focus trap, Esc unless
-  submitting, focus back to the trigger, footer Cancel then the action in DOM and visual order).
+  submitting, focus back to the trigger, footer Cancel then the action in DOM and visual order;
+  placed level with its trigger from v1.0.4).
   `@atlaskit/modal-dialog` is not installed.
 - **Flags:** the shared `FlagHost` / `useFlag` (bottom-left, `check-circle`, Dismiss, 8 s, polite).
 - **Skeleton:** the shared `Skeleton` (`color.background.neutral.hovered`, visible in both themes),

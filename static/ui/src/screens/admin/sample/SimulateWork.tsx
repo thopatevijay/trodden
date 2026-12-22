@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef } from 'react';
 import { Notice } from '../../../components/Message';
 import { t, type MessageKey } from '../../../i18n/t';
-import type { FailureReason, SimulationView } from '../../../pages/admin/sampleApi';
+import type { FailureDetail, FailureReason, SimulationView } from '../../../pages/admin/sampleApi';
+import { stepFailureText } from './failureText';
 
 /**
  * "Simulate new work" (admin.md, ADR-0021, M3-05): resolves a batch of new sample refunds after v1
@@ -15,10 +16,23 @@ const REASON_KEY: Readonly<Record<FailureReason, MessageKey>> = {
   forbidden: 'admin.sample.failed.reasonPermission',
   stalled: 'admin.sample.simulateFailed.stalled',
   foreign_items: 'admin.sample.failed.reasonOther',
+  // Worded with their detail by `stepFailureText`; these are the fallbacks without one.
+  missing_permission: 'admin.sample.failed.reasonPermission',
+  no_transition: 'admin.sample.failed.reasonOther',
+  workflow_mismatch: 'admin.sample.failed.reasonWorkflowMismatch',
+  transition_refused: 'admin.sample.failed.reasonOther',
+  edit_refused: 'admin.sample.failed.reasonOther',
   other: 'admin.sample.failed.reasonOther',
 };
 
+/** The batch's failure reason, with its HTTP status or other detail when the server sent one. */
+function reasonText(reason: FailureReason, detail: FailureDetail | undefined, sampleKey: string): string {
+  return stepFailureText(reason, detail, sampleKey) ?? t(REASON_KEY[reason]);
+}
+
 export interface SimulateWorkProps {
+  /** The sample project's key, named in some failure reasons. */
+  readonly sampleKey: string;
   readonly simulation: SimulationView;
   /** Another sample action is in flight. */
   readonly busy: boolean;
@@ -30,7 +44,7 @@ export interface SimulateWorkProps {
  * progress block (tabIndex -1) instead of falling to the page; announcements come from the page's
  * polite live region (SampleWorkspace `useAnnouncement`), so these blocks are not live regions.
  */
-function Status({ simulation, focusOnRun }: { simulation: Extract<SimulationView, { available: true }>; focusOnRun: boolean }) {
+function Status({ simulation, focusOnRun, sampleKey }: { simulation: Extract<SimulationView, { available: true }>; focusOnRun: boolean; sampleKey: string }) {
   const id = useId();
   const progress = useRef<HTMLDivElement>(null);
   const outcome = useRef<HTMLDivElement>(null);
@@ -67,13 +81,13 @@ function Status({ simulation, focusOnRun }: { simulation: Extract<SimulationView
     <div ref={outcome} tabIndex={-1} className="simulate-outcome">
       <Notice tone="danger" role="alert">
         <h3>{t('admin.sample.simulateFailed.title')}</h3>
-        <p>{t('admin.sample.simulateFailed.body', { done: b.done, total: b.total, reason: t(REASON_KEY[b.failed ?? 'other']) })}</p>
+        <p>{t('admin.sample.simulateFailed.body', { done: b.done, total: b.total, reason: reasonText(b.failed ?? 'other', b.detail, sampleKey) })}</p>
       </Notice>
     </div>
   );
 }
 
-export function SimulateWork({ simulation, busy, onSimulate }: SimulateWorkProps) {
+export function SimulateWork({ sampleKey, simulation, busy, onSimulate }: SimulateWorkProps) {
   const helpId = useId();
   const reasonId = useId();
   const pressed = useRef(false);
@@ -100,7 +114,7 @@ export function SimulateWork({ simulation, busy, onSimulate }: SimulateWorkProps
   };
   return (
     <div className="simulate">
-      <Status simulation={simulation} focusOnRun={pressed.current} />
+      <Status simulation={simulation} focusOnRun={pressed.current} sampleKey={sampleKey} />
       <button type="button" className="button button-primary" onClick={press} disabled={busy || running} aria-describedby={helpId}>
         {t(failed ? 'admin.sample.simulateResume' : 'admin.sample.simulate')}
       </button>
