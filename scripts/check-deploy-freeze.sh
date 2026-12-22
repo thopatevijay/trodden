@@ -9,7 +9,7 @@
 #   ./scripts/check-deploy-freeze.sh 2026-12-21T18:30:00Z   # exit 1 (frozen)
 set -euo pipefail
 
-FREEZE_AT='2026-12-22T23:59:00Z'
+FREEZE_AT='2026-12-21T18:30:00Z'
 NOW="${1:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}"
 
 # ISO 8601 -> epoch seconds with Node (same on GNU and BSD date, which differ on parsing flags).

@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.4 (pending deploy)
+## 1.0.4
 
 Load sample on a peer tester's site stopped at its first seed step with a generic "Jira returned an
 error Trodden didn't expect", and Remove sample seemed to do nothing (ADR-0021 amendment 2026-12-22).
