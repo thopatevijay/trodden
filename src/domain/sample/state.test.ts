@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseSampleProperty, parseSampleSchema, TRANSITION_IDS } from './schema';
-import { STALL_MS, viewOf } from './state';
+import { failureOf, STALL_MS, viewOf } from './state';
 
 const schema = {
   v: 1,
@@ -48,5 +48,20 @@ describe('admin-page view of a stored sample', () => {
     expect(viewOf({ state: 'failed', updatedAt: 0, errorCode: 'timeout' }, 1)).toEqual({ state: 'failed', reason: 'other', during: 'seeding' });
     expect(viewOf({ state: 'failed', updatedAt: 0, errorCode: 'foreign_items' }, 1)).toEqual({ state: 'failed', reason: 'foreign_items', during: 'removing' });
     expect(viewOf({ state: 'failed', updatedAt: 0, errorCode: 'remove:forbidden' }, 1)).toEqual({ state: 'failed', reason: 'forbidden', during: 'removing' });
+  });
+
+  it('parses the v1.0.4 codes: the HTTP status and the missing permissions, strictly (ADR-0021, 2026-12-22)', () => {
+    expect(failureOf('transition_refused:400')).toEqual({ reason: 'transition_refused', detail: { httpStatus: 400 } });
+    expect(failureOf('edit_refused:400')).toEqual({ reason: 'edit_refused', detail: { httpStatus: 400 } });
+    expect(failureOf('no_transition')).toEqual({ reason: 'no_transition' });
+    expect(failureOf('jira_error:503')).toEqual({ reason: 'other', detail: { httpStatus: 503 } });
+    expect(failureOf('forbidden:transition,comment')).toEqual({ reason: 'missing_permission', detail: { permissions: ['transition', 'comment'] } });
+    // Unknown slugs are dropped; none left is the plain `forbidden`. A detail that isn't a status is ignored.
+    expect(failureOf('forbidden:transition,<b>')).toEqual({ reason: 'missing_permission', detail: { permissions: ['transition'] } });
+    expect(failureOf('forbidden:admin')).toEqual({ reason: 'forbidden' });
+    expect(failureOf('jira_error:abc')).toEqual({ reason: 'other' });
+    expect(failureOf(null)).toEqual({ reason: 'other' });
+    expect(viewOf({ state: 'failed', updatedAt: 0, errorCode: 'transition_refused:400' }, 1)).toEqual({ state: 'failed', reason: 'transition_refused', during: 'seeding', detail: { httpStatus: 400 } });
+    expect(viewOf({ state: 'failed', updatedAt: 0, errorCode: 'remove:jira_error:409' }, 1)).toEqual({ state: 'failed', reason: 'other', during: 'removing', detail: { httpStatus: 409 } });
   });
 });

@@ -55,8 +55,16 @@ export interface FakeSite {
   readonly deleted: string[];
   /** Throws or answers instead of the next matching call (kill, 429). */
   failWhen: ((req: AdminRequest) => AdminResponse | Error | null) | null;
-  /** Status ID per transition ID, as the created workflow defines. */
+  /**
+   * Status ID per transition ID, as the created workflow defines. A test can renumber them (a site
+   * whose Jira assigned other IDs than the ones the workflow create sent, ADR-0021 2026-12-22).
+   */
   transitions: Map<string, string>;
+  /**
+   * The app's project permissions, as `GET /mypermissions` reports them (default: all held). Without
+   * TRANSITION_ISSUES the transitions list is empty and a transition POST is 400 (OpenAPI, Get transitions).
+   */
+  permissions: Record<string, boolean>;
   /** Status ID that resolves an issue. */
   doneStatusId: string;
   initialStatusId: string;
@@ -281,6 +289,31 @@ function commentRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null 
   return res(200, { ...page.body, comments: list, startAt: 0, total: list.length, maxResults: 50 });
 }
 
+/**
+ * `GET /issue/{id}/transitions` in the recorded A5 shape (`A5.asApp.run3.json`: every global
+ * transition listed, the one into the item's own status included), one entry per transition of the
+ * site's workflow. Empty without TRANSITION_ISSUES, as Jira documents.
+ */
+function transitionsList(site: FakeSite): AdminResponse {
+  const r = recorded('A5.asApp.run3.json', 'GET', /transitions$/);
+  const template = (r.body as { transitions: Record<string, unknown>[] }).transitions[0] ?? {};
+  const list = site.permissions.TRANSITION_ISSUES === false ? [] : [...site.transitions].map(([id, to]) => ({ ...template, id, to: { ...(template.to as object), id: to } }));
+  return res(r.status, { ...(r.body as object), transitions: list });
+}
+
+/**
+ * `GET /mypermissions` in the recorded P6 shape (`fixtures/jira/P6-mypermissions-browse-granted.json`,
+ * asUser; no asApp recording exists): one entry per asked key with `havePermission`.
+ */
+function permissionRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
+  if (req.method !== 'GET' || !req.path.startsWith('/rest/api/3/mypermissions?')) return null;
+  const p6 = JSON.parse(readFileSync('fixtures/jira/P6-mypermissions-browse-granted.json', 'utf8')) as { status: number; body: { permissions: Record<string, Record<string, unknown>> } };
+  const template = p6.body.permissions.BROWSE_PROJECTS ?? {};
+  const keys = decodeURIComponent(/permissions=([^&]*)/.exec(req.path)?.[1] ?? '').split(',').filter(Boolean);
+  const permissions = Object.fromEntries(keys.map((key) => [key, { ...template, key, havePermission: site.permissions[key] !== false }]));
+  return res(p6.status, { permissions });
+}
+
 function issueRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
   const { method: m, path: p } = req;
   if (m === 'POST' && p === '/rest/api/3/issue') {
@@ -302,8 +335,9 @@ function issueRoutes(site: FakeSite, req: AdminRequest): AdminResponse | null {
     for (const v of Object.values(fields)) issue.log.push(`team:${v.id}`);
     return rec(recorded('A5.asUser.run1.json', 'PUT', /issue\//));
   }
+  if (m === 'GET' && one[2] !== undefined) return transitionsList(site);
   if (m === 'POST' && one[2] !== undefined) {
-    const to = site.transitions.get(String((body(req).transition as { id: string }).id));
+    const to = site.permissions.TRANSITION_ISSUES === false ? undefined : site.transitions.get(String((body(req).transition as { id: string }).id));
     if (to === undefined || to === issue.statusId) return res(400, { errorMessages: ['Transition is not valid'] });
     issue.statusId = to;
     issue.resolved = to === site.doneStatusId;
@@ -339,6 +373,7 @@ export function fakeSite(): FakeSite {
     doneStatusId: '10308',
     initialStatusId: '10303',
     roleActors: new Map<string, string[]>(),
+    permissions: {},
     statuses: new Map(BUILT_IN_STATUSES.map((st) => [st.id, { ...st }])),
   } as unknown as FakeSite;
   const calls: AdminRequest[] = [];
@@ -348,7 +383,7 @@ export function fakeSite(): FakeSite {
     if (injected instanceof Error) return Promise.reject(injected);
     if (injected !== null) return Promise.resolve(injected);
     if (req.method === 'POST' && req.path === '/rest/api/3/search/jql') return Promise.resolve(search(site, req));
-    const hit = statusRoutes(site, req) ?? deleteRoutes(site, req) ?? projectRoutes(site, req) ?? roleRoutes(site, req) ?? issueRoutes(site, req) ?? schemaRoutes(req) ?? workflowRoutes(req);
+    const hit = statusRoutes(site, req) ?? deleteRoutes(site, req) ?? projectRoutes(site, req) ?? roleRoutes(site, req) ?? permissionRoutes(site, req) ?? issueRoutes(site, req) ?? schemaRoutes(req) ?? workflowRoutes(req);
     return hit === null ? Promise.reject(new Error(`no route for ${req.method} ${req.path}`)) : Promise.resolve(hit);
   };
   Object.assign(site, { transport: Object.assign(fn, { calls }) });

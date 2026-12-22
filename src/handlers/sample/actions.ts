@@ -23,9 +23,11 @@ import { GROUND_TRUTH_ID } from '../../domain/sample/refund-ground-truth';
 import { PROJECT_PROPERTY, RESOLVED_CASES, SAMPLE_LABEL, SAMPLE_TOTAL, SAMPLE_WORK_TYPE, SEED_PROPERTY, planCase, sampleKeyCandidates, stepsDoneFromActivity } from '../../domain/sample/plan';
 import { activityOfStatus, parseSampleProperty, parseSampleSchema, type SampleProperty, type SampleSchema } from '../../domain/sample/schema';
 import { nextBatchSeed, SIMULATE_BATCH_SIZE, SIMULATE_SKIPS } from '../../domain/sample/simulate';
-import { isStalled, reasonOf, STALL_MS, viewOf, type FailureReason } from '../../domain/sample/state';
+import { failureOf, isStalled, STALL_MS, viewOf, type FailureDetail, type FailureReason } from '../../domain/sample/state';
 import { logEvent, type SampleDeps } from './deps';
 import { DeadlineError, ensureSampleSchema, writeProperty } from './schema';
+import { roundFailureOf } from './seed';
+import type { LogFields } from '../../adapters/log';
 
 /**
  * The admin page's sample actions (M2-04), behind the `sample.*` resolvers. Each returns the page's
@@ -37,7 +39,7 @@ export type SampleStatus =
   | { readonly ok: true; readonly state: 'previous'; readonly key: string; readonly canAdopt: boolean }
   | { readonly ok: true; readonly state: 'seeding' | 'removing'; readonly key: string; readonly done: number; readonly total: number }
   | { readonly ok: true; readonly state: 'ready'; readonly key: string; readonly cases: number; readonly workType: string; readonly simulation: SimulationView }
-  | { readonly ok: true; readonly state: 'failed'; readonly key: string; readonly done: number; readonly total: number; readonly reason: FailureReason; readonly during: 'seeding' | 'removing' }
+  | { readonly ok: true; readonly state: 'failed'; readonly key: string; readonly done: number; readonly total: number; readonly reason: FailureReason; readonly during: 'seeding' | 'removing'; readonly detail?: FailureDetail }
   | { readonly ok: true; readonly state: 'removed'; readonly key: string };
 
 export type SampleError = { readonly ok: false; readonly error: 'setting_up' | 'exists' | 'no_free_key' | 'not_allowed' | 'jira' | 'not_ready' | 'no_version' };
@@ -48,6 +50,8 @@ export interface BatchView {
   readonly done: number;
   readonly total: number;
   readonly failed: FailureReason | null;
+  /** The HTTP status or missing permissions behind `failed`, when known (ADR-0021, 2026-12-22). */
+  readonly detail?: FailureDetail;
 }
 
 /**
@@ -92,7 +96,7 @@ export async function sampleStatus(deps: SampleDeps): Promise<SampleStatus | Sam
   const removing = view.state === 'removing' || (view.state === 'failed' && view.during === 'removing');
   const total = removing ? await removingTotal(deps, row) : row.total;
   const done = Math.min(row.seedIndex, total);
-  if (view.state === 'failed') return { ok: true, state: 'failed', key, done, total, reason: view.reason, during: view.during };
+  if (view.state === 'failed') return { ok: true, state: 'failed', key, done, total, reason: view.reason, during: view.during, ...(view.detail === undefined ? {} : { detail: view.detail }) };
   return { ok: true, state: view.state, key, done, total };
 }
 
@@ -111,7 +115,8 @@ async function simulationOf(deps: SampleDeps, row: SampleRow): Promise<Simulatio
   const b = await latestBatch(row.projectId, deps.sql);
   if (b === null) return { available: true, size: SIMULATE_BATCH_SIZE, skips: SIMULATE_SKIPS, batch: null };
   const stalled = isStalledBatch(b, deps.now());
-  const batch: BatchView = { state: stalled ? 'failed' : b.state, done: b.done, total: b.size, failed: stalled ? 'stalled' : b.state === 'failed' ? reasonOf(b.errorCode) : null };
+  const f = !stalled && b.state === 'failed' ? failureOf(b.errorCode) : null;
+  const batch: BatchView = { state: stalled ? 'failed' : b.state, done: b.done, total: b.size, failed: stalled ? 'stalled' : (f?.reason ?? null), ...(f?.detail === undefined ? {} : { detail: f.detail }) };
   return { available: true, size: SIMULATE_BATCH_SIZE, skips: SIMULATE_SKIPS, batch };
 }
 
@@ -138,7 +143,9 @@ export async function simulateSample(deps: SampleDeps, accountId: string): Promi
   return sampleStatus(deps);
 }
 
-const errorCode = (err: unknown): string => (err instanceof DeadlineError ? 'stalled' : err instanceof AdminError || err instanceof StatusNameError ? err.code : 'other');
+const errorCode = (err: unknown): string => (err instanceof DeadlineError ? 'stalled' : err instanceof StatusNameError ? err.code : roundFailureOf(err).code);
+/** Log fields of a schema failure: the code, and for a Jira error its status, path template and error keys (ADR-0021, 2026-12-22). */
+const errorFields = (err: unknown): LogFields => (err instanceof AdminError ? roundFailureOf(err).fields : { code: errorCode(err) });
 
 /**
  * Makes the clicking site admin a project admin of the sample (ADR-0030), so they can assign an owner
@@ -161,7 +168,7 @@ async function schemaThenSeed(deps: SampleDeps, row: Pick<SampleRow, 'projectId'
     await ensureSampleSchema(deps, row.projectId, row.projectKey, deadline);
   } catch (err: unknown) {
     await transitionSample(row.projectId, { from: ['schema'], to: 'failed', errorCode: errorCode(err), now: deps.now() }, deps.sql);
-    logEvent(deps, 'sample', 'sample_schema_failed', { projectId: row.projectId, code: errorCode(err) });
+    logEvent(deps, 'sample', 'sample_schema_failed', { ...errorFields(err), projectId: row.projectId });
     return;
   }
   if (await transitionSample(row.projectId, { from: ['schema'], to: 'seeding', bumpGeneration: true, now: deps.now() }, deps.sql)) await deps.push({ projectId: row.projectId });

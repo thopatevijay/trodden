@@ -1,5 +1,6 @@
-import { AdminError } from '../../adapters/jira/admin';
-import { addSampleComment, createSampleIssue, issueStatus, sampleCommentTexts, searchSampleIssues, setOption, transitionIssue, type FoundSampleIssue } from '../../adapters/jira/sample-issues';
+import { AdminError, pathTemplate } from '../../adapters/jira/admin';
+import { addSampleComment, createSampleIssue, deniedPermissions, issueStatus, NoTransitionError, sampleCommentTexts, searchSampleIssues, setOption, transitioner, type FoundSampleIssue, type Transitioner } from '../../adapters/jira/sample-issues';
+import type { LogFields } from '../../adapters/log';
 import {
   claimCase,
   heartbeat,
@@ -17,13 +18,15 @@ import {
 } from '../../adapters/sql/sample';
 import { missingComments, sampleComments } from '../../domain/sample/comments';
 import { SAMPLE_LABEL, SEED_PROPERTY, isComplete, planCase, reconcileStepsDone, remainingSteps, stepsDoneFromActivity, type CaseSpec } from '../../domain/sample/plan';
-import { TRANSITION_IDS, activityOfStatus, parseSampleSchema, type SampleSchema } from '../../domain/sample/schema';
+import { missingPermissions, SEED_PERMISSION_KEYS, type SeedPermission } from '../../domain/sample/permissions';
+import { activityOfStatus, parseSampleSchema, type SampleSchema } from '../../domain/sample/schema';
 import { logEvent, type SampleDeps } from './deps';
 
 /**
  * One seed round of the `sample-queue` consumer (M2-04): claims the next cases, creates and walks
  * them a few at a time, records progress after every transition, then requeues `{ projectId }`
- * until all are done. Team is set before each transition (BL-01 7653265181). Cases run in parallel
+ * until all are done. Team is set before each transition when it changes (BL-01 7653265181), and each
+ * step moves to its status by whichever transition reaches it (ADR-0021, 2026-12-22). Cases run in parallel
  * across issues; each case's own calls are sequential, far under the per-issue write limit
  * (20 per 2 s, M0-03), which is how ~50 cases fit the reset budget (BL-01 7653265359).
  */
@@ -51,6 +54,8 @@ interface Round {
   /** Cases this round created or moved; a round that moves nothing fails instead of looping. */
   moved: number;
   found: Promise<Map<number, FoundSampleIssue>> | null;
+  /** Transitions by target status, read once per round and work type (ADR-0021, 2026-12-22). */
+  readonly moves: Transitioner;
   /** Records progress (cases complete) and liveness. */
   readonly progress: (done: number) => Promise<void>;
   /** Called once a case is complete, before it is marked done (M3-05: queue its conformance check). */
@@ -94,26 +99,39 @@ async function create(r: Round, spec: CaseSpec): Promise<string> {
 }
 
 /** The issue and its progress for a case, creating the issue if this run owns the claim; `null` = skip. */
-async function prepare(r: Round, spec: CaseSpec, c: SampleCaseRow | undefined): Promise<{ issueId: string; stepsDone: number } | null> {
+/**
+ * A case ready to walk. `teamKnown`: the item's Team is the current step's, so an unchanged Team needs
+ * no PUT. True for an item this run created or recorded (a crash between the PUT and the transition
+ * leaves either step's team, and the PUT is skipped only when they are equal); false for an item
+ * matched from a search, whose progress is only inferred from its status.
+ */
+interface Ready {
+  readonly issueId: string;
+  readonly stepsDone: number;
+  readonly teamKnown: boolean;
+}
+
+/** The issue and its progress for a case, creating the issue if this run owns the claim; `null` = skip. */
+async function prepare(r: Round, spec: CaseSpec, c: SampleCaseRow | undefined): Promise<Ready | null> {
   const { deps, row, schema } = r;
   if (c === undefined) {
     if (!(await claimCase(row.projectId, spec.index, row.generation, deps.now(), deps.sql))) return null;
-    return { issueId: await create(r, spec), stepsDone: 0 };
+    return { issueId: await create(r, spec), stepsDone: 0, teamKnown: true };
   }
   if (c.issueId === null) {
     const hit = (await existing(r)).get(spec.index);
     if (hit !== undefined) {
       const stepsDone = stepsDoneFromActivity(spec, activityOfStatus(schema, hit.statusId));
       await setCaseIssue(row.projectId, spec.index, hit.issueId, stepsDone, deps.sql);
-      return { issueId: hit.issueId, stepsDone };
+      return { issueId: hit.issueId, stepsDone, teamKnown: false };
     }
     if (!(await reclaimCase(row.projectId, spec.index, c.claimedGen, row.generation, deps.now(), deps.sql))) return null;
-    return { issueId: await create(r, spec), stepsDone: 0 };
+    return { issueId: await create(r, spec), stepsDone: 0, teamKnown: true };
   }
   const current = activityOfStatus(schema, await issueStatus(deps.app, c.issueId));
   const stepsDone = reconcileStepsDone(spec, c.stepsDone, current);
   if (stepsDone !== c.stepsDone) await setStepsDone(row.projectId, spec.index, stepsDone, deps.sql);
-  return { issueId: c.issueId, stepsDone };
+  return { issueId: c.issueId, stepsDone, teamKnown: true };
 }
 
 /**
@@ -134,10 +152,14 @@ async function seedCase(r: Round, spec: CaseSpec, c: SampleCaseRow | undefined):
   if (ready === null) return false;
   r.moved++;
   let { stepsDone } = ready;
+  const issueTypeId = spec.kind === 'refund' ? schema.issueTypeId : schema.otherIssueTypeId;
+  // Jira records no history for an unchanged value, so skipping the PUT leaves the event log the same.
+  let team = ready.teamKnown ? (spec.steps[stepsDone]?.team ?? null) : null;
   for (const step of remainingSteps(spec, stepsDone)) {
     if (outOfTime(r)) return false;
-    await setOption(deps.app, ready.issueId, schema.fields.team.id, schema.fields.team.options[step.team] ?? '');
-    await transitionIssue(deps.app, ready.issueId, TRANSITION_IDS[step.activity]);
+    if (step.team !== team) await setOption(deps.app, ready.issueId, schema.fields.team.id, schema.fields.team.options[step.team] ?? '');
+    team = step.team;
+    await r.moves.transitionTo(ready.issueId, issueTypeId, schema.statusIds[step.activity]);
     stepsDone++;
     await setStepsDone(row.projectId, spec.index, stepsDone, deps.sql);
   }
@@ -170,9 +192,50 @@ async function pool<T>(items: readonly T[], limit: number, work: (item: T) => Pr
 
 export type RoundResult = 'ready' | 'requeued' | 'failed' | 'skipped';
 
-async function fail(deps: SampleDeps, row: SampleRow, code: string): Promise<RoundResult> {
+/** The seed round's preflight found project permissions the app lacks (ADR-0021, 2026-12-22). */
+export class MissingPermissionError extends Error {
+  readonly code = 'forbidden';
+  constructor(readonly missing: readonly SeedPermission[]) {
+    super(`missing permissions: ${missing.join(',')}`);
+    this.name = 'MissingPermissionError';
+  }
+}
+
+/** Fails the round before any write when Jira says the app lacks a permission the seeder uses. */
+async function preflight(deps: SampleDeps, projectId: string): Promise<void> {
+  const missing = missingPermissions(await deniedPermissions(deps.app, projectId, SEED_PERMISSION_KEYS));
+  if (missing.length > 0) throw new MissingPermissionError(missing);
+}
+
+/**
+ * The stored error code and the log fields of a failed round. The code carries the HTTP status or the
+ * missing permissions for the page (`transition_refused:400`, `forbidden:transition`); the log adds the
+ * path as a template and the keys of Jira's `errors` object. Never Jira's message text (ADR-0012).
+ */
+export interface RoundFailure {
+  readonly code: string;
+  readonly fields: LogFields;
+}
+
+const named = (code: string): RoundFailure => ({ code, fields: { code } });
+
+export function roundFailureOf(err: unknown): RoundFailure {
+  if (err instanceof MissingPermissionError) return { code: `forbidden:${err.missing.join(',')}`, fields: { code: 'forbidden', missing: [...err.missing] } };
+  if (!(err instanceof AdminError)) return named('other');
+  const fields: LogFields = {
+    code: err.code,
+    jiraPath: pathTemplate(err.path),
+    ...(err.status === null ? {} : { httpStatus: err.status }),
+    ...(err.errorKeys.length === 0 ? {} : { errorKeys: [...err.errorKeys] }),
+    ...(err instanceof NoTransitionError ? { statusId: err.statusId } : {}),
+  };
+  const withStatus = err.status !== null && err.code !== 'rate_limited' && err.code !== 'forbidden' && err.code !== 'not_found';
+  return { code: withStatus ? `${err.code}:${err.status}` : err.code, fields };
+}
+
+async function fail(deps: SampleDeps, row: SampleRow, { code, fields }: RoundFailure): Promise<RoundResult> {
   await transitionSample(row.projectId, { from: ['seeding'], to: 'failed', errorCode: code, now: deps.now() }, deps.sql);
-  logEvent(deps, 'sample-seed', 'sample_seed_failed', { projectId: row.projectId, code });
+  logEvent(deps, 'sample-seed', 'sample_seed_failed', { ...fields, projectId: row.projectId });
   return 'failed';
 }
 
@@ -190,18 +253,19 @@ const retryDelay = (err: AdminError): number => Math.min(MAX_RETRY_DELAY_S, Math
 const roundMs = (r: Round): number => Math.max(0, r.deps.now() - (r.deadline - SEED_ROUND_MS));
 
 function newRound(deps: SampleDeps, row: SampleRow, schema: SampleSchema, done: number, hooks: Pick<Round, 'progress' | 'onComplete'>): Round {
-  return { deps, row, schema, deadline: deps.now() + SEED_ROUND_MS, done, moved: 0, found: null, ...hooks };
+  return { deps, row, schema, deadline: deps.now() + SEED_ROUND_MS, done, moved: 0, found: null, moves: transitioner(deps.app), ...hooks };
 }
 
 /** One round for a sample in `seeding`. Errors become a resumable `failed`; a 429 requeues with a delay. */
 export async function seedRound(deps: SampleDeps, row: SampleRow): Promise<RoundResult> {
   const schema = parseSampleSchema(row.schemaJson === null ? null : (JSON.parse(row.schemaJson) as unknown));
-  if (schema === null) return fail(deps, row, 'other');
+  if (schema === null) return fail(deps, row, named('other'));
   const cases = new Map((await listCases(row.projectId, deps.sql)).map((c) => [c.seedIndex, c]));
   const done = [...cases.values()].filter((c) => c.done && c.seedIndex < row.total).length;
   const r = newRound(deps, row, schema, done, { progress: (n) => heartbeat(row.projectId, n, deps.now(), deps.sql), onComplete: () => Promise.resolve() });
   const pending = Array.from({ length: row.total }, (_, i) => i).filter((i) => cases.get(i)?.done !== true);
   try {
+    await preflight(deps, row.projectId);
     await walk(r, pending, cases);
   } catch (err: unknown) {
     if (err instanceof AdminError && err.code === 'rate_limited') {
@@ -210,23 +274,23 @@ export async function seedRound(deps: SampleDeps, row: SampleRow): Promise<Round
       logEvent(deps, 'sample-seed', 'sample_seed_rate_limited', { projectId: row.projectId, delaySec: err.retryAfter ?? undefined });
       return 'requeued';
     }
-    return fail(deps, row, err instanceof AdminError ? err.code : 'other');
+    return fail(deps, row, roundFailureOf(err));
   }
   logEvent(deps, 'sample-seed', 'sample_seed_round', { projectId: row.projectId, cases: r.done, count: row.total, ms: roundMs(r) });
   if (r.done >= row.total) {
     await transitionSample(row.projectId, { from: ['seeding'], to: 'ready', now: deps.now() }, deps.sql);
     return 'ready';
   }
-  if (r.moved === 0) return fail(deps, row, 'stalled');
+  if (r.moved === 0) return fail(deps, row, named('stalled'));
   await heartbeat(row.projectId, r.done, deps.now(), deps.sql);
   await deps.push({ projectId: row.projectId });
   return 'requeued';
 }
 
 /** Ends a simulate batch as `failed` (resumable by the next click). */
-async function failBatch(deps: SampleDeps, row: SampleRow, batchSeed: number, code: string): Promise<RoundResult> {
+async function failBatch(deps: SampleDeps, row: SampleRow, batchSeed: number, { code, fields }: RoundFailure): Promise<RoundResult> {
   await transitionBatch(row.projectId, batchSeed, 'running', 'failed', deps.now(), code, deps.sql);
-  logEvent(deps, 'sample-seed', 'sample_simulate_failed', { projectId: row.projectId, code });
+  logEvent(deps, 'sample-seed', 'sample_simulate_failed', { ...fields, projectId: row.projectId });
   return 'failed';
 }
 
@@ -239,7 +303,7 @@ export async function simulateRound(deps: SampleDeps, row: SampleRow, batchSeed:
   const batch = await getBatch(row.projectId, batchSeed, deps.sql);
   if (batch === null || batch.state !== 'running' || row.state !== 'ready') return 'skipped';
   const schema = parseSampleSchema(row.schemaJson === null ? null : (JSON.parse(row.schemaJson) as unknown));
-  if (schema === null) return failBatch(deps, row, batchSeed, 'other');
+  if (schema === null) return failBatch(deps, row, batchSeed, named('other'));
   const indexes = Array.from({ length: batch.size }, (_, i) => batchSeed + i);
   const cases = new Map((await listCases(row.projectId, deps.sql)).filter((c) => indexes.includes(c.seedIndex)).map((c) => [c.seedIndex, c]));
   const progress = (n: number): Promise<void> => batchProgress(row.projectId, batchSeed, n, deps.now(), deps.sql);
@@ -247,7 +311,7 @@ export async function simulateRound(deps: SampleDeps, row: SampleRow, batchSeed:
   try {
     await walk(r, indexes.filter((i) => cases.get(i)?.done !== true), cases);
   } catch (err: unknown) {
-    if (!(err instanceof AdminError && err.code === 'rate_limited')) return failBatch(deps, row, batchSeed, err instanceof AdminError ? err.code : 'other');
+    if (!(err instanceof AdminError && err.code === 'rate_limited')) return failBatch(deps, row, batchSeed, roundFailureOf(err));
     await progress(r.done);
     await deps.push({ projectId: row.projectId, batchSeed }, retryDelay(err));
     logEvent(deps, 'sample-seed', 'sample_simulate_rate_limited', { projectId: row.projectId, delaySec: err.retryAfter ?? undefined });
@@ -259,7 +323,7 @@ export async function simulateRound(deps: SampleDeps, row: SampleRow, batchSeed:
     await transitionBatch(row.projectId, batchSeed, 'running', 'done', deps.now(), null, deps.sql);
     return 'ready';
   }
-  if (r.moved === 0) return failBatch(deps, row, batchSeed, 'stalled');
+  if (r.moved === 0) return failBatch(deps, row, batchSeed, named('stalled'));
   await deps.push({ projectId: row.projectId, batchSeed });
   return 'requeued';
 }
