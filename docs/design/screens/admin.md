@@ -139,7 +139,7 @@ cover the last 24 hours (`admin.health.failures.title`, ticket M1-04); the full 
 | `admin.sample.failed.reasonStalled` | Trodden stopped hearing from the job that creates the sample. |
 | `admin.sample.failed.reasonStalledRemove` | Trodden stopped hearing from the job that removes the sample. |
 | `admin.sample.failed.reasonOther` | Jira returned an error Trodden didn't expect. |
-| `admin.sample.failed.reasonMissingPermission` | Trodden's app doesn't have the Jira {count, plural, one {permission} other {permissions}} {permissions} in project {key}. In {key}'s permission scheme, grant {count, plural, one {it} other {them}} to the atlassian-addons-project-access role, then select Resume. |
+| `admin.sample.failed.reasonMissingPermission` | Trodden's app is missing {count, plural, one {this Jira permission} other {these Jira permissions}} in project {key}: {permissions}. In {key}'s permission scheme, grant {count, plural, one {it} other {them}} to the atlassian-addons-project-access role, then select Resume. |
 | `admin.sample.permission.browse` / `.create` / `.edit` / `.transition` / `.comment` | Browse projects / Create work items / Edit work items / Transition work items / Add comments (Jira's permission names; joined as a list) |
 | `admin.sample.failed.reasonNoTransition` | Jira offered no transition into the next status of {key}'s sample workflow. |
 | `admin.sample.failed.reasonTransitionRefused` | Jira refused a status change ({status}). |

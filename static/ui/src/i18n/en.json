@@ -357,7 +357,7 @@
   "admin.sample.failed.reasonStalled": "Trodden stopped hearing from the job that creates the sample.",
   "admin.sample.failed.reasonOther": "Jira returned an error Trodden didn't expect.",
   "admin.sample.failed.reasonForeign": "Project {key} has work items Trodden didn't create, so it was not deleted. Move or delete those items in Jira, then try again.",
-  "admin.sample.failed.reasonMissingPermission": "Trodden's app doesn't have the Jira {count, plural, one {permission} other {permissions}} {permissions} in project {key}. In {key}'s permission scheme, grant {count, plural, one {it} other {them}} to the atlassian-addons-project-access role, then select Resume.",
+  "admin.sample.failed.reasonMissingPermission": "Trodden's app is missing {count, plural, one {this Jira permission} other {these Jira permissions}} in project {key}: {permissions}. In {key}'s permission scheme, grant {count, plural, one {it} other {them}} to the atlassian-addons-project-access role, then select Resume.",
   "admin.sample.permission.browse": "Browse projects",
   "admin.sample.permission.create": "Create work items",
   "admin.sample.permission.edit": "Edit work items",

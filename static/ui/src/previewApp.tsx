@@ -494,6 +494,7 @@ const healths: Record<string, () => Promise<Health>> = {
 const adminApi = (state: string): AdminApi => ({ adminHealth: healths[state] ?? healths.ready ?? never, open: () => undefined });
 
 // Admin page (M2-04): /preview.html?page=admin&state=none|seeding|ready|failed|failedRemove|foreign|removing|removed|previous|previousUnfinished|loading|error|settingUp|notFound|confirm|simulateLocked|simulating|simulated|simulateFailed
+// v1.0.4 seed failures: failedPermission|failedNoTransition|failedTransition|failedEdit|failedStatus|simulateFailedStatus
 const READY = { ok: true, state: 'ready', key: 'TROD', cases: 50, workType: 'Refund over policy limit' } as const;
 const samples: Record<string, () => Promise<SampleResponse>> = {
   loading: never,
@@ -509,6 +510,12 @@ const samples: Record<string, () => Promise<SampleResponse>> = {
   simulated: () => Promise.resolve({ ...READY, simulation: { available: true, size: 10, skips: 6, batch: { state: 'done', done: 10, total: 10, failed: null } } }),
   simulateFailed: () => Promise.resolve({ ...READY, simulation: { available: true, size: 10, skips: 6, batch: { state: 'failed', done: 3, total: 10, failed: 'rate_limited' } } }),
   failed: () => Promise.resolve({ ok: true, state: 'failed', key: 'TROD', done: 23, total: 52, reason: 'rate_limited', during: 'seeding' }),
+  failedPermission: () => Promise.resolve({ ok: true, state: 'failed', key: 'TROD', done: 0, total: 52, reason: 'missing_permission', during: 'seeding', detail: { permissions: ['transition', 'comment'] } }),
+  failedNoTransition: () => Promise.resolve({ ok: true, state: 'failed', key: 'TROD', done: 0, total: 52, reason: 'no_transition', during: 'seeding' }),
+  failedTransition: () => Promise.resolve({ ok: true, state: 'failed', key: 'TROD', done: 0, total: 52, reason: 'transition_refused', during: 'seeding', detail: { httpStatus: 400 } }),
+  failedEdit: () => Promise.resolve({ ok: true, state: 'failed', key: 'TROD', done: 0, total: 52, reason: 'edit_refused', during: 'seeding', detail: { httpStatus: 400 } }),
+  failedStatus: () => Promise.resolve({ ok: true, state: 'failed', key: 'TROD', done: 12, total: 52, reason: 'other', during: 'seeding', detail: { httpStatus: 503 } }),
+  simulateFailedStatus: () => Promise.resolve({ ...READY, simulation: { available: true, size: 10, skips: 6, batch: { state: 'failed', done: 3, total: 10, failed: 'transition_refused', detail: { httpStatus: 409 } } } }),
   failedRemove: () => Promise.resolve({ ok: true, state: 'failed', key: 'TROD', done: 4, total: 17, reason: 'stalled', during: 'removing' }),
   foreign: () => Promise.resolve({ ok: true, state: 'failed', key: 'TROD', done: 0, total: 17, reason: 'foreign_items', during: 'removing' }),
   removing: () => Promise.resolve({ ok: true, state: 'removing', key: 'TROD', done: 6, total: 17 }),
