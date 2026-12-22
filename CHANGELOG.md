@@ -19,6 +19,10 @@ error Trodden didn't expect", and Remove sample seemed to do nothing (ADR-0021 a
   the button that opened them. The admin page's frame grows to its content, so a dialog centred in it
   could open out of sight.
 - The sample's workflow and workflow scheme are reused by name only when they carry the sample tag.
+- A seed step that Jira doesn't let through (no transition into the status, or a 400 on the
+  transition) is retried after 15, 30 and 60 s before Load sample stops. Two fresh installs failed
+  their first Load sample this way, and a Load about a minute later succeeded: a new workflow is not
+  usable by the app at once.
 
 ### Changed
 - The Team field is set before a step only when the step's team differs from the previous one (Jira

@@ -50,14 +50,21 @@ export async function setOption(t: AdminTransport, issueId: string, fieldId: str
   }
 }
 
-/** No transition available on the item reaches the step's status (`statusId`: the schema's ID, safe to log). */
-export class NoTransitionError extends AdminError {
+/**
+ * A step Jira didn't let through: no transition available reaches the step's status
+ * (`no_transition`), or the transition POST was refused (`transition_refused`, 400 or 409).
+ * `statusId` is the schema's target status ID, safe to log.
+ */
+export class TransitionStepError extends AdminError {
   constructor(
+    code: 'no_transition' | 'transition_refused',
     readonly statusId: string,
+    status: number | null,
     path: string,
+    errorKeys: readonly string[] = [],
   ) {
-    super('no_transition', null, path);
-    this.name = 'NoTransitionError';
+    super(code, status, path, null, errorKeys);
+    this.name = 'TransitionStepError';
   }
 }
 
@@ -74,11 +81,11 @@ export async function transitionsOf(t: AdminTransport, issueId: string): Promise
 }
 
 /** Posts one transition. A 400 or 409 is `transition_refused` (unavailable, a condition or a validator). */
-async function postTransition(t: AdminTransport, issueId: string, transitionId: string): Promise<void> {
+async function postTransition(t: AdminTransport, issueId: string, transitionId: string, statusId: string): Promise<void> {
   try {
     await send(t, { method: 'POST', path: `/rest/api/3/issue/${q(issueId)}/transitions`, body: { transition: { id: transitionId } } });
   } catch (err: unknown) {
-    if (err instanceof AdminError && (err.status === 400 || err.status === 409)) throw new AdminError('transition_refused', err.status, err.path, null, err.errorKeys);
+    if (err instanceof AdminError && (err.status === 400 || err.status === 409)) throw new TransitionStepError('transition_refused', statusId, err.status, err.path, err.errorKeys);
     throw err;
   }
 }
@@ -120,8 +127,8 @@ export function transitioner(t: AdminTransport): Transitioner {
         await retry;
       }
       const transitionId = map.get(targetStatusId);
-      if (transitionId === undefined) throw new NoTransitionError(targetStatusId, `/rest/api/3/issue/${q(issueId)}/transitions`);
-      await postTransition(t, issueId, transitionId);
+      if (transitionId === undefined) throw new TransitionStepError('no_transition', targetStatusId, null, `/rest/api/3/issue/${q(issueId)}/transitions`);
+      await postTransition(t, issueId, transitionId, targetStatusId);
     },
   };
 }

@@ -1,5 +1,5 @@
 import { AdminError, pathTemplate } from '../../adapters/jira/admin';
-import { addSampleComment, createSampleIssue, deniedPermissions, issueStatus, NoTransitionError, sampleCommentTexts, searchSampleIssues, setOption, transitioner, type FoundSampleIssue, type Transitioner } from '../../adapters/jira/sample-issues';
+import { addSampleComment, createSampleIssue, deniedPermissions, issueStatus, TransitionStepError, sampleCommentTexts, searchSampleIssues, setOption, transitioner, type FoundSampleIssue, type Transitioner } from '../../adapters/jira/sample-issues';
 import type { LogFields } from '../../adapters/log';
 import {
   claimCase,
@@ -44,6 +44,15 @@ export const SEED_CONCURRENCY = 12;
 export const SEED_ROUND_MS = 120_000;
 /** 429: requeue after Jira's Retry-After, bounded so the stall detector never fires on a live run. */
 export const MAX_RETRY_DELAY_S = 120;
+/**
+ * A step Jira didn't let through (no transition into the status, or a 400 on the transition POST) is
+ * retried in a later round, after these delays, before the run fails (ADR-0021, 2026-12-22, update).
+ * Two fresh installs failed this way on their first Load sample and their Resume seconds later, while
+ * a Load about a minute later went through: a new workflow and its scheme are not usable by the app
+ * at once. About 105 s in all, under the 5-minute stall detector (each delay ≤ MAX_RETRY_DELAY_S).
+ */
+export const STEP_RETRY_DELAYS_S: readonly number[] = [15, 30, 60];
+const RETRY_CODE = /^retry:([1-9])$/;
 
 interface Round {
   readonly deps: SampleDeps;
@@ -227,7 +236,7 @@ export function roundFailureOf(err: unknown): RoundFailure {
     jiraPath: pathTemplate(err.path),
     ...(err.status === null ? {} : { httpStatus: err.status }),
     ...(err.errorKeys.length === 0 ? {} : { errorKeys: [...err.errorKeys] }),
-    ...(err instanceof NoTransitionError ? { statusId: err.statusId } : {}),
+    ...(err instanceof TransitionStepError ? { statusId: err.statusId } : {}),
   };
   const withStatus = err.status !== null && err.code !== 'rate_limited' && err.code !== 'forbidden' && err.code !== 'not_found';
   return { code: withStatus ? `${err.code}:${err.status}` : err.code, fields };
@@ -256,6 +265,38 @@ function newRound(deps: SampleDeps, row: SampleRow, schema: SampleSchema, done: 
   return { deps, row, schema, deadline: deps.now() + SEED_ROUND_MS, done, moved: 0, found: null, moves: transitioner(deps.app), ...hooks };
 }
 
+/** Step retries already used by this run: the `retry:<n>` code a seeding row carries between rounds. */
+export function stepRetries(row: Pick<SampleRow, 'errorCode'>): number {
+  return Number(RETRY_CODE.exec(row.errorCode ?? '')?.[1] ?? 0);
+}
+
+const isStepRefusal = (err: unknown): err is TransitionStepError => err instanceof TransitionStepError && (err.code === 'no_transition' || err.status === 400);
+
+/**
+ * Requeues the round after the next step-retry delay when Jira didn't let a step through and retries
+ * remain; `null` otherwise. The count is kept in the seeding row's error code (`retry:<n>`), so the
+ * queue body stays `{ projectId }` (ADR-0005); a Resume starts again from 0. Claims and recorded steps
+ * make the next round idempotent, and it reads the transitions afresh.
+ */
+async function retryStep(deps: SampleDeps, row: SampleRow, r: Round, err: unknown): Promise<RoundResult | null> {
+  const used = stepRetries(row);
+  const delaySec = STEP_RETRY_DELAYS_S[used];
+  if (!isStepRefusal(err) || delaySec === undefined) return null;
+  const attempt = used + 1;
+  if (!(await transitionSample(row.projectId, { from: ['seeding'], to: 'seeding', errorCode: `retry:${attempt}`, now: deps.now() }, deps.sql))) return 'skipped';
+  await heartbeat(row.projectId, r.done, deps.now(), deps.sql);
+  await deps.push({ projectId: row.projectId }, delaySec);
+  logEvent(deps, 'sample-seed', 'sample_seed_step_retry', { ...roundFailureOf(err).fields, projectId: row.projectId, attempt, delaySec });
+  return 'requeued';
+}
+
+async function requeueRateLimited(deps: SampleDeps, row: SampleRow, r: Round, err: AdminError): Promise<RoundResult> {
+  await heartbeat(row.projectId, r.done, deps.now(), deps.sql);
+  await deps.push({ projectId: row.projectId }, retryDelay(err));
+  logEvent(deps, 'sample-seed', 'sample_seed_rate_limited', { projectId: row.projectId, delaySec: err.retryAfter ?? undefined });
+  return 'requeued';
+}
+
 /** One round for a sample in `seeding`. Errors become a resumable `failed`; a 429 requeues with a delay. */
 export async function seedRound(deps: SampleDeps, row: SampleRow): Promise<RoundResult> {
   const schema = parseSampleSchema(row.schemaJson === null ? null : (JSON.parse(row.schemaJson) as unknown));
@@ -268,13 +309,11 @@ export async function seedRound(deps: SampleDeps, row: SampleRow): Promise<Round
     await preflight(deps, row.projectId);
     await walk(r, pending, cases);
   } catch (err: unknown) {
-    if (err instanceof AdminError && err.code === 'rate_limited') {
-      await heartbeat(row.projectId, r.done, deps.now(), deps.sql);
-      await deps.push({ projectId: row.projectId }, retryDelay(err));
-      logEvent(deps, 'sample-seed', 'sample_seed_rate_limited', { projectId: row.projectId, delaySec: err.retryAfter ?? undefined });
-      return 'requeued';
-    }
-    return fail(deps, row, roundFailureOf(err));
+    if (err instanceof AdminError && err.code === 'rate_limited') return requeueRateLimited(deps, row, r, err);
+    const retried = await retryStep(deps, row, r, err);
+    if (retried !== null) return retried;
+    const failure = roundFailureOf(err);
+    return fail(deps, row, isStepRefusal(err) ? { ...failure, fields: { ...failure.fields, attempt: stepRetries(row) } } : failure);
   }
   logEvent(deps, 'sample-seed', 'sample_seed_round', { projectId: row.projectId, cases: r.done, count: row.total, ms: roundMs(r) });
   if (r.done >= row.total) {
@@ -282,6 +321,8 @@ export async function seedRound(deps: SampleDeps, row: SampleRow): Promise<Round
     return 'ready';
   }
   if (r.moved === 0) return fail(deps, row, named('stalled'));
+  // A clean round ends a run of step retries: the next refusal starts counting from 0.
+  if (stepRetries(row) > 0) await transitionSample(row.projectId, { from: ['seeding'], to: 'seeding', errorCode: null, now: deps.now() }, deps.sql);
   await heartbeat(row.projectId, r.done, deps.now(), deps.sql);
   await deps.push({ projectId: row.projectId });
   return 'requeued';

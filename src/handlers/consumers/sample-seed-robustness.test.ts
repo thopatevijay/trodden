@@ -192,3 +192,68 @@ describe('reuse by name needs the sample tag (workflow and scheme)', () => {
     expect(h.logs.join('\n')).not.toMatch(/Our own refund flow/);
   });
 });
+
+describe('a step Jira does not let through right after the schema is created is retried with a backoff', () => {
+  /** The recorded A5 transitions page with an empty list (what a not-yet-usable workflow answers). */
+  const emptyList = (): ReturnType<typeof response> => {
+    const r = recorded('A5.asApp.run3.json', 'GET', /transitions$/);
+    return response(200, { ...(r.body as object), transitions: [] });
+  };
+  const retryLines = (h: Harness): Record<string, unknown>[] => h.logs.map((l) => JSON.parse(l) as Record<string, unknown>).filter((l) => l.event === 'sample_seed_step_retry');
+
+  it('an empty transitions list for 2 reads, then the full list: requeued after 15 s, then ready', async () => {
+    const { h, schema } = await loaded();
+    let reads = 0;
+    h.site.failWhen = (q) => (q.method === 'GET' && q.path.endsWith('/transitions') && ++reads <= 2 ? emptyList() : null);
+    const delays: (number | undefined)[] = [];
+    const results: string[] = [];
+    for (let i = 0; i < 50 && h.pushes.length > 0; i++) {
+      const next = h.pushes.shift();
+      if (next === undefined) break;
+      results.push(await runSampleJob(h.deps, { body: { ...next.body } }));
+      delays.push(h.pushes.at(-1)?.delay);
+    }
+    expect(results[0]).toBe('requeued');
+    expect(delays[0]).toBe(15);
+    expect(results.at(-1)).toBe('ready');
+    expect([...h.site.issues.values()].filter((i) => i.resolved)).toHaveLength(50);
+    // Both empty reads were in the first round (the cached read and its one retry), so one step retry.
+    expect(retryLines(h)).toHaveLength(1);
+    expect(retryLines(h)[0]).toMatchObject({ code: 'no_transition', attempt: 1, delaySec: 15, projectId: PROJECT });
+    expect(Object.values(schema.statusIds)).toContain(retryLines(h)[0]?.statusId);
+    expect((await getSample(PROJECT, h.deps.sql))?.errorCode).toBeNull();
+  });
+
+  it('a transitions list that is always empty fails with no_transition after 3 retries at 15, 30 and 60 s', async () => {
+    const { h } = await loaded();
+    h.site.failWhen = (q) => (q.method === 'GET' && q.path.endsWith('/transitions') ? emptyList() : null);
+    const delays: (number | undefined)[] = [];
+    for (let i = 0; i < 10 && h.pushes.length > 0; i++) {
+      const next = h.pushes.shift();
+      if (next === undefined) break;
+      delays.push(next.delay);
+      await runSampleJob(h.deps, { body: { ...next.body } });
+    }
+    expect(delays).toEqual([undefined, 15, 30, 60]);
+    expect(retryLines(h).map((l) => l.attempt)).toEqual([1, 2, 3]);
+    expect(await sampleStatus(h.deps)).toMatchObject({ state: 'failed', reason: 'no_transition' });
+    expect(failedLine(h)).toMatchObject({ code: 'no_transition', attempt: 3 });
+    // Resume starts the count again.
+    h.site.failWhen = null;
+    await resumeSample(h.deps, ADMIN);
+    expect((await drain(h)).at(-1)).toBe('ready');
+  });
+
+  it('a 400 on the transition POST twice, then accepted: retried, then ready; a 409 is not retried', async () => {
+    const { h } = await loaded();
+    let refusals = 0;
+    h.site.failWhen = (q) => (q.method === 'POST' && q.path.endsWith('/transitions') && ++refusals <= 2 ? response(400, { errorMessages: ['x'], errors: {} }) : null);
+    expect((await drain(h)).at(-1)).toBe('ready');
+    expect(retryLines(h).map((l) => [l.code, l.httpStatus, l.attempt])).toEqual([['transition_refused', 400, 1]]);
+    const other = await loaded(harness());
+    other.h.site.failWhen = (q) => (q.method === 'POST' && q.path.endsWith('/transitions') ? response(409, null) : null);
+    expect((await drain(other.h)).at(-1)).toBe('failed');
+    expect(retryLines(other.h)).toEqual([]);
+    expect(await sampleStatus(other.h.deps)).toMatchObject({ reason: 'transition_refused', detail: { httpStatus: 409 } });
+  });
+});
